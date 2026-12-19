@@ -12,12 +12,13 @@ import {
   cardGroups,
   cleared,
   everything,
+  groupingSays,
   placesOf,
   related,
   shownIn,
   sortName,
 } from "./arrange";
-import type { Filter, Place, Sort, View } from "./arrange";
+import type { Filter, Grouping, Place, Sort, View } from "./arrange";
 import { arrowsOf } from "./arrows";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
@@ -79,7 +80,8 @@ const look = {
   ready: false,
   view: "list" as View,
   sort: "priority" as Sort,
-  /** The categories of the Status view that the person closed. */
+  /** What the lanes of the Status view are, and which of them the person closed. */
+  grouping: "category" as Grouping,
   closed: new Set<string>(),
   /** The columns of the Status view that the person collapsed. */
   collapsed: new Set<Status>(),
@@ -136,9 +138,18 @@ const board = createBoard($("list"), {
   whole: new Set(),
   can: (id, status) => {
     const todo = worked().find((each) => each.id === id);
-    return todo !== undefined && moveTo(todo, status, worked) !== undefined;
+    return (
+      todo !== undefined && (todo.status === status || moveTo(todo, status, worked) !== undefined)
+    );
   },
-  drop: actions.setStatus,
+  drop(id, status, gives) {
+    const isMoved = worked().some((todo) => todo.id === id && todo.status !== status);
+    if (isMoved) {
+      actions.setStatus(id, status, gives ? [{ id, ...gives }] : []);
+    } else if (gives) {
+      actions.regroup(id, gives);
+    }
+  },
   ...actions,
 });
 const map = createMap($("list"), actions, open);
@@ -163,7 +174,7 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
   }
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") {
-    return board.draw(byLane(all, categories), context);
+    return board.draw(byLane(all, look.grouping, { categories, today: today() }), context);
   }
   const found = arrowsOf(worked(), all);
   if (found.arrows.length) {
@@ -205,8 +216,10 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
 
 function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   $("sort").hidden = look.view !== "list";
+  $("group").hidden = look.view !== "status";
   $("filters").hidden = look.view === "deps";
   drawChoiceMenu($("sort"), look.sort, `Sorted by ${sortName(look.sort)}`);
+  drawChoiceMenu($("group"), look.grouping, groupingSays[look.grouping]);
   drawChoiceMenu($("view-menu"), look.view, `View: ${VIEW_NAMES[look.view]}`);
   const used = new Set(todos.flatMap((todo) => todo.tags));
   if (look.view !== "deps") {
@@ -375,6 +388,10 @@ function followPerson() {
   followChoiceMenu($("sort"), (sort) => {
     look.sort = sort as Sort;
     narrow({});
+  });
+  followChoiceMenu($("group"), (grouping) => {
+    look.grouping = grouping as Grouping;
+    draw();
   });
   followChoiceMenu($("view-menu"), (view) => chooseView(view as View));
   followContextMenu($("context") as HTMLElement & { disabled: boolean }, {

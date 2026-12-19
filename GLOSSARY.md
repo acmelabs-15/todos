@@ -29,7 +29,7 @@ The short form of a to-do on the page: what matters at a glance, and one step.
 _Avoid_: Row, tile
 
 **Lane**:
-One row of the Status view. It holds the to-dos of one category.
+One row of the Status view. It holds the to-dos of one category, one priority or one time when they are due.
 _Avoid_: Swimlane, row
 
 **Filter**:

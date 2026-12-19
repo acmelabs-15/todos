@@ -2,11 +2,12 @@
 import type { Change, List } from "../../scripts/list";
 import { namesOf, todoOf } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
-import { askBlock } from "./block-dialog";
+import { askBlockers } from "./block-dialog";
 import { unblock } from "./blockers";
 import type { DetailActions } from "./context";
 import { askDialog } from "./dialog";
 import { setText } from "./dom";
+import { PRIORITY_MARKS } from "./marks";
 import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start, whyNot } from "./moves";
 import { askReopen } from "./reopen-dialog";
 import { reversalOf } from "./revert";
@@ -110,7 +111,7 @@ export function createActions({
         change(todo, changes);
       }
     },
-    setStatus(id, status) {
+    setStatus(id, status, also = []) {
       const todo = find(id);
       const move = todo && moveTo(todo, status, after);
       if (!move) {
@@ -120,13 +121,26 @@ export function createActions({
         return draw();
       }
       if ("changes" in move) {
-        return change(todo, move.changes, `${status}: ${todo.title}`);
+        return change(todo, [...move.changes, ...also], `${status}: ${todo.title}`);
       }
       if (move.asks === "step") {
-        return ask(todo, true, (step) => start(todo, step));
+        return ask(todo, true, (step) => [...start(todo, step), ...also]);
       }
-      askBlock(id, todos, actions, (changes) => make(changes, `Blockers changed: ${todo.title}`));
+      askBlockers(id, "blockedBy", todos, actions, (changes) =>
+        make([...changes, ...also], `Blockers changed: ${todo.title}`),
+      );
     },
+    askBlockers(id, side) {
+      const { title } = known(id);
+      askBlockers(id, side, todos, actions, (changes) =>
+        make(changes, `${side === "blocks" ? "What it blocks" : "Blockers"} changed: ${title}`),
+      );
+    },
+    regroup: (id, gives) =>
+      make(
+        [{ id, ...gives }],
+        `${gives.fact === "priority" ? PRIORITY_MARKS[gives.value].label : gives.value}: ${known(id).title}`,
+      ),
     setPriority: (id, value) => make([{ id, fact: "priority", value }]),
     dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
     revert: (id, at) =>

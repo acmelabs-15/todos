@@ -1,5 +1,6 @@
 /** Which to-dos the page shows, and how a view groups them. */
 
+import { PRIORITIES } from "../../scripts/list";
 import type { Priority } from "../../scripts/list";
 import { blockersOf, countedAs, orderOf, same, STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
@@ -161,23 +162,98 @@ export function dueOf(
   return { text: `${late} (${date})`, short: late, level: "urgent" };
 }
 
+const DUE_LABELS = [
+  "Late",
+  "Today",
+  "Tomorrow",
+  "In the next 7 days",
+  "Later",
+  "No due date",
+] as const;
+
+/** When a to-do is due, as a label over the ones that are due about then. */
+function dueLabel({ due }: WorkedTodo, today: string): (typeof DUE_LABELS)[number] {
+  if (!due) {
+    return "No due date";
+  }
+  const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
+  if (days < 0) {
+    return "Late";
+  }
+  if (days > 7) {
+    return "Later";
+  }
+  return (["Today", "Tomorrow"] as const)[days] ?? "In the next 7 days";
+}
+
+/** What the lanes of the Status view have in common. */
+export type Grouping = "category" | "priority" | "due" | "none";
+
 export type Lane = {
+  /** Its name alone can stand for two things: Today is a priority and a due date. */
+  key: string;
+  /** Blank when nothing is grouped. */
   name: string;
+  /** What a to-do gets that is dropped here from another lane. Without it, the lane takes only its own. */
+  gives?: LaneFact;
   /** One for each column, the same ones in every lane. */
   cells: { status: Status; todos: WorkedTodo[] }[];
 };
+export type LaneFact = { fact: "category"; value: string } | { fact: "priority"; value: Priority };
 
-/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. A column is where a card can go, so it is there also when it is empty. */
-export const byLane = (todos: WorkedTodo[], categories: string[]): Lane[] =>
-  categories
-    .map((name) => ({
+/** How the Status view says what its lanes are. */
+export const groupingSays: Record<Grouping, string> = {
+  category: "Grouped by category",
+  priority: "Grouped by priority",
+  due: "Grouped by due date",
+  none: "Not grouped",
+};
+
+type LaneOf = Omit<Lane, "key" | "cells"> & { has: (todo: WorkedTodo) => boolean };
+
+/** Every lane that a grouping can have, from top to bottom. */
+const LANES: Record<Grouping, (categories: string[], today: string) => LaneOf[]> = {
+  category: (categories) =>
+    categories.map((name) => ({
       name,
-      cells: STATUSES.map((status) => ({
-        status,
-        todos: todos.filter((todo) => todo.category === name && todo.status === status),
-      })),
-    }))
-    .filter(({ cells }) => cells.some((cell) => cell.todos.length));
+      gives: { fact: "category", value: name },
+      has: ({ category }) => category === name,
+    })),
+  // Its own priority, and not the one it counts with, because a person gives it one by dragging it.
+  priority: () =>
+    PRIORITIES.map((value) => ({
+      name: PRIORITY_MARKS[value].label,
+      gives: { fact: "priority", value },
+      has: ({ priority }) => priority === value,
+    })),
+  due: (_, today) =>
+    DUE_LABELS.map((label) => ({
+      // Here it also holds what was done in time.
+      name: label === "Late" ? "Before today" : label,
+      has: (todo) => dueLabel(todo, today) === label,
+    })),
+  none: () => [{ name: "", has: () => true }],
+};
+
+/** Puts to-dos on a board: a lane for each group that has any, and a column for each status. Where a card can go stands there also when it is empty: each column, and each of the few priorities. */
+export const byLane = (
+  todos: WorkedTodo[],
+  grouping: Grouping,
+  { categories, today }: { categories: string[]; today: string },
+): Lane[] =>
+  LANES[grouping](categories, today)
+    .map(({ has, ...lane }) => {
+      const own = todos.filter(has);
+      return {
+        ...lane,
+        key: `${grouping} ${lane.name}`,
+        cells: STATUSES.map((status) => ({
+          status,
+          todos: own.filter((todo) => todo.status === status),
+        })),
+      };
+    })
+    .filter(({ cells }) => grouping === "priority" || cells.some((cell) => cell.todos.length));
 
 const changedAt = ({ history: [newest] }: WorkedTodo) => Date.parse(newest?.at ?? "") || 0;
 
@@ -190,21 +266,6 @@ export type Sort = "priority" | "status" | "due" | "title";
 
 /** Where a to-do stands in a view, and the label that it stands under in the List view. */
 export type Place = { id: string; label: string };
-
-/** When a to-do is due, as a label over the ones that are due about then. */
-function dueLabel({ due }: WorkedTodo, today: string) {
-  if (!due) {
-    return "No due date";
-  }
-  const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
-  if (days < 0) {
-    return "Late";
-  }
-  if (days > 7) {
-    return "Later";
-  }
-  return ["Today", "Tomorrow"][days] ?? "In the next 7 days";
-}
 
 /** The first letter without its accent, so that it fits the order. Whatever starts without a letter comes before all of them. */
 const letterOf = ({ title }: WorkedTodo) =>

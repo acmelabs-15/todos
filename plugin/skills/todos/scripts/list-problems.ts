@@ -164,6 +164,18 @@ export function waitingFor(todos: Todo[], ids: string[]): Set<string> {
   return found;
 }
 
+/** Everything that has to be done before this to-do is, by ID, with itself. */
+export function neededBy(todos: Todo[], id: string): Set<string> {
+  const needs = needsById(todos);
+  const found = new Set([id]);
+  for (const each of found) {
+    for (const need of needs.get(each) ?? []) {
+      found.add(need);
+    }
+  }
+  return found;
+}
+
 /** An ID, what blocks it, what blocks that in turn, and itself again. */
 type Circle = [string, ...string[]];
 

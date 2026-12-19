@@ -1,5 +1,5 @@
 /**
- * Dragging a card to another column of its lane (DEC-042). It uses Pragmatic drag
+ * Dragging a card to another column, and to another lane that can take it (DEC-042, DEC-045). It uses Pragmatic drag
  * and drop, and so the browser's own dragging. Who can't drag has the to-do's menu.
  * Source: https://atlassian.design/components/pragmatic-drag-and-drop/core-package/adapters/element
  */
@@ -9,16 +9,22 @@ import {
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 
 import type { Status } from "../../scripts/todo-rules";
+import type { LaneFact } from "./arrange";
 import { around, markOf } from "./dom";
 
 export type Dropping = {
   /** Whether a to-do can have this status now. */
   can: (id: string, status: Status) => boolean;
-  /** Gives a to-do the status of the column where it was dropped, also when it can't have it: then the page says why. */
-  drop: (id: string, status: Status) => void;
+  /** Gives a to-do what it gets where it was dropped, also when it can't have that status: then the page says why. `gives` is there when it comes from another lane. */
+  drop: (id: string, status: Status, gives?: LaneFact) => void;
 };
 
 const laneOf = (element: Element) => around(element, "tbody");
+/** Where a card can go: in its lane, or in all of them when a lane can give it something. */
+const rangeOf = (card: Element) => {
+  const lane = laneOf(card);
+  return "gives" in lane.dataset ? around(lane, "table") : lane;
+};
 
 /**
  * A finger that holds a card opens its menu, which has the statuses too. The same
@@ -46,34 +52,36 @@ export function letDrag(card: HTMLElement) {
       todo: markOf(card, "todo"),
       status: markOf(around(card, "td"), "status"),
       lane: laneOf(card),
+      range: rangeOf(card),
     }),
     onDragStart: () => {
       card.dataset.dragged = "";
-      laneOf(card).dataset.dragging = "";
+      rangeOf(card).dataset.dragging = "";
     },
     onDrop({ source }) {
       delete card.dataset.dragged;
-      delete (source.data.lane as HTMLElement).dataset.dragging;
+      delete (source.data.range as HTMLElement).dataset.dragging;
     },
   });
 }
 
-/** Makes a cell a place to drop a card of its own lane. While one is over it, the cell says whether it can stay there. */
-export function letDrop(cell: HTMLElement, { can, drop }: Dropping) {
+/** Makes a cell a place to drop a card, also one of another lane when this one gives something. While a card is over it, the cell says whether it can stay there. */
+export function letDrop(cell: HTMLElement, { can, drop }: Dropping, gives?: LaneFact) {
   const status = () => markOf(cell, "status") as Status;
   const leave = () => {
     delete cell.dataset.over;
   };
   dropTargetForElements({
     element: cell,
-    canDrop: ({ source: { data } }) => data.lane === laneOf(cell) && data.status !== status(),
+    canDrop: ({ source: { data } }) =>
+      data.lane === laneOf(cell) ? data.status !== status() : gives !== undefined,
     onDragEnter({ source: { data } }) {
       cell.dataset.over = can(data.todo as string, status()) ? "yes" : "no";
     },
     onDragLeave: leave,
     onDrop({ source: { data } }) {
       leave();
-      drop(data.todo as string, status());
+      drop(data.todo as string, status(), data.lane === laneOf(cell) ? undefined : gives);
     },
   });
 }

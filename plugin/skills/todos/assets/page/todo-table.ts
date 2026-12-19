@@ -39,7 +39,7 @@ const oneLine = (text = "") => h("acme-text", { as: "span", truncate: true, titl
 /** What the buttons of each table do now. A row stays when the table shows the blockers of another to-do. */
 const removers = new WeakMap<HTMLElement, (id: string) => void>();
 
-function createRemove(removeSays: string) {
+function createRemove() {
   const button = h(
     "acme-icon-button",
     { class: "remove", variant: "tertiary", size: "small" },
@@ -49,17 +49,17 @@ function createRemove(removeSays: string) {
     const remove = noted(removers, around(button, "tbody"));
     remove(markOf(around(button, "tr"), "key"));
   });
-  return h("acme-tooltip", { content: removeSays, side: "bottom", align: "end" }, button);
+  return h("acme-tooltip", { side: "bottom", align: "end" }, button);
 }
 
-const createTodoRow = (actions: TodoActions, removeSays?: string) =>
+const createTodoRow = (actions: TodoActions, canRemove: boolean) =>
   h(
     "tr",
     {},
     h("th", { scope: "row" }, h("a", {}, oneLine())),
     h("td", {}, createPriorityMenu(actions)),
     h("td", {}, createStatusMenu(actions)),
-    removeSays !== undefined && h("td", {}, createRemove(removeSays)),
+    canRemove && h("td", {}, createRemove()),
   );
 
 export function updateTodoTable(
@@ -77,10 +77,11 @@ export function updateTodoTable(
     body,
     rows,
     (row) => row.id,
-    () => createTodoRow(actions, remove && removeSays),
+    () => createTodoRow(actions, remove !== undefined),
     (element, row) => {
       if (remove) {
         setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
+        setAttribute(part(element, "td:last-child > acme-tooltip"), "content", removeSays);
       }
       setAttribute(part(element, "a"), "href", `#${row.id}`);
       const name = part(element, "a > acme-text");

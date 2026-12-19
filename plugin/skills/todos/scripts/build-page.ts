@@ -11,6 +11,7 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 const COMPONENTS = [
   "account-tree-icon",
   "add-circle-icon",
+  "add-icon",
   "alert",
   "alert-dialog",
   "alert-dialog-cancel",
@@ -91,6 +92,7 @@ const COMPONENTS = [
   "sidebar-content",
   "skeleton",
   "spinner",
+  "stacks-icon",
   "step",
   "step-trigger",
   "steps",

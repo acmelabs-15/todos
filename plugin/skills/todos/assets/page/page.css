@@ -391,16 +391,19 @@ acme-badge[variant="blue"]::part(root)::before {
   grid-column: 2;
 }
 /* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
-.steps-head {
+.steps-head,
+.section-head:has(> .add) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 32px;
   align-items: center;
 }
-.steps-head > acme-collapsible-trigger {
+.steps-head > acme-collapsible-trigger,
+.section-head:has(> .add) > acme-collapsible-trigger {
   grid-area: 1 / 1 / 2 / -1;
   min-width: 0;
 }
-.steps-head > .movers {
+.steps-head > .movers,
+.section-head > .add {
   grid-area: 1 / 2;
   z-index: 1;
 }
@@ -456,6 +459,9 @@ acme-collapsible-trigger {
 }
 .section-head .history-search {
   padding: 0 8px 12px;
+}
+.section .nothing {
+  padding: 4px 0 8px;
 }
 /* A search can leave few rows. The field stays where it is while a person types in it. */
 #detail .searching {
@@ -562,6 +568,11 @@ acme-steps::part(root) {
   height: auto;
   padding: 0;
   border-radius: 999px;
+  /* The badge says enough, also under the pointer. */
+  background: none;
+}
+.board-head > div > [data-collapsed] acme-button::part(label) {
+  overflow: visible;
 }
 .board col[data-collapsed] {
   width: var(--strip);

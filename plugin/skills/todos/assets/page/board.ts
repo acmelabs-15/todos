@@ -108,7 +108,7 @@ const MOST_DONE = 10;
 
 const turn = <T>(names: Set<T>, name: T) => names.delete(name) || names.add(name);
 
-function createLane(name: string, { closed, draw }: BoardActions) {
+function createLane({ key, gives }: Lane, { closed, draw }: BoardActions) {
   const toggle = h(
     "acme-button",
     { class: "lane-toggle", variant: "tertiary", size: "small" },
@@ -117,21 +117,21 @@ function createLane(name: string, { closed, draw }: BoardActions) {
     createCount(),
   );
   toggle.addEventListener("click", () => {
-    turn(closed, name);
+    turn(closed, key);
     draw();
   });
   return h(
     "tbody",
-    {},
+    gives ? { "data-gives": "" } : {},
     h("tr", { class: "lane" }, h("th", { scope: "rowgroup" }, toggle)),
     h("tr", { class: "lane-cells" }),
   );
 }
 
-function createCell(lane: string, status: Status, actions: BoardActions) {
+function createCell({ key, gives }: Lane, status: Status, actions: BoardActions) {
   const more = h("acme-button", { class: "more", variant: "tertiary", size: "small" });
   more.addEventListener("click", () => {
-    turn(actions.whole, lane);
+    turn(actions.whole, key);
     actions.draw();
   });
   const cell = h(
@@ -141,7 +141,7 @@ function createCell(lane: string, status: Status, actions: BoardActions) {
     status === "Done" && more,
     h("div", { class: "strip" }, h("span", {}, status), createCount()),
   );
-  letDrop(cell, actions);
+  letDrop(cell, actions, gives);
   // For the mouse only. The button in the column's head does the same.
   cell.addEventListener("click", () => {
     if (actions.collapsed.delete(status)) {
@@ -177,13 +177,10 @@ function updateCell(
   );
 }
 
-function updateLane(
-  body: HTMLElement,
-  { name, cells }: Lane,
-  context: DrawContext,
-  actions: BoardActions,
-) {
-  const isClosed = actions.closed.has(name);
+function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
+  const { key, name, cells } = lane;
+  const isClosed = actions.closed.has(key);
+  part(body, ".lane").hidden = !name;
   const toggle = body.querySelector(".lane-toggle") as HTMLElement;
   const count = cells.flatMap((cell) => cell.todos).length;
   part<HTMLTableCellElement>(body, "th").colSpan = cells.length;
@@ -205,10 +202,10 @@ function updateLane(
     row,
     cells,
     (cell) => cell.status,
-    ({ status }) => createCell(name, status, actions),
+    ({ status }) => createCell(lane, status, actions),
     (cell, { status, todos }) => {
       cell.toggleAttribute("data-refused", hasRefused && status === context.refused?.status);
-      updateCell(cell, { lane: name, status, todos }, context, actions);
+      updateCell(cell, { lane: key, status, todos }, context, actions);
     },
   );
 }
@@ -320,8 +317,8 @@ function updateBoard(
   keyedParts<Lane | HTMLElement>(
     table,
     [part(table, "colgroup"), part(table, "thead"), ...lanes],
-    (each) => (each instanceof HTMLElement ? each.localName : `lane ${each.name}`),
-    (each) => (each instanceof HTMLElement ? each : createLane(each.name, actions)),
+    (each) => (each instanceof HTMLElement ? each.localName : each.key),
+    (each) => (each instanceof HTMLElement ? each : createLane(each, actions)),
     (body, each) => {
       if (!(each instanceof HTMLElement)) {
         updateLane(body, each, context, actions);

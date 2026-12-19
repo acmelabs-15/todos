@@ -12,7 +12,7 @@ decided: 2026-12-19 by Peter
 ---
 # DEC-042: A to-do can be dragged to another status
 
-In the Status view a person drags a card to another column of the same lane. That does the same as the status menu (DEC-023), with the same dialogs: a done to-do that goes back to In progress asks for the step, Blocked asks what blocks it, and opening one again asks about the to-dos that it blocks. A category can't be changed this way.
+In the Status view a person drags a card to another column. That does the same as the status menu (DEC-023), with the same dialogs: a done to-do that goes back to In progress asks for the step, Blocked asks what blocks it, and opening one again asks about the to-dos that it blocks. In another lane the card also gets the category or the priority of that lane, in the same action (DEC-045).
 
 - **All four columns show at first**, also Done. A person can collapse one (DEC-043). Done shows the ten that changed last in each lane, and a button for the rest.
 - **A move that can't be is refused with the reason.** A blocked to-do can't be started or finished. A done one can be blocked again only by what it has: when one of its blockers is open again, it goes to Blocked and nowhere else, because it would land there anyway. The message stays until the person closes it or goes to another view. Until then the card has a red border, and the column that wouldn't take it a dashed red one, like the columns while a card is dragged. While a card is over a column, its outline says already whether it can go there.

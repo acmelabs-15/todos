@@ -4,11 +4,13 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import type { DetailActions, DrawContext } from "./context";
 import { createDetails, updateDetails } from "./details";
-import { around, h, markOf, part, setText } from "./dom";
+import { h, markOf, part, setText } from "./dom";
 import type { Openable } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, createHistorySearch, ownHistory, updateHistory } from "./history";
 import {
+  BLOCKED_BY,
+  BLOCKS,
   createLinks,
   createSection,
   createTodoSection,
@@ -41,23 +43,21 @@ function followHeader(drawer: HTMLElement) {
   }
 }
 
-function createDetail(actions: DetailActions) {
+function createDetail(actions: DetailActions, shown: () => string) {
   const dismiss = h(
     "acme-button",
     { slot: "actions", variant: "secondary", size: "small" },
     "Dismiss",
   );
-  dismiss.addEventListener("click", () =>
-    actions.dismiss(markOf(around(dismiss, "[data-todo]"), "todo")),
-  );
+  dismiss.addEventListener("click", () => actions.dismiss(shown()));
   return [
     h("acme-alert", { class: "suggestion", heading: "Suggestion" }, h("span"), dismiss),
     createFacts(),
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
     createSteps(actions, true),
-    createTodoSection("Blocked by"),
-    createTodoSection("Blocks"),
+    createTodoSection(BLOCKED_BY, () => actions.askBlockers(shown(), "blockedBy")),
+    createTodoSection(BLOCKS, () => actions.askBlockers(shown(), "blocks")),
     createLinks(),
     createHistorySection(actions),
   ];
@@ -65,8 +65,10 @@ function createDetail(actions: DetailActions) {
 
 export function drawDetail(drawer: Openable, view: DetailView, actions: DetailActions) {
   const body = drawer.querySelector(".detail") as HTMLElement;
+  // The sections stay when another to-do takes the place of this one.
+  const shown = () => markOf(drawer, "todo");
   if (!body.firstElementChild) {
-    body.append(...createDetail(actions));
+    body.append(...createDetail(actions, shown));
     followHeader(drawer);
   }
   const find = (selector: string) => body.querySelector(selector) as HTMLElement;
@@ -96,17 +98,16 @@ export function drawDetail(drawer: Openable, view: DetailView, actions: DetailAc
   updateFacts(find("acme-data-list"), todo, view.today, true);
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);
-  // The sections stay when another to-do takes the place of this one.
-  const shown = () => markOf(drawer, "todo");
-  updateTodoSection(find(".blocked-by"), view.blockedBy, actions, (blocker) =>
+  const isDone = todo.status === "Done";
+  updateTodoSection(find(".blocked-by"), { rows: view.blockedBy, isDone }, actions, (blocker) =>
     actions.unblock(shown(), blocker),
   );
   updateTodoSection(
     find(".blocks"),
-    view.blocks,
+    { rows: view.blocks, isDone },
     actions,
     (blocked) => actions.unblock(blocked, shown()),
-    "Stop blocking this one",
+    BLOCKS.removeSays,
   );
   updateLinks(find(".links"), todo.links);
   const items = ownHistory(todo, view.effects);

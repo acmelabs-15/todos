@@ -1,4 +1,5 @@
 /** A dialog that asks one question. */
+import { hushTooltip } from "./choice-menu";
 import { $, linkOf } from "./dom";
 import type { Openable } from "./dom";
 
@@ -37,6 +38,7 @@ export function askDialog(id: string, ended?: () => void) {
   const dialog = $<Openable & { returnFocus: HTMLElement | string | undefined }>(id);
   const asked = new AbortController();
   const { signal } = asked;
+  let opener: HTMLElement | null | undefined;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector(selector) as T;
   const end = () => {
     if (signal.aborted) {
@@ -44,6 +46,9 @@ export function askDialog(id: string, ended?: () => void) {
     }
     asked.abort();
     questions.delete(id);
+    if (opener) {
+      hushTooltip(opener);
+    }
     dialog.open = false;
     ended?.();
   };
@@ -64,6 +69,8 @@ export function askDialog(id: string, ended?: () => void) {
       draw?.();
       if (!signal.aborted) {
         questions.set(id, { end, ...(draw && { redraw: draw }) });
+        // The focus comes back to this button, and its tooltip must not come with it.
+        opener = document.activeElement?.closest<HTMLElement>("acme-tooltip acme-icon-button");
         dialog.returnFocus = cameFrom();
         dialog.open = true;
       }

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Todo } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
-import { block, canBlock, unblock } from "../blockers";
+import { block, blockOthers, canBlock, canWait, unblock } from "../blockers";
 
 /** T-001 waits for T-002 with its last step, and T-003 waits for T-002. */
 function worked(change: (todos: Todo[]) => void = () => {}) {
@@ -34,6 +34,37 @@ describe("the to-dos that can block another one", () => {
       all[1]!.blockedBy = ["T-001.2"];
     });
     expect(ids(canBlock(todos, todos[0]!, []))).toEqual([]);
+  });
+});
+
+describe("the to-dos that can wait for another one", () => {
+  test("are the open ones that it doesn't wait for, and never itself", () => {
+    const todos = worked();
+    expect(ids(canWait(todos, todos[2]!, []))).toEqual(["T-001"]);
+    // The first one waits for the second with a step.
+    expect(ids(canWait(todos, todos[0]!, []))).toEqual(["T-003"]);
+    expect(ids(canWait(todos, todos[1]!, ["T-001", "T-003"]))).toEqual([]);
+  });
+  test("are none for one that is done, because it holds up nothing", () => {
+    const todos = worked((all) => {
+      all[2]!.steps[0]!.done = true;
+    });
+    expect(canWait(todos, todos[2]!, [])).toEqual([]);
+    expect(ids(canWait(todos, todos[0]!, []))).toEqual([]);
+  });
+});
+
+describe("changing what a to-do blocks", () => {
+  test("adds it to the blockers of the ones that were picked", () => {
+    expect(blockOthers(worked(), "T-003", ["T-001"])).toEqual([
+      { id: "T-001", fact: "blockedBy", value: ["T-003"] },
+    ]);
+  });
+  test("takes it from the ones that were left out, and from their steps", () => {
+    expect(blockOthers(worked(), "T-002", ["T-003"])).toEqual([
+      { id: "T-001.3", fact: "blockedBy", value: ["T-001.2"] },
+    ]);
+    expect(blockOthers(worked(), "T-002", ["T-001", "T-003"])).toEqual([]);
   });
 });
 

@@ -664,6 +664,42 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
+## Task 37: Group the Status view
+
+**Description:** A button says what the lanes have in common: the category, the priority, the due date or nothing (DEC-045).
+
+**Acceptance criteria:**
+- [x] Each choice gives the right lanes, and the button's tooltip names it
+- [x] A card that is dropped in another lane gets its category or its priority, with another status in the same action, and one Undo takes back all of it
+- [x] The lanes of the due date take only their own cards
+
+**Verification:**
+- [x] `bun test` passes, with a test for the lanes of each choice
+- [x] Browser check: each choice, and a drag to another lane with the same status, another one, and one that is refused
+
+**Files likely touched:**
+- `arrange.ts`, `board.ts`, `drag.ts`, `actions.ts`, `page.ts`
+
+**Scope:** M
+
+## Task 38: Add what a to-do blocks from its detail view
+
+**Description:** Blocked by and Blocks can be filled from their own heads, also when nothing is in them (DEC-028).
+
+**Acceptance criteria:**
+- [x] The button in each head opens the dialog for that side, and it offers only what closes no circle
+- [x] An empty section says so and has the same button, and a done to-do has neither
+- [x] What is picked under Blocks is one action, and Undo takes back all of it
+
+**Verification:**
+- [x] `bun test` passes, with tests for what can wait and for what the dialog changes
+- [x] Browser check at 390 and 1440 px: add, remove, cancel and undo from both sections
+
+**Files likely touched:**
+- `blockers.ts`, `block-dialog.ts`, `sections.ts`, `detail-view.ts`, `list-problems.ts`
+
+**Scope:** M
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

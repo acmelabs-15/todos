@@ -126,6 +126,21 @@ document.getElementById("toasts").store = createToastStore();
               </acme-menu-content>
             </acme-menu>
           </div>
+          <div id="group">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Group"><acme-stacks-icon></acme-stacks-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Group by">
+                <acme-menu-section heading="Group by">
+                  <acme-menu-item type="radio" name="group" value="category">Category</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="priority">Priority</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="due">Due date</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="none">None</acme-menu-item>
+                </acme-menu-section>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
           <div id="filters">
             <acme-menu placement="bottom-end">
               <acme-tooltip slot="trigger" side="bottom" align="end">
@@ -214,7 +229,7 @@ document.getElementById("toasts").store = createToastStore();
     <section>
       <acme-heading as="h3" class="text-heading-14">Good to know</acme-heading>
       <dl class="tips">
-        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In the Status view, you can also drag it to another column.</dd></div>
+        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In the Status view, you can also drag it to another column or group.</dd></div>
         <div><dt>Finish a to-do</dt><dd>It is done when its last step is. One without steps has only its status.</dd></div>
         <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside it reverts it.</dd></div>
         <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
@@ -271,10 +286,10 @@ document.getElementById("toasts").store = createToastStore();
   <acme-v-stack gap="16px" align-items="stretch">
     <acme-combobox aria-label="Search to-dos" placeholder="Search to-dos">
       <acme-search-icon slot="start" size="16"></acme-search-icon>
-      <acme-text slot="empty">No to-do fits. One that is done, or that this one blocks, can’t block it.</acme-text>
+      <acme-text slot="empty"></acme-text>
     </acme-combobox>
     <div class="picked" hidden></div>
-    <acme-text class="none" color="var(--text-2)">Pick each to-do that has to be done before this one.</acme-text>
+    <acme-text class="none" color="var(--text-2)"></acme-text>
   </acme-v-stack>
   <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
   <acme-button slot="footer" class="save">Save</acme-button>

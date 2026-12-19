@@ -4,6 +4,8 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { TodoActions } from "./context";
 import { h, keyed, part, setText } from "./dom";
 import { linkOut } from "./marks";
+import { drawEmpty } from "./messages";
+import type { Empty } from "./messages";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
 /**
@@ -44,18 +46,68 @@ export function updateCount(section: HTMLElement, count: number) {
   setText(part(section, ".count"), String(count));
 }
 
-/** A section with to-dos in it. They stand in a table, where a person can change them and take one out. */
-export const createTodoSection = (name: "Blocked by" | "Blocks") =>
-  createSection(name, createTodoTable(name, true));
+/** What a section of to-dos says on its button, and when there is none in it. */
+type TodoSection = {
+  name: "Blocked by" | "Blocks";
+  addSays: string;
+  removeSays?: string;
+  empty: Empty;
+};
 
+export const BLOCKED_BY: TodoSection = {
+  name: "Blocked by",
+  addSays: "Add what blocks this to-do",
+  empty: {
+    icon: "acme-lock-open-icon",
+    heading: "Nothing blocks this to-do",
+    text: "Add what has to be done before it.",
+    action: "Add a blocker",
+    isSmall: true,
+  },
+};
+export const BLOCKS: TodoSection = {
+  name: "Blocks",
+  addSays: "Add what this to-do blocks",
+  removeSays: "Stop blocking this one",
+  empty: {
+    icon: "acme-account-tree-icon",
+    heading: "This to-do blocks nothing",
+    text: "Add what can’t be done before it.",
+    action: "Add a to-do",
+    isSmall: true,
+  },
+};
+
+/** A section with to-dos in it. They stand in a table, where a person can change them and take one out. The button in its head adds more. */
+export function createTodoSection({ name, addSays, empty }: TodoSection, add: () => void) {
+  const button = h(
+    "acme-icon-button",
+    { variant: "tertiary", size: "small", "aria-label": addSays },
+    h("acme-add-icon"),
+  );
+  button.addEventListener("click", add);
+  const nothing = h("div", { class: "nothing" });
+  drawEmpty(nothing, empty, add);
+  const section = createSection(name, createTodoTable(name, true), nothing);
+  part(section, ".section-head").append(
+    h("acme-tooltip", { class: "add", content: addSays, side: "bottom", align: "end" }, button),
+  );
+  return section;
+}
+
+/** A to-do that is done waits for nothing and holds up nothing, so there is nothing to add to it. */
 export function updateTodoSection(
   section: HTMLElement,
-  rows: WorkedTodo[],
+  { rows, isDone }: { rows: WorkedTodo[]; isDone: boolean },
   actions: TodoActions,
   remove: (id: string) => void,
   removeSays?: string,
 ) {
   updateCount(section, rows.length);
+  section.hidden = isDone && !rows.length;
+  part(section, ".add").hidden = isDone;
+  part(section, ".nothing").hidden = rows.length > 0;
+  part(section, ".todo-table").hidden = !rows.length;
   updateTodoTable(section, rows, actions, remove, removeSays);
 }
 

@@ -1,18 +1,56 @@
-/** The dialog that makes a to-do blocked: a person searches for what has to be done first, and it joins a list. */
+/** The dialog that says which to-dos have to wait for which: a person searches for each, and it joins a list. */
 import type { Change } from "../../scripts/list";
-import { todoOf } from "../../scripts/todo-rules";
+import { blockersOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { block, canBlock } from "./blockers";
+import { block, blockOthers, canBlock, canWait } from "./blockers";
+import type { Side } from "./blockers";
 import type { TodoActions } from "./context";
 import { askDialog } from "./dialog";
-import { $, h, isNew, part, setText } from "./dom";
+import { $, h, isNew, part, setAttribute, setText } from "./dom";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
 type Combobox = HTMLElement & { clear: () => void };
 
+/** What the dialog says and does for each side. */
+const SIDES: Record<
+  Side,
+  {
+    asks: (title: string) => string;
+    hint: string;
+    nothing: string;
+    table: string;
+    removeSays?: string;
+    start: (todo: WorkedTodo, todos: WorkedTodo[]) => string[];
+    choices: typeof canBlock;
+    changes: (todo: WorkedTodo, todos: WorkedTodo[], picked: string[]) => Change[];
+  }
+> = {
+  blockedBy: {
+    asks: (title) => `What blocks “${title}”?`,
+    hint: "Pick each to-do that has to be done before this one.",
+    nothing: "No to-do fits. One that is done, or that this one blocks, can’t block it.",
+    table: "What blocks it",
+    start: ({ blockedBy }) => [...blockedBy],
+    choices: canBlock,
+    changes: (todo, _, picked) => block(todo, picked),
+  },
+  blocks: {
+    asks: (title) => `What does “${title}” block?`,
+    hint: "Pick each to-do that can’t be done before this one.",
+    nothing: "No to-do fits. One that is done, or that blocks this one, can’t wait for it.",
+    table: "What it blocks",
+    removeSays: "Stop blocking this one",
+    start: ({ id }, todos) =>
+      todos.filter((other) => blockersOf(other).has(id)).map((other) => other.id),
+    choices: canWait,
+    changes: ({ id }, todos, picked) => blockOthers(todos, id, picked),
+  },
+};
+
 /** Asks, and hands over what it takes. Nothing happens when the person cancels. */
-export function askBlock(
+export function askBlockers(
   id: string,
+  side: Side,
   todos: () => WorkedTodo[],
   actions: TodoActions,
   save: (changes: Change[]) => void,
@@ -24,7 +62,8 @@ export function askBlock(
     }
     return found;
   };
-  let picked = [...todo().blockedBy];
+  const { asks, hint, nothing, table, removeSays, start, choices: choose, changes } = SIDES[side];
+  let picked = start(todo(), todos());
   const search = part<Combobox>($("block"), "acme-combobox");
   const { find, on, end, open } = askDialog("block", () => {
     search.clear();
@@ -33,14 +72,17 @@ export function askBlock(
   });
   const holder = find(".picked");
   if (!holder.firstElementChild) {
-    holder.append(createTodoTable("What blocks it", true));
+    holder.append(createTodoTable(table, true));
   }
+  setAttribute(part(holder, "table"), "aria-label", table);
+  setText(find(".none"), hint);
+  setText(part(search, '[slot="empty"]'), nothing);
 
   const draw = () => {
     const all = todos();
-    const blockers = all.filter((each) => picked.some((blocker) => todoOf(blocker) === each.id));
-    setText(find('[slot="heading"]'), `What blocks “${todo().title}”?`);
-    const choices = canBlock(all, todo(), picked);
+    const rows = all.filter((each) => picked.some((other) => todoOf(other) === each.id));
+    setText(find('[slot="heading"]'), asks(todo().title));
+    const choices = choose(all, todo(), picked);
     if (
       isNew(
         search,
@@ -56,13 +98,20 @@ export function askBlock(
         ),
       );
     }
-    holder.hidden = !blockers.length;
-    find(".none").hidden = blockers.length > 0;
-    updateTodoTable(holder, blockers, actions, (removed) => {
-      picked = picked.filter((blocker) => todoOf(blocker) !== removed);
-      draw();
-    });
-    find<HTMLElement & { disabled: boolean }>(".save").disabled = !block(todo(), picked).length;
+    holder.hidden = !rows.length;
+    find(".none").hidden = rows.length > 0;
+    updateTodoTable(
+      holder,
+      rows,
+      actions,
+      (removed) => {
+        picked = picked.filter((other) => todoOf(other) !== removed);
+        draw();
+      },
+      removeSays,
+    );
+    find<HTMLElement & { disabled: boolean }>(".save").disabled = !changes(todo(), all, picked)
+      .length;
   };
 
   on<{ value: string }>("acme-combobox", "acme-change", ({ detail: { value } }) => {
@@ -73,12 +122,12 @@ export function askBlock(
     search.clear();
     draw();
   });
-  // The detail view of a blocker opens in place of this question.
+  // The detail view of a to-do opens in place of this question.
   on(".picked", "click", ({ target }) => (target as Element).closest("a") && end());
   on(".save", "click", () => {
-    const changes = block(todo(), picked);
+    const made = changes(todo(), todos(), picked);
     end();
-    save(changes);
+    save(made);
   });
 
   open(() => {

@@ -113,6 +113,8 @@ export type Empty = {
   heading: string;
   text: string;
   action?: string;
+  /** It stands in a section, under a heading that is small too. */
+  isSmall?: boolean;
 };
 
 export const NO_TODOS: Empty = {
@@ -162,14 +164,32 @@ export function noMatches(hasSearch: boolean, hasFilters: boolean): Empty {
 /** Each message is made once and comes back, as the views do. What its button does can be new each time. */
 const empties = new Map<string, { element: HTMLElement; run?: () => void }>();
 
-function createEmpty({ icon, heading, text, action }: Empty) {
-  const button = action && h("acme-button", { slot: "actions", variant: "secondary" }, action);
+function createEmpty({ icon, heading, text, action, isSmall = false }: Empty) {
+  const button =
+    action &&
+    h(
+      "acme-button",
+      { slot: "actions", variant: "secondary", size: isSmall ? "small" : "medium" },
+      action,
+    );
   const made: { element: HTMLElement; run?: () => void } = {
     element: h(
       "acme-empty-state",
       { variant: "outline" },
-      h("acme-empty-state-indicator", { slot: "indicator" }, h(icon, { size: "32px" })),
-      h("acme-heading", { slot: "heading", as: "h2", class: "text-heading-20" }, heading),
+      h(
+        "acme-empty-state-indicator",
+        { slot: "indicator" },
+        h(icon, { size: isSmall ? "24px" : "32px" }),
+      ),
+      h(
+        "acme-heading",
+        {
+          slot: "heading",
+          as: "h2",
+          class: isSmall ? "text-heading-14" : "text-heading-20",
+        },
+        heading,
+      ),
       h("acme-text", { slot: "description", color: "var(--text-2)" }, text),
       button,
     ),
