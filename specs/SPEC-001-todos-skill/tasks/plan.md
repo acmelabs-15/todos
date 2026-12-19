@@ -96,7 +96,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 31 | Tell Claude everything that happened between two messages | task | resolved | 27, 30 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 20 actions arrived with one message of Peter |
 | 32 | Explain the page in a help dialog | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each key tried in Chrome |
 | 33 | Change the status by dragging | task | resolved | 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each move tried in Chrome, two on the sample page |
-| 34 | Work on a to-do in the Status and the Deps view | task | in-progress | 21, 33 | — |
+| 34 | Work on a to-do in the Status and the Deps view | task | resolved | 21, 33 | 079358b8b528560216a54d62d1350423ebb6c39d; `bun run check`: 388 pass; each menu, step and column tried in Chrome |
 
 ## Parallel waves
 | Wave | Rows |
