@@ -2,6 +2,7 @@
 import { byTime } from "../../scripts/documents";
 import type { Moment } from "../../scripts/history";
 import type { Todo } from "../../scripts/list";
+import { formatOf } from "./arrange";
 import { PERSON } from "./changes";
 import { h, noted, part, setText } from "./dom";
 import type { Effect } from "./effects";
@@ -11,15 +12,6 @@ import { createTimeline } from "./timeline";
 import type { RowContent } from "./timeline";
 import { factName, linesOf, textOf } from "./words";
 import type { Line, Naming, Piece } from "./words";
-
-/** Making one takes long, and a search asks for the time of every entry. */
-const formats = new Map<string, Intl.DateTimeFormat>();
-function formatOf(locale: string, options: Intl.DateTimeFormatOptions) {
-  const key = `${locale} ${JSON.stringify(options)}`;
-  const format = formats.get(key) ?? new Intl.DateTimeFormat(locale, options);
-  formats.set(key, format);
-  return format;
-}
 
 /** The day and the time of an entry in the list's time zone, with the year when it is another one. */
 export function whenOf(at: string, timeZone: string, today: string) {

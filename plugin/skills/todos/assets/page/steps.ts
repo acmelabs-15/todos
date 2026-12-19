@@ -7,15 +7,16 @@ import { keyOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { tellPointed } from "./choice-menu";
 import type { DrawContext, TodoActions } from "./context";
-import { fill, h, isPhone, keyedParts, noted, part, setAttribute, setText } from "./dom";
-import { inWords, linkToTodo } from "./marks";
+import { h, isPhone, keyedParts, noted, part, setAttribute, setText } from "./dom";
 import { activeStep, jump, previous as goBack, next as goOn } from "./moves";
 
 type Button = HTMLElement & { disabled: boolean; loading: boolean };
 
 /** The to-do that each section shows now. Its buttons stay while it changes. */
 const shows = new WeakMap<HTMLElement, WorkedTodo>();
-/** The to-dos whose steps are open on their cards. A card shows another to-do once its own scrolls away. */
+/** The steps that stand on a card. A card shows another to-do once its own scrolls away. */
+const onCards = new WeakSet<HTMLElement>();
+/** The to-dos whose steps are open on their cards. */
 const opened = new Set<string>();
 const placers = new WeakMap<HTMLElement, () => void>();
 
@@ -78,7 +79,7 @@ function placeMovers(root: HTMLElement, actions: TodoActions) {
   (isPhone() ? root : part(root, ".steps-head")).append(movers);
 }
 
-/** In the detail view the steps start open, and a step says what blocks it. A card leaves that to its badge. */
+/** In the detail view the steps start open, and stay as the person left them from one to-do to the next. */
 export function createSteps(actions: TodoActions, inDetail: boolean) {
   const stepper = h("acme-steps", { orientation: "vertical", "aria-label": "Steps" });
   const root = h(
@@ -100,7 +101,6 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
         ),
       ),
     ),
-    inDetail && h("acme-text", { class: "why", color: "var(--text-2)" }),
     h("acme-collapsible-content", {}, stepper),
   );
   const now = () => noted(shows, root);
@@ -124,6 +124,9 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
     }
     actions.draw();
   });
+  if (!inDetail) {
+    onCards.add(root);
+  }
   placers.set(root, () => placeMovers(root, actions));
   return root;
 }
@@ -147,8 +150,7 @@ function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
 
 export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => root.querySelector(selector) as Button;
-  const why = root.querySelector(".why") as HTMLElement | null;
-  if (!why && shows.get(root)?.id !== todo.id) {
+  if (onCards.has(root) && shows.get(root)?.id !== todo.id) {
     (root as HTMLElement & { expanded: boolean }).expanded = opened.has(todo.id);
   }
   shows.set(root, todo);
@@ -162,17 +164,6 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
 
   setText(find(".section-name"), `Step ${active + 1} of ${count}${step.done ? ", done" : ""}`);
   setText(find(".text"), step.text);
-
-  if (why) {
-    const { openBlockers } = step;
-    why.hidden = !openBlockers.length;
-    fill(
-      why,
-      [openBlockers, openBlockers.map((id) => context.names.get(id))],
-      "Blocked by ",
-      ...inWords(openBlockers.map((id) => linkToTodo(id, context.names))),
-    );
-  }
 
   noted(placers, root)();
   // Until a step is saved, a second click would also take the one after it.

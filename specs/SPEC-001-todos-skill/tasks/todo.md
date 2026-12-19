@@ -75,7 +75,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The same arrows complete a step and go back one on a closed card, an open one and in the detail view
 - [x] The badges of the status and the priority open menus that change them, and only a valid status can be picked
 - [x] A list of 100 to-dos opens without hanging
-- [x] A blocked card says so with its badge, and a blocked step names its blocker in the detail view
+- [x] A blocked card says so with its badge, and the detail view names what blocks it in the section Blocked by
 - [x] An external blocker stands among the others with a badge, and opens its link in a new window
 - [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening

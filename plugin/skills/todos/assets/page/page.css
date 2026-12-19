@@ -401,14 +401,6 @@ acme-badge[variant="blue"]::part(root)::before {
 .steps .text {
   color: var(--text-2);
 }
-.steps .why a {
-  color: inherit;
-  font-weight: 500;
-  text-decoration: underline;
-}
-.steps .why {
-  padding: 0 8px 4px;
-}
 /* Every section is named the same way: its name in bold, and the rest lighter. */
 .section-name {
   font-weight: 600;

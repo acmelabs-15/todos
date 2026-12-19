@@ -103,10 +103,19 @@ export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
   return { open: shown.filter(isOpen), done: shown.filter((todo) => !isOpen(todo)) };
 }
 
+/** Making a date format takes long, and every card has a date and every entry a time. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+export function formatOf(locale: string, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale} ${JSON.stringify(options)}`;
+  const format = formats.get(key) ?? new Intl.DateTimeFormat(locale, options);
+  formats.set(key, format);
+  return format;
+}
+
 /** A date as the day and the date, such as "Mon, Dec 21". The year stands there only when it is another one. */
 export function dateText(date: string, today: string) {
   const year = date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" as const };
-  return new Intl.DateTimeFormat("en-US", {
+  return formatOf("en-US", {
     timeZone: "UTC",
     weekday: "short",
     month: "short",

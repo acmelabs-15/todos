@@ -1,6 +1,5 @@
 /** The marks and links that every view shows for a to-do. */
 import type { Link } from "../../scripts/list";
-import { todoOf } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import type { Due } from "./arrange";
 import { h, part, setAttribute, setText } from "./dom";
@@ -12,19 +11,6 @@ export const PRIORITY_MARKS = {
   P2: { label: "Soon", variant: "gray" },
   P3: { label: "Someday", variant: "gray" },
 } as const;
-
-/** A link to the detail of the to-do that an ID belongs to. */
-export const linkToTodo = (id: string, names: Map<string, string>) =>
-  h("a", { href: `#${todoOf(id)}` }, names.get(id) ?? id);
-
-/** Puts words between links: "Pick a park, Buy a blanket and Sweep". */
-export const inWords = (links: Node[]) =>
-  links.flatMap((link, index) => {
-    if (!index) {
-      return [link];
-    }
-    return [index === links.length - 1 ? " and " : ", ", link];
-  });
 
 const STATUS_VARIANTS = {
   "To do": "gray",
