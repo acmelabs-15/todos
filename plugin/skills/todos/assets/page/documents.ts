@@ -5,7 +5,7 @@
 import { readListDocument, readTodoDocument } from "../../scripts/documents";
 import type { Stored } from "../../scripts/documents";
 import { fillList } from "../../scripts/fill-list";
-import { isDate, isStepId, isTodoId } from "../../scripts/list";
+import { isDate, isStepId, isTodoId, PRIORITIES } from "../../scripts/list";
 import type { Entry, List, Todo } from "../../scripts/list";
 import { blockerProblems, isAhead, isTime, isTimeZone } from "../../scripts/list-problems";
 import { todoOf } from "../../scripts/todo-rules";
@@ -20,6 +20,7 @@ const withTime = (history: Entry[]) =>
 
 const isWhole = (todo: Todo) =>
   Boolean(todo.title) &&
+  PRIORITIES.includes(todo.priority) &&
   todo.steps.every(({ id }) => isStepId(id)) &&
   (!todo.due || isDate(todo.due)) &&
   withTime(todo.history).length === todo.history.length;
@@ -33,6 +34,7 @@ function readTodo({ id, data }: Stored): Read {
     isDamaged: problems.length > 0 || !isWhole(todo),
     todo: {
       ...todo,
+      priority: PRIORITIES.includes(todo.priority) ? todo.priority : "P2",
       due: isDate(todo.due) ? todo.due : "",
       steps: todo.steps.filter((step) => isStepId(step.id)),
       history: withTime(todo.history),

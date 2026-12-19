@@ -83,11 +83,8 @@ const look = {
   ready: false,
   view: "list" as View,
   sort: FIRST_SORT,
-  /** What the lanes of the Status view are, and which of them the person closed. */
+  /** What the lanes of the Status view are. */
   grouping: "category" as Grouping,
-  closed: new Set<string>(),
-  /** The columns of the Status view that the person collapsed. */
-  collapsed: new Set<Status>(),
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
@@ -136,9 +133,6 @@ const actions = createActions({
 });
 const cards = createCardList($("list"), actions);
 const board = createBoard($("list"), {
-  closed: look.closed,
-  collapsed: look.collapsed,
-  whole: new Set(),
   can: (id, status) => {
     const todo = worked().find((each) => each.id === id);
     return (

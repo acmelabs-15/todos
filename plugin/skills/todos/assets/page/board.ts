@@ -1,4 +1,4 @@
-/** The Status view, a board: a table with a column for each status and a lane for each category. */
+/** The Status view, a board: a table with a column for each status and a lane for each group. */
 import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { dueOf, latest } from "./arrange";
@@ -93,22 +93,21 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   updateFacts(element);
 }
 
-type BoardActions = {
-  /** Which lanes a person closed. */
-  closed: Set<string>;
-  /** Which columns a person collapsed. They stay as a strip that still takes a card. */
-  collapsed: Set<Status>;
-  /** In which lanes a person wants to see all that is done. */
-  whole: Set<string>;
-} & Dropping &
-  TodoActions;
+type BoardActions = Dropping & TodoActions;
+
+/** Which lanes a person closed. */
+const closed = new Set<string>();
+/** Which columns a person collapsed. They stay as a strip that still takes a card. */
+const collapsed = new Set<Status>();
+/** In which lanes a person wants to see all that is done. */
+const whole = new Set<string>();
 
 /** What is done piles up, so a lane shows only this many of it at first. */
 const MOST_DONE = 10;
 
 const turn = <T>(names: Set<T>, name: T) => names.delete(name) || names.add(name);
 
-function createLane({ key, gives }: Lane, { closed, draw }: BoardActions) {
+function createLane({ key, gives }: Lane, { draw }: BoardActions) {
   const toggle = h(
     "acme-button",
     { class: "lane-toggle", variant: "tertiary", size: "small" },
@@ -131,7 +130,7 @@ function createLane({ key, gives }: Lane, { closed, draw }: BoardActions) {
 function createCell({ key, gives }: Lane, status: Status, actions: BoardActions) {
   const more = h("acme-button", { class: "more", variant: "tertiary", size: "small" });
   more.addEventListener("click", () => {
-    turn(actions.whole, key);
+    turn(whole, key);
     actions.draw();
   });
   const cell = h(
@@ -144,7 +143,7 @@ function createCell({ key, gives }: Lane, status: Status, actions: BoardActions)
   letDrop(cell, actions, gives);
   // For the mouse only. The button in the column's head does the same.
   cell.addEventListener("click", () => {
-    if (actions.collapsed.delete(status)) {
+    if (collapsed.delete(status)) {
       actions.draw();
     }
   });
@@ -157,10 +156,10 @@ function updateCell(
   context: DrawContext,
   actions: BoardActions,
 ) {
-  const isCollapsed = actions.collapsed.has(status);
+  const isCollapsed = collapsed.has(status);
   cell.toggleAttribute("data-collapsed", isCollapsed);
   setText(part(cell, ".strip .count"), String(all.length));
-  const isWhole = actions.whole.has(lane);
+  const isWhole = whole.has(lane);
   const more = cell.querySelector<HTMLElement>(".more");
   const todos = more ? latest(all, isWhole ? all.length : MOST_DONE) : all;
   if (more) {
@@ -169,7 +168,8 @@ function updateCell(
   }
   keyed(
     part(cell, "ul"),
-    isCollapsed ? [] : todos,
+    // What is out of sight draws nothing, which keeps a long list fast.
+    isCollapsed || closed.has(lane) ? [] : todos,
     (todo) => todo.id,
     () => spares.take(() => createBoardCard(actions)),
     (card, todo) => updateBoardCard(card, todo, context),
@@ -179,24 +179,17 @@ function updateCell(
 
 function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
   const { key, name, cells } = lane;
-  const isClosed = actions.closed.has(key);
+  const isClosed = closed.has(key);
   part(body, ".lane").hidden = !name;
   const toggle = body.querySelector(".lane-toggle") as HTMLElement;
   const count = cells.flatMap((cell) => cell.todos).length;
   part<HTMLTableCellElement>(body, "th").colSpan = cells.length;
   setAttribute(toggle, "aria-expanded", String(!isClosed));
-  setAttribute(toggle, "aria-label", `${name}, ${count}`);
+  setAttribute(toggle, "aria-label", `${name} ${count}`);
   setText(part(toggle, "span"), name);
   setText(part(toggle, ".count"), String(count));
   const row = body.querySelector(".lane-cells") as HTMLElement;
   row.hidden = isClosed;
-  // A closed lane draws nothing, which keeps a long list fast.
-  if (isClosed) {
-    for (const card of row.querySelectorAll("li")) {
-      spares.putAside(card);
-    }
-    return row.replaceChildren();
-  }
   const hasRefused = cells.some((cell) => cell.todos.some(({ id }) => id === context.refused?.id));
   keyedParts(
     row,
@@ -238,7 +231,7 @@ function createFrame() {
 }
 
 /** The name of a column, and the button that collapses it. Collapsed, only the button is left, with the count in the color of the status. */
-function createColumnHead(status: Status, { collapsed, draw }: BoardActions) {
+function createColumnHead(status: Status, { draw }: BoardActions) {
   const toggle = h(
     "acme-button",
     { variant: "tertiary", size: "small", shape: "square" },
@@ -267,7 +260,7 @@ function updateColumnHead(
   setText(part(head, "acme-button .words"), String(count));
   const toggle = part(head, "acme-button");
   setAttribute(toggle, "aria-expanded", String(!isCollapsed));
-  setAttribute(toggle, "aria-label", `${status}, ${count}`);
+  setAttribute(toggle, "aria-label", `${status} ${count}`);
   setAttribute(
     part(head, "acme-tooltip"),
     "content",
@@ -281,7 +274,6 @@ function updateBoard(
   context: DrawContext,
   actions: BoardActions,
 ) {
-  const { collapsed } = actions;
   board.style.setProperty("--collapsed", String(collapsed.size));
   board.style.setProperty("--open", String(STATUSES.length - collapsed.size));
   const heads = part(board, ".board-head > div");

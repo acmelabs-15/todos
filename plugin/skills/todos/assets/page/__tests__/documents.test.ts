@@ -22,6 +22,7 @@ describe("the to-dos of the page's database", () => {
     ["steps", { "T-001.1": "Pick a park" }],
     ["title", 7],
     ["due", "soon"],
+    ["priority", "High"],
     ["history", "Checked"],
   ])("can still be drawn when one has a wrong %s (%p), and it is named", (part, value) => {
     const [first, ...others] = todoDocuments();
@@ -30,6 +31,7 @@ describe("the to-dos of the page's database", () => {
     expect(todos).toHaveLength(3);
     expect(todos[0]).toMatchObject({ id: "T-001" });
     expect(todos[0]!.due).toBe(part === "due" ? "" : "2030-06-01");
+    expect(todos[0]!.priority).toBe(part === "priority" ? "P2" : "P1");
     expect(damaged).toEqual(["T-001"]);
   });
   test("leave out an entry whose time can't be read, because it can't be drawn", () => {
