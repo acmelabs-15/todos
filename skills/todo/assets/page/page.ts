@@ -3,20 +3,24 @@ import { ids } from "../../scripts/doc-format";
 import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
 import { neededFor, orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
-import { arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
+import { arrange, byDate, byLane, countFilters, everything, type Filter, related } from "./arrange";
 import { drawBoard } from "./board";
 import { type CardGroup, drawCards, type DrawContext } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { setText } from "./dom";
+import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail";
-import { readHistory, readList, readTicks, readTodos } from "./documents";
-import { drawFilters } from "./filters";
+import { joinHistory, readList, readTicks, readTodos } from "./documents";
+import { drawCategories, drawFilterMenu } from "./filters";
 import { drawHistory, nameIds } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
 import { isSeen, nextTick, type SavedTick, type SyncState, syncState } from "./sync";
+import { followToasts } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
+/** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
+const COMPONENTS_LIMIT_MS = 4_000;
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -36,6 +40,8 @@ const store = {
 type View = "order" | "board" | "map" | "dates";
 
 const look = {
+  /** The components are here, or the page has waited long enough for them. */
+  ready: false,
   view: "order" as View,
   /** The to-do whose detail is open, or blank. */
   detail: "",
@@ -95,7 +101,8 @@ function syncLook(state: SyncState): SyncLook {
   if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing" };
   if (state.name === "waiting") return { kind: "info", text: `${count} to sync`, action: "Sync now" };
   if (state.name === "stuck") return { kind: "warning", text: `${count} not synced`, action: store.list?.syncTaskId ? "Try again" : undefined };
-  return { kind: "success", text: store.list?.syncedAt ? `Synced ${clock(store.list.syncedAt)}` : "Up to date" };
+  const syncedAt = store.list?.syncedAt;
+  return syncedAt ? { kind: "success", text: "Synced", detail: clock(syncedAt) } : { kind: "success", text: "Up to date" };
 }
 
 function drawMessages(state: SyncState) {
@@ -120,7 +127,7 @@ function drawMessages(state: SyncState) {
 
 function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawContext) {
   const root = $("list");
-  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.showDone), context);
+  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.statuses), context);
   if (look.view === "map") {
     const todos = [...open, ...done];
     if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
@@ -153,12 +160,13 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
 function stopLoading() {
   $("main").removeAttribute("aria-busy");
   setText($("loading"), "");
-  for (const id of ["list", "filters", "sync"]) $(id).replaceChildren();
+  for (const id of ["list", "categories", "sync"]) $(id).replaceChildren();
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function draw() {
+  if (!look.ready) return;
   const state = sync();
   drawMessages(state);
   if (look.noDatabase) return stopLoading();
@@ -174,19 +182,13 @@ function draw() {
   const context: DrawContext = { names, neededFor: neededFor(todos), today: today(), touched: look.touched, saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
-  else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished. Turn on Show done to see them.");
+  else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
   else drawView(groups, context);
   drawOpenDetail(todos, context);
 
-  drawFilters($("filters"), {
-    category: look.filter.category,
-    categories: store.list.categories.map((name) => ({ name, open: todos.filter((todo) => todo.category === name && todo.status !== "Done").length })),
-    tags: store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))),
-    chosenTags: look.filter.tags,
-  }, {
-    category: (name) => change({ category: name }),
-    tag: (name, chosen) => change({ tags: chosen ? [...look.filter.tags, name] : look.filter.tags.filter((tag) => tag !== name) }),
-  });
+  const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
+  drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
+  drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
   drawHistory($("history"), store.history.slice(0, 50), "Recent history", (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
@@ -196,11 +198,11 @@ function draw() {
 
 // What the person does
 
-const isFiltered = () => Boolean(look.filter.category || look.filter.tags.length || look.filter.query.trim());
+const isFiltered = () => Boolean(look.filter.category || countFilters(look.filter) || look.filter.query.trim());
 
 function change(filter: Partial<Filter>) {
   // Finished to-dos stay in place only while the person looks at the same list.
-  look.filter = { ...look.filter, keep: new Set(), ...filter };
+  look.filter = { ...look.filter, ...filter, keep: new Set() };
   look.order = [];
   look.touched.clear();
   ($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false;
@@ -209,7 +211,7 @@ function change(filter: Partial<Filter>) {
 
 function clearFilters() {
   ($("search") as HTMLElement & { value: string }).value = "";
-  change({ category: "", tags: [], query: "" });
+  change(everything);
 }
 
 /**
@@ -292,7 +294,10 @@ async function startRun() {
 
 $("retry").addEventListener("click", startRun);
 $("search").addEventListener("acme-input", (event) => change({ query: (event as CustomEvent<{ value: string }>).detail.value }));
-$("done").addEventListener("acme-change", (event) => change({ showDone: (event as CustomEvent<{ checked: boolean }>).detail.checked }));
+$("filters").addEventListener("acme-request", (event) => {
+  const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;
+  if (action === "select" && value === "clear") change({ ...everything, category: look.filter.category, query: look.filter.query });
+});
 $("view").addEventListener("acme-change", (event) => {
   look.view = (event as CustomEvent<{ value: View }>).detail.value;
   $("list").replaceChildren();
@@ -325,6 +330,14 @@ addEventListener("claude:export", (event) => {
 });
 
 // Reading the list
+
+async function componentsReady() {
+  const missing = new Set([...document.querySelectorAll(":not(:defined)")].map((element) => element.localName));
+  const defined = Promise.all([...missing, "acme-checkbox", "acme-status"].map((name) => customElements.whenDefined(name)));
+  await Promise.race([defined, new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
+  look.ready = true;
+  draw();
+}
 
 async function start() {
   const slow = setTimeout(() => {
@@ -368,15 +381,27 @@ async function start() {
     if (snapshot.exists) store.startedAt = String(snapshot.data().startedAt ?? "");
     draw();
   }, failed);
-  db.doc("meta/history").onSnapshot((snapshot) => {
-    if (!snapshot.exists) return;
-    ({ rows: store.history, hasOlder: store.hasOlder } = readHistory(snapshot.data()));
+  let built = {};
+  let added: Parameters<typeof joinHistory>[1] = [];
+  const historyArrived = () => {
+    ({ rows: store.history, hasOlder: store.hasOlder } = joinHistory(built, added));
     draw();
+  };
+  db.doc("meta/history").onSnapshot((snapshot) => {
+    if (snapshot.exists) built = snapshot.data();
+    historyArrived();
+  }, failed);
+  db.collection("history").onSnapshot((snapshot) => {
+    added = snapshot.docs.map((doc) => ({ id: doc.id, data: doc.data() }));
+    historyArrived();
   }, failed);
   connectors = await findConnectors();
   draw();
 }
 
 followAppearance();
+followToasts();
+followContextMenu($("context") as HTMLElement & { disabled: boolean }, { todo: (id) => worked().find((todo) => todo.id === id), tick, open: (id) => (location.hash = id) });
 followAddress();
+void componentsReady();
 void start();

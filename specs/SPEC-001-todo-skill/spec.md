@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, RES-001, RES-002]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, RES-001, RES-002]
 ---
 # SPEC-001: The todo skill
 
@@ -22,7 +22,7 @@ A page cannot edit a doc that exists, so it starts a Claude session that can (DE
 1. Peter ticks a step. The page saves the tick in its own database, shows it at once, and says "Syncing".
 2. After 20 seconds with no more ticks, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one tick starts one run.
 3. The sync run checks the step in the doc and adds a History row.
-4. It then updates the page's copy and deletes the ticks it applied. The open page shows "Synced" by itself.
+4. It then updates the page's copy, adds its History rows as one small document, and deletes the ticks it applied. The open page shows "Synced" by itself.
 
 A sync run writes the page's database, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
@@ -42,7 +42,7 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
 
 ### The page template
 
-- A sticky app header: the list's name, the sync state, a link to the doc, a theme switcher.
+- A sticky app header: a checklist icon and the list's name, the sync state, a link to the doc, a theme switcher.
 - Categories with open counts in a sidebar, which is a drawer on a phone.
 - Four views of the same to-dos:
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
@@ -51,7 +51,9 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
 - A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all. What it waits on, what blocks it and what it is needed for stand in a small data list. Its title opens the detail.
 - A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- Search, a tag filter, show done, and recent History. The search, the views and show done stay in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A toolbar with the search, the views and a Filters menu, which has submenus for status, priority and tags. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail offers the same.
+- Recent History, at the end.
 - An export of the page holds every to-do, also the ones that a filter hides.
 - A blocked step cannot be ticked, and names its blocker.
 - Skeletons in the shape of the list while it loads. A spinner on a step while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
@@ -130,7 +132,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 6. As Peter, I want to see what is due and what is blocked, so that I know what to do next.
 7. As Peter, I want to open a to-do and follow its blockers from one to the next, so that I find what really holds it up.
 8. As Peter, I want to see my to-dos in order, on a board, as a map and by date, so that I can look at them the way the question needs.
-9. As Peter, I want to filter by category and tag, so that I see only what matters now.
+9. As Peter, I want to filter by category, status, priority and tag, so that I see only what matters now.
 10. As Peter, I want to search my to-dos, so that I find one without scrolling.
 11. As Peter, I want the header to stay in view, so that the sync state is always visible.
 12. As Peter, I want to see that something is loading, saving or syncing, so that I never wonder whether it worked.

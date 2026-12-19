@@ -24,9 +24,12 @@ export function readList(document: Parts): ListDocument {
   return { notice: "", title, timeZone, docUrl, syncTaskId, categories, tags, syncedAt: String(document.syncedAt ?? "") };
 }
 
-export const readHistory = (document: Parts): HistoryDocument => ({
-  rows: fillList({ history: document.rows }).list.history.filter((row) => isDate(row.date)),
-  hasOlder: document.hasOlder === true,
+const readRows = (rows: unknown) => fillList({ history: rows }).list.history.filter((row) => isDate(row.date));
+
+/** Puts the rows of later runs, each in a document named after its time, before the ones the page was built with. */
+export const joinHistory = (built: Parts, added: { id: string; data: Parts }[]): HistoryDocument => ({
+  rows: [...added.toSorted((a, b) => b.id.localeCompare(a.id)).flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)],
+  hasOlder: built.hasOlder === true,
 });
 
 export const readTicks = (documents: Parts[]): SavedTick[] =>

@@ -1,0 +1,22 @@
+---
+id: DEC-013
+status: accepted
+kind: decision
+adr-test:
+  hard-to-reverse: false
+  surprising: false
+  real-trade-off: true
+from: SPEC-001
+evidence: []
+decided: 2026-12-18 by Peter
+---
+# DEC-013: A menu of filters replaces Show done
+
+The toolbar holds the search, the views and a Filters button that says how many filters are on. It opens the design system's menu, with a submenu of checked choices each for Status, Priority and Tags. Peter asked for filters instead of the Show done switch, and for submenus. Done is one of the statuses, and starts off.
+
+One rule holds in every submenu: any of the chosen values fits, and a submenu with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are. Tags moved from the sidebar into the menu, so that no filter stands in two places.
+
+## Considered options
+
+- A combobox for each filter: it pays off when a list is long enough to type in. Status has five values and Priority four. Tags can move to one when lists get dozens of them.
+- A panel with every choice in sight: the design system has no popover, and three lists side by side take too much room on a phone.

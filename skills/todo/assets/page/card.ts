@@ -71,6 +71,7 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
   const isDone = todo.status === "Done";
   const isHeld = todo.status === "Waiting" || todo.status === "Blocked";
+  element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", isDone);
   find("acme-card").setAttribute("variant", isDone || isHeld ? "subtle" : "default");
   const title = find("h3 a");

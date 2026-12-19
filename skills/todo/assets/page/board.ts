@@ -12,6 +12,7 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   const link = element.querySelector("a")!;
   link.href = `#${todo.id}`;
   setText(link, todo.title);
+  element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", todo.status === "Done");
   updatePriority(element.querySelector(".priority")!, todo);
   const due = todo.due && todo.status !== "Done" ? dueText(todo.due, context.today) : undefined;

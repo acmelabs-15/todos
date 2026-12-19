@@ -20,17 +20,20 @@
 </style>
 <script type="module">
 {{components}}
+import { createToastStore } from "{{designSystem}}/dist/components/toast/toast.js";
 import { configureFlowDiagram } from "{{designSystem}}/dist/configure.js";
 // The map works out its layout in a worker. A claude.ai page may not download the
 // worker's code from the CDN, but a worker of its own may import it from there.
 const layout = new Blob(['importScripts("{{layoutWorker}}");'], { type: "text/javascript" });
 configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
+document.getElementById("toasts").store = createToastStore();
 </script>
 </head>
 <body>
 <acme-app-bar placement="sticky" id="header">
   <div slot="start" class="identity">
     <acme-icon-button id="menu" variant="tertiary" size="small" aria-label="Show categories"><acme-menu-icon></acme-menu-icon></acme-icon-button>
+    <acme-checklist-icon class="logo" size="20"></acme-checklist-icon>
     <h1>{{title}}</h1>
   </div>
   <div slot="end" class="tools">
@@ -42,9 +45,9 @@ configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
 </acme-app-bar>
 
 <div class="layout">
-  <acme-sidebar id="sidebar" aria-label="Categories and tags" collapsible="false" width="13rem">
+  <acme-sidebar id="sidebar" aria-label="Categories" collapsible="false" width="13rem">
     <acme-sidebar-content>
-      <div id="filters" class="filters">
+      <div id="categories" class="filters">
         <div class="bones" aria-hidden="true">
           <acme-skeleton width="80%" height="1.25rem"></acme-skeleton>
           <acme-skeleton width="60%" height="1.25rem"></acme-skeleton>
@@ -66,9 +69,22 @@ configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
         <acme-segmented-control-item value="map">Map</acme-segmented-control-item>
         <acme-segmented-control-item value="dates">Dates</acme-segmented-control-item>
       </acme-segmented-control>
-      <acme-switch id="done"><span class="wide">Show done</span><span class="narrow">Done</span></acme-switch>
+      <acme-menu id="filters" placement="bottom-end">
+        <acme-menu-trigger slot="trigger" variant="secondary" size="small">Filters <span class="count" hidden></span></acme-menu-trigger>
+        <acme-menu-content aria-label="Filters">
+          <div class="submenus" role="none"></div>
+          <acme-menu-separator></acme-menu-separator>
+          <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
+        </acme-menu-content>
+      </acme-menu>
     </div>
     <div id="notice"></div>
+    <acme-context-menu id="context">
+    <acme-menu-content slot="content" aria-label="To-do">
+      <acme-menu-item value="open">Open</acme-menu-item>
+      <acme-menu-item value="done">Mark done</acme-menu-item>
+      <acme-menu-item value="copy">Copy ID and title</acme-menu-item>
+    </acme-menu-content>
     <div id="list">
       <div class="skeleton-list" aria-hidden="true">
         <acme-skeleton class="group-bone" width="7rem" height="1.25rem"></acme-skeleton>
@@ -77,6 +93,7 @@ configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
         </div>
       </div>
     </div>
+    </acme-context-menu>
     <div id="history"></div>
     <footer>
       Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.
@@ -92,7 +109,10 @@ configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
   <div class="detail"></div>
 </acme-drawer>
 
-<script type="module">
+<acme-toast-viewport id="toasts"></acme-toast-viewport>
+
+<!-- Async, so that it reads the list while the design system still loads. -->
+<script type="module" async>
 {{script}}
 </script>
 </body>

@@ -19,7 +19,7 @@ A tick is a document in the page's `ticks` collection: `{id, done, at}`. `id` is
 3. Read the doc again. Go on when every step and History row from 2 stands there. If an edit failed, try it once more. If it fails again, stop here and delete no tick, so that nothing is lost.
 4. Bring the page's copy up to date with database writes, each with the version you read:
    - `todos/<to-do ID>`: the `done` of each step you handled. Keep the rest.
-   - `meta/history`: your new rows at the top of `rows`, as `{date, id, change}`. Keep at most {{historyRows}} rows, and set `hasOlder` to true when you cut some.
+   - `history/<time>`: one new document with only your new rows, as `{rows: [{date, id, change}]}`, the newest first. `<time>` is the time now in UTC as digits, such as 20300601093000. Leave `meta/history` as it is.
 5. Delete each tick you handled, at the version you read in 1. When its version has changed, the person ticked again: leave it for the next run.
 6. Set `syncedAt` in `meta/list` to the time now in UTC, such as 2030-06-01T09:30:00.000Z. Do this last, and also when there was no tick, because the page waits for it.
 

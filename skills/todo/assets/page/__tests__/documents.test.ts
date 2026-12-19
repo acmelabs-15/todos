@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { pageDocuments } from "../../../scripts/build-page";
-import { readList, readTicks, readTodos } from "../documents";
+import { joinHistory, readList, readTicks, readTodos } from "../documents";
 
 describe("the to-dos of the page's database", () => {
   test("come back as they were written", () => {
@@ -31,4 +31,17 @@ test("what the page knows about the list survives an unknown time zone", () => {
 test("a tick that names no step or says nothing is left out", () => {
   const right = { id: "T-001.2", done: true, at: "2030-06-01T12:00:00.000Z" };
   expect(readTicks([right, { ...right, id: "T-001" }, { ...right, done: "yes" }])).toEqual([right]);
+});
+
+test("History rows that were added later stand before the ones the page was built with, the newest first", () => {
+  const row = (change: string) => ({ date: "2030-06-01", id: "T-001", change });
+  const added = [
+    { id: "20300601093000", data: { rows: [row("second")] } },
+    { id: "20300602080000", data: { rows: [row("fourth"), row("third")] } },
+    { id: "20300603080000", data: { rows: "none" } },
+  ];
+  expect(joinHistory({ rows: [row("first")], hasOlder: true }, added)).toEqual({
+    rows: [row("fourth"), row("third"), row("second"), row("first")],
+    hasOlder: true,
+  });
 });

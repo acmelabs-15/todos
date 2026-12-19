@@ -1,17 +1,29 @@
 /** Which to-dos the page shows, and how a view groups them. */
-import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import type { Priority } from "../../scripts/list";
+import { type Status, STATUSES, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 
+/** A list of values fits a to-do with any of them. An empty list fits every to-do. */
 export interface Filter {
   /** Blank shows every category. */
   category: string;
+  statuses: Status[];
+  priorities: Priority[];
   tags: string[];
   query: string;
-  showDone: boolean;
   /** To-dos that were finished on this visit. They stay in place, so that nothing jumps. */
   keep: Set<string>;
 }
 
-export const everything: Filter = { category: "", tags: [], query: "", showDone: false, keep: new Set() };
+const NOT_DONE = STATUSES.filter((status) => status !== "Done");
+
+/** How the page starts: everything that is not done. */
+export const everything: Filter = { category: "", statuses: NOT_DONE, priorities: [], tags: [], query: "", keep: new Set() };
+
+/** How many of the menu's filters are on. The category and the search show by themselves that they are. */
+export function countFilters({ statuses, priorities, tags }: Filter): number {
+  const startsSo = statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
+  return [!startsSo, priorities.length > 0, tags.length > 0].filter(Boolean).length;
+}
 
 /**
  * The to-dos that a to-do's detail links to, done or not: the ones that block it
@@ -27,12 +39,16 @@ export function related(todos: WorkedTodo[], id: string) {
   };
 }
 
-function matches(todo: WorkedTodo, { category, tags, query }: Filter) {
+const fits = <T>(chosen: T[], values: T[]) => !chosen.length || values.some((value) => chosen.includes(value));
+
+function matches(todo: WorkedTodo, filter: Filter) {
   const text = [todo.id, todo.title, todo.waitingOn, todo.notes, ...todo.tags, ...todo.steps.map((step) => step.text)];
   return (
-    (!category || todo.category === category) &&
-    tags.every((tag) => todo.tags.includes(tag)) &&
-    text.join("\n").toLowerCase().includes(query.trim().toLowerCase())
+    (!filter.category || todo.category === filter.category) &&
+    (fits(filter.statuses, [todo.status]) || filter.keep.has(todo.id)) &&
+    fits(filter.priorities, [todo.priority]) &&
+    fits(filter.tags, todo.tags) &&
+    text.join("\n").toLowerCase().includes(filter.query.trim().toLowerCase())
   );
 }
 
@@ -43,7 +59,7 @@ export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
     .filter((todo) => matches(todo, filter))
     .toSorted((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity));
   const isOpen = (todo: WorkedTodo) => todo.status !== "Done" || filter.keep.has(todo.id);
-  return { open: shown.filter(isOpen), done: filter.showDone ? shown.filter((todo) => !isOpen(todo)) : [] };
+  return { open: shown.filter(isOpen), done: shown.filter((todo) => !isOpen(todo)) };
 }
 
 const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
@@ -93,10 +109,9 @@ export interface Lane {
   cells: { status: Status; todos: WorkedTodo[] }[];
 }
 
-/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. */
-export function byLane(todos: WorkedTodo[], categories: string[], showDone: boolean): Lane[] {
-  const hasDone = showDone || todos.some((todo) => todo.status === "Done");
-  const columns: Status[] = ["To do", "In progress", "Waiting", "Blocked", ...(hasDone ? (["Done"] as const) : [])];
+/** Puts to-dos on a board: a lane for each category that has any, and a column for each chosen status. */
+export function byLane(todos: WorkedTodo[], categories: string[], chosen: Status[]): Lane[] {
+  const columns = STATUSES.filter((status) => fits(chosen, [status]) || todos.some((todo) => todo.status === status));
   return categories
     .map((name) => ({ name, own: todos.filter((todo) => todo.category === name) }))
     .filter(({ own }) => own.length)

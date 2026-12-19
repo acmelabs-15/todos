@@ -15,6 +15,8 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - **Map** draws what blocks what.
 - **Dates** groups the cards by when they are due.
 - A card shows the next step, and opens to show them all.
+- **Filters** narrows every view by status, priority and tag.
+- Right-click a to-do, or hold it on a phone, to open it, finish its next step or copy its ID for Claude.
 - Open a to-do to see its steps, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
 - The header always shows whether the page and the doc are the same.
 

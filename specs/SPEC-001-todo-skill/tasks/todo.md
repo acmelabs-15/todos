@@ -272,3 +272,46 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/page.css`
 
 **Scope:** M
+
+## Task 16: Filter the list from one menu
+
+**Description:** A Filters button in the toolbar replaces Show done. Its menu has submenus for status, priority and tags.
+
+**Acceptance criteria:**
+- [x] Any chosen value of a submenu fits, every submenu has to fit, and one with nothing chosen limits nothing
+- [x] Done starts off, and the button says how many filters are on
+- [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
+- [x] The filters apply to every view
+
+**Verification:**
+- [x] `bun test arrange` passes
+- [ ] Browser check at 360 and 1440 px, keyboard only
+
+**Files likely touched:**
+- `skills/todo/assets/page/filters.ts`
+- `skills/todo/assets/page/arrange.ts`
+- `skills/todo/assets/page/page.ts`
+- `skills/todo/assets/page/page.html`
+
+**Scope:** M
+
+## Task 17: Act on a to-do from its context menu
+
+**Description:** A right click or a long press on a card, or on a to-do of the board, opens a menu with its actions.
+
+**Acceptance criteria:**
+- [x] It opens the detail, marks the next step done, and copies the ID and title
+- [x] A to-do whose next step is blocked, or that is done, cannot be marked
+- [x] A short message confirms a copy and a finished step, and the step can be undone there
+- [x] The detail offers the same actions, and a link to another site keeps the browser's menu
+
+**Verification:**
+- [ ] Browser check with the mouse and with Shift+F10
+- [ ] Copying works in a published page
+
+**Files likely touched:**
+- `skills/todo/assets/page/context-menu.ts`
+- `skills/todo/assets/page/detail.ts`
+- `skills/todo/assets/page/page.ts`
+
+**Scope:** S

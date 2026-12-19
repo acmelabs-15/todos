@@ -4,7 +4,8 @@
  */
 import type { Step, Tick, Todo } from "./list";
 
-export type Status = "To do" | "In progress" | "Waiting" | "Blocked" | "Done";
+export const STATUSES = ["To do", "In progress", "Waiting", "Blocked", "Done"] as const;
+export type Status = (typeof STATUSES)[number];
 
 export interface WorkedStep extends Step {
   /** Its own blockers and its to-do's, without the ones that are done. */

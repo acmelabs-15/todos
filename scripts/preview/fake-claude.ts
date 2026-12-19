@@ -46,13 +46,15 @@ const db: Database = {
 
 /** Does what a sync run does, without a doc: the page's copy, then the ticks. */
 function applyTicks(paths: string[]) {
+  const rows: HistoryDocument["rows"] = [];
   for (const path of paths) {
     const { id, done } = read<Tick>(path);
     read<Todo>(`todos/${id.split(".")[0]}`).steps.find((step) => step.id === id)!.done = done;
     const date = new Intl.DateTimeFormat("en-CA").format(new Date());
-    read<HistoryDocument>("meta/history").rows.unshift({ date, id, change: done ? "Checked" : "Unchecked" });
+    rows.unshift({ date, id, change: done ? "Checked" : "Unchecked" });
     documents.delete(path);
   }
+  documents.set(`history/${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`, { rows });
   read<ListDocument>("meta/list").syncedAt = new Date().toISOString();
   tell();
 }

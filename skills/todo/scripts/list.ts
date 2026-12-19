@@ -74,7 +74,7 @@ export interface ListDocument extends Pick<List, "title" | "timeZone" | "docUrl"
   syncedAt: string;
 }
 
-/** The page's `meta/history` document: the newest rows. */
+/** The page's `meta/history` document: the newest rows when the page was built. Later ones are in `history/<time>`. */
 export interface HistoryDocument {
   rows: HistoryRow[];
   /** The doc holds more rows than these. */

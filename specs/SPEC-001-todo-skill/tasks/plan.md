@@ -21,8 +21,10 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-010: Records change together with the code
 - DEC-011: A card opens to all its steps, and a detail to its history
 - DEC-012: A board shows status in columns and categories in lanes
+- DEC-013: A menu of filters replaces Show done
+- DEC-014: A right click on a to-do offers its actions
 
-Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), and for task 15 (DEC-012).
+Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -34,7 +36,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 03 | Create a list's doc | task | in-progress | 02 | — |
 | 04 | Show a list on the page | task | in-progress | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | in-progress | 03, 04 | — |
-| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14, 15 | — |
+| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | — |
 | 07 | Write the skill | task | open | 03, 05, 06 | — |
 | 08 | Evals for triggers and behavior | task | open | 06, 07 | — |
 | 09 | Install from the repository's link | task | open | 06, 07 | — |
@@ -44,6 +46,8 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 13 | Open a to-do in detail | task | in-progress | 04 | — |
 | 14 | See the list as a map and by date | task | in-progress | 04, 13 | — |
 | 15 | See the list on a board | task | in-progress | 04, 13 | — |
+| 16 | Filter the list from one menu | task | in-progress | 04, 15 | — |
+| 17 | Act on a to-do from its context menu | task | in-progress | 13, 15 | — |
 
 ## Parallel waves
 | Wave | Rows |
@@ -52,19 +56,21 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 2 | 03, 04 |
 | 3 | 05, 13 |
 | 4 | 14, 15 |
-| 5 | 06 (checkpoint) |
-| 6 | 07 |
-| 7 | 08, 09 |
-| 8 | 10 (checkpoint) |
-| 9 | 11 |
-| 10 | 12 |
+| 5 | 16, 17 |
+| 6 | 06 (checkpoint) |
+| 7 | 07 |
+| 8 | 08, 09 |
+| 9 | 10 (checkpoint) |
+| 10 | 11 |
+| 11 | 12 |
 
-Critical path, 10 rows: 02, 04, 13, 14, 06, 07, 08, 10, 11, 12.
+Critical path, 11 rows: 02, 04, 13, 15, 16, 06, 07, 08, 10, 11, 12.
 
 Files that more than one task in a wave touches:
 - Wave 3: `skills/todo/assets/page/page.ts` (05, 13)
 - Wave 4: `skills/todo/assets/page/arrange.ts` (14, 15)
 - Wave 4: `skills/todo/assets/page/page.ts` (14, 15)
+- Wave 5: `skills/todo/assets/page/page.ts` (16, 17)
 
 Phases that share a wave: none.
 
@@ -75,7 +81,7 @@ Phases that share a wave: none.
 | A tick made during a sync run is lost | high | The run deletes a tick only at the version it applied |
 | A sync run follows instructions hidden in a to-do. It carries every app connected to the account (RES-001) | high | The sync prompt treats list text as data, and names the only two artifacts and the only edits allowed |
 | A public repository holds real to-dos | high | Invented samples only, checked before the first push |
-| The design system fails to load | medium | The page shows the list in plain HTML until the components load |
+| The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
 - None.

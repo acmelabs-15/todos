@@ -1,5 +1,5 @@
 import { fillTemplate } from "./fill-template";
-import { HISTORY_ROWS, type List } from "./list";
+import type { List } from "./list";
 
 const PROMPT = await Bun.file(`${import.meta.dir}/../assets/sync-prompt.md`).text();
 
@@ -11,5 +11,5 @@ const PROMPT = await Bun.file(`${import.meta.dir}/../assets/sync-prompt.md`).tex
 export function buildSyncTask({ title, docUrl, pageUrl, timeZone }: List) {
   const links = { docUrl, pageUrl };
   for (const [part, url] of Object.entries(links)) if (!url) throw new Error(`the list has no ${part} yet`);
-  return { name: `To-do sync: ${title}`, prompt: fillTemplate(PROMPT, { ...links, timeZone, historyRows: String(HISTORY_ROWS) }) };
+  return { name: `To-do sync: ${title}`, prompt: fillTemplate(PROMPT, { ...links, timeZone }) };
 }

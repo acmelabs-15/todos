@@ -28,6 +28,10 @@ _Avoid_: Row, tile
 One row of the Board view. It holds the to-dos of one category.
 _Avoid_: Swimlane, row
 
+**Filter**:
+A choice that narrows what every view shows: a category, statuses, priorities or tags.
+_Avoid_: Facet, query
+
 **Detail**:
 The full form of a to-do on the page, with its steps, its history, what blocks it and what it blocks.
 _Avoid_: Modal, to-do page

@@ -8,11 +8,12 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
-  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "close-icon", "collapsible",
-  "collapsible-content", "collapsible-trigger", "data-list", "description-icon", "drawer", "drawer-close",
-  "empty-state", "flow-diagram", "flow-node", "icon-button", "link", "menu-icon", "schedule-icon", "search",
+  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "checklist-icon", "close-icon", "context-menu", "copy-button",
+  "collapsible", "collapsible-content", "collapsible-trigger", "data-list", "description-icon", "drawer",
+  "drawer-close", "empty-state", "flow-diagram", "flow-node", "icon-button", "item", "item-content", "item-metadata",
+  "link", "menu", "menu-content", "menu-icon", "menu-item", "menu-separator", "menu-trigger", "schedule-icon", "search",
   "segmented-control", "segmented-control-item", "sidebar", "sidebar-content", "skeleton", "spinner", "status", "step",
-  "step-content", "step-trigger", "steps", "switch", "tag", "timeline", "timeline-item", "theme-switcher", "toggle-button",
+  "step-content", "step-trigger", "steps", "tag", "theme-switcher", "timeline", "timeline-item", "toast", "toast-viewport",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts and its next step. */

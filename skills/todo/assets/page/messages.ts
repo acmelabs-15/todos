@@ -4,16 +4,18 @@ import { fill, h } from "./dom";
 export interface SyncLook {
   kind: "busy" | "success" | "info" | "warning" | "error";
   text: string;
+  /** Adds to the text where there is room for it. */
+  detail?: string;
   /** The button's label, when the person can do something. */
   action?: string | undefined;
   acting?: boolean;
 }
 
 export function drawSync(output: HTMLElement, button: HTMLElement, look: SyncLook) {
-  fill(output, [look.kind, look.text],
+  fill(output, [look.kind, look.text, look.detail],
     look.kind === "busy"
       ? h("span", { class: "tools" }, h("acme-spinner", { size: "small" }), look.text)
-      : h("acme-status", { value: look.kind, variant: look.kind, label: look.text }),
+      : h("acme-status", { value: look.kind, variant: look.kind }, look.text, look.detail && h("span", { class: "wide" }, ` ${look.detail}`)),
   );
   button.hidden = !look.action;
   if (look.action) button.textContent = look.action;

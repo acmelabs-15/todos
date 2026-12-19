@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byDate, byLane, dueFact, dueText, everything, type Filter, related } from "../arrange";
+import { arrange, byDate, byLane, countFilters, dueFact, dueText, everything, type Filter, related } from "../arrange";
 import type { List } from "../../../scripts/list";
-import { workOut } from "../../../scripts/todo-rules";
+import { type Status, workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 
 const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
@@ -50,8 +50,9 @@ test("the dates view groups to-dos by when they are due, the earliest first", ()
 });
 
 describe("the board", () => {
-  const lanes = (change?: Change, showDone = false) =>
-    byLane(worked(change), ["Garden", "Home", "Errands"], showDone).map(({ name, cells }) => [
+  const open: Status[] = ["To do", "In progress", "Waiting", "Blocked"];
+  const lanes = (change?: Change) =>
+    byLane(worked(change), ["Garden", "Home", "Errands"], open).map(({ name, cells }) => [
       name,
       ...cells.filter(({ todos }) => todos.length).map(({ status, todos }) => `${status}: ${ids(todos)}`),
     ]);
@@ -62,11 +63,15 @@ describe("the board", () => {
     ]);
   });
   test("has the same columns in every lane", () => {
-    for (const { cells } of byLane(worked(), ["Garden", "Home"], false))
-      expect(cells.map(({ status }) => status)).toEqual(["To do", "In progress", "Waiting", "Blocked"]);
+    for (const { cells } of byLane(worked(), ["Garden", "Home"], open))
+      expect(cells.map(({ status }) => status)).toEqual(open);
   });
-  test("has a Done column when done to-dos show, or when one was just finished", () => {
-    expect(byLane(worked(), ["Home"], true)[0]!.cells.map(({ status }) => status)).toContain("Done");
+  test("has a column for each chosen status, and for all of them when none is chosen", () => {
+    const columns = (statuses: Status[]) => byLane(worked(), ["Home"], statuses)[0]!.cells.map(({ status }) => status);
+    expect(columns(["Blocked", "To do"])).toEqual(["To do", "In progress", "Blocked"]);
+    expect(columns([])).toEqual([...open, "Done"]);
+  });
+  test("has a Done column for a to-do that was just finished", () => {
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
 });
@@ -77,15 +82,20 @@ describe("which to-dos show", () => {
   });
   test("done ones only when they are asked for", () => {
     expect(shown({}, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: [] });
-    expect(shown({ showDone: true }, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: ["T-002"] });
+    expect(shown({ statuses: [] }, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: ["T-002"] });
   });
   test("one that was just finished stays where it was", () => {
     expect(shown({ keep: new Set(["T-002"]) }, finishBlanket).open).toEqual(["T-001", "T-002", "T-003"]);
   });
   test("by category", () => expect(shown({ category: "Garden" }).open).toEqual(["T-003"]));
-  test("by every chosen tag", () => {
-    expect(shown({ tags: ["#quick"] }).open).toEqual(["T-001"]);
-    expect(shown({ tags: ["#quick", "#other"] }).open).toEqual([]);
+  test("with any of the chosen values, in every filter that has one", () => {
+    expect(shown({ tags: ["#quick", "#other"] }).open).toEqual(["T-001"]);
+    expect(shown({ priorities: ["P0", "P2"] }).open).toEqual(["T-002", "T-003"]);
+    expect(shown({ statuses: ["Blocked", "In progress"] }).open).toEqual(["T-001", "T-003"]);
+    expect(shown({ statuses: ["Blocked"], priorities: ["P2"] }).open).toEqual([]);
+  });
+  test("only the done ones when Done is the only chosen status", () => {
+    expect(shown({ statuses: ["Done"] }, finishBlanket)).toEqual({ open: [], done: ["T-002"] });
   });
   test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])("by the words %p, wherever they stand", (query) => {
     expect(shown({ query }).open).toEqual(["T-002"]);
@@ -120,4 +130,11 @@ test.each([
 
 test("a detail says only the date of a to-do that is done", () => {
   expect(dueFact({ ...worked(finishBlanket)[1]!, due: "2030-05-30" }, "2030-06-01")).toBe("2030-05-30");
+});
+
+test("the Filters button counts the filters that are on", () => {
+  expect(countFilters(everything)).toBe(0);
+  expect(countFilters({ ...everything, statuses: [...everything.statuses].reverse() })).toBe(0);
+  expect(countFilters({ ...everything, statuses: [], priorities: ["P0", "P1"], tags: ["#quick"] })).toBe(3);
+  expect(countFilters({ ...everything, category: "Home", query: "soil" })).toBe(0);
 });

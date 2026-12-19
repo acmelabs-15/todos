@@ -9,12 +9,15 @@ const installed = `${root}/node_modules/@acmelabs/design-system-browser`;
 const policy = (origin: string) =>
   `default-src 'none'; script-src 'self' 'unsafe-inline' blob: ${origin}; style-src 'unsafe-inline' ${origin} https://fonts.googleapis.com; font-src ${origin} data: https://fonts.gstatic.com; img-src data: blob:; worker-src 'self' blob:; connect-src 'self'`;
 
-/** Serves the installed design system from an origin of its own, the way the CDN does. */
+/** Serves the installed design system from an origin of its own, the way the CDN does. SLOW=300 makes each file take 300 ms. */
 const serveDesignSystem = () =>
   Bun.serve({
     hostname: "localhost",
     port: 0,
-    fetch: (request) => new Response(Bun.file(installed + new URL(request.url).pathname), { headers: { "access-control-allow-origin": "*" } }),
+    async fetch(request) {
+      await Bun.sleep(Number(Bun.env.SLOW ?? 0));
+      return new Response(Bun.file(installed + new URL(request.url).pathname), { headers: { "access-control-allow-origin": "*" } });
+    },
   });
 
 async function fakeClaude() {
