@@ -745,11 +745,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The skill says how a list is made from Jira, GitHub issues, a brain spec or a brain idea, and what holds for a source like them (DEC-051).
 
 **Acceptance criteria:**
-- [ ] The skill names what becomes of each fact, for all four sources
-- [ ] It goes by the parent of an issue and not by the name of its type
+- [x] The skill names what becomes of each fact, for all four sources
+- [x] It goes by the parent of an issue and not by the name of its type
 
 **Verification:**
-- [ ] Two evals with invented sources, one from Jira and one from GitHub issues
+- [x] Two evals with invented sources, one from Jira and one from GitHub issues
 
 **Files likely touched:**
 - `SKILL.md`, `references/other-trackers.md`, `evals/`
@@ -762,7 +762,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] The four documents, the 26 skills with their files, the shared references and the eval cases are read in full
-- [x] Each rule names its document, and each pattern has examples from at least three skills
+- [x] Each rule names its document and its line, and each pattern has examples from at least five skills, or from all that can have it
 
 **Verification:**
 - [x] A script finds each example in its file and writes its line
@@ -841,12 +841,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The script makes the CSV and the JSON file from the saved database, with the code that the page uses (DEC-054).
 
 **Acceptance criteria:**
-- [ ] The file is the same as the one that the page saves for the same list and the same selection
-- [ ] The skill says when Claude makes it, and when the button is quicker for the person
+- [x] The file is the same as the one that the page saves for the same list and the same selection
+- [x] The skill says when Claude makes it, and when the button is quicker for the person
 
 **Verification:**
-- [ ] `bun test` passes, with a test that compares both files
-- [ ] An eval asks for a file for Jira
+- [x] `bun test` passes, with a test that compares both files
+- [x] An eval asks for a file for Jira
 
 **Files likely touched:**
 - `todo-list.ts`, `export-file.ts`, `SKILL.md`, `evals/`
@@ -858,13 +858,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The `review` is gone from the database, the page and the skill. Claude takes what is new from the note and the History, works out what follows, and suggests it (DEC-055).
 
 **Acceptance criteria:**
-- [ ] Nothing writes, reads or checks a `review`
-- [ ] `status` names the to-dos to check after one that they wait for was opened again, worked out from the History
-- [ ] The skill says how to find what is new, what can follow from each kind of change, and that only the person decides
+- [x] Nothing writes, reads or checks a `review`
+- [x] `status` names the to-dos to check after one that they wait for was opened again, worked out from the History
+- [x] The skill says how to find what is new, what can follow from each kind of change, and that only the person decides
 
 **Verification:**
-- [ ] `bun test` passes
-- [ ] An eval brings a note with several changes, and the answer names what follows without changing anything
+- [x] `bun test` passes
+- [x] An eval brings a note with several changes, and the answer names what follows without changing anything
 
 **Files likely touched:**
 - `moves.ts`, `reopen-dialog.ts`, `revert-dialog.ts`, `todo-rules.ts`, `todo-list.ts`, `SKILL.md`, `evals/`
@@ -876,12 +876,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `change` takes what should change and the saved database, and prints the writes with their entries (DEC-059).
 
 **Acceptance criteria:**
-- [ ] It does every kind of change that `list-format.md` has a write for, and a revert with the rules of the page
-- [ ] It refuses a change that breaks the list, or that completes something blocked, and says why
+- [x] It does every kind of change that `list-format.md` has a write for, and a revert with the rules of the page
+- [x] It refuses a change that breaks the list, or that completes something blocked, and says why
 
 **Verification:**
-- [ ] `bun test` passes, with a test that merges the writes and checks the list
-- [ ] A change is written to a real page with its output
+- [x] `bun test` passes, with a test that merges the writes and checks the list
+- [x] A change is written to a real page with its output
 
 **Files likely touched:**
 - `change-list.ts`, `documents.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
@@ -893,13 +893,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The page backs up what a person changes, and `change` what Claude changes (DEC-057).
 
 **Acceptance criteria:**
-- [ ] After any change, the newest version in `backups` is what the database holds
-- [ ] The page makes the missing ones when it opens, and never backs up a damaged to-do
-- [ ] A backup that fails stops nothing and shows no message
+- [x] After any change, the newest version in `backups` is what the database holds
+- [x] The page makes the missing ones when it opens, and never backs up a damaged to-do
+- [x] A backup that fails stops nothing and shows no message
 
 **Verification:**
-- [ ] `bun test` passes
-- [ ] On a real page, a change by the page and one by Claude each have their backup
+- [x] `bun test` passes
+- [x] On a real page, a change by the page and one by Claude each have their backup
 
 **Files likely touched:**
 - `backups.ts`, `assets/page/backups.ts`, `documents.ts`, `page.ts`, `claude.ts`, `fake-claude.ts`
@@ -911,12 +911,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `restore` finds what is damaged or gone, and prepares the writes that bring it back (DEC-058).
 
 **Acceptance criteria:**
-- [ ] A ruined, a deleted and a chosen to-do come back as they were, and the others stay as they are
-- [ ] It names every action that would be lost, and who did it
+- [x] A ruined, a deleted and a chosen to-do come back as they were, and the others stay as they are
+- [x] It names every action that would be lost, and who did it
 
 **Verification:**
-- [ ] `bun test` passes
-- [ ] On a real page, a ruined to-do comes back, and the open page shows it
+- [x] `bun test` passes
+- [x] On a real page, a ruined to-do comes back, and the open page shows it
 
 **Files likely touched:**
 - `restore-list.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
@@ -928,11 +928,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The JSON file of every to-do has all that the database has, and `read` makes the same list from it (DEC-056).
 
 **Acceptance criteria:**
-- [ ] Exported and read back, a list gives the same database
-- [ ] A file that leaves a to-do out says so, and `read` does too
+- [x] Exported and read back, a list gives the same database
+- [x] A file that leaves a to-do out says so, and `read` does too
 
 **Verification:**
-- [ ] `bun test` passes, with the round trip of a list that has every fact
+- [x] `bun test` passes, with the round trip of a list that has every fact
 
 **Files likely touched:**
 - `export-file.ts`, `read-export.ts`, `todo-list.ts`
