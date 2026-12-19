@@ -47,7 +47,7 @@ function replacedIn(id: string, now: Parts | undefined, version: Parts, lost: Pa
   const then = new Map(factsIn(id, version));
   for (const [about, facts] of factsIn(id, now)) {
     const old = then.get(about);
-    for (const fact of old ? Object.keys(factsFor(about)) : ["text"]) {
+    for (const fact of Object.keys(factsFor(about))) {
       const isExplained = lost.some(({ changed }) => changed?.[about]?.[fact]);
       if (fact in facts && !isExplained && !isSame(facts[fact], old?.[fact])) {
         replaced[about] = { ...replaced[about], [fact]: [facts[fact], old?.[fact] ?? ""] };

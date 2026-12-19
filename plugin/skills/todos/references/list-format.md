@@ -291,18 +291,18 @@ The old entry stays as it is. A revert can be reverted in the same way.
 
 ## Repair a To-Do
 
-This is for a to-do that `restore` can't bring back, because no version in `backups` is right, or that has a newer value that the person wants. The page says which to-dos are damaged, and `check` names what is wrong. Nothing here is guessed: take what you need from the History or from the person. Only these writes may break the rules above:
+This is for a to-do that `restore` can't bring back, because no version in `backups` is right, or that has a newer value that the person wants. The page says which to-dos are damaged, and `check` names what is wrong. Nothing here is guessed: take what you need from the History or from the person. Only these writes may break the rules above.
 
-| `check` says | Repair |
-|---|---|
-| A category, a tag or a blocker that the list doesn't have | Change it like any other fact, with an entry |
-| A value of the wrong kind, such as priority `P5` | Put back the last one that the History has, or ask. This write has no entry, because the wrong value can't stand in one. When the person names another value than the History has, `check` then asks for the missing entry: add it as in the next row |
-| It changed "with no entry for that", and the new value is the one they want | Don't restore it, because that brings the old value back. Add the missing entry, with the two values that `check` names and `unknown` as `by`, one millisecond after the entry that it names, such as `09:00:00.001Z` after `09:00:00Z`. A later time can come after the next entry, and then the gap stays |
-| `done` "is only for a to-do without steps" | Write `"done": false`, with `[true, false]` in an entry. The steps stay as they are. Ask whether the open ones are done |
-| An ID of the wrong form | With the person's yes, write the to-do again under the next unused ID, also in its History, and take the old document out |
-| One step stands alone | Ask what else the to-do takes, and add that as a step. When there is nothing else, add what the to-do itself says as the second step. The lone step stays, because nothing is deleted |
-| Blockers go in a circle | Ask which one is not needed, and take it away |
-| Anything about an entry | [Repair the entry](#repair-an-entry) |
+What `check` says decides the repair:
+
+- **A category, a tag or a blocker that the list doesn't have.** Change it like any other fact, with an entry.
+- **A value of the wrong kind,** such as priority `P5`. Put back the last one that the History has, or ask. This write has no entry, because the wrong value can't stand in one. When the person names another value than the History has, `check` then asks for the missing entry. Add that one too.
+- **It changed "with no entry for that",** and the new value is the one they want. Don't restore it, because that brings the old value back. Add the missing entry, with the two values that `check` names and `unknown` as `by`. Its time is one millisecond after the entry that `check` names, such as `09:00:00.001Z` after `09:00:00Z`. A later time can come after the next entry, and then the gap stays.
+- **`done` "is only for a to-do without steps".** Write `"done": false`, with `[true, false]` in an entry. The steps stay as they are. Ask whether the open ones are done.
+- **An ID of the wrong form.** With the person's yes, write the to-do again under the next unused ID, also in its History, and take the old document out.
+- **One step stands alone.** Ask what else the to-do takes, and add that as a step. When there is nothing else, add what the to-do itself says as the second step. The lone step stays, because nothing is deleted.
+- **Blockers go in a circle.** Ask which one is not needed, and take it away.
+- **Anything about an entry.** [Repair the entry](#repair-an-entry).
 
 ### Repair an entry
 

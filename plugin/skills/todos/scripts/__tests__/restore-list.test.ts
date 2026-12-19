@@ -138,23 +138,30 @@ test("names each value that goes back and that no action explains, with what it 
   const held = database();
   const at = "2025-05-20T10:00:00Z";
   const todo = held.documents.find(({ id }) => id === "T-001")!;
-  // Somebody changed the due date, opened a step and added one without an entry, and the priority with one.
+  // Somebody changed the due date and opened a step without an entry, and the priority with one.
+  // Two steps are new: one without an entry, and one whose entry names only its words, as entries do.
   todo.data = merge(todo.data, {
     due: "2030-07-01",
     priority: "P0",
     steps: {
       "T-001.1": { done: false },
       "T-001.4": { text: "Bring a ball", done: false, order: 4 },
+      "T-001.5": { text: "Pump it up", done: false, order: 1.5, blockedBy: ["T-003"] },
     },
-    history: { [at]: { by: "person", changed: { "T-001": { priority: ["P1", "P0"] } } } },
+    history: {
+      [at]: {
+        by: "person",
+        changed: { "T-001": { priority: ["P1", "P0"] }, "T-001.5": { text: ["", "Pump it up"] } },
+      },
+    },
   });
-  expect(restoreList(held, [], NOW).restored[0]).toMatchObject({
-    lost: [{ at }],
-    replaced: {
-      "T-001": { due: ["2030-07-01", "2030-06-01"] },
-      "T-001.1": { done: [false, true] },
-      "T-001.4": { text: ["Bring a ball", ""] },
-    },
+  const { lost, replaced } = restoreList(held, [], NOW).restored[0]!;
+  expect(lost).toMatchObject([{ at }]);
+  expect(replaced).toEqual({
+    "T-001": { due: ["2030-07-01", "2030-06-01"] },
+    "T-001.1": { done: [false, true] },
+    "T-001.4": { text: ["Bring a ball", ""], order: [4, ""] },
+    "T-001.5": { order: [1.5, ""], blockedBy: [["T-003"], ""] },
   });
 });
 
