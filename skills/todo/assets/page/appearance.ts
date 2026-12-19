@@ -1,6 +1,6 @@
 /** Light or dark: the person's choice, or else what Claude and the system say. */
 import { fill, h } from "./dom";
-import { hideTooltipWhileOpen } from "./filters";
+import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 
 const KEY = "todo:appearance";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -30,8 +30,7 @@ function applyAppearance() {
   switcher.value = appearance;
   const { name, icon } = CHOICES[appearance] ?? CHOICES.auto!;
   fill(menu.querySelector(".now")!, icon, h(icon));
-  menu.querySelector("acme-menu-trigger")!.setAttribute("aria-label", `Appearance: ${name}`);
-  for (const item of menu.querySelectorAll("acme-menu-item")) (item as HTMLElement & { checked: boolean }).checked = item.getAttribute("value") === appearance;
+  drawChoiceMenu(menu, appearance, `Appearance: ${name}`);
 }
 function chooseAppearance(value: string) {
   appearance = value;
@@ -49,9 +48,7 @@ export function followAppearance() {
     const { action, value } = (event as CustomEvent<{ action: string; value: string }>).detail;
     if (action === "appearance") chooseAppearance(value);
   });
-  // The event of a choice does not travel up, so it is caught on its way down.
-  menu.addEventListener("acme-change", (event) => chooseAppearance((event as CustomEvent<{ value: string }>).detail.value), { capture: true });
-  hideTooltipWhileOpen(menu);
+  followChoiceMenu(menu, chooseAppearance);
   systemDark.addEventListener("change", applyAppearance);
   new MutationObserver(applyAppearance).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   applyAppearance();

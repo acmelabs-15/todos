@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-011: A card opens to all its steps, and a detail to its history
 
-A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail view. DEC-015 says how a person moves through them. The detail view shows its to-do's history as the design system's timeline, also in a collapsible section.
+A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail view. DEC-023 says how a person moves through them. The detail view shows its to-do's history as the design system's timeline, also in a collapsible section.
 
 A card starts with its title, and beside it its status and its priority. Under them stand the facts as a data list, category, due date and tags, the same way as in the detail view. Status is a badge with a dot and its word, and priority is a badge without a dot. The due date and the category are badges too, and a due date is red only when it is today or late. Tags stay the design system's tags, so that one never looks like a category. The page leaves out the `#` that marks them in the doc, because the tag's own shape says what it is. The parts of a card stand in one stack, whose gap is the only space between them.
 

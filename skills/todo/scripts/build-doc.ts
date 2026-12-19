@@ -1,4 +1,5 @@
-import { FACTS, link, plain, quote } from "./doc-format";
+import { AGENT_NOTICE } from "./agent-notice";
+import { FACTS, link, OWN_CHECKBOX, plain, quote } from "./doc-format";
 import { fillTemplate } from "./fill-template";
 import type { HistoryRow, List, Step, Todo } from "./list";
 
@@ -14,7 +15,7 @@ function todoSection(todo: Todo) {
     ...FACTS.flatMap(({ name, write }) => [write(todo)].flat().filter(Boolean).map((value) => `- **${name}**: ${value}`)),
     "",
     ...(todo.details.trim() ? [quote(todo.details), ""] : []),
-    ...todo.steps.map(stepLine),
+    ...(todo.steps.length ? todo.steps : [{ id: todo.id, text: OWN_CHECKBOX, done: todo.done, blockedBy: [] }]).map(stepLine),
   ].join("\n");
 }
 
@@ -29,6 +30,7 @@ const today = (timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone 
  */
 export async function buildDoc(list: List) {
   const parts = {
+    notice: AGENT_NOTICE,
     title: plain(list.title),
     page: list.pageUrl ? link({ text: `${list.title} page`, url: list.pageUrl }) : "PAGE_LINK",
     syncTask: list.syncTaskId ? `\`${list.syncTaskId}\`` : "SYNC_TASK_ID",

@@ -37,11 +37,11 @@ export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
 }
 
 /** A message over the list. No message takes it away. */
-export function drawNotice(root: HTMLElement, notice?: { variant: "error" | "warning"; heading: string; text: string; action?: { label: string; run: () => void } | undefined }) {
+export function drawNotice(root: HTMLElement, notice?: { variant: "error" | "warning" | "default"; heading: string; text: string; action?: { label: string; run: () => void } | undefined }) {
   const button = notice?.action && h("acme-button", { slot: "actions", variant: "secondary", size: "small" }, notice.action.label);
   button?.addEventListener("click", notice!.action!.run);
   fill(root, notice ?? null,
-    notice && h("acme-alert", { variant: notice.variant, role: "alert", heading: notice.heading }, notice.text, button));
+    notice && h("acme-alert", { variant: notice.variant, role: notice.variant === "default" ? "status" : "alert", heading: notice.heading }, notice.text, button));
 }
 
 export function drawEmpty(root: HTMLElement, heading: string, text: string, action?: { label: string; run: () => void }) {

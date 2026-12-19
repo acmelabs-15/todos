@@ -1,3 +1,4 @@
+import { AGENT_NOTICE, INSTALL_URL } from "./agent-notice";
 import { fillTemplate } from "./fill-template";
 import { HISTORY_ROWS, type HistoryDocument, type List, type ListDocument } from "./list";
 
@@ -8,13 +9,13 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
-  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
+  "account-tree-icon", "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
   "collapsible", "collapsible-content", "collapsible-trigger", "context-menu", "dark-mode-icon", "data-list",
-  "description-icon", "desktop-windows-icon", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flex", "flow-diagram", "flow-node", "h-stack", "heading", "history-icon",
-  "icon-button", "icon-tile", "item", "item-content", "item-metadata", "light-mode-icon", "markdown", "menu", "menu-content", "menu-item",
-  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
-  "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "tag", "text",
-  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toggle-tip", "tooltip", "undo-icon", "v-stack",
+  "description-icon", "desktop-windows-icon", "dialog", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flex", "flow-diagram", "flow-node", "group", "h-stack", "heading", "history-icon",
+  "icon-button", "icon-tile", "item", "item-content", "item-metadata", "keyboard-arrow-down-icon", "light-mode-icon", "markdown", "menu", "menu-content", "menu-item",
+  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "pagination", "radio", "radio-group", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
+  "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "switch", "tag", "text",
+  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts, its step and the button of that step. */
@@ -46,6 +47,8 @@ export async function buildPage(list: List) {
     buildScript(),
   ]);
   const parts = {
+    notice: AGENT_NOTICE,
+    installUrl: INSTALL_URL,
     title: Bun.escapeHTML(list.title),
     docUrl: Bun.escapeHTML(list.docUrl),
     designSystem: DESIGN_SYSTEM,
@@ -62,7 +65,7 @@ export async function buildPage(list: List) {
 export function pageDocuments(list: List, now = new Date().toISOString()): Record<string, object> {
   const { title, timeZone, docUrl, syncTaskId, categories, tags } = list;
   const about: ListDocument = {
-    notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
+    notice: `${AGENT_NOTICE} The doc is the source of truth.`,
     title, timeZone, docUrl, syncTaskId, categories, tags,
     syncedAt: now,
   };

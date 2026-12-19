@@ -28,7 +28,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
-- [x] Gives each to-do its status, next step and open blockers
+- [x] Gives each to-do its status, next step and open blockers, also one without steps
 - [x] Counts an external blocker as a blocker, with or without a link
 - [x] A list with missing or wrong parts gets problems, never a crash
 
@@ -75,7 +75,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Light, dark or system can be chosen in the header, also on a phone
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
 - [x] A card with several steps opens to show them all
-- [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
+- [x] The same arrows complete a step and go back one on a closed card, an open one and in the detail view
+- [x] The badges of the status and the priority open menus that change them, and only a valid status can be picked
+- [x] A list of 100 to-dos opens without hanging
 - [x] A blocked card says so with its badge, and a blocked step names its blocker in the detail view
 - [x] An external blocker stands among the others with a badge, and opens its link in a new window
 - [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
@@ -92,6 +94,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/documents.ts`
 - `skills/todo/assets/page/card.ts`
 - `skills/todo/assets/page/steps.ts`
+- `skills/todo/assets/page/moves.ts`
+- `skills/todo/assets/page/badge-menus.ts`
 - `skills/todo/assets/page/sections.ts`
 - `skills/todo/assets/page/facts.ts`
 - `skills/todo/assets/page/history.ts`
@@ -105,11 +109,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Ticks, the sync states and the sync task's prompt join the two artifacts.
 
 **Acceptance criteria:**
-- [x] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
-- [ ] A tick made during a run is kept and synced by the next run
-- [x] A failed or missing sync task leaves the ticks saved and says so
+- [x] A change shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
+- [x] Opening a to-do again asks for the step and for what else starts over, and leaves a review for the run
+- [ ] The run suggests what to check, and the page shows it until it is dismissed
+- [ ] A change made during a run is kept and synced by the next run
+- [x] A failed or missing sync task leaves the changes saved and says so
 - [x] The header's button opens a panel with the status, the last sync and what is left to sync, and offers a sync only when there is something to do
-- [x] Two open pages start one run for one tick, and an undo after a failed run still reaches the doc
+- [x] Two open pages start one run for one change, and an undo after a failed run still reaches the doc
 
 **Verification:**
 - [x] `bun test sync` passes
@@ -117,6 +123,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/sync.ts`
+- `skills/todo/assets/page/reopen.ts`
 - `skills/todo/assets/page/page.ts`
 - `skills/todo/assets/sync-prompt.md`
 - `skills/todo/scripts/build-sync-task.ts`
@@ -229,7 +236,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Each blocker, and each to-do that this one blocks, is a link to its own detail view
 - [x] Each detail view has an address, and going back returns to the one before
-- [x] A step can be reached from the stepper, and completed or reopened with the buttons above it
+- [x] A click on a step in the stepper makes it the active one
 - [x] Long details show their start, and open to the rest
 - [x] What blocks a to-do, what it blocks and its links stand there as lists
 - [x] Its history opens as a timeline, newest first
@@ -262,7 +269,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/map.ts`
-- `skills/todo/assets/page/sort.ts`
+- `skills/todo/assets/page/choice-menu.ts`
 - `skills/todo/assets/page/arrange.ts`
 - `skills/todo/assets/page/page.ts`
 
@@ -318,10 +325,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A right click or a long press on a card, or on a to-do of the board, opens a menu with its actions.
 
 **Acceptance criteria:**
-- [x] It opens the detail, marks the next step done, and copies the ID and title
-- [x] A to-do whose next step is blocked, or that is done, cannot be marked
-- [x] A short message confirms a copy and a finished step, and the step can be undone there
-- [x] The detail view completes a step too and shows the ID, and a link to another site keeps the browser's menu
+- [x] It opens the detail, marks a to-do as done or opens it again, and copies the ID and title
+- [x] A blocked to-do cannot be marked as done
+- [x] A short message confirms a copy and a new status, and the status can be undone there
+- [x] The detail view changes the status too and shows the ID, and a link to another site keeps the browser's menu
 
 **Verification:**
 - [ ] Browser check with the mouse and with Shift+F10

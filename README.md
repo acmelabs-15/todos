@@ -2,7 +2,7 @@
 
 An agent skill that keeps a to-do list you and Claude share.
 
-You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: tick a step on the page, and it is checked in the doc a moment later, without asking Claude.
+You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: tick a step on the page or change a status, and it is in the doc a moment later, without asking Claude.
 
 > **In progress.** The doc, the page and the sync between them work, with a sample list. The skill's instructions, its evals and the install steps come next. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
 
@@ -13,24 +13,29 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - **List** shows your to-dos as cards, sorted by priority, due date or title. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
 - **Status** shows where everything stands: a column for each status, a lane for each category.
 - **Deps** draws what blocks what.
-- A card shows one step, with buttons to complete it or look at the others, and opens to show them all.
+- A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
+- Click a to-do's status or priority to change it. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
 - **Filters** narrows List and Status by status, priority and tag, from one menu that shows every choice.
-- Right-click a to-do, or hold it on a phone, to open it, finish its next step or copy its ID for Claude.
+- Right-click a to-do, or hold it on a phone, to open it, mark it as done or copy its ID for Claude.
 - Open a to-do to see its steps, its details, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
 - The clock in the header opens the recent history of the whole list.
 - The header always shows whether the page and the doc are the same. Press it to see when they last synced.
 
-**The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its details, its steps, the rules for changing it, and a History of every change. Any agent that opens it can follow it, even without the skill.
+**The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its details, its steps, the rules for changing it, and a History of every change. It tells an agent without the skill to install it first.
 
 Both are private to you until you share them.
 
-## How a tick reaches the doc
+## How a change reaches the doc
 
-1. You tick a step. The page saves it at once.
+1. You tick a step or pick a status. The page saves it at once.
 2. After 20 quiet seconds, the page starts the list's sync task, a Claude session that runs in the background.
-3. That session checks the step in the doc, adds a History row, and updates the page.
+3. That session makes the change in the doc, adds a History row, and updates the page.
 
-The first time, claude.ai asks whether the page may start it. If a sync can't run, your ticks stay saved, and the page says so.
+The first time, claude.ai asks whether the page may start it. If a sync can't run, your changes stay saved, and the page says so.
+
+## Install
+
+The install steps for Claude Code and for the Claude app come with the first release.
 
 ## Work on it
 

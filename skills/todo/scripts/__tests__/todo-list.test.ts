@@ -50,9 +50,9 @@ test("doc prints the call that creates the doc", async () => {
 test("status prints each to-do's status, next step and blockers, in the order to do them", async () => {
   const { exitCode, out } = await run(["status", await saved("right.json", picnicList())]);
   expect(JSON.parse(out)).toEqual([
-    { id: "T-002", title: "Buy a blanket", status: "To do", nextStep: "T-002.1 Order one online", blockers: [] },
-    { id: "T-003", title: "Water the tomatoes", status: "Blocked", nextStep: "T-003.1 Fill the can", blockers: ["T-002"] },
-    { id: "T-001", title: "Plan the picnic", status: "In progress", nextStep: "T-001.2 Invite two friends", blockers: [] },
+    { id: "T-002", title: "Buy a blanket", status: "To do", nextStep: "T-002.1 Order one online", blockers: [], suggestion: "" },
+    { id: "T-003", title: "Water the tomatoes", status: "Blocked", nextStep: "T-003.1 Fill the can", blockers: ["T-002"], suggestion: "" },
+    { id: "T-001", title: "Plan the picnic", status: "In progress", nextStep: "T-001.2 Invite two friends", blockers: [], suggestion: "" },
   ]);
   expect(exitCode).toBe(0);
 });

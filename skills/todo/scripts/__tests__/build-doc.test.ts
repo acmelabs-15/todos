@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { AGENT_NOTICE } from "../agent-notice";
 import { buildDoc } from "../build-doc";
 import type { List } from "../list";
 import { picnicList } from "./fixtures/lists";
@@ -22,7 +23,7 @@ describe("the doc", () => {
 
   test("tells an agent to load the skill before anything else", async () => {
     const first = (await markdownOf()).split("\n").find((line) => line.startsWith("**"))!;
-    expect(first).toStartWith("**Agents: load the `todo` skill before you change anything here.**");
+    expect(first).toBe(`**${AGENT_NOTICE}**`);
     expect(first).toContain("https://github.com/acmelabs-15/todo");
   });
 

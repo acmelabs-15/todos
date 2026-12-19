@@ -69,6 +69,9 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       links: read.each("links", "link", link),
       details: read.text("details"),
       steps: read.each("steps", "step", step),
+      done: read.flag("done"),
+      started: read.flag("started"),
+      suggestion: read.text("suggestion"),
     };
   };
   const row = (parts: Parts): HistoryRow => {

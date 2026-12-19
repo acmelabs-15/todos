@@ -1,4 +1,4 @@
-import { type Fact, FACTS, ids, links, QUOTE, STEP_BLOCKERS, unquote, words } from "./doc-format";
+import { type Fact, FACTS, ids, links, OWN_CHECKBOX, QUOTE, STEP_BLOCKERS, unquote, words } from "./doc-format";
 import type { HistoryRow, List, Step, Todo } from "./list";
 
 const FACT = /^[-*] \*\*(.+?)\*\*: (.*)$/;
@@ -33,16 +33,17 @@ function readTodo(markdown: string): Todo {
   const [, id = "", title = heading] = heading.match(/^(\S+): (.*)$/) ?? [];
   const todo: Todo = {
     id, title: words(title), category: "", priority: "" as Todo["priority"], due: "", tags: [], blockedBy: [], externalBlockers: [],
-    links: [], details: "", steps: [],
+    links: [], details: "", steps: [], done: false, started: false, suggestion: "",
   };
   const seen = new Set<string>();
   const details: string[] = [];
+  const own: Step[] = [];
   for (const line of lines.filter((line) => line.trim())) {
     const step = line.match(STEP);
     const quoted = line.match(QUOTE);
     const [, name, value = ""] = line.match(FACT) ?? [];
     const fact = FACTS.find((fact) => fact.name === name);
-    if (step) todo.steps.push(readStep(step));
+    if (step) (step[2] === id ? own : todo.steps).push(readStep(step));
     else if (quoted) details.push(quoted[1]!);
     else if (!fact) throw new Error(`${id || heading} has a line that is not a fact, a detail or a step: ${line}`);
     else if (fact.name === "External blocker") todo.externalBlockers.push(...readFact(id, fact, value).externalBlockers!);
@@ -50,7 +51,11 @@ function readTodo(markdown: string): Todo {
     else Object.assign(todo, readFact(id, fact, value));
     if (fact) seen.add(fact.name);
   }
-  return { ...todo, details: unquote(details) };
+  // Without this line nobody could check the to-do off, and beside steps it could say something else than they do.
+  if (own.length !== (todo.steps.length ? 0 : 1) || own.some(({ text, blockedBy }) => text !== OWN_CHECKBOX || blockedBy.length)) {
+    throw new Error(`${id || heading} needs steps, or else the one line "- [ ] ${id} ${OWN_CHECKBOX}"`);
+  }
+  return { ...todo, done: own.some(({ done }) => done), details: unquote(details) };
 }
 
 function readHistoryRow(line: string): HistoryRow {

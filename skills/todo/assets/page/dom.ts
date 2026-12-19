@@ -17,6 +17,11 @@ export function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text;
 }
 
+/** Sets an attribute when it is new. Some components measure themselves again after every write, also of the same value. */
+export function setAttribute(element: Element, name: string, value: string) {
+  if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+}
+
 /** Makes a parent hold one child for each item, in order, and keeps the ones it already has. */
 export function keyed<T>(
   parent: Element,

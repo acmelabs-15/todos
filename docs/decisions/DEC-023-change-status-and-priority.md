@@ -1,0 +1,29 @@
+---
+id: DEC-023
+status: accepted
+kind: decision
+adr-test:
+  hard-to-reverse: false
+  surprising: false
+  real-trade-off: true
+from: SPEC-001
+evidence: [RES-005]
+decided: 2026-12-18 by Peter
+---
+# DEC-023: Badges change the status and the priority, and two arrows move through the steps
+
+The status and the priority on a card and in the detail view are badges with an arrow at their end. Each opens a menu with its values, and that is how a person changes them. Done finishes every step that is left. To do takes every step back. In progress on a new to-do says that somebody started (DEC-024). Nobody can pick Blocked, because only blockers decide it, and a blocked to-do can at most become Done. Everywhere else the same badges are plain, with no arrow and no menu.
+
+A to-do's steps have two joined arrows in their heading. Next completes the step that the heading names and moves on, and on the last step it shows a check and finishes the to-do. Previous goes back a step, which is then no longer done. The name of the step is cut with an ellipsis when it is too long, and the stepper under it has it in full. On a phone the arrows stand under the heading.
+
+Peter asked for each of these. This replaces DEC-015, whose Previous and Next only looked, and whose Complete step button stood apart from them.
+
+## Considered options
+
+- A Complete button on each card beside the menu: one click less, and one more thing on every card. Peter took it out.
+- The badge itself as the thing to click: the design system keeps badges static, so a menu button holds the badge.
+- Arrows that only look at a step: they need a third button to do something, and nobody could tell which step was the real one.
+
+## Consequences
+
+- A card's two menus are made when a person first points at them or reaches them with the Tab key, because a list full of menus takes seconds to draw (RES-005).

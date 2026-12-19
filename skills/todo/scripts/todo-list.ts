@@ -54,7 +54,7 @@ async function status(path?: string) {
   print(
     orderOf(todos).map((id) => {
       const { title, nextStep, ...todo } = byId.get(id)!;
-      return { id, title, status: todo.status, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? [] };
+      return { id, title, status: todo.status, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? todo.openBlockers, suggestion: todo.suggestion };
     }),
   );
   return 0;

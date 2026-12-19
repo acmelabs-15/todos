@@ -3,10 +3,10 @@ import type { HistoryRow } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { ids } from "../../scripts/doc-format";
 import type { DrawContext, TodoActions } from "./card";
+import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import { h, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, nameIds, updateHistory } from "./history";
-import { createPriority, createStatus, updateMarks } from "./marks";
 import { createDetails, updateDetails } from "./details";
 import { createListSection, createSection, updateBlockers, updateCount, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
@@ -29,8 +29,11 @@ export interface DetailActions extends TodoActions {
 function createDetail(actions: DetailActions) {
   const back = h("acme-button", { class: "back", variant: "tertiary", size: "small" });
   back.addEventListener("click", actions.back);
+  const dismiss = h("acme-button", { slot: "actions", variant: "secondary", size: "small" }, "Dismiss");
+  dismiss.addEventListener("click", () => actions.dismiss(dismiss.closest<HTMLElement>("[data-todo]")!.dataset.todo!));
   return [
     back,
+    h("acme-alert", { class: "suggestion", heading: "Claude suggests" }, h("span"), dismiss),
     createFacts(),
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
@@ -57,10 +60,12 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   back.hidden = !view.cameFrom;
   setText(back, `Back to ${view.cameFrom}`);
   const line = drawer.querySelector(".status-line")!;
-  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("acme-text", { as: "span", class: "id text-label-13-mono", color: "var(--text-2)" }));
-  updateMarks(line, todo);
+  if (!line.firstElementChild) line.append(createBadgeMenus(actions), h("acme-text", { as: "span", class: "id text-label-13-mono", color: "var(--text-2)" }));
+  updateBadgeMenus(line.querySelector(".badge-menus")!, todo);
   setText(line.querySelector(".id")!, todo.id);
 
+  find(".suggestion").hidden = !todo.suggestion;
+  setText(find(".suggestion > span"), todo.suggestion);
   updateFacts(find("acme-data-list"), todo, view.today);
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);

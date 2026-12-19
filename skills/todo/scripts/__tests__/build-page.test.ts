@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
 import { buildPage, pageDocuments } from "../build-page";
 import type { List } from "../list";
 import { picnicList } from "./fixtures/lists";
@@ -16,8 +17,9 @@ describe("the page's HTML", () => {
 
   test("tells an agent to load the skill, at the top and where a person can read it", async () => {
     const html = await buildPage(linked());
-    expect(html.slice(0, 300)).toContain("Agents: load the `todo` skill before you change this page or its data.");
-    expect(html).toContain("Agents: load the <code>todo</code> skill before you change anything here.");
+    expect(html.slice(0, 500)).toContain(AGENT_NOTICE);
+    expect(html).toContain("Agents: stop here until the <code>todo</code> skill is loaded");
+    expect(html).toContain(`href="${INSTALL_URL}"`);
   });
 
   test("loads the design system at one exact version", async () => {
@@ -60,7 +62,7 @@ describe("the page's database", () => {
     expect(documents["todos/T-001"]).toEqual(list.todos[0]!);
     expect(documents["meta/history"]).toEqual({ rows: list.history, hasOlder: false });
     expect(documents["meta/list"]).toEqual({
-      notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
+      notice: `${AGENT_NOTICE} The doc is the source of truth.`,
       title: "Summer plans",
       timeZone: "America/New_York",
       docUrl: "https://claude.ai/artifact/doc",

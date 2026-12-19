@@ -46,6 +46,7 @@ describe("values", () => {
     ["externalBlockers", [{ text: " ", url: "" }], "T-002: an external blocker has no name"],
     ["externalBlockers", [{ text: "The order", url: "shop" }], "T-002: external blocker The order needs a web address, or none"],
     ["links", [{ text: "Shop", url: "javascript:alert(1)" }], "T-002: link Shop needs a web address"],
+    ["suggestion", "two\nlines", "T-002: the suggestion has a line break"],
     ["title", "two\nlines", "T-002: the title has a line break"],
     ["links", [{ text: "Shop", url: "https://example.com/<b>" }], "T-002: link Shop needs a web address"],
     [
@@ -58,7 +59,7 @@ describe("values", () => {
       [{ id: "T-002.1", text: "Buy (blocked  by T-001) ", done: false, blockedBy: [] }],
       "T-002.1: the step ends in (blocked by …); put its blockers in blockedBy",
     ],
-    ["steps", [], "T-002: has no step; every to-do has at least one"],
+    ["done", true, "T-002: done is only for a to-do without steps; check its steps instead"],
     ["steps", [{ id: "T-002.1", text: "", done: false, blockedBy: [] }], "T-002.1: the step is blank"],
   ])("names a wrong %s: %p", (fact, value, problem) =>
     expect(problemsAfter((list) => (list.todos[1][fact] = value))).toContain(problem),

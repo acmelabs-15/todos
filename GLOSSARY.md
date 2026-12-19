@@ -13,7 +13,7 @@ The Claude Doc that holds a list for agents. It is the source of truth.
 _Avoid_: Sheet, database, AI artifact
 
 **Page**:
-The interactive artifact where a person reads and ticks a list. It shows a copy of the doc.
+The interactive artifact where a person reads and changes a list. It shows a copy of the doc.
 _Avoid_: App, dashboard, human artifact
 
 **View**:
@@ -56,17 +56,21 @@ _Avoid_: State, stage
 The first open step that nothing blocks.
 _Avoid_: Next action, current step
 
-**Shown step**:
-The step that a card or a detail view names, and that its buttons act on. It is the next step, until a person moves to another one.
-_Avoid_: Current step, active step, selected step
+**Active step**:
+The step that a person is on, which a card or a detail view names. It is the next step, or the last one when all are done.
+_Avoid_: Current step, shown step, selected step
 
 **Step**:
-One concrete action of a to-do, with an ID such as T-001.2. Every to-do has at least one.
+One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one action has none.
 _Avoid_: Subtask, checklist item
 
-**Tick**:
-A person's change to one step on the page, done or not done, that is not in the doc yet.
-_Avoid_: Check, update, event
+**Change**:
+What a person did on the page that is not in the doc yet: a step or a to-do that is done or not, a new status or priority, or a dismissed suggestion.
+_Avoid_: Tick, update, event
+
+**Suggestion**:
+What Claude thinks a person should check about a to-do, after another one was opened again. Only the person acts on it.
+_Avoid_: Recommendation, warning, comment
 
 **Blocker**:
 Whatever has to be out of the way before a to-do or step can go on: another to-do or step, or an external blocker.
@@ -85,5 +89,5 @@ The scheduled task that belongs to one list. It has no schedule, and runs only w
 _Avoid_: Trigger, routine, cron job
 
 **Sync run**:
-One background Claude session, started by the sync task, that moves ticks into the doc and refreshes the page.
+One background Claude session, started by the sync task, that brings changes into the doc and refreshes the page.
 _Avoid_: Job, worker

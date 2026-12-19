@@ -199,15 +199,8 @@
       "blockedBy": [],
       "externalBlockers": [],
       "links": [],
-      "details": "",
-      "steps": [
-        {
-          "id": "T-005.1",
-          "text": "Drop them at the branch on Pine Street",
-          "done": false,
-          "blockedBy": []
-        }
-      ]
+      "details": "Drop them at the branch on Pine Street.",
+      "steps": []
     },
     {
       "id": "T-006",

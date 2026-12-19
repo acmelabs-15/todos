@@ -1,7 +1,7 @@
 // A stand-in for Claude's artifact runtime. The address sets what goes wrong:
 // ?load=3000 (ms until the data arrives), save=, run= (ms), fail=save|run, without=db|mcp
 import type { Connectors, Database } from "../../skills/todo/assets/page/claude";
-import type { HistoryDocument, ListDocument, Tick, Todo } from "../../skills/todo/scripts/list";
+import type { Change, HistoryDocument, ListDocument, Todo } from "../../skills/todo/scripts/list";
 
 declare const previewDocuments: Record<string, object>;
 
@@ -44,14 +44,34 @@ const db: Database = {
   }),
 };
 
-/** Does what a sync run does, without a doc: the page's copy, then the ticks. */
-function applyTicks(paths: string[]) {
+const SAYS = { done: ["Checked", "Unchecked"], started: ["Started", "Not started"] };
+
+/** Does what a sync run does, without a doc: the page's copy, then the changes. */
+function applyChanges(paths: string[]) {
   const rows: HistoryDocument["rows"] = [];
+  const date = new Intl.DateTimeFormat("en-CA").format(new Date());
+  const todoOf = (id: string) => read<Todo>(`todos/${id.split(".")[0]}`);
   for (const path of paths) {
-    const { id, done } = read<Tick>(path);
-    read<Todo>(`todos/${id.split(".")[0]}`).steps.find((step) => step.id === id)!.done = done;
-    const date = new Intl.DateTimeFormat("en-CA").format(new Date());
-    rows.unshift({ date, id, change: done ? "Checked" : "Unchecked" });
+    const { id, fact, value } = read<Change>(path);
+    const todo = todoOf(id);
+    let says = "";
+    if (fact === "done") (todo.steps.find((step) => step.id === id) ?? todo).done = value;
+    if (fact === "started") todo.started = value;
+    if (fact === "done" || fact === "started") says = SAYS[fact][value ? 0 : 1]!;
+    if (fact === "priority") {
+      says = `Priority: ${todo.priority} → ${value}`;
+      todo.priority = value;
+    }
+    if (fact === "suggestion") {
+      says = "Suggestion dismissed";
+      todo.suggestion = "";
+    }
+    if (fact === "review" && value) {
+      const [first] = value.split(", ");
+      todoOf(first!).suggestion = `${todo.title} is open again. Check whether what you did here still fits.`;
+      rows.unshift({ date, id: first!, change: "Suggestion added" });
+    }
+    if (says) rows.unshift({ date, id, change: says });
     documents.delete(path);
   }
   documents.set(`history/${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`, { rows });
@@ -63,8 +83,8 @@ const mcp: Connectors = {
   async callTool() {
     await wait("start", 50);
     if (wish.get("fail") === "run") throw new Error("not allowed");
-    const ticks = [...documents.keys()].filter((path) => path.startsWith("ticks/"));
-    void wait("run", 1000).then(() => applyTicks(ticks));
+    const changes = [...documents.keys()].filter((path) => path.startsWith("changes/"));
+    void wait("run", 1000).then(() => applyChanges(changes));
   },
 };
 

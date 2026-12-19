@@ -1,23 +1,25 @@
-/** The page: it reads its copy of the list, shows it, and saves ticks for a sync run to pick up. */
+/** The page: it reads its copy of the list, shows it, and saves changes for a sync run to pick up. */
 import { ids } from "../../scripts/doc-format";
-import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
-import { orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
+import type { Change, HistoryRow, ListDocument, Todo } from "../../scripts/list";
+import { factOf, keyOf, orderOf, type Status, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
-import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, withoutMenu } from "./arrange";
+import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, PAGE_SIZE, pageOf, pageWith, type Sort, sortName, withoutMenu } from "./arrange";
 import { drawBoard } from "./board";
-import { drawCards, type DrawContext } from "./card";
+import { drawCards, type DrawContext, type TodoActions } from "./card";
+import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
-import { setText } from "./dom";
+import { fill, h, setText } from "./dom";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
-import { joinHistory, readList, readTicks, readTodos } from "./documents";
+import { joinHistory, readList, readChanges, readTodos } from "./documents";
 import { drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
-import { drawSortMenu, followSortMenu } from "./sort";
-import { isSeen, nextTick, type SavedTick, type SyncState, syncState } from "./sync";
-import { followToasts } from "./toast";
+import { affectedBy, everyone, finish, openedBy, start as startAt, startOver } from "./moves";
+import { askReopen, review } from "./reopen";
+import { isSeen, nextChange, type SavedChange, type SyncState, syncState } from "./sync";
+import { followToasts, toast } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
@@ -32,27 +34,35 @@ const store = {
   damaged: [] as string[],
   history: [] as HistoryRow[],
   hasOlder: false,
-  /** Ticks in the database, by step. */
-  ticks: new Map<string, SavedTick>(),
-  /** Ticks on their way to the database. `undefined` takes a tick away. */
-  unsaved: new Map<string, SavedTick | undefined>(),
+  /** Changes in the database, by `keyOf`. */
+  changes: new Map<string, SavedChange>(),
+  /** Changes on their way to the database. `undefined` takes one away. */
+  unsaved: new Map<string, SavedChange | undefined>(),
   startedAt: "",
 };
 type View = "list" | "status" | "deps";
+const VIEWS: Record<View, { name: string; icon: string }> = {
+  list: { name: "List", icon: "acme-view-list-icon" },
+  status: { name: "Status", icon: "acme-view-kanban-icon" },
+  deps: { name: "Deps", icon: "acme-account-tree-icon" },
+};
+
 
 const look = {
   /** The components are here, or the page has waited long enough for them. */
   ready: false,
   view: "list" as View,
   sort: "priority" as Sort,
+  /** The page of the List view, from 1. Nothing until the first draw finds the one with the to-do that is open. */
+  page: undefined as number | undefined,
+  /** The categories of the Status view that the person closed. */
+  closed: new Set<string>(),
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
-  /** Set once and kept while the person ticks, so that no card moves under the pointer. */
+  /** Set once and kept while the person works, so that no card moves under the pointer. */
   order: [] as string[],
-  /** The step that the person moved to, by to-do. */
-  shown: new Map<string, string>(),
-  /** When the last tick was made on this page. */
+  /** When the last change was made on this page. */
   madeAt: "",
   saving: new Set<string>(),
   failed: false,
@@ -66,15 +76,15 @@ let db: Database | null = null;
 /** Undefined until the viewer answers. */
 let connectors: Connectors | null | undefined;
 
-const currentTicks = (): SavedTick[] =>
-  [...new Map<string, SavedTick | undefined>([...store.ticks, ...store.unsaved]).values()].filter((tick) => tick !== undefined);
+const currentChanges = (): SavedChange[] =>
+  [...new Map<string, SavedChange | undefined>([...store.changes, ...store.unsaved]).values()].filter((change) => change !== undefined);
 
 function sync(): SyncState {
-  const ticks = currentTicks();
+  const changes = currentChanges();
   return syncState(
     {
-      ticks,
-      madeHere: ticks.every((tick) => tick.at <= look.madeAt),
+      changes,
+      madeHere: changes.every((change) => change.at <= look.madeAt),
       startedAt: store.startedAt,
       syncedAt: store.list?.syncedAt ?? "",
       failed: look.failed,
@@ -84,7 +94,7 @@ function sync(): SyncState {
   );
 }
 
-const worked = (ticks: Tick[] = currentTicks()) => workOut(store.todos ?? [], ticks);
+const worked = () => workOut(store.todos ?? [], currentChanges());
 
 // Drawing
 
@@ -99,17 +109,17 @@ const moment = (iso: string) => {
 const tryAgain = () => (store.list?.syncTaskId ? "Try again" : undefined);
 
 function syncLook(state: SyncState): SyncLook {
-  const ticks = currentTicks().length;
+  const changes = currentChanges().length;
   const syncedAt = store.list?.syncedAt;
   const facts: SyncLook["facts"] = [
     ["Last synced", syncedAt ? moment(syncedAt) : "Not yet"],
-    ["To sync", ticks ? (ticks === 1 ? "1 step" : `${ticks} steps`) : ""],
+    ["To sync", changes ? (changes === 1 ? "1 change" : `${changes} changes`) : ""],
   ];
   if (look.saveFailed) return { kind: "error", text: "Not saved", facts, note: "Your last change was not saved. Check your connection, then try it again." };
   if (look.saving.size) return { kind: "busy", text: "Saving", facts, note: "" };
   if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing", facts, note: "Claude is bringing your changes into the doc. This takes about a minute." };
-  if (state.name === "waiting") return { kind: "info", text: `${ticks} to sync`, facts, note: "This goes into the doc by itself in a moment.", action: "Sync now" };
-  if (state.name === "stuck") return { kind: "warning", text: `${ticks} not synced`, facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
+  if (state.name === "waiting") return { kind: "info", text: `${changes} to sync`, facts, note: "This goes into the doc by itself in a moment.", action: "Sync now" };
+  if (state.name === "stuck") return { kind: "warning", text: `${changes} not synced`, facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
   return { kind: "success", text: "Synced", facts, note: "" };
 }
 
@@ -119,10 +129,10 @@ function drawMessages(state: SyncState) {
     return drawNotice(notice, { variant: "error", heading: "This page can't reach its list", text: "Open it in Claude while you are signed in." });
   }
   if (look.saveFailed) {
-    return drawNotice(notice, { variant: "error", heading: "Your last tick was not saved", text: "Check your connection, then tick it again." });
+    return drawNotice(notice, { variant: "error", heading: "Your last change was not saved", text: "Check your connection, then try it again." });
   }
   if (state.name === "stuck" && !look.starting) {
-    return drawNotice(notice, { variant: "warning", heading: "Your ticks are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
+    return drawNotice(notice, { variant: "warning", heading: "Your changes are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
   }
   if (store.damaged.length) {
     return drawNotice(notice, { variant: "warning", heading: "Part of this page is damaged", text: `The doc is fine. Ask Claude to repair the page's copy of ${store.damaged.join(", ")}.` });
@@ -130,18 +140,30 @@ function drawMessages(state: SyncState) {
   if (look.slow) {
     return drawNotice(notice, { variant: "warning", heading: "This is taking longer than usual", text: "The list shows as soon as it arrives." });
   }
+  const suggestions = worked().filter((todo) => todo.suggestion);
+  if (suggestions.length) {
+    const [first] = suggestions;
+    const count = suggestions.length === 1 ? "a suggestion" : `${suggestions.length} suggestions`;
+    return drawNotice(notice, { variant: "default", heading: `Claude has ${count}`, text: `For ${suggestions.map(({ title }) => title).join(", ")}.`, action: { label: "Look at it", run: () => (location.hash = first!.id) } });
+  }
   drawNotice(notice);
 }
 
 function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
+  $("pages").hidden = true;
   const root = $("list");
   const all = [...shown.open, ...shown.done];
-  if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context);
+  if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context, { closed: look.closed, draw });
   if (look.view === "deps") {
     if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
     return drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
   }
-  drawCards(root, cardGroups(shown, look.sort, look.filter.category), context, { tick, show, draw });
+  const cards = cardGroups(shown, look.sort, look.filter.category);
+  const { groups, page, count } = pageOf(cards, look.page ?? pageWith(cards, look.detail));
+  look.page = page;
+  drawCards(root, groups, context, actions);
+  Object.assign($("pages"), { page, count, pageSize: PAGE_SIZE, variant: innerWidth < 600 ? "compact" : "numbered" });
+  $("pages").hidden = count <= PAGE_SIZE;
 }
 
 type Drawer = HTMLElement & { open: boolean };
@@ -153,7 +175,7 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
     const { blockedBy, blocks } = related(todos, todo.id);
     const cameFrom = context.names.get(history.state?.from) ?? "";
     const rows = store.history.filter((row) => ids(row.id).some((id) => todoOf(id) === todo.id));
-    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { tick, show, draw, back: () => history.back() });
+    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { ...actions, back: () => history.back() });
   }
   if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
 }
@@ -182,7 +204,7 @@ function draw() {
   const groups = arrange(todos, look.order, shownFilter());
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
-  const context: DrawContext = { names, today: today(), shown: look.shown, saving: look.saving };
+  const context: DrawContext = { names, today: today(), saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
@@ -191,7 +213,10 @@ function draw() {
 
   $("sort").hidden = look.view !== "list";
   $("filters").hidden = look.view === "deps";
-  drawSortMenu($("sort"), look.sort);
+  drawChoiceMenu($("sort"), look.sort, `Sorted by ${sortName(look.sort)}`);
+  const { name, icon } = VIEWS[look.view];
+  fill($("view-menu").querySelector(".now")!, icon, h(icon));
+  drawChoiceMenu($("view-menu"), look.view, `View: ${name}`);
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
@@ -210,9 +235,10 @@ const shownFilter = () => (look.view === "deps" ? withoutMenu(look.filter) : loo
 const isFiltered = () => Boolean(look.filter.category || activeFilters(shownFilter()).length || look.filter.query.trim());
 
 function change(filter: Partial<Filter>) {
-  // Finished to-dos stay in place only while the person looks at the same list.
+  // Changed to-dos stay in place only while the person looks at the same list.
   look.filter = { ...look.filter, ...filter, keep: new Set() };
   look.order = [];
+  toFirstPage();
   ($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false;
   draw();
 }
@@ -222,71 +248,131 @@ function clearFilters() {
   change(look.view === "deps" ? { category: "", query: "" } : everything);
 }
 
+/** What the address says when no detail is open. */
+const listAddress = (page = look.page ?? 1) => (page > 1 ? `#page=${page}` : "#all");
+
+/** Another order or other filters start at the first page again. An open detail keeps its address. */
+function toFirstPage() {
+  look.page = 1;
+  if (location.hash.startsWith("#page=")) history.replaceState(history.state, "", listAddress());
+}
+
 /**
- * The address names the open detail, so that links, Back and bookmarks work. The
- * browser's own history keeps which to-do a link was followed from.
+ * The address names the open detail or the page of the list, so that links, Back
+ * and bookmarks work. The browser's own history keeps which to-do a link was
+ * followed from.
  */
 function followAddress() {
-  const id = location.hash.slice(1);
-  const known = /^T-\d+$/.test(id);
-  if (known && history.state === null) history.replaceState({ from: look.detail }, "");
-  look.detail = known ? id : "";
+  const address = location.hash.slice(1);
+  const isTodo = /^T-\d+$/.test(address);
+  if (isTodo && history.state === null) history.replaceState({ from: look.detail }, "");
+  const wasOpen = Boolean(look.detail);
+  look.detail = isTodo ? address : "";
+  if (isTodo) return draw();
+  const before = look.page;
+  look.page = Number(address.match(/^page=(\d+)$/)?.[1] ?? 1);
   draw();
+  // A new page starts at its top. Closing a detail leaves the list where it was.
+  if (!wasOpen && before !== undefined && look.page !== before) scrollTo({ top: 0 });
 }
 addEventListener("hashchange", followAddress);
 $("detail").addEventListener("acme-open-change", (event) => {
-  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = "all";
+  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = listAddress();
 });
 
 /** Writes for one step go one after another, so that the last click wins. */
 const writing = new Map<string, Promise<void>>();
 
-function show(stepId: string) {
-  look.shown.set(todoOf(stepId), stepId);
-  draw();
-}
-
-function tick(stepId: string, done: boolean) {
-  const todo = store.todos?.find((each) => each.steps.some((step) => step.id === stepId));
-  const step = todo?.steps.find((each) => each.id === stepId);
-  if (!db || !todo || !step) return draw();
-
-  if (arrange(worked(), look.order, shownFilter()).open.some((each) => each.id === todo.id)) look.filter.keep.add(todo.id);
-  const seen = sync().name === "syncing" || isSeen(currentTicks().find((tick) => tick.id === stepId), store.startedAt);
-  const saved = nextTick({ id: stepId, done, inDoc: step.done, seen, now: Date.now() });
-  if (saved) look.madeAt = saved.at;
-  store.unsaved.set(stepId, saved);
-  // A finished step makes room for the next one, and a reopened one is what comes next.
-  if (done) look.shown.delete(todo.id);
-  else look.shown.set(todo.id, stepId);
-  look.saving.add(stepId);
-  look.failed = false;
-  look.saveFailed = false;
-  draw();
-
-  const path = `ticks/${stepId}`;
-  const write = (writing.get(stepId) ?? Promise.resolve()).then(() => (saved ? db!.doc(path).set(saved) : db!.doc(path).delete()));
+/** Saves one change in the page's database, after the ones for the same fact that are on their way. */
+function save(key: string, saved: SavedChange | undefined) {
+  store.unsaved.set(key, saved);
+  look.saving.add(key);
+  const path = `changes/${key}`;
+  const write = (writing.get(key) ?? Promise.resolve()).then(() => (saved ? db!.doc(path).set(saved) : db!.doc(path).delete()));
   const settled = write
     .then(() => {
-      if (saved) store.ticks.set(stepId, saved);
-      else store.ticks.delete(stepId);
+      if (saved) store.changes.set(key, saved);
+      else store.changes.delete(key);
     })
     .catch(() => {
       look.saveFailed = true;
     })
     .then(() => {
-      if (writing.get(stepId) !== settled) return;
-      writing.delete(stepId);
-      store.unsaved.delete(stepId);
-      look.saving.delete(stepId);
+      if (writing.get(key) !== settled) return;
+      writing.delete(key);
+      store.unsaved.delete(key);
+      look.saving.delete(key);
       draw();
     });
-  writing.set(stepId, settled);
+  writing.set(key, settled);
 }
 
-/** Starts the list's sync task, which brings the ticks into the doc. */
+function saveAll(changes: Change[]) {
+  if (!db) return draw();
+  const open = new Set(arrange(worked(), look.order, shownFilter()).open.map(({ id }) => id));
+  const isSyncing = sync().name === "syncing";
+  look.failed = false;
+  look.saveFailed = false;
+  for (const change of changes) {
+    const inDoc = factOf(store.todos ?? [], change);
+    if (inDoc === undefined) continue;
+    if (open.has(todoOf(change.id))) look.filter.keep.add(todoOf(change.id));
+    const key = keyOf(change);
+    const last = currentChanges().find((each) => keyOf(each) === key);
+    const saved = nextChange({ change, inDoc, seen: isSyncing || isSeen(last, store.startedAt), now: Date.now() });
+    if (saved) look.madeAt = saved.at;
+    save(key, saved);
+  }
+  draw();
+}
+
+/** Makes changes together. A message offers to take all of them back. */
+function make(changes: Change[], message = "") {
+  if (!changes.length) return draw();
+  const before = worked();
+  const back = changes.map((change) => ({ ...change, value: factOf(before, change) }) as Change);
+  saveAll(changes);
+  if (message) toast(message, () => saveAll(back));
+}
+
+const find = (id: string) => worked().find((todo) => todo.id === id);
+
+/** Makes changes to one to-do. When they open it again under others that were worked on, the person says what happens to those. */
+function changeTodo(todo: WorkedTodo, changes: Change[], message = "") {
+  const waiting = affectedBy(worked(), openedBy(todo, changes), new Set());
+  if (waiting.some(({ hasProgress }) => hasProgress)) return ask(todo, false, () => changes);
+  const after = workOut(store.todos ?? [], [...currentChanges(), ...changes]);
+  const blocked = after.filter(({ id, status }) => status === "Blocked" && waiting.some((each) => each.todo.id === id && each.todo.status !== "Blocked"));
+  const titles = blocked.map(({ title }) => title).join(", ");
+  make([...changes, ...review(todo.id, everyone(waiting))], titles ? `Blocked again: ${titles}` : message);
+}
+
+const ask = (todo: WorkedTodo, asksStep: boolean, changes: (step: number) => Change[]) =>
+  askReopen($("reopen") as Drawer, { todo, todos: worked(), asksStep, changes }, (all) => make(all, `Reopened: ${todo.title}`), draw);
+
+const actions: TodoActions = {
+  draw,
+  move(id, changes) {
+    const todo = find(id);
+    if (todo) changeTodo(todo, changes);
+  },
+  setStatus(id, status: Status) {
+    const todo = find(id);
+    if (!todo || status === todo.status || status === "Blocked") return draw();
+    const message = `${status}: ${todo.title}`;
+    if (status === "Done") return make(finish(todo) ?? [], message);
+    if (status === "To do") return changeTodo(todo, startOver(todo), message);
+    // Only the person knows how far back a done to-do goes.
+    if (todo.status === "Done" && todo.steps.length > 1) return ask(todo, true, (step) => startAt(todo, step));
+    changeTodo(todo, startAt(todo), message);
+  },
+  setPriority: (id, value) => make([{ id, fact: "priority", value }]),
+  dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
+};
+
+/** Starts the list's sync task, which brings the changes into the doc. */
 async function startRun() {
-  if (look.starting || look.saving.size || !db || !store.list?.syncTaskId || !currentTicks().length) return;
+  if (look.starting || look.saving.size || !db || !store.list?.syncTaskId || !currentChanges().length) return;
   look.starting = true;
   look.failed = false;
   draw();
@@ -313,19 +399,21 @@ $("filters").addEventListener("acme-request", (event) => {
   const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;
   if (action === "select" && value === "clear") change({ ...everything, category: look.filter.category, query: look.filter.query });
 });
-$("view").addEventListener("acme-change", (event) => {
-  look.view = (event as CustomEvent<{ value: View }>).detail.value;
+function chooseView(view: View) {
+  look.view = view;
+  ($("view") as HTMLElement & { value: string }).value = view;
   $("list").replaceChildren();
   document.body.dataset.view = look.view;
   draw();
-});
+}
+$("view").addEventListener("acme-change", (event) => chooseView((event as CustomEvent<{ value: View }>).detail.value));
 $("recent").querySelector(".past")!.append(...createHistory());
 $("show-recent").addEventListener("click", () => {
   ($("recent") as Drawer).open = true;
   draw();
 });
 $("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));
-// Leaving the page should not leave ticks behind.
+// Leaving the page should not leave changes behind.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && look.madeAt && sync().name === "waiting") void startRun();
 });
@@ -392,8 +480,8 @@ async function start() {
     ({ todos: store.todos, damaged: store.damaged } = readTodos(snapshot.docs.map((doc) => doc.data())));
     arrived();
   }, failed);
-  db.collection("ticks").onSnapshot((snapshot) => {
-    store.ticks = new Map(readTicks(snapshot.docs.map((doc) => doc.data())).map((tick) => [tick.id, tick]));
+  db.collection("changes").onSnapshot((snapshot) => {
+    store.changes = new Map(readChanges(snapshot.docs.map((doc) => doc.data())).map((change) => [keyOf(change), change]));
     draw();
   }, failed);
   db.doc("meta/sync").onSnapshot((snapshot) => {
@@ -421,11 +509,14 @@ async function start() {
 followAppearance();
 followToasts();
 followFilterMenu($("filters"));
-followSortMenu($("sort"), (sort) => {
-  look.sort = sort;
+($("pages") as HTMLElement & { getPageUrl: (page: number) => string }).getPageUrl = listAddress;
+followChoiceMenu($("sort"), (sort) => {
+  look.sort = sort as Sort;
+  toFirstPage();
   draw();
 });
-followContextMenu($("context") as HTMLElement & { disabled: boolean }, { todo: (id) => worked().find((todo) => todo.id === id), tick, open: (id) => (location.hash = id) });
+followChoiceMenu($("view-menu"), (view) => chooseView(view as View));
+followContextMenu($("context") as HTMLElement & { disabled: boolean }, { todo: find, setStatus: actions.setStatus, open: (id) => (location.hash = id) });
 followAddress();
 void componentsReady();
 void start();

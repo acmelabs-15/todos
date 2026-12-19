@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import sample from "../../../../evals/fixtures/todo/spring-projects.json";
 import { buildDoc } from "../build-doc";
+import { fillList } from "../fill-list";
 import type { List } from "../list";
 import { readDoc } from "../read-doc";
 import { picnicList } from "./fixtures/lists";
@@ -12,7 +13,7 @@ describe("reading the doc back", () => {
   test("gives the list that a real exported doc was built from", async () => {
     // exported-doc.md came out of Claude Docs. Only the name in it was changed.
     const exported = await Bun.file(`${import.meta.dir}/fixtures/exported-doc.md`).text();
-    expect(readDoc(exported)).toEqual(sample as List);
+    expect(readDoc(exported)).toEqual(fillList(sample).list);
   });
 
   test("gives every part of a list back", async () => {
@@ -35,6 +36,31 @@ describe("reading the doc back", () => {
     const list = linked();
     list.todos[0]!.details = details;
     expect(readDoc(await markdownOf(list))).toEqual(list);
+  });
+
+  test("gives back that somebody started, and what Claude suggests", async () => {
+    const list = linked();
+    Object.assign(list.todos[1]!, { started: true, suggestion: "Check whether *two* still fit." });
+    expect(readDoc(await markdownOf(list))).toEqual(list);
+    expect(() => readDoc("# x\n\n## Format\n\n- **Category**: one of A.\n- **Tags**: any of none yet.\n\n## To-dos\n\n### T-001: A\n\n- **Started**: soon\n\n## History\n")).toThrow("T-001 has Started with something else than yes: soon");
+  });
+
+  test("gives a to-do without steps back, done or not", async () => {
+    const list = linked();
+    for (const done of [true, false]) {
+      Object.assign(list.todos[1]!, { steps: [], done });
+      expect(await markdownOf(list)).toContain(`- [${done ? "x" : " "}] T-002 Done\n`);
+      expect(readDoc(await markdownOf(list))).toEqual(list);
+    }
+  });
+
+  test.each([
+    ["neither steps nor a checkbox", ""],
+    ["both", "- [ ] T-002.1 Order one online\n- [x] T-002 Done"],
+    ["other words in its own checkbox", "- [ ] T-002 Order one online"],
+  ])("says so when a to-do has %s", async (_, lines) => {
+    const markdown = (await markdownOf()).replace("- [ ] T-002.1 Order one online", lines);
+    expect(() => readDoc(markdown)).toThrow('T-002 needs steps, or else the one line "- [ ] T-002 Done"');
   });
 
   test("keeps a web address with brackets whole", async () => {

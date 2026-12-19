@@ -11,7 +11,7 @@ export interface Filter {
   priorities: Priority[];
   tags: string[];
   query: string;
-  /** To-dos that were finished on this visit. They stay in place, so that nothing jumps. */
+  /** To-dos that the person changed on this visit. They stay in place, so that nothing jumps. */
   keep: Set<string>;
 }
 
@@ -57,8 +57,7 @@ function matches(todo: WorkedTodo, filter: Filter) {
   const text = [todo.id, todo.title, ...todo.externalBlockers.map(({ text }) => text), words(todo.details), ...todo.tags, ...todo.steps.map((step) => step.text)];
   return (
     (!filter.category || todo.category === filter.category) &&
-    (fits(filter.statuses, [todo.status]) || filter.keep.has(todo.id)) &&
-    fits(filter.priorities, [todo.priority]) &&
+    (filter.keep.has(todo.id) || (fits(filter.statuses, [todo.status]) && fits(filter.priorities, [todo.priority]))) &&
     fits(filter.tags, todo.tags) &&
     text.join("\n").toLowerCase().includes(filter.query.trim().toLowerCase())
   );
@@ -144,6 +143,28 @@ export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sor
     { key: "done", name: `${done.length} done`, todos: sorted(done) },
   ].filter(({ todos }) => todos.length);
 }
+
+/** How many cards the List view shows at once. Each is a lot to draw, and a person reads only the first ones anyway. */
+export const PAGE_SIZE = 25;
+
+/** One page of the groups, which go on from page to page. A page that is too high gives the last one. */
+export function pageOf(groups: CardGroup[], asked: number, size = PAGE_SIZE) {
+  const count = groups.reduce((sum, { todos }) => sum + todos.length, 0);
+  const page = Math.min(Math.max(1, asked), Math.max(1, Math.ceil(count / size)));
+  let left = (page - 1) * size;
+  let room = size;
+  const shown = groups.map((group) => {
+    const todos = group.todos.slice(left, left + room);
+    left = Math.max(0, left - group.todos.length);
+    room -= todos.length;
+    return { ...group, todos };
+  });
+  return { groups: shown.filter(({ todos }) => todos.length), page, count };
+}
+
+/** The page that a to-do stands on. */
+export const pageWith = (groups: CardGroup[], id: string, size = PAGE_SIZE) =>
+  Math.floor(Math.max(0, groups.flatMap(({ todos }) => todos).findIndex((todo) => todo.id === id)) / size) + 1;
 
 /** The dependencies show what is still in the way, so only the category and the search narrow them. */
 export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({ ...everything, category, query, keep });

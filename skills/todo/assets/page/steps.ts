@@ -1,49 +1,54 @@
 /**
- * The steps of a to-do, the same on a card and in a detail. One step is the
- * shown one. The line names it, the buttons act on it, and the stepper marks it.
+ * The steps of a to-do, the same on a card and in the detail view. The heading
+ * names the active step and has the buttons to go back and on, and it opens a
+ * stepper with all of them.
  */
-import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
+import { keyOf, type WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./card";
-import { fill, h, setText } from "./dom";
+import { fill, h, setAttribute, setText } from "./dom";
 import { inWords, linkToTodo } from "./marks";
-
-/** The step that a person moved to, or else the next step. A to-do that is done shows its last one. */
-export function shownStep(todo: WorkedTodo, chosen?: string): WorkedStep {
-  return todo.steps.find((step) => step.id === chosen) ?? todo.nextStep ?? todo.steps.at(-1)!;
-}
+import { activeStep, jump, next, previous } from "./moves";
 
 type Button = HTMLElement & { disabled: boolean; loading: boolean };
 
 /** The to-do that each section shows now. Its buttons stay while it changes. */
-const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; shown: number }>();
+const shows = new WeakMap<HTMLElement, WorkedTodo>();
 
 /** In the detail view the steps start open, and a step says what blocks it. A card leaves that to its badge. */
 export function createSteps(actions: TodoActions, inDetail: boolean) {
-  const move = (by: number) => () => {
-    const { todo, shown } = shows.get(root)!;
-    actions.show(todo.steps[shown + by]!.id);
+  const now = () => shows.get(root)!;
+  const mover = (name: string, label: string, icon: string, move: typeof next) => {
+    const button = h("acme-icon-button", { class: name, variant: "secondary", size: "small", "aria-label": label }, h(icon));
+    button.addEventListener("click", () => actions.move(now().id, move(now()) ?? []));
+    return button;
   };
-  const mover = (name: string, icon: string, by: number) => {
-    const button = h("acme-icon-button", { class: name.toLowerCase(), variant: "secondary", size: "small", "aria-label": `${name} step` }, h(icon));
-    button.addEventListener("click", move(by));
-    return h("acme-tooltip", { content: `${name} step`, side: "bottom" }, button);
-  };
-  const finish = h("acme-button", { class: "finish", size: "small" });
-  finish.addEventListener("click", () => {
-    const { todo, shown } = shows.get(root)!;
-    actions.tick(todo.steps[shown]!.id, !todo.steps[shown]!.done);
-  });
-  const line = () => h("span", { class: "step-line" }, h("span", { class: "section-name" }), " ", h("span", { class: "text" }));
+  // A group joins only its own children, so one tooltip serves both buttons and takes the words of the one that is meant.
+  const movers = h("acme-tooltip", { class: "movers", side: "bottom" },
+    h("acme-group", { attached: true },
+      mover("previous", "Go back a step", "acme-chevron-left-icon", previous), mover("next", "Complete this step", "acme-chevron-right-icon", next)));
+  for (const kind of ["pointerover", "focusin"]) {
+    movers.addEventListener(kind, (event) => {
+      const label = (event.target as Element).closest("acme-icon-button")?.getAttribute("aria-label");
+      if (label) setAttribute(movers, "content", label);
+    }, { capture: true });
+  }
 
   const stepper = h("acme-steps", { orientation: "vertical", "aria-label": "Steps" });
-  stepper.addEventListener("acme-change", (event) => actions.show(shows.get(root)!.todo.steps[(event as CustomEvent<{ value: number }>).detail.value]!.id));
+  // The list decides which step is active, so the stepper only asks.
+  stepper.addEventListener("acme-request", (event) => {
+    const { action, value } = (event as CustomEvent<{ action: string; value: number }>).detail;
+    if (action !== "step") return;
+    event.preventDefault();
+    actions.move(now().id, jump(now(), value) ?? []);
+  });
 
-  // The buttons stand above the stepper, so that they stay in place when it opens.
   const root = h("acme-collapsible", { class: "steps", expanded: inDetail },
-    h("acme-collapsible-trigger", {}, line()),
-    h("acme-text", { class: "only" }, line()),
+    // A button can't hold others, so the two stand over the heading, beside its arrow.
+    h("div", { class: "steps-head" },
+      h("acme-collapsible-trigger", {},
+        h("acme-text", { as: "span", truncate: true, class: "step-line" }, h("span", { class: "section-name" }), " ", h("span", { class: "text" }))),
+      movers),
     inDetail && h("acme-text", { class: "why", color: "var(--text-2)" }),
-    h("acme-h-stack", { class: "step-buttons", gap: "8px" }, finish, mover("Previous", "acme-chevron-left-icon", -1), mover("Next", "acme-chevron-right-icon", 1)),
     h("acme-collapsible-content", {}, stepper),
   );
   // Most cards stay closed, so the stepper is drawn only while it is open.
@@ -51,52 +56,52 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
   return root;
 }
 
-function updateStepper(stepper: HTMLElement, steps: WorkedStep[], shown: number) {
-  const kept = new Set(steps.map((step) => step.id));
+function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
+  const kept = new Set(todo.steps.map((step) => step.id));
   for (const mark of stepper.querySelectorAll("acme-step")) if (!kept.has(mark.getAttribute("value")!)) mark.remove();
-  for (const step of steps) {
+  todo.steps.forEach((step, index) => {
     const mark = (stepper.querySelector(`acme-step[value="${step.id}"]`) ??
-      stepper.appendChild(h("acme-step", { value: step.id }, h("acme-step-trigger")))) as HTMLElement & { completed: boolean };
+      stepper.appendChild(h("acme-step", { value: step.id }, h("acme-step-trigger")))) as HTMLElement & { completed: boolean; disabled: boolean };
     mark.completed = step.done;
+    mark.disabled = !jump(todo, index);
     setText(mark.firstElementChild!, step.text);
-  }
-  (stepper as HTMLElement & { value: number }).value = shown;
+  });
+  (stepper as HTMLElement & { value: number }).value = active;
 }
 
 export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => root.querySelector(selector) as Button;
-  const step = shownStep(todo, context.shown.get(todo.id));
-  const shown = todo.steps.indexOf(step);
+  shows.set(root, todo);
+  const step = activeStep(todo);
+  root.hidden = !step;
+  if (!step) return;
+  const active = todo.steps.indexOf(step);
   const count = todo.steps.length;
-  shows.set(root, { todo, shown });
 
-  find("acme-collapsible-trigger").hidden = find("acme-collapsible-content").hidden = count < 2;
-  find(".only").hidden = count > 1;
-  const line = find(count > 1 ? "acme-collapsible-trigger" : ".only");
-  setText(line.querySelector(".section-name")!, `Step ${shown + 1} of ${count}${step.done ? ", done" : ""}`);
-  setText(line.querySelector(".text")!, step.text);
+  setText(find(".section-name"), `Step ${active + 1} of ${count}${step.done ? ", done" : ""}`);
+  setText(find(".text"), step.text);
 
-  const { openBlockers } = step;
   const why = root.querySelector(".why") as HTMLElement | null;
   if (why) {
+    const { openBlockers } = step;
     why.hidden = !openBlockers.length;
     fill(why, [openBlockers, openBlockers.map((id) => context.names.get(id))], "Blocked by ", ...inWords(openBlockers.map((id) => linkToTodo(id, context.names))));
   }
 
-  const finish = find(".finish");
-  fill(finish, step.done, h(step.done ? "acme-undo-icon" : "acme-check-icon", { slot: "start" }), step.done ? "Reopen step" : "Complete step");
-  finish.setAttribute("aria-label", `${step.done ? "Reopen" : "Complete"} step: ${step.text}`);
-  finish.setAttribute("variant", step.done ? "secondary" : "default");
-  // Only another to-do turns the button off. The page can't know when something outside the list is settled.
-  finish.disabled = openBlockers.length > 0;
-  // Until a tick is saved, a second click would finish the step that came into its place.
-  finish.loading = todo.steps.some(({ id }) => context.saving.has(id));
-  for (const [name, off] of [[".previous", shown === 0], [".next", shown === count - 1]] as const) {
-    find(name).disabled = off;
-    find(name).hidden = count < 2;
-  }
-  // A button that turns off under the focus hands it to the next one that works.
-  const buttons = [".finish", ".previous", ".next"].map(find);
-  if (buttons.some((button) => button.disabled && button === document.activeElement)) buttons.find((button) => !button.disabled && !button.hidden)?.focus();
-  if (count > 1 && (root as HTMLElement & { expanded: boolean }).expanded) updateStepper(find("acme-steps"), todo.steps, shown);
+  // Until a step is saved, a second click would also take the one after it.
+  const saving = todo.steps.filter(({ id }) => context.saving.has(keyOf({ id, fact: "done" })));
+  const buttons = { previous: find(".previous"), next: find(".next") };
+  buttons.previous.disabled = !previous(todo);
+  buttons.next.disabled = !next(todo);
+  buttons.previous.loading = saving.some(({ done }) => !done);
+  buttons.next.loading = saving.some(({ done }) => done);
+  // The last step finishes the to-do, and the button says so before it does.
+  const isLast = todo.steps.filter((each) => !each.done).length === 1;
+  const label = isLast ? "Complete the last step" : "Complete this step";
+  fill(buttons.next, isLast, h(isLast ? "acme-check-icon" : "acme-chevron-right-icon"));
+  setAttribute(buttons.next, "aria-label", label);
+  // A button that turns off under the focus hands it on, but never to the one that takes the last click back.
+  if (buttons.next.disabled && buttons.next === document.activeElement) find("acme-collapsible-trigger").focus();
+  if (buttons.previous.disabled && buttons.previous === document.activeElement) (buttons.next.disabled ? find("acme-collapsible-trigger") : buttons.next).focus();
+  if ((root as HTMLElement & { expanded: boolean }).expanded) updateStepper(find("acme-steps"), todo, active);
 }

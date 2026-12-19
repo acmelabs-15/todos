@@ -34,6 +34,11 @@ function readExternal(markdown: string): Link {
   return found;
 }
 
+function readYes(markdown: string) {
+  if (words(markdown) !== "yes") throw new Error(`Started with something else than yes: ${markdown}`);
+  return true;
+}
+
 export const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
 
 /**
@@ -48,6 +53,9 @@ export const QUOTE = /^> ?(.*)$/;
 
 /** Gives the details back from the lines of their quote, without the marks. */
 export const unquote = (lines: string[]) => lines.join("\n").replaceAll("\\<", "<").trim();
+
+/** What the checkbox of a to-do without steps says, after its ID. */
+export const OWN_CHECKBOX = "Done";
 
 /** What a step's line ends in when the step has blockers of its own. */
 export const STEP_BLOCKERS = /\s*\(blocked by ([^)]*)\)$/;
@@ -69,4 +77,6 @@ export const FACTS: Fact[] = [
   { name: "Blocked by", write: (todo) => todo.blockedBy.join(", "), read: (value) => ({ blockedBy: ids(value) }) },
   { name: "External blocker", write: (todo) => todo.externalBlockers.map(external), read: (value) => ({ externalBlockers: [readExternal(value)] }) },
   { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: onlyLinks(value) }) },
+  { name: "Started", write: (todo) => (todo.started ? "yes" : ""), read: (value) => ({ started: readYes(value) }) },
+  { name: "Suggestion", write: (todo) => plain(todo.suggestion), read: (value) => ({ suggestion: words(value) }) },
 ];

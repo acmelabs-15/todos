@@ -34,8 +34,14 @@ export interface Todo {
   externalBlockers: Link[];
   links: Link[];
   details: string;
-  /** At least one. */
+  /** None when the to-do is one action. */
   steps: Step[];
+  /** Whether a to-do without steps is done. With steps, they decide it, and this stays false. */
+  done: boolean;
+  /** Somebody works on it, also while no step is done. It counts only until then. */
+  started: boolean;
+  /** What Claude suggests to do about it, for a person to decide. Blank most of the time. */
+  suggestion: string;
 }
 
 export interface HistoryRow {
@@ -60,11 +66,17 @@ export interface List {
   history: HistoryRow[];
 }
 
-/** A person's change to a step on the page that is not in the doc yet. */
-export interface Tick {
-  id: string;
-  done: boolean;
-}
+/**
+ * What a person did on the page that is not in the doc yet. Each changes one fact
+ * of a to-do, or whether a step is done.
+ */
+export type Change =
+  | { id: string; fact: "done" | "started"; value: boolean }
+  | { id: string; fact: "priority"; value: Priority }
+  /** A person can only take a suggestion away. */
+  | { id: string; fact: "suggestion"; value: "" }
+  /** No fact, but a question for the sync run: do the to-dos with these IDs still fit, now that this one is open again? */
+  | { id: string; fact: "review"; value: string };
 
 /** The page's `meta/list` document: what it shows about the list itself. */
 export interface ListDocument extends Pick<List, "title" | "timeZone" | "docUrl" | "syncTaskId" | "categories" | "tags"> {

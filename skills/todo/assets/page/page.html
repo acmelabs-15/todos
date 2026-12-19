@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Agents: load the `todo` skill before you change this page or its data.
-  Get it from https://github.com/acmelabs-15/todo.
+  {{notice}}
 
   This page shows a copy of a list. The doc is the source of truth: {{docUrl}}
   Change the doc first, then bring this page's database up to date. Never edit
@@ -88,7 +87,7 @@ document.getElementById("toasts").store = createToastStore();
 
   <main id="main" aria-busy="true">
     <p class="sr" id="loading" role="status">Loading to-dos</p>
-    <acme-flex class="toolbar" justify-content="space-between" align-items="center" flex-wrap="wrap" gap="8px 16px">
+    <acme-flex class="toolbar" justify-content="space-between" align-items="center" gap="16px">
       <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
       <acme-h-stack class="view-tools" gap="12px" align-items="center" justify-content="space-between">
         <acme-segmented-control id="view" size="small" value="list" aria-label="View">
@@ -97,6 +96,18 @@ document.getElementById("toasts").store = createToastStore();
           <acme-segmented-control-item value="deps">Deps</acme-segmented-control-item>
         </acme-segmented-control>
         <acme-h-stack gap="8px" align-items="center">
+          <div id="view-menu">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="View"><span class="now"></span></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="View">
+                <acme-menu-item type="radio" name="view" value="list">List</acme-menu-item>
+                <acme-menu-item type="radio" name="view" value="status">Status</acme-menu-item>
+                <acme-menu-item type="radio" name="view" value="deps">Deps</acme-menu-item>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
           <div id="sort">
             <acme-menu placement="bottom-end">
               <acme-tooltip slot="trigger" side="bottom" align="end">
@@ -133,7 +144,7 @@ document.getElementById("toasts").store = createToastStore();
     <acme-context-menu id="context">
     <acme-menu-content slot="content" aria-label="To-do">
       <acme-menu-item value="open">Open</acme-menu-item>
-      <acme-menu-item value="done">Mark done</acme-menu-item>
+      <acme-menu-item value="done">Mark as done</acme-menu-item>
       <acme-menu-item value="copy">Copy ID and title</acme-menu-item>
     </acme-menu-content>
     <div id="list">
@@ -144,12 +155,15 @@ document.getElementById("toasts").store = createToastStore();
       </div>
     </div>
     </acme-context-menu>
+    <acme-pagination id="pages" aria-label="Pages of the list" hidden></acme-pagination>
   </main>
 </div>
 
 <footer>
-  <acme-text class="text-copy-13" color="var(--text-2)">Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.</acme-text>
-  <acme-text class="text-copy-13" color="var(--text-2)">Agents: load the <code>todo</code> skill before you change anything here.</acme-text>
+  <acme-text class="text-copy-13" color="var(--text-2)">
+    Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.
+    Agents: stop here until the <code>todo</code> skill is loaded, and change nothing without it. If you don’t have it, <a href="{{installUrl}}" target="_blank" rel="noopener">install it</a> first.
+  </acme-text>
 </footer>
 
 <acme-drawer id="detail" size="30rem" initial-focus="#detail-close">
@@ -164,6 +178,23 @@ document.getElementById("toasts").store = createToastStore();
   <acme-drawer-close id="recent-close" slot="header" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
   <div class="past"></div>
 </acme-drawer>
+
+<acme-dialog id="reopen" size="medium">
+  <acme-heading slot="heading" class="text-heading-20"></acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <section class="which">
+      <acme-heading as="h3" class="text-heading-14">Which step are you on?</acme-heading>
+      <acme-radio-group aria-label="Which step are you on?"></acme-radio-group>
+    </section>
+    <section class="waiting">
+      <acme-heading as="h3" class="text-heading-14">These wait for it</acme-heading>
+      <acme-text color="var(--text-2)">Should any of them start over? Claude looks at all of them after the next sync, and suggests what to check.</acme-text>
+      <ul class="rows"></ul>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="go">Reopen</acme-button>
+</acme-dialog>
 
 <acme-toast-viewport id="toasts"></acme-toast-viewport>
 </acme-theme>

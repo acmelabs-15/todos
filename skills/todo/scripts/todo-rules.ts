@@ -2,7 +2,7 @@
  * What follows from a list's facts. One copy serves both sides: the scripts
  * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Step, Tick, Todo } from "./list";
+import type { Change, Step, Todo } from "./list";
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -20,31 +20,48 @@ export interface WorkedTodo extends Todo {
   nextStep: WorkedStep | undefined;
 }
 
-const isDone = (todo: Todo) => todo.steps.length > 0 && todo.steps.every((step) => step.done);
+const isDone = (todo: Todo) => (todo.steps.length ? todo.steps.every((step) => step.done) : todo.done);
 
-function applyTicks(todos: Todo[], ticks: Tick[]): Todo[] {
-  const ticked = new Map(ticks.map((tick) => [tick.id, tick.done]));
+/** One name for each fact that can change, so that a newer change takes the place of an older one. */
+export const keyOf = ({ id, fact }: Pick<Change, "id" | "fact">) => `${id}.${fact}`;
+
+/** What a list says about the fact that a change is about. Nothing when the to-do or the step is not there. */
+export function factOf(todos: Todo[], { id, fact }: Pick<Change, "id" | "fact">): Change["value"] | undefined {
+  const todo = todos.find((each) => each.id === todoOf(id));
+  if (!todo || fact === "review") return todo && "";
+  if (fact !== "done") return todo[fact];
+  // With steps, only they can be done.
+  return todo.steps.length ? todo.steps.find((step) => step.id === id)?.done : todo.done;
+}
+
+function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
+  const changed = new Map(changes.map((change) => [keyOf(change), change.value]));
+  const now = <T>(id: string, fact: Change["fact"], value: T) => (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
   return todos.map((todo) => ({
     ...todo,
-    steps: todo.steps.map((step) => ({ ...step, done: ticked.get(step.id) ?? step.done })),
+    done: now(todo.id, "done", todo.done),
+    started: now(todo.id, "started", todo.started),
+    priority: now(todo.id, "priority", todo.priority),
+    suggestion: now(todo.id, "suggestion", todo.suggestion),
+    steps: todo.steps.map((step) => ({ ...step, done: now(step.id, "done", step.done) })),
   }));
 }
 
-function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
+function statusOf(todo: Todo, openBlockers: string[]): Status {
   if (isDone(todo)) return "Done";
-  if (todo.externalBlockers.length || nextStep?.openBlockers.length) return "Blocked";
-  return todo.steps.some((step) => step.done) ? "In progress" : "To do";
+  if (todo.externalBlockers.length || openBlockers.length) return "Blocked";
+  return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 
 /** What has to be done before a step: its to-do's blockers and its own. */
 export const stepBlockers = (todo: Todo, step: Step) => [...todo.blockedBy, ...step.blockedBy];
 
 /**
- * Works out each to-do's status, next step and open blockers, with the ticks
+ * Works out each to-do's status, next step and open blockers, with the changes
  * that wait to be synced already applied. Returns new to-dos, in the same order.
  */
-export function workOut(todos: Todo[], ticks: Tick[] = []): WorkedTodo[] {
-  const current = applyTicks(todos, ticks);
+export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
+  const current = applyChanges(todos, changes);
   const finished = new Set(
     current.flatMap((todo) => [
       ...(isDone(todo) ? [todo.id] : []),
@@ -60,7 +77,7 @@ export function workOut(todos: Todo[], ticks: Tick[] = []): WorkedTodo[] {
     const open = steps.filter((step) => !step.done);
     const nextStep = open.find((step) => !step.openBlockers.length) ?? open[0];
     const openBlockers = isDone(todo) ? [] : stillOpen(todo.blockedBy);
-    return { ...todo, steps, openBlockers, nextStep, status: statusOf(todo, nextStep) };
+    return { ...todo, steps, openBlockers, nextStep, status: statusOf(todo, nextStep?.openBlockers ?? openBlockers) };
   });
 }
 
@@ -69,7 +86,7 @@ export const todoOf = (id: string) => id.split(".")[0]!;
 
 /** The other to-dos that still hold up a to-do or one of its steps. */
 export const otherBlockers = (todo: WorkedTodo) =>
-  new Set(todo.steps.flatMap((step) => step.openBlockers).map(todoOf).filter((id) => id !== todo.id));
+  new Set([todo, ...todo.steps].flatMap((item) => item.openBlockers).map(todoOf).filter((id) => id !== todo.id));
 
 /** The to-dos that wait for each to-do, by ID. */
 export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {

@@ -3,16 +3,19 @@
  * missing or wrong. What comes back can always be drawn.
  */
 import { fillList } from "../../scripts/fill-list";
-import type { HistoryDocument, ListDocument, Todo } from "../../scripts/list";
+import { ids } from "../../scripts/doc-format";
+import { type Change, type HistoryDocument, type ListDocument, PRIORITIES, type Priority, type Todo } from "../../scripts/list";
 import { isDate, isTimeZone } from "../../scripts/list-problems";
-import type { SavedTick } from "./sync";
+import type { SavedChange } from "./sync";
 
 type Parts = Record<string, unknown>;
 
 /** `damaged` names the to-dos that lost something on the way. They are drawn with what is left. */
 export function readTodos(documents: unknown[]): { todos: Todo[]; damaged: string[] } {
   const { list, problems } = fillList({ todos: documents });
-  const isWhole = (todo: Todo) => todo.title && todo.steps.length && (!todo.due || isDate(todo.due));
+  // A to-do without steps has an empty list of them. One with no list at all has lost its steps.
+  const lostSteps = new Set((documents as (Parts | null)[]).filter((parts) => !parts?.steps).map((parts) => parts?.id));
+  const isWhole = (todo: Todo) => todo.title && !lostSteps.has(todo.id) && (!todo.due || isDate(todo.due));
   const damaged = new Set([...problems.map(({ id }) => id), ...list.todos.filter((todo) => !isWhole(todo)).map(({ id }) => id)]);
   return { todos: list.todos.map((todo) => ({ ...todo, due: isDate(todo.due) ? todo.due : "" })), damaged: [...damaged] };
 }
@@ -32,7 +35,16 @@ export const joinHistory = (built: Parts, added: { id: string; data: Parts }[]):
   hasOlder: built.hasOlder === true,
 });
 
-export const readTicks = (documents: Parts[]): SavedTick[] =>
+/** What each fact can hold. A change with anything else is left out. */
+const FITS: Record<Change["fact"], (value: unknown) => boolean> = {
+  done: (value) => typeof value === "boolean",
+  started: (value) => typeof value === "boolean",
+  priority: (value) => PRIORITIES.includes(value as Priority),
+  suggestion: (value) => value === "",
+  review: (value) => typeof value === "string" && ids(value).every((id) => /^T-\d{3,}$/.test(id)),
+};
+
+export const readChanges = (documents: Parts[]): SavedChange[] =>
   documents
-    .filter(({ id, done }) => /^T-\d{3,}\.\d+$/.test(String(id)) && typeof done === "boolean")
-    .map(({ id, done, at }) => ({ id: String(id), done: done === true, at: String(at) }));
+    .filter(({ id, fact, value }) => (fact === "done" ? /^T-\d{3,}(\.\d+)?$/ : /^T-\d{3,}$/).test(String(id)) && Object.hasOwn(FITS, String(fact)) && FITS[fact as Change["fact"]](value))
+    .map(({ id, fact, value, at }) => ({ id, fact, value, at: String(at) }) as SavedChange);

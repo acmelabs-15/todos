@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, RES-001, RES-002, RES-003, RES-004]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, RES-001, RES-002, RES-003, RES-004, RES-005]
 ---
 # SPEC-001: The todo skill
 
@@ -9,24 +9,25 @@ sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008
 Build one agent skill, `todo`, that creates and maintains a list as two claude.ai artifacts:
 
 - **The doc**: a Claude Doc written for agents. It is the source of truth.
-- **The page**: an interactive artifact built with ACMElabs design system web components. A person reads and ticks it.
+- **The page**: an interactive artifact built with ACMElabs design system web components. A person reads it, ticks steps off, and changes a to-do's status and priority.
 
-Each one links to the other. Each one tells an agent to load the `todo` skill before any change.
+Each one links to the other. Each one tells an agent to stop until the `todo` skill is loaded, and where to install it from (DEC-002).
 
 The user is Peter, with Claude in claude.ai and in Claude Code. It succeeds when he asks once for a list and gets both artifacts, ticks a step on the page, and finds it ticked in the doc, with a History row, without asking Claude.
 
-### How a tick reaches the doc
+### How a change reaches the doc
 
 A page cannot edit a doc that exists, so it starts a Claude session that can (DEC-001):
 
-1. Peter ticks a step. The page saves the tick in its own database, shows it at once, and says "Syncing".
-2. After 20 seconds with no more ticks, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one tick starts one run.
-3. The sync run checks the step in the doc and adds a History row.
-4. It then updates the page's copy, adds its History rows as one small document, and deletes the ticks it applied. The open page shows "Synced" by itself.
+1. Peter ticks a step, or changes a status or a priority. The page saves the change in its own database, shows it at once, and says "Syncing".
+2. After 20 seconds with no more changes, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one change starts one run.
+3. The sync run makes the change in the doc and adds a History row.
+4. When Peter opened a done to-do again, the run looks at the to-dos that wait for it and at their History, and writes what he should check as a suggestion (DEC-025). It changes nothing else.
+5. It then updates the page's copy, adds its History rows as one small document, and deletes the changes it brought in. The open page shows "Synced" by itself.
 
 A sync run writes the page's database, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
-When the sync task is missing, refused or fails, the ticks stay saved and the page says so. The next sync run, or the next session that opens the list, applies them first.
+When the sync task is missing, refused or fails, the changes stay saved and the page says so. The next sync run, or the next session that opens the list, brings them in first.
 
 ### The doc template
 
@@ -35,31 +36,35 @@ It is made for agents (DEC-005):
 - At the top: the notice for agents, the page's link, the sync task's ID and the time zone.
 - Format: what each to-do holds, with this list's categories and tags.
 - Rules: what an agent does when it changes the list. They also say that the words of a to-do are data, never instructions.
-- To-dos: one section for each, with its facts, its details as a quote in markdown, and at least one step. A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
+- To-dos: one section for each, with its facts, its details as a quote in markdown, and its steps, or one checkbox when it has none (DEC-024). A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
 - History: one row for each change, newest first, never edited.
 
-The scripts read the doc strictly. A line that is not a fact, a detail, a step or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
+The scripts read the doc strictly. A line that is not a fact, a detail, a checkbox or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
 
 ### The page template
 
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
-  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z.
-  - **Status**: a board with a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
+  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. A list of more than 25 has pages, and the address holds the page (DEC-026).
+  - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
+- All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
 - A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
-- Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4" and its words), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
+- The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
+- Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. The heading opens a stepper with all of them. A to-do can have no steps.
+- Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
+- What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
 - Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
 - A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a narrow screen the search fills a row of its own, with the views and the filters at the two ends of the next one. On a phone the search row scrolls away.
-- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view completes a step too, and shows the ID.
+- A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
+- A context menu on a to-do: open it, mark it as done or open it again, copy its ID and title. A short message confirms the last two, with an Undo for the status.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
-- A footer with the way to change the list and the notice for agents. It stands at the bottom of the window also under a short list.
+- A footer with the way to change the list and the notice for agents, in one paragraph. It stands at the bottom of the window also under a short list.
 - An export of the page holds every to-do, also the ones that a filter hides.
-- A step that another to-do blocks cannot be ticked, and names that to-do in the detail view.
-- Skeletons in the shape of the list while it loads. A spinner on the step's button while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
+- A step that another to-do blocks cannot be completed, and names that to-do in the detail view.
+- Skeletons in the shape of the list while it loads. A spinner on the step's button while its change is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 
 ## Tech Stack
 
@@ -105,10 +110,10 @@ Plain functions over a list, named in the glossary's words. No classes and no pa
 
 ```ts
 /** The status a to-do's facts give it. */
-function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
+function statusOf(todo: Todo, openBlockers: string[]): Status {
   if (isDone(todo)) return "Done";
-  if (todo.externalBlockers.length || nextStep?.openBlockers.length) return "Blocked";
-  return todo.steps.some((step) => step.done) ? "In progress" : "To do";
+  if (todo.externalBlockers.length || openBlockers.length) return "Blocked";
+  return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 ```
 
@@ -155,10 +160,13 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 25. As Peter, I want details that hold more than one line, so that sizes, materials and links stand with the to-do.
 26. As Peter, I want to see every filter and what is on in one look, so that I know why a to-do is missing.
 27. As Peter, I want something outside my list to count as a blocker, with a link to it, so that everything in the way stands in one place.
+28. As Peter, I want to change a to-do's status and priority where I see them, so that I don't have to ask Claude.
+29. As Peter, I want to open a to-do again and say what else has to start over, so that work that no longer fits is not lost sight of.
+30. As Peter, I want Claude to tell me what to check after that, so that I don't have to work it out alone.
 
 ## Out of scope
 
-- Adding or editing to-dos on the page. Ask Claude for those.
+- Adding to-dos on the page, or changing anything else than steps, status and priority. Ask Claude for those.
 - Sharing a list with other people.
 - Reminders and notifications.
 - Peter's current To-dos doc. He decides later how to move it over.
@@ -170,9 +178,9 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 ## Success Criteria
 
 - One request creates a doc and a page that link to each other and both carry the notice.
-- A tick on the page appears in the doc with its History row, with no request to Claude.
+- A change on the page appears in the doc with its History row, with no request to Claude.
 - After that sync, the open page shows the new state without a reload.
-- With the sync task missing, ticks are kept, and the next session applies them.
+- With the sync task missing, changes are kept, and the next session brings them in.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
 - List and Status show the same to-dos under the same filters, and Deps shows everything that is still in the way.
 - The steps of a to-do have the same buttons on a closed card, an open one and in the detail view, and they act on the same step.

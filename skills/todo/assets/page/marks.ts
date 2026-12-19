@@ -1,7 +1,7 @@
 /** The marks and links that every view shows for a to-do. */
 import type { Link } from "../../scripts/list";
 import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
-import { fill, h, setText } from "./dom";
+import { fill, h, setAttribute } from "./dom";
 
 export const PRIORITY_MARKS = {
   P0: { label: "Today", variant: "red" },
@@ -20,9 +20,13 @@ export const inWords = (links: Node[]) =>
 
 const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red", Done: "green" } as const;
 
+/** Says that a badge opens a menu. */
+const arrow = () => h("acme-keyboard-arrow-down-icon", { slot: "end", size: "14" });
+const opensMenu = (mark: Element) => Boolean(mark.closest("acme-menu-trigger"));
+
 /** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
-export const statusMark = (status: Status) =>
-  h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status);
+export const statusMark = (status: Status, withArrow = false) =>
+  h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status, withArrow && arrow());
 
 export const categoryMark = (category: string) => h("acme-badge", { class: "category-mark", size: "small", contrast: "low" }, category);
 
@@ -41,13 +45,15 @@ export const createPriority = () => h("acme-badge", { class: "priority", size: "
 export function updatePriority(badge: HTMLElement, { status, priority }: WorkedTodo) {
   const { label, variant } = PRIORITY_MARKS[priority] ?? PRIORITY_MARKS.P2;
   badge.hidden = status === "Done";
-  badge.setAttribute("variant", variant);
-  setText(badge, label);
+  setAttribute(badge, "variant", variant);
+  fill(badge, label, label, opensMenu(badge) && arrow());
   badge.title = `Priority ${priority}`;
 }
 
+export const updateStatus = (mark: Element, { status }: WorkedTodo) => fill(mark, status, statusMark(status, opensMenu(mark)));
+
 export function updateMarks(element: Element, todo: WorkedTodo) {
-  fill(element.querySelector(".status")!, todo.status, statusMark(todo.status));
+  updateStatus(element.querySelector(".status")!, todo);
   updatePriority(element.querySelector(".priority")!, todo);
 }
 

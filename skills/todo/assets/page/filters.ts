@@ -2,7 +2,8 @@
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
 import { activeFilters, type Filter } from "./arrange";
-import { h, keyed, setText } from "./dom";
+import { hideTooltipWhileOpen } from "./choice-menu";
+import { h, keyed, setAttribute, setText } from "./dom";
 import { PRIORITY_MARKS, tagName } from "./marks";
 
 type Change = (filter: Partial<Filter>) => void;
@@ -20,8 +21,8 @@ export function drawCategories(root: HTMLElement, categories: { name: string; op
     },
     (element, { name, open }) => {
       const button = element.firstElementChild!;
-      button.setAttribute("aria-pressed", String(name === chosen));
-      button.setAttribute("aria-label", `${name || "Everything"}, ${open} open`);
+      setAttribute(button, "aria-pressed", String(name === chosen));
+      setAttribute(button, "aria-label", `${name || "Everything"}, ${open} open`);
       setText(button.lastElementChild!, String(open));
     });
 }
@@ -48,16 +49,6 @@ function updateSection(section: HTMLElement, { name, chosen, choices, choose }: 
   choosers.set(section, (value, checked) => choose(checked ? [...chosen, value] : chosen.filter((each) => each !== value)));
 }
 
-/** Keeps a menu's tooltip away while the menu is open, because it would stand behind it. */
-export function hideTooltipWhileOpen(root: HTMLElement) {
-  const menu = root.querySelector("acme-menu")!;
-  menu.addEventListener("acme-open-change", (event) => {
-    // The tooltip sends the same event, so only the menu's own counts.
-    if (event.target !== menu) return;
-    (root.querySelector("acme-tooltip") as HTMLElement & { disabled: boolean }).disabled = (event as CustomEvent<{ open: boolean }>).detail.open;
-  });
-}
-
 /** Follows the choices in the menu, which stays open for more than one. */
 export function followFilterMenu(root: HTMLElement) {
   const menu = root.querySelector("acme-menu") as HTMLElement & { closeOnSelect: boolean };
@@ -74,9 +65,9 @@ export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[]
   const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
   const trigger = root.querySelector("acme-menu-trigger")!;
   trigger.toggleAttribute("data-on", active.length > 0);
-  trigger.setAttribute("aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
+  setAttribute(trigger, "aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
   const says = active.map(({ name, chosen }) => `${name}: ${chosen.map(label).join(", ") || "Any"}`).join(" · ");
-  root.querySelector("acme-tooltip")!.setAttribute("content", says || "Filter by status, priority or tag");
+  setAttribute(root.querySelector("acme-tooltip")!, "content", says || "Filter by status, priority or tag");
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));

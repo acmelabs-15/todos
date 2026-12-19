@@ -2,13 +2,14 @@
  * The actions of a to-do, on a right click or a long press. One menu serves the
  * whole list: it looks up which to-do was meant when it opens.
  */
-import type { WorkedTodo } from "../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { setText } from "./dom";
+import { finish } from "./moves";
 import { toast } from "./toast";
 
 interface Actions {
   todo(id: string): WorkedTodo | undefined;
-  tick(stepId: string, done: boolean): void;
+  setStatus(id: string, status: Status): void;
   open(id: string): void;
 }
 
@@ -25,12 +26,9 @@ export async function copy(text: string): Promise<boolean> {
   }
 }
 
-/** The step that "mark done" is about, or nothing when none can be done now. */
-export const stepToDo = ({ nextStep }: WorkedTodo) => (nextStep?.openBlockers.length ? undefined : nextStep);
-
 export function followContextMenu(menu: HTMLElement & { disabled: boolean }, actions: Actions) {
   let meant = "";
-  const markDone = menu.querySelector('[value="done"]') as HTMLElement & { disabled: boolean };
+  const mark = menu.querySelector('[value="done"]') as HTMLElement & { disabled: boolean };
 
   // Before the menu sees the event, so that it opens for the right to-do or not at all.
   addEventListener("contextmenu", (event) => {
@@ -40,9 +38,9 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     menu.disabled = !todo;
     if (!todo) return;
     meant = id;
-    const step = stepToDo(todo);
-    markDone.disabled = !step;
-    setText(markDone, step ? `Mark done: ${step.text}` : todo.status === "Done" ? "Every step is done" : "The next step is blocked");
+    const isDone = todo.status === "Done";
+    mark.disabled = !isDone && !finish(todo);
+    setText(mark, isDone ? "Reopen" : "Mark as done");
   }, { capture: true });
 
   menu.addEventListener("acme-request", (event) => {
@@ -50,11 +48,7 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     const todo = actions.todo(meant);
     if (action !== "select" || !todo) return;
     if (value === "open") actions.open(todo.id);
-    const step = stepToDo(todo);
-    if (value === "done" && step) {
-      actions.tick(step.id, true);
-      toast(`Done: ${step.text}`, () => actions.tick(step.id, false));
-    }
+    if (value === "done") actions.setStatus(todo.id, todo.status === "Done" ? "In progress" : "Done");
     // Where a page can't copy, the detail shows the ID and the title.
     if (value === "copy") void copy(nameFor(todo)).then((copied) => (copied ? toast(`Copied ${todo.id}`) : actions.open(todo.id)));
   });

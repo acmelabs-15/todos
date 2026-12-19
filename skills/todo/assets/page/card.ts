@@ -1,9 +1,10 @@
 /** A to-do as a card, and the groups of cards in the List view. */
-import type { WorkedTodo } from "../../scripts/todo-rules";
+import type { Change, Priority } from "../../scripts/list";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
-import { h, keyed, setText } from "./dom";
+import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
+import { h, keyed, setAttribute, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
-import { createPriority, createStatus, updateMarks } from "./marks";
 import { createSteps, updateSteps } from "./steps";
 
 /** What every view needs to draw a to-do. */
@@ -11,16 +12,17 @@ export interface DrawContext {
   /** The title of each to-do and the text of each step. */
   names: Map<string, string>;
   today: string;
-  /** The step that a person moved to, by to-do. Every other to-do shows its next step. */
-  shown: Map<string, string>;
-  /** Steps whose tick is being saved. */
+  /** What is being saved now, as names from `keyOf`. */
   saving: Set<string>;
 }
 
 export interface TodoActions {
-  tick(stepId: string, done: boolean): void;
-  /** Moves to a step, without changing it. */
-  show(stepId: string): void;
+  /** Goes to another step. */
+  move(id: string, changes: Change[]): void;
+  setStatus(id: string, status: Status): void;
+  setPriority(id: string, priority: Priority): void;
+  /** Takes a suggestion away. */
+  dismiss(id: string): void;
   draw(): void;
 }
 
@@ -30,7 +32,7 @@ const createTodo = (actions: TodoActions) =>
       h("acme-card-body", {},
         // The gap is the only space between the parts of a card.
         h("acme-v-stack", { gap: "16px", "align-items": "stretch" },
-          h("div", { class: "title" }, h("acme-heading", { as: "h3", class: "text-heading-16" }, h("a")), h("acme-h-stack", { gap: "8px" }, createStatus(), createPriority())),
+          h("div", { class: "title" }, h("acme-heading", { as: "h3", class: "text-heading-16" }, h("a")), createBadgeMenus(actions)),
           // What blocks it, what it blocks and its links are only in the detail view.
           createFacts(),
           createSteps(actions, false),
@@ -45,8 +47,8 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   element.toggleAttribute("data-done", todo.status === "Done");
   const title = find(".title a");
   setText(title, todo.title);
-  title.setAttribute("href", `#${todo.id}`);
-  updateMarks(element, todo);
+  setAttribute(title, "href", `#${todo.id}`);
+  updateBadgeMenus(find(".badge-menus"), todo);
 
   updateFacts(find("acme-data-list"), todo, context.today);
   updateSteps(find(".steps"), todo, context);
