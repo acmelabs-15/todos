@@ -1,0 +1,36 @@
+---
+id: RES-010
+status: in-progress
+outcome: partial
+kind: research
+from: user
+date: 2026-12-19
+---
+# RES-010: How something done on the page can make Claude speak up
+
+## Question
+
+Peter opens a to-do again on the page. How can Claude bring up what to check in the conversation at once, in a chat and in a live voice call, with nothing to approve?
+
+## Answer
+
+Not settled. Nothing that claude.ai offers a page does it. What may do it is a turn that Claude keeps open: Peter asks it to watch the list, it looks every few seconds, and it answers when something was opened again. That needs a test in a voice call.
+
+## Findings
+
+- `room.sendToClaudeSession` with `deliver: "send"` starts Claude in the chat beside the page. claude.ai showed its dialog each time. Four sends reached the chat, also during a voice call. Source: a throwaway page, tried with Peter, 2026-12-19.
+- The call read none of the first three answers aloud. They stood in the chat as text. Source: Peter's words in the call, 2026-12-19.
+- The types say that a page can't start Claude's turn by itself: the person's own message or their answer to the dialog does. Source: the type definitions of the `room` capability, runtime contract 0.2.111, checked 2026-12-19.
+- A comment to Claude can wake the session that made the page in Claude Code. This chat can't be woken that way: `watch` answers `no_address`. Source: https://code.claude.com/docs/en/artifacts.md and the `watch` tool, checked 2026-12-19.
+- A page can start a scheduled task after the person allows the connector once (RES-001). Whether a task that belongs to a chat wakes that chat when a page starts it was not tried.
+- A server can push events into Claude Code, and a mod can start a turn there. Both work only in Claude Code, and events only in a terminal session. Source: https://code.claude.com/docs/en/mcp.md and https://code.claude.com/docs/en/plugins/mods/api.md, checked 2026-12-19.
+- In a voice call, Claude tells the results of work that was asked for in the call. Source: https://support.claude.com/en/articles/11101966-use-voice-mode, checked 2026-12-19.
+
+## Follow-ups
+
+- Does a call speak the answer of a turn that watched the list and was started by voice?
+- What does watching for half an hour cost?
+
+## Next action
+
+Peter asks in a call to watch the sample list, and then opens a to-do again on its page.
