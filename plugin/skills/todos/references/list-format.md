@@ -299,7 +299,7 @@ The old entry stays as it is. A revert can be reverted in the same way.
 
 ## Repair a To-Do
 
-This is for a to-do that `restore` can't bring back, because no version in `backups` is right, or that has a newer value that the person wants. The page says which to-dos are damaged, and `check` names what is wrong. Nothing here is guessed: take what you need from the History or from the person. Only these writes may break the rules above.
+This is for a to-do that `restore` names in `cant`, or that has a newer value that the person wants. The page says which to-dos are damaged, and `check` names what is wrong. Nothing here is guessed: take what you need from the History or from the person. Only these writes may break the rules above.
 
 What `check` says decides the repair:
 

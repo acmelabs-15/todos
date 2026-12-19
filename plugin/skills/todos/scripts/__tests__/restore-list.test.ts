@@ -194,6 +194,45 @@ test("refuses to look without any backup, because nothing would look wrong", () 
   expect(() => restoreList(held, [], NOW)).toThrow("no file has a backup");
 });
 
+describe("when a blocker can't come back", () => {
+  /** T-003 waits for T-002, which is gone with its backup. T-003 has an older version from before that. */
+  function withoutBlocker() {
+    const held = database();
+    write(held, changeList(held, { "T-003": { blockedBy: [] } }, NOW).writes);
+    write(held, changeList(held, { "T-003": { blockedBy: ["T-002"] } }, NOW).writes);
+    // T-001 waits for T-002 too, and is not what this is about.
+    const isLeft = ({ id }: { id: string }) => id !== "T-001" && id !== "T-002";
+    held.documents = held.documents.filter(isLeft);
+    held.backups = held.backups.filter(isLeft);
+    return held;
+  }
+  const why = [{ id: "T-003", problems: [expect.stringContaining("T-002")] }];
+
+  test("what waits for it stays as it is, and is named", () => {
+    const { cant, restored, writes } = restoreList(withoutBlocker(), [], NOW);
+    expect(cant).toMatchObject(why);
+    expect(restored).toEqual([]);
+    expect(writes).toEqual([]);
+  });
+
+  test("what waits for it and is gone comes back in its newest version, and is named", () => {
+    const held = withoutBlocker();
+    const right = dataOf(held, "T-003");
+    held.documents = held.documents.filter(({ id }) => id !== "T-003");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toMatchObject(why);
+    expect(writes).toEqual([{ op: "set", path: "todos/T-003", data: right }]);
+  });
+
+  test("a blocker that never was goes away with the newest version", () => {
+    const held = database();
+    dataOf(held, "T-003").blockedBy = ["T-099"];
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toMatchObject([{ path: "todos/T-003", data: { blockedBy: ["T-002"] } }]);
+  });
+});
+
 test("says what it can't bring back", () => {
   const held = database();
   held.backups = held.backups.filter(({ id }) => id !== "T-002");

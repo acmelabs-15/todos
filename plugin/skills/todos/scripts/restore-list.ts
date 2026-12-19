@@ -7,7 +7,7 @@ import { isParts, readDocuments } from "./documents";
 import type { Parts } from "./documents";
 import { factsFor } from "./list";
 import type { Entry } from "./list";
-import { checkList } from "./list-problems";
+import { checkList, isMissingBlocker } from "./list-problems";
 import { CallError } from "./saved";
 import type { Database } from "./saved";
 import { todoOf } from "./todo-rules";
@@ -103,6 +103,20 @@ export function restoreList(
     return isBetter;
   }
 
+  function problemsWith(id: string, document: Parts) {
+    held.set(id, document);
+    return problemsOf(id);
+  }
+
+  /**
+   * The blockers of the newest version that can't come back, when nothing else is wrong with it.
+   * An older one could be without them, and also without all that happened since.
+   */
+  function missingBlockers(id: string, newest?: Parts) {
+    const problems = newest ? problemsWith(id, newest) : [];
+    return problems.every(isMissingBlocker) ? problems : [];
+  }
+
   /** Leaves one as it is, and says why. What is gone has its name and its problems from its backup. */
   function giveUp(id: string, isWrong: boolean, current?: Parts, newest?: Parts) {
     if (current) {
@@ -126,12 +140,19 @@ export function restoreList(
     }
     const isWrong = !current || problemsOf(id).length > 0;
     const versions = versionsIn(saved.get(id)?.data);
+    const onlyMissing = isAsked ? [] : missingBlockers(id, versions[0]);
+    if (onlyMissing.length) {
+      cant.push({ id, title: titleOf(versions[0]), problems: onlyMissing });
+      if (current && problemsWith(id, current).every(isMissingBlocker)) {
+        held.set(id, current);
+        return;
+      }
+    }
     const index = versions.findIndex((version) => {
       if (isAsked && !isWrong && Bun.deepEquals(version, current)) {
         return false;
       }
-      held.set(id, version);
-      return !problemsOf(id).length;
+      return onlyMissing.length > 0 || !problemsWith(id, version).length;
     });
     const version = versions[index];
     if (!version) {

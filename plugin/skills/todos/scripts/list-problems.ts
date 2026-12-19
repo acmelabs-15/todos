@@ -9,6 +9,8 @@ export type Problem = {
   problem: string;
 };
 
+const NOT_HERE = ", which is not in the list";
+
 const isWebAddress = (text: string) =>
   /^https?:\/\/[^\s<>"\\|]+$/u.test(text) && URL.canParse(text);
 
@@ -209,6 +211,10 @@ function findCircles(needs: Map<string, string[]>) {
   return circles;
 }
 
+/** Whether a problem is only that a blocker is missing. The to-do itself can be right then. */
+export const isMissingBlocker = (problem: string) =>
+  problem.startsWith("blocked by ") && problem.endsWith(NOT_HERE);
+
 /** What is wrong between to-dos. Each can look right by itself. */
 export function blockerProblems(todos: Todo[]) {
   const needs = needsById(todos);
@@ -217,7 +223,7 @@ export function blockerProblems(todos: Todo[]) {
     .flatMap(({ id, blockedBy }) =>
       blockedBy
         .filter((blocker) => !needs.has(blocker))
-        .map((blocker) => ({ id, problem: `blocked by ${blocker}, which is not in the list` })),
+        .map((blocker) => ({ id, problem: `blocked by ${blocker}${NOT_HERE}` })),
     );
   const circles = findCircles(needs).map((circle) => ({
     id: circle[0],
@@ -253,7 +259,7 @@ function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>, 
       add(`is about ${id}, which is not here; nothing is ever deleted`);
     }
     if (because && because !== "list" && !todoIds.has(because)) {
-      add(`is because of ${because}, which is not in the list`);
+      add(`is because of ${because}${NOT_HERE}`);
     }
     if (reverts && !times.has(reverts)) {
       add(`reverts one at ${reverts}, which is not here`);
