@@ -1,4 +1,5 @@
 /** Finds records that have fallen behind the code or each other (DEC-010): bun run check:records */
+import { $ } from "bun";
 
 export interface Records {
   spec: string;
@@ -39,8 +40,8 @@ export function recordProblems({ spec, plan, tasks, titles, guides, files, comma
 
 async function readRecords(root: string): Promise<Records> {
   const read = (path: string) => Bun.file(`${root}/${path}`).text();
-  const every = await Array.fromAsync(new Bun.Glob("**/*").scan({ cwd: root, dot: true }));
-  const files = every.filter((path) => !/^(node_modules|\.git)\//.test(path));
+  // Only what git keeps, or would keep. The catalog in .cache has files of its own that nobody else gets to see.
+  const files = (await $`git ls-files --cached --others --exclude-standard`.cwd(root).text()).trim().split("\n");
   const titles = await Promise.all(files.filter((path) => /^docs\/(decisions|research)\//.test(path)).toSorted().map(async (path) => {
     const [, id = path, title = ""] = (await read(path)).match(/^# (\w+-\d+): (.*)$/m) ?? [];
     return [id, title] as const;

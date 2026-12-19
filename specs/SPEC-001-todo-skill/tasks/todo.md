@@ -210,7 +210,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `plugin/skills/todo/SKILL.md`
-- `evals/README.md`
+- `evals/cases/todo.json`
 
 **Scope:** S
 
