@@ -1,7 +1,8 @@
 /** Light or dark: the person's choice, or else what Claude and the system say. */
 
-import { drawChoiceMenu, followChoiceMenu, tellPointed } from "./choice-menu";
+import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { $, fill, h, part } from "./dom";
+import { tellPointed } from "./tooltips";
 
 const KEY = "todo:appearance";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");

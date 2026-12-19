@@ -12,10 +12,10 @@ import {
 import type { VirtualizerOptions } from "@tanstack/virtual-core";
 
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import type { CardGroup } from "./arrange";
 import { clearCards, drawCards, headingId } from "./card";
 import type { DrawContext, TodoActions } from "./context";
 import { isPhone, part } from "./dom";
+import type { CardGroup } from "./sorts";
 
 /** What stands in the list from top to bottom: the label of each group, and its cards. */
 export type Entry = {

@@ -1,10 +1,10 @@
 /** A to-do as a card, and the groups of cards in the List view. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import type { CardGroup } from "./arrange";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import type { DrawContext, TodoActions } from "./context";
 import { createSpares, h, keyed, part, setAttribute, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
+import type { CardGroup } from "./sorts";
 import { createSteps, updateSteps } from "./steps";
 
 const createTodo = (actions: TodoActions) =>

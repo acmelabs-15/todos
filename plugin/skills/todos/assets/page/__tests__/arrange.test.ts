@@ -4,21 +4,15 @@ import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import type { Status } from "../../../scripts/todo-rules";
-import {
-  arrange,
-  byLane,
-  cardGroups,
-  cleared,
-  activeFilters,
-  dueOf,
-  everything,
-  latest,
-  placesOf,
-  related,
-  shownIn,
-  sortSays,
-} from "../arrange";
-import type { Due, Filter, Grouping, Sort, View } from "../arrange";
+import { arrange, cleared, activeFilters, everything, shownIn } from "../arrange";
+import type { Filter, View } from "../arrange";
+import { related } from "../blockers";
+import { dueOf } from "../dates";
+import type { Due } from "../dates";
+import { byLane, latest } from "../lanes";
+import type { Grouping } from "../lanes";
+import { cardGroups, placesOf, sortSays, withNew } from "../sorts";
+import type { Sort } from "../sorts";
 
 const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
 type Change = (todos: List["todos"]) => void;
@@ -114,7 +108,7 @@ describe("the list", () => {
     ]);
   });
   test("sorts by title the way a person does, with 9 before 10, under the first letters", () => {
-    expect(groups("title", {}, titles("10 cups", "Éclairs", "9 cups"))).toEqual([
+    expect(groups("title", {}, titles("10 cups", " Éclairs", "9 cups"))).toEqual([
       ["#", "T-003", "T-001"],
       ["E", "T-002"],
     ]);
@@ -165,6 +159,33 @@ describe("the list", () => {
       ]),
     ).toContainEqual(["To do", "T-002"]);
   });
+});
+
+test("a new to-do gets its place, and no other one moves, also one that changed", () => {
+  const sort = { by: "priority", order: "ascending" } as const;
+  const apart: Change = (todos) => {
+    todos[0]!.steps[2]!.blockedBy = [];
+    todos[2]!.blockedBy = [];
+  };
+  const before = placesOf(worked(apart), sort, "2030-05-30");
+  expect(ids(before)).toEqual(["T-003", "T-001", "T-002"]);
+  const after = worked((todos) => {
+    apart(todos);
+    // The person made the blanket the most urgent, and then Claude adds two to-dos.
+    todos[1]!.priority = "P0";
+    const fresh = (id: string, priority: "P0" | "P1") =>
+      todos.push({ ...structuredClone(todos[2]!), id, priority, due: "" });
+    fresh("T-004", "P0");
+    fresh("T-005", "P1");
+  });
+  expect(withNew(before, after, sort, "2030-05-30")).toEqual([
+    { id: "T-003", label: "Today" },
+    { id: "T-004", label: "Today" },
+    { id: "T-001", label: "Now" },
+    { id: "T-005", label: "Now" },
+    { id: "T-002", label: "Soon" },
+  ]);
+  expect(withNew(before, worked(apart), sort, "2030-05-30")).toBe(before);
 });
 
 test("the Deps view has no menu, so only the category and the search count there", () => {
@@ -224,6 +245,14 @@ describe("the board", () => {
       ["Before today", "In progress: T-001", "Done: T-002"],
       ["No due date", "To do: T-003"],
     ]);
+  });
+  test("has a last lane for a category that the list doesn't have, where nothing can be dropped", () => {
+    const lost: Change = (todos) => {
+      todos[0]!.category = "Kitchen";
+      todos[1]!.category = "";
+    };
+    expect(lanes(lost).at(-1)).toEqual(["No category", "To do: T-002", "Blocked: T-001"]);
+    expect(byLane(worked(lost), "category", list).at(-1)!.gives).toBeUndefined();
   });
   test("can have all to-dos in one lane without a name", () => {
     expect(lanes(undefined, "none")).toEqual([["", "To do: T-002", "Blocked: T-001,T-003"]]);

@@ -6,24 +6,35 @@
  */
 import { keyOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { tellPointed } from "./choice-menu";
 import type { DrawContext, TodoActions } from "./context";
 import { h, isPhone, keyedParts, noted, part, setAttribute, setText } from "./dom";
 import { activeStep, jump, previous as goBack, next as goOn } from "./moves";
+import { tellPointed } from "./tooltips";
 
 type Button = HTMLElement & { disabled: boolean; loading: boolean };
 type Toggle = HTMLElement & { expanded: boolean };
 
-/** The to-do that each section shows now. Its buttons stay while it changes. */
-const shows = new WeakMap<HTMLElement, WorkedTodo>();
-/** The steps that stand on a card. A card shows another to-do once its own scrolls away. */
-const onCards = new WeakSet<HTMLElement>();
-/** What opens and closes each section, and knows whether it is open. */
-const toggles = new WeakMap<HTMLElement, Toggle>();
+type Section = {
+  /** What opens and closes it, and knows whether it is open. */
+  toggle: Toggle;
+  /** A card shows another to-do once its own scrolls away, and brings back what was open. */
+  isOnCard: boolean;
+  /** Puts its parts where they belong, and hands back what holds them. */
+  place: () => HTMLElement;
+  /** The to-do that it shows now. */
+  todo?: WorkedTodo;
+};
+const sections = new WeakMap<HTMLElement, Section>();
 /** The to-dos whose steps are open on their cards. */
 const opened = new Set<string>();
-/** Puts the parts of each section where they belong, and hands back what holds them. */
-const placers = new WeakMap<HTMLElement, () => HTMLElement>();
+
+function shownIn(root: HTMLElement) {
+  const { todo } = noted(sections, root);
+  if (!todo) {
+    throw new Error("These steps show no to-do yet");
+  }
+  return todo;
+}
 
 const createArrow = (name: string) =>
   h("acme-icon-button", { class: name, variant: "secondary", size: "small" });
@@ -68,7 +79,7 @@ const createWideButtons = (move: (which: Which) => void) =>
 
 /** Goes to another step of the to-do that a section shows now. */
 const mover = (root: HTMLElement, actions: TodoActions) => (which: Which) => {
-  const todo = noted(shows, root);
+  const todo = shownIn(root);
   actions.move(todo.id, which(todo) ?? []);
 };
 
@@ -95,7 +106,7 @@ function placeMovers(root: HTMLElement, actions: TodoActions) {
   return root;
 }
 
-const isOpen = (root: HTMLElement) => noted(toggles, root).expanded;
+const isOpen = (root: HTMLElement) => noted(sections, root).toggle.expanded;
 
 /** The list decides which step is active, so the stepper only asks. */
 function createStepper(root: HTMLElement, actions: TodoActions) {
@@ -106,28 +117,20 @@ function createStepper(root: HTMLElement, actions: TodoActions) {
       return;
     }
     event.preventDefault();
-    const todo = noted(shows, root);
+    const todo = shownIn(root);
     actions.move(todo.id, jump(todo, value) ?? []);
   });
   return stepper;
 }
 
 /** Most cards stay closed, so the stepper is drawn only while it is open. */
-function followOpening(
-  root: HTMLElement,
-  toggle: HTMLElement,
-  actions: TodoActions,
-  onCard: boolean,
-) {
-  toggles.set(root, toggle as Toggle);
-  if (onCard) {
-    onCards.add(root);
-  }
-  toggle.addEventListener("acme-expanded-change", () => {
-    const { id } = noted(shows, root);
-    if (onCard && isOpen(root)) {
+function follow(root: HTMLElement, section: Section, actions: TodoActions) {
+  sections.set(root, section);
+  section.toggle.addEventListener("acme-expanded-change", () => {
+    const { id } = shownIn(root);
+    if (section.isOnCard && isOpen(root)) {
       opened.add(id);
-    } else if (onCard) {
+    } else if (section.isOnCard) {
       opened.delete(id);
     }
     actions.draw();
@@ -159,8 +162,11 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
     content,
   );
   content.append(createStepper(root, actions));
-  followOpening(root, root, actions, !inDetail);
-  placers.set(root, () => placeMovers(root, actions));
+  follow(
+    root,
+    { toggle: root as Toggle, isOnCard: !inDetail, place: () => placeMovers(root, actions) },
+    actions,
+  );
   return root;
 }
 
@@ -178,14 +184,14 @@ export function createBoardSteps(actions: TodoActions, due: HTMLElement, priorit
     h("div", { class: "board-card-facts" }, h("div", {}, due, toggle), priority),
     show,
   );
-  followOpening(root, toggle, actions, true);
   // A board has many cards and few that were ever opened, so their steps are made when they are needed.
-  placers.set(root, () => {
+  const place = () => {
     if (!steps.firstElementChild) {
       steps.append(createStepper(root, actions), createArrows(mover(root, actions)));
     }
     return steps;
-  });
+  };
+  follow(root, { toggle: toggle as Toggle, isOnCard: true, place }, actions);
   return root;
 }
 
@@ -208,10 +214,11 @@ function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
 
 /** Notes which to-do a section shows. Another one on the same card brings its own state along. */
 function turnTo(root: HTMLElement, todo: WorkedTodo) {
-  if (onCards.has(root) && shows.get(root)?.id !== todo.id) {
-    noted(toggles, root).expanded = opened.has(todo.id);
+  const section = noted(sections, root);
+  if (section.isOnCard && section.todo?.id !== todo.id) {
+    section.toggle.expanded = opened.has(todo.id);
   }
-  shows.set(root, todo);
+  section.todo = todo;
 }
 
 function updateMovers(
@@ -263,7 +270,7 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   const heading = `Step ${active + 1} of ${todo.steps.length}${step.done ? ", done" : ""}`;
   setText(part(root, ".section-name"), heading);
   setText(part(root, ".text"), step.text);
-  noted(placers, root)();
+  noted(sections, root).place();
   updateMovers(root, part(root, "acme-collapsible-trigger"), todo, context.saving);
   if (isOpen(root)) {
     updateStepper(part(root, "acme-steps"), todo, active);
@@ -285,7 +292,7 @@ export function updateBoardSteps(root: HTMLElement, todo: WorkedTodo, context: D
   }
   setText(part(toggle, "span"), progressOf(todo));
   if (isOpen(root)) {
-    const holder = noted(placers, root)();
+    const holder = noted(sections, root).place();
     updateMovers(holder, toggle, todo, context.saving);
     updateStepper(part(holder, "acme-steps"), todo, todo.steps.indexOf(step));
   }

@@ -4,11 +4,39 @@ import { added, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { listDocuments } from "../../../scripts/documents";
 import type { Stored } from "../../../scripts/documents";
 import type { Database, Snapshots } from "../claude";
-import { follow, readAbout, readTodos } from "../documents";
+import { follow, readAbout } from "../documents";
 
 const documents = () => listDocuments(picnicList());
 const todoDocuments = (): Stored[] =>
   ["T-001", "T-002", "T-003"].map((id) => ({ id, data: documents()[`todos/${id}`]! }));
+
+/** A database whose answers a test gives, and what the page read from each. */
+function listening() {
+  const heard: Parameters<Parameters<typeof follow>[1]["todos"]>[0][] = [];
+  let tell: (from: Snapshots) => void = () => {};
+  const db = {
+    doc: () => ({ onSnapshot: () => () => {} }),
+    collection: () => ({
+      onSnapshot(next: typeof tell) {
+        tell = next;
+        return () => {};
+      },
+    }),
+  } as unknown as Database;
+  follow(db, {
+    about: () => {},
+    todos: (read) => heard.push(read),
+    failed: () => {},
+  });
+  return { heard, tell: (from: Snapshots) => tell(from) };
+}
+
+/** What the page makes of these documents. */
+function readTodos(stored: Stored[]) {
+  const { heard, tell } = listening();
+  tell({ docs: stored.map(({ id, data }) => ({ id, exists: true, data: () => data })) });
+  return heard[0]!;
+}
 
 describe("the to-dos of the page's database", () => {
   test("come back as the list had them", () =>
@@ -67,33 +95,12 @@ test("what the page knows about the list survives an unknown time zone", () => {
   expect(readAbout({})).toMatchObject({ title: "", categories: [], tags: [], history: [] });
 });
 
-/** A database whose answers a test gives, and what the page read from each. */
-function listening() {
-  const heard: ReturnType<typeof readTodos>["todos"][] = [];
-  let tell: (from: Snapshots) => void = () => {};
-  const db = {
-    doc: () => ({ onSnapshot: () => () => {} }),
-    collection: () => ({
-      onSnapshot(next: typeof tell) {
-        tell = next;
-        return () => {};
-      },
-    }),
-  } as unknown as Database;
-  follow(db, {
-    about: () => {},
-    todos: ({ todos }) => heard.push(todos),
-    failed: () => {},
-  });
-  return { heard, tell: (from: Snapshots) => tell(from) };
-}
-
 test("an empty answer from the cache is not an empty list", () => {
   const { heard, tell } = listening();
   tell({ docs: [], metadata: { fromCache: true } });
   expect(heard).toEqual([]);
   tell({ docs: [], metadata: { fromCache: false } });
-  expect(heard).toEqual([[]]);
+  expect(heard).toEqual([{ todos: [], damaged: [] }]);
 });
 
 test("a to-do whose document did not change stays the same, so that nothing is worked out again", () => {
@@ -104,8 +111,8 @@ test("a to-do whose document did not change stays the same, so that nothing is w
   tell({ docs: [first!, ...others] });
   tell({ docs: [snapshots()[0]!, ...others] });
   expect(heard[1]).toEqual(heard[0]);
-  expect(heard[1]![0]).not.toBe(heard[0]![0]);
-  expect(heard[1]![1]).toBe(heard[0]![1]);
+  expect(heard[1]!.todos[0]).not.toBe(heard[0]!.todos[0]);
+  expect(heard[1]!.todos[1]).toBe(heard[0]!.todos[1]);
 });
 
 test("a to-do that waits for something that can never be done is named", () => {

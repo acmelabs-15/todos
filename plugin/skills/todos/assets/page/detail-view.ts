@@ -1,4 +1,4 @@
-/** Everything about one to-do, in a drawer. Its steps are a stepper, and its blockers are links. */
+/** Everything about one to-do, in a drawer. */
 
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
@@ -9,8 +9,6 @@ import type { Openable } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, createHistorySearch, ownHistory, updateHistory } from "./history";
 import {
-  BLOCKED_BY,
-  BLOCKS,
   createLinks,
   createSection,
   createTodoSection,
@@ -56,8 +54,8 @@ function createDetail(actions: DetailActions, shown: () => string) {
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
     createSteps(actions, true),
-    createTodoSection(BLOCKED_BY, () => actions.askBlockers(shown(), "blockedBy")),
-    createTodoSection(BLOCKS, () => actions.askBlockers(shown(), "blocks")),
+    createTodoSection("blockedBy", () => actions.askBlockers(shown(), "blockedBy")),
+    createTodoSection("blocks", () => actions.askBlockers(shown(), "blocks")),
     createLinks(),
     createHistorySection(actions),
   ];
@@ -99,18 +97,21 @@ export function drawDetail(drawer: Openable, view: DetailView, actions: DetailAc
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);
   const isDone = todo.status === "Done";
-  updateTodoSection(find(".blocked-by"), { rows: view.blockedBy, isDone }, actions, (blocker) =>
-    actions.unblock(shown(), blocker),
+  updateTodoSection(
+    find(".blocked-by"),
+    { side: "blockedBy", rows: view.blockedBy, isDone },
+    actions,
+    (blocker) => actions.unblock(shown(), blocker),
   );
   updateTodoSection(
     find(".blocks"),
-    { rows: view.blocks, isDone },
+    { side: "blocks", rows: view.blocks, isDone },
     actions,
     (blocked) => actions.unblock(blocked, shown()),
-    BLOCKS.removeSays,
   );
   updateLinks(find(".links"), todo.links);
   const items = ownHistory(todo, view.effects);
+  find(".history").hidden = !items.length;
   updateCount(find(".history"), items.length);
   updateHistory(find(".history-rows"), {
     items,

@@ -147,33 +147,30 @@ function needsById(todos: Todo[]) {
   return needs;
 }
 
-/** Everything that can't be done before one of these is, by ID, with these themselves. */
-export function waitingFor(todos: Todo[], ids: string[]): Set<string> {
-  const waiting = new Map<string, string[]>();
-  for (const [id, needs] of needsById(todos)) {
-    for (const need of needs) {
-      waiting.set(need, [...(waiting.get(need) ?? []), id]);
-    }
-  }
+/** Some IDs, and all that can be reached from them along these links. */
+function reach(links: Map<string, string[]>, ids: string[]) {
   const found = new Set(ids);
   for (const id of found) {
-    for (const each of waiting.get(id) ?? []) {
-      found.add(each);
+    for (const next of links.get(id) ?? []) {
+      found.add(next);
     }
   }
   return found;
 }
 
 /** Everything that has to be done before this to-do is, by ID, with itself. */
-export function neededBy(todos: Todo[], id: string): Set<string> {
-  const needs = needsById(todos);
-  const found = new Set([id]);
-  for (const each of found) {
-    for (const need of needs.get(each) ?? []) {
-      found.add(need);
+export const allBlockersOf = (todos: Todo[], id: string): Set<string> =>
+  reach(needsById(todos), [id]);
+
+/** Everything that can't be done before one of these is, by ID, with these themselves. */
+export function allBlockedBy(todos: Todo[], ids: string[]): Set<string> {
+  const blocked = new Map<string, string[]>();
+  for (const [id, needs] of needsById(todos)) {
+    for (const need of needs) {
+      blocked.set(need, [...(blocked.get(need) ?? []), id]);
     }
   }
-  return found;
+  return reach(blocked, ids);
 }
 
 /** An ID, what blocks it, what blocks that in turn, and itself again. */

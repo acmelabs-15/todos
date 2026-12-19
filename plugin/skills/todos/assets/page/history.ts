@@ -2,8 +2,8 @@
 import { byTime } from "../../scripts/documents";
 import type { Moment } from "../../scripts/history";
 import type { Todo } from "../../scripts/list";
-import { formatOf } from "./arrange";
 import { PERSON } from "./changes";
+import { formatOf } from "./dates";
 import { h, noted, part, setText } from "./dom";
 import type { Effect } from "./effects";
 import { momentsOf } from "./moments";

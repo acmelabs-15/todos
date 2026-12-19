@@ -1,11 +1,11 @@
 /** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
-import { activeFilters } from "./arrange";
+import { activeFilters, hasStatusFilter } from "./arrange";
 import type { Filter, View } from "./arrange";
-import { hushMenu } from "./choice-menu";
 import { h, isNew, keyed, part, setAttribute, setText } from "./dom";
 import { PRIORITY_MARKS, tagName } from "./marks";
+import { hushMenu } from "./tooltips";
 
 type Narrow = (filter: Partial<Filter>) => void;
 
@@ -156,7 +156,7 @@ export function drawFilterMenu(
   const says = active
     .map(({ name, chosen }) => `${name}: ${chosen.map(labelOf).join(", ") || "Any"}`)
     .join(" · ");
-  const hasStatuses = view === "list";
+  const hasStatuses = hasStatusFilter(view);
   setAttribute(
     part(root, "acme-tooltip"),
     "content",

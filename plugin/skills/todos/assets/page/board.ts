@@ -1,17 +1,16 @@
 /** The Status view, a board: a table with a column for each status and a lane for each group. */
 import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
-import { dueOf, latest } from "./arrange";
-import type { Lane } from "./arrange";
 import { createPriorityMenu, updatePriorityMenu } from "./badge-menus";
-import { hushTooltip } from "./choice-menu";
 import type { DrawContext, TodoActions } from "./context";
+import { dueOf } from "./dates";
 import {
   createSpares,
   focusTodo,
   h,
   keyed,
   keyedParts,
+  markOf,
   noted,
   part,
   setAttribute,
@@ -19,9 +18,12 @@ import {
 } from "./dom";
 import { letDrag, letDrop } from "./drag";
 import type { Dropping } from "./drag";
+import { latest } from "./lanes";
+import type { Lane } from "./lanes";
 import { statusMark } from "./marks";
-import { whenNear } from "./near";
+import { whileNear } from "./near";
 import { createBoardSteps, progressOf, updateBoardSteps } from "./steps";
+import { hushTooltip } from "./tooltips";
 
 const createCount = () => h("acme-badge", { class: "count", size: "small", contrast: "low" });
 
@@ -54,8 +56,12 @@ function updateFacts(card: HTMLElement) {
   }
 }
 
+/** The menus and the steps of cards that went away, for the next ones that come near. */
+const controls = createSpares();
+
 function createBoardCard(actions: TodoActions) {
-  const facts = h("div", {}, createText());
+  const text = createText();
+  const facts = h("div", {}, text);
   const card = h(
     "li",
     {},
@@ -72,11 +78,28 @@ function createBoardCard(actions: TodoActions) {
     ),
   );
   letDrag(card);
-  whenNear(card, () => {
-    facts.replaceChildren(
-      createBoardSteps(actions, h("span", { class: "due" }), createPriorityMenu(actions)),
-    );
+  const show = (element: HTMLElement) => {
+    facts.replaceChildren(element);
     updateFacts(card);
+  };
+  whileNear(card, {
+    arrive() {
+      if (text.isConnected) {
+        show(
+          controls.take(() =>
+            createBoardSteps(actions, h("span", { class: "due" }), createPriorityMenu(actions)),
+          ),
+        );
+      }
+    },
+    // Without this, cards that are used again would spread the menus to every to-do (RES-005).
+    leave() {
+      const steps = card.querySelector<HTMLElement>(".board-steps");
+      if (steps && !steps.contains(document.activeElement)) {
+        show(text);
+        controls.putAside(steps);
+      }
+    },
   });
   return card;
 }
@@ -94,6 +117,21 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
 }
 
 type BoardActions = Dropping & TodoActions;
+
+const drawCards = (
+  list: HTMLElement,
+  todos: WorkedTodo[],
+  context: DrawContext,
+  actions: BoardActions,
+) =>
+  keyed(
+    list,
+    todos,
+    (todo) => todo.id,
+    () => spares.take(() => createBoardCard(actions)),
+    (card, todo) => updateBoardCard(card, todo, context),
+    spares.putAside,
+  );
 
 /** Which lanes a person closed. */
 const closed = new Set<string>();
@@ -166,15 +204,8 @@ function updateCell(
     more.hidden = isCollapsed || all.length <= MOST_DONE;
     setText(more, isWhole ? "Show fewer" : `Show ${all.length - MOST_DONE} more`);
   }
-  keyed(
-    part(cell, "ul"),
-    // What is out of sight draws nothing, which keeps a long list fast.
-    isCollapsed || closed.has(lane) ? [] : todos,
-    (todo) => todo.id,
-    () => spares.take(() => createBoardCard(actions)),
-    (card, todo) => updateBoardCard(card, todo, context),
-    spares.putAside,
-  );
+  // What is out of sight draws nothing, which keeps a long list fast.
+  drawCards(part(cell, "ul"), isCollapsed || closed.has(lane) ? [] : todos, context, actions);
 }
 
 function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
@@ -306,6 +337,13 @@ function updateBoard(
     (status) => status,
     (status) => h("th", { scope: "col" }, status),
   );
+  const shown = new Set(lanes.map(({ key }) => key));
+  for (const body of table.tBodies) {
+    // A lane that goes away gives its cards to the others.
+    for (const list of shown.has(markOf(body, "key")) ? [] : body.querySelectorAll("ul")) {
+      drawCards(list, [], context, actions);
+    }
+  }
   keyedParts<Lane | HTMLElement>(
     table,
     [part(table, "colgroup"), part(table, "thead"), ...lanes],

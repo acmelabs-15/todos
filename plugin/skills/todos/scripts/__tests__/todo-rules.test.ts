@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { List } from "../list";
-import { factOf, neededFor, orderOf, workOut } from "../todo-rules";
+import { factOf, blockedByEach, orderOf, workOut } from "../todo-rules";
 import { byId, picnicList } from "./fixtures/lists";
 
 /** Changes the invented list, and returns one to-do as it works out. */
@@ -82,7 +82,7 @@ describe("a to-do without steps", () => {
     single({ blockedBy: ["T-002"] })(list);
     const todos = workOut(list.todos);
     expect(byId(todos, "T-003")).toMatchObject({ status: "Blocked", openBlockers: ["T-002"] });
-    expect(neededFor(todos).get("T-002")).toContain("T-003");
+    expect(blockedByEach(todos).get("T-002")).toContain("T-003");
     expect(orderOf(todos).indexOf("T-002")).toBeLessThan(orderOf(todos).indexOf("T-003"));
   });
   test("is finished by a checkbox of its own, and then holds nothing up", () => {
@@ -235,6 +235,6 @@ describe("the order of the to-dos", () => {
 });
 
 test("a to-do knows what waits for it", () => {
-  expect(neededFor(workedList())).toEqual(new Map([["T-002", ["T-001", "T-003"]]]));
-  expect(neededFor(workedList(finishBlanket))).toEqual(new Map());
+  expect(blockedByEach(workedList())).toEqual(new Map([["T-002", ["T-001", "T-003"]]]));
+  expect(blockedByEach(workedList(finishBlanket))).toEqual(new Map());
 });

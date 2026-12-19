@@ -1,7 +1,7 @@
-/** A dialog that asks one question. */
-import { hushTooltip } from "./choice-menu";
 import { $, linkOf } from "./dom";
 import type { Openable } from "./dom";
+/** A dialog that asks one question. */
+import { hushTooltip } from "./tooltips";
 
 /**
  * Where the focus goes when a dialog closes. One that a menu opened can't give it

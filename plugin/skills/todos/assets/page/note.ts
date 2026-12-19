@@ -29,7 +29,7 @@ type Action = {
 };
 
 /** The room takes no line breaks and no invisible characters. */
-function plain(words: string, most = LONGEST_VALUE) {
+export function plain(words: string, most = LONGEST_VALUE) {
   const text = words.replaceAll(/\p{C}/gu, " ");
   return text.length > most ? `${text.slice(0, most)}…` : text;
 }

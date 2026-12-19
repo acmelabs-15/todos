@@ -160,6 +160,7 @@ export function createMap(root: HTMLElement, actions: TodoActions, open: (id: st
     updateDiagram(part<Diagram>(map, "acme-flow-diagram"), shown, category, actions);
     const section = part(map, ".no-dependencies");
     const { apart } = shown;
+    section.hidden = !apart.length;
     updateCount(section, apart.length);
     updateTodoTable(section, showsAll ? apart : apart.slice(0, FIRST_ROWS), actions);
     const more = part(section, ".more");

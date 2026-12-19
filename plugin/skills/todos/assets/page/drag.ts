@@ -9,8 +9,8 @@ import {
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 
 import type { Status } from "../../scripts/todo-rules";
-import type { LaneFact } from "./arrange";
 import { around, markOf } from "./dom";
+import type { LaneFact } from "./lanes";
 
 export type Dropping = {
   /** Whether a to-do can have this status now. */

@@ -1,6 +1,6 @@
 /** The facts of a to-do by name, the same on a card and in the detail view. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { dueOf } from "./arrange";
+import { dueOf } from "./dates";
 import { h, keyedParts, part, setText } from "./dom";
 import { createCategory, createDue, tagName, updateCategory, updateDue } from "./marks";
 

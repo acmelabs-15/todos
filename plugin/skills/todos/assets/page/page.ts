@@ -5,25 +5,14 @@ import { namesOf, todoOf, workOut } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { createActions } from "./actions";
 import { followAppearance } from "./appearance";
-import {
-  activeFilters,
-  arrange,
-  byLane,
-  cardGroups,
-  cleared,
-  everything,
-  groupingSays,
-  placesOf,
-  related,
-  shownIn,
-  sortSays,
-} from "./arrange";
-import type { Filter, Grouping, Place, Sort, View } from "./arrange";
+import { activeFilters, arrange, cleared, everything, shownIn } from "./arrange";
+import type { Filter, View } from "./arrange";
 import { arrowsOf } from "./arrows";
+import { related } from "./blockers";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
-import { drawChoiceMenu, followChoiceMenu, followPointer, hushWhileOpen } from "./choice-menu";
+import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { findDatabase, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
@@ -43,6 +32,8 @@ import {
   followFilterMenu,
 } from "./filters";
 import { createHistory, updateHistory, wholeHistory } from "./history";
+import { byLane, groupingSays } from "./lanes";
+import type { Grouping } from "./lanes";
 import { createMap } from "./map";
 import {
   ALL_DONE,
@@ -53,10 +44,12 @@ import {
   noMatches,
   noticeFor,
 } from "./messages";
-import { moveTo } from "./moves";
 import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
+import { cardGroups, placesOf, sortSays, withNew } from "./sorts";
+import type { Place, Sort } from "./sorts";
 import { clearToasts, followToasts, toast } from "./toast";
+import { followPointer, hushWhileOpen } from "./tooltips";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
@@ -132,23 +125,7 @@ const actions = createActions({
   draw: () => draw(),
 });
 const cards = createCardList($("list"), actions);
-const board = createBoard($("list"), {
-  can: (id, status) => {
-    const todo = worked().find((each) => each.id === id);
-    return (
-      todo !== undefined && (todo.status === status || moveTo(todo, status, worked) !== undefined)
-    );
-  },
-  drop(id, status, gives) {
-    const isMoved = worked().some((todo) => todo.id === id && todo.status !== status);
-    if (isMoved) {
-      actions.setStatus(id, status, gives ? [{ id, ...gives }] : []);
-    } else if (gives) {
-      actions.regroup(id, gives);
-    }
-  },
-  ...actions,
-});
+const board = createBoard($("list"), actions);
 const map = createMap($("list"), actions, open);
 
 /** Hands the place of the list over to another view or a message. */
@@ -305,12 +282,13 @@ function draw() {
     setText(heading, list.title || heading.textContent);
   }
 
-  const placed = new Set(look.places.map(({ id }) => id));
-  if (look.placedOn !== today() || todos.some(({ id }) => !placed.has(id))) {
-    // Only the List view has the button to sort.
-    look.places = placesOf(todos, look.view === "list" ? look.sort : FIRST_SORT, today());
-    look.placedOn = today();
-  }
+  // Only the List view has the button to sort.
+  const sort = look.view === "list" ? look.sort : FIRST_SORT;
+  look.places =
+    look.places.length && look.placedOn === today()
+      ? withNew(look.places, todos, sort, today())
+      : placesOf(todos, sort, today());
+  look.placedOn = today();
   const names = namesOf(todos);
   const context: DrawContext = {
     names,
@@ -332,10 +310,15 @@ function draw() {
 
 const shownFilter = () => shownIn(look.view, look.filter);
 
-function narrow(filter: Partial<Filter>) {
-  // Changed to-dos stay in place only while the person looks at the same list.
-  look.filter = { ...look.filter, ...filter, keep: new Set() };
+/** Puts every to-do where it belongs now. One that changed keeps its place only while the person looks at the same list. */
+function startAgain() {
+  look.filter = { ...look.filter, keep: new Set() };
   look.places = [];
+}
+
+function narrow(filter: Partial<Filter>) {
+  look.filter = { ...look.filter, ...filter };
+  startAgain();
   toTop();
   closeSidebar();
   if (!look.detail) {
@@ -356,7 +339,7 @@ function chooseView(view: View) {
   // A message is about what the person did in the view that they leave.
   clearToasts();
   look.view = view;
-  look.places = [];
+  startAgain();
   $<HTMLElement & { value: string }>("view").value = view;
   leaveView();
   $("list").replaceChildren();

@@ -186,9 +186,6 @@ acme-drawer:not(:defined) {
   font-weight: 600;
   line-height: 1;
 }
-#filters .count[hidden] {
-  display: none;
-}
 /* With many tags the menu scrolls, and the way to clear it stays in sight. */
 #filters acme-menu-content,
 #filters acme-menu-content::part(root) {
@@ -224,7 +221,6 @@ acme-drawer:not(:defined) {
   margin-block: 16px;
 }
 
-.group > acme-heading,
 .map acme-heading {
   margin: 24px 0 12px;
 }
@@ -233,13 +229,11 @@ acme-drawer:not(:defined) {
   color: var(--text-2);
 }
 .todos {
+  display: grid;
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.todos {
-  display: grid;
-  gap: 12px;
 }
 /* Each card near the screen stands where TanStack Virtual says. It also keeps the place when a height changes, and the browser must not do that a second time. */
 #list[data-virtual] {
@@ -467,8 +461,7 @@ acme-collapsible-trigger {
 #detail .searching {
   min-height: calc(100dvh - var(--drawer-header, 0px) - 4.5rem);
 }
-.section:not([expanded]) .history-search,
-.history-search[hidden] {
+.section:not([expanded]) .history-search {
   display: none;
 }
 /* The label lines up with the text around it, and its focus ring keeps clear of it. */
@@ -478,7 +471,7 @@ acme-collapsible {
 acme-collapsible-trigger::part(trigger) {
   padding-inline: 8px;
 }
-/* On a card, where several stand together, a section takes less room. */
+/* On a card the steps take less room than in the detail view. */
 .todo acme-collapsible-trigger::part(trigger) {
   min-height: 36px;
   padding-block: 6px;
@@ -911,9 +904,6 @@ acme-data-list dd {
   min-width: 0;
   font-weight: inherit;
 }
-.todo-table acme-open-in-new-icon {
-  flex: none;
-}
 .todo-table a {
   color: var(--text);
   text-decoration: none;
@@ -946,11 +936,6 @@ acme-data-list dd {
 }
 .rows acme-item::part(root) {
   padding-inline: 0;
-}
-.marks {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 acme-open-in-new-icon {
   display: inline-flex;

@@ -27,7 +27,7 @@ const isWhole = (todo: Todo) =>
 
 type Read = { todo: Todo; isDamaged: boolean };
 
-function readTodo({ id, data }: Stored): Read {
+function readTodo(id: string, data: Stored["data"]): Read {
   const { list, problems } = fillList({ todos: [readTodoDocument(id, data)] });
   const [todo] = list.todos as [Todo];
   return {
@@ -42,6 +42,11 @@ function readTodo({ id, data }: Stored): Read {
   };
 }
 
+/**
+ * `damaged` names the to-dos that lost something on the way, or that are blocked
+ * by something that can never be done. They are drawn with what is left. One whose
+ * ID is wrong is left out, because everything about a to-do goes by its ID.
+ */
 type Todos = { todos: Todo[]; damaged: string[] };
 
 function together(read: Read[]): Todos {
@@ -57,13 +62,6 @@ function together(read: Read[]): Todos {
     ],
   };
 }
-
-/**
- * `damaged` names the to-dos that lost something on the way, or that are
- * blocked by something that can never be done. They are drawn with what is left.
- * One whose ID is wrong is left out, because everything about a to-do goes by its ID.
- */
-export const readTodos = (documents: Stored[]) => together(documents.map(readTodo));
 
 export function readAbout(data: Stored["data"]): About {
   const { todos: _, ...about } = fillList(readListDocument(data)).list;
@@ -88,7 +86,7 @@ type Handlers = {
 const known = new WeakMap<Snapshot, Read>();
 
 function readSnapshot(snapshot: Snapshot): Read {
-  const read = known.get(snapshot) ?? readTodo({ id: snapshot.id, data: snapshot.data() });
+  const read = known.get(snapshot) ?? readTodo(snapshot.id, snapshot.data());
   // The time alone can make a damaged one right: an entry that was ahead of the clock isn't any more.
   if (!read.isDamaged) {
     known.set(snapshot, read);

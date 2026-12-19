@@ -1,9 +1,9 @@
 /** What every part of the page is given: what it needs to draw a to-do, and what a person can do with one. */
 import type { Change, Priority } from "../../scripts/list";
 import type { Status } from "../../scripts/todo-rules";
-import type { LaneFact } from "./arrange";
-import type { Side } from "./blockers";
+import type { Dropping } from "./drag";
 import type { Effect } from "./effects";
+import type { Side } from "./sides";
 
 export type DrawContext = {
   /** The title of each to-do and the text of each step. */
@@ -31,12 +31,11 @@ export type TodoActions = {
 };
 
 export type DetailActions = {
-  /** Gives a to-do the category or the priority of the lane that it was dropped in. */
-  regroup: (id: string, gives: LaneFact) => void;
   /** Asks what blocks a to-do, or what it blocks. */
   askBlockers: (id: string, side: Side) => void;
   /** Asks whether a to-do should no longer block another one. */
   unblock: (id: string, blocker: string) => void;
   /** Asks before it reverts the action that has an entry in this to-do at this time. */
   revert: (id: string, at: string) => void;
-} & TodoActions;
+} & TodoActions &
+  Dropping;

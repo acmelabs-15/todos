@@ -138,7 +138,7 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
 }
 
 /** The to-dos that each to-do still blocks, by ID. */
-export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
+export function blockedByEach(todos: WorkedTodo[]): Map<string, string[]> {
   const waiting = new Map<string, string[]>();
   for (const todo of todos) {
     for (const blocker of openBlockersOf(todo)) {
@@ -151,7 +151,7 @@ export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
 /** How urgent each to-do is, as text that sorts: its priority, then its due date. A blocker is as urgent as the most urgent to-do that it blocks. */
 function urgenciesOf(todos: WorkedTodo[]) {
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
-  const waiting = neededFor(todos);
+  const waiting = blockedByEach(todos);
 
   const urgency = (id: string, seen = new Set<string>()): string => {
     if (seen.has(id)) {

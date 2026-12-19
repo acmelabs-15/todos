@@ -1,6 +1,6 @@
-/** The sidebar with the categories. On a phone it is a drawer behind a button, and the focus comes back to that button. */
-import { hushTooltip } from "./choice-menu";
 import { $, isPhone } from "./dom";
+/** The sidebar with the categories. On a phone it is a drawer behind a button, and the focus comes back to that button. */
+import { hushTooltip } from "./tooltips";
 
 const sidebar = () => $<HTMLElement & { mobileOpen: boolean }>("sidebar");
 

@@ -5,7 +5,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
-import { byLane } from "../arrange";
+import { byLane } from "../lanes";
 
 beforeAll(() => GlobalRegistrator.register());
 afterAll(() => GlobalRegistrator.unregister());

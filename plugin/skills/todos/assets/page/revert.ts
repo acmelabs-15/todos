@@ -4,7 +4,7 @@
  */
 import { isAdded } from "../../scripts/history";
 import type { Change, Fact, List, Todo } from "../../scripts/list";
-import { waitingFor } from "../../scripts/list-problems";
+import { allBlockedBy } from "../../scripts/list-problems";
 import { factOf, openAmong, same, stepBlockers, todoOf, workOut } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { momentsOf } from "./moments";
@@ -89,7 +89,7 @@ function circlesIn(todos: WorkedTodo[], changes: Change[]): Change[] {
   const after = workOut(todos, links);
   return links.filter(({ id, value }) => {
     const steps = after.find((todo) => todo.id === id)?.steps.map((step) => step.id) ?? [];
-    const waiting = waitingFor(after, [id, ...steps]);
+    const waiting = allBlockedBy(after, [id, ...steps]);
     return (value as string[]).some((blocker) => waiting.has(blocker));
   });
 }

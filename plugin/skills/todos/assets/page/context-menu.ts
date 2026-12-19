@@ -6,6 +6,7 @@ import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { followStatuses, STATUS_CHOICES } from "./badge-menus";
 import { markChoice } from "./choice-menu";
 import { focusTodo, h, part } from "./dom";
+import { plain } from "./note";
 import { toast } from "./toast";
 
 type Actions = {
@@ -14,8 +15,8 @@ type Actions = {
   open: (id: string) => void;
 };
 
-/** What a person pastes to tell Claude which to-do they mean. */
-export const nameFor = ({ id, title }: WorkedTodo) => `${id}: ${title}`;
+/** What a person pastes to tell Claude which to-do they mean. In a shared list, a title can hold characters that nobody sees. */
+export const nameFor = ({ id, title }: WorkedTodo) => `${id}: ${plain(title, Infinity)}`;
 
 /** Copies text, and says whether it worked: a page can be kept from the clipboard. */
 export async function copy(text: string): Promise<boolean> {

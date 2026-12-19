@@ -1,7 +1,7 @@
 /** The marks and links that every view shows for a to-do. */
 import type { Link } from "../../scripts/list";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
-import type { Due } from "./arrange";
+import type { Due } from "./dates";
 import { h, part, setAttribute, setText } from "./dom";
 import type { Child } from "./dom";
 

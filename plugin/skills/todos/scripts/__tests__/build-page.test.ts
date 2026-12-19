@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { CLOSE_DAYS } from "../../assets/page/arrange";
+import { CLOSE_DAYS } from "../../assets/page/dates";
 import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
 import { buildPage } from "../build-page";
 import { picnicList } from "./fixtures/lists";

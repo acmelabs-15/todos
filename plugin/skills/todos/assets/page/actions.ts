@@ -12,6 +12,7 @@ import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start, whyNot 
 import { askReopen } from "./reopen-dialog";
 import { reversalOf } from "./revert";
 import { askRevert } from "./revert-dialog";
+import { SIDES } from "./sides";
 import { toast } from "./toast";
 
 export type Host = {
@@ -127,20 +128,30 @@ export function createActions({
         return ask(todo, true, (step) => [...start(todo, step), ...also]);
       }
       askBlockers(id, "blockedBy", todos, actions, (changes) =>
-        make([...changes, ...also], `Blockers changed: ${todo.title}`),
+        make([...changes, ...also], `${SIDES.blockedBy.changed}: ${todo.title}`),
       );
     },
     askBlockers(id, side) {
       const { title } = known(id);
       askBlockers(id, side, todos, actions, (changes) =>
-        make(changes, `${side === "blocks" ? "What it blocks" : "Blockers"} changed: ${title}`),
+        make(changes, `${SIDES[side].changed}: ${title}`),
       );
     },
-    regroup: (id, gives) =>
-      make(
-        [{ id, ...gives }],
-        `${gives.fact === "priority" ? PRIORITY_MARKS[gives.value].label : gives.value}: ${known(id).title}`,
-      ),
+    can(id, status) {
+      const todo = find(id);
+      return todo !== undefined && moveTo(todo, status, after) !== undefined;
+    },
+    drop(id, status, gives) {
+      const { status: now, title } = known(id);
+      if (status !== now) {
+        return actions.setStatus(id, status, gives ? [{ id, ...gives }] : []);
+      }
+      if (gives) {
+        const { label } =
+          gives.fact === "priority" ? PRIORITY_MARKS[gives.value] : { label: gives.value };
+        make([{ id, ...gives }], `${label}: ${title}`);
+      }
+    },
     setPriority: (id, value) => make([{ id, fact: "priority", value }]),
     dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
     revert: (id, at) =>

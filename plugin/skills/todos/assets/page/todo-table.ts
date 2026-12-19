@@ -66,12 +66,11 @@ export function updateTodoTable(
   root: HTMLElement,
   rows: WorkedTodo[],
   actions: TodoActions,
-  remove?: (id: string) => void,
-  removeSays = "Remove this blocker",
+  remove?: { run: (id: string) => void; says: string },
 ) {
   const body = part(root, "tbody");
   if (remove) {
-    removers.set(body, remove);
+    removers.set(body, remove.run);
   }
   keyedParts(
     body,
@@ -81,7 +80,7 @@ export function updateTodoTable(
     (element, row) => {
       if (remove) {
         setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
-        setAttribute(part(element, "td:last-child > acme-tooltip"), "content", removeSays);
+        setAttribute(part(element, "td:last-child > acme-tooltip"), "content", remove.says);
       }
       setAttribute(part(element, "a"), "href", `#${row.id}`);
       const name = part(element, "a > acme-text");

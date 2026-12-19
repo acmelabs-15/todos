@@ -1,51 +1,67 @@
 /** The dialog that says which to-dos have to wait for which: a person searches for each, and it joins a list. */
 import type { Change } from "../../scripts/list";
-import { blockersOf, todoOf } from "../../scripts/todo-rules";
+import { blockersOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { block, blockOthers, canBlock, canWait } from "./blockers";
-import type { Side } from "./blockers";
+import { block, blockOthers, canBlock, canWait, related } from "./blockers";
 import type { TodoActions } from "./context";
 import { askDialog } from "./dialog";
-import { $, h, isNew, part, setAttribute, setText } from "./dom";
+import { $, h, part, setAttribute, setText } from "./dom";
+import { SIDES } from "./sides";
+import type { Side } from "./sides";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
 type Combobox = HTMLElement & { clear: () => void };
 
-/** What the dialog says and does for each side. */
-const SIDES: Record<
+/** What the dialog starts with, what it offers, and what Save changes, for each side. */
+const PICKS: Record<
   Side,
   {
-    asks: (title: string) => string;
-    hint: string;
-    nothing: string;
-    table: string;
-    removeSays?: string;
-    start: (todo: WorkedTodo, todos: WorkedTodo[]) => string[];
+    start: (todo: WorkedTodo, todos: WorkedTodo[]) => Iterable<string>;
     choices: typeof canBlock;
     changes: (todo: WorkedTodo, todos: WorkedTodo[], picked: string[]) => Change[];
   }
 > = {
   blockedBy: {
-    asks: (title) => `What blocks “${title}”?`,
-    hint: "Pick each to-do that has to be done before this one.",
-    nothing: "No to-do fits. One that is done, or that this one blocks, can’t block it.",
-    table: "What blocks it",
-    start: ({ blockedBy }) => [...blockedBy],
+    start: blockersOf,
     choices: canBlock,
     changes: (todo, _, picked) => block(todo, picked),
   },
   blocks: {
-    asks: (title) => `What does “${title}” block?`,
-    hint: "Pick each to-do that can’t be done before this one.",
-    nothing: "No to-do fits. One that is done, or that blocks this one, can’t wait for it.",
-    table: "What it blocks",
-    removeSays: "Stop blocking this one",
-    start: ({ id }, todos) =>
-      todos.filter((other) => blockersOf(other).has(id)).map((other) => other.id),
+    start: ({ id }, todos) => related(todos, id).blocks.map((other) => other.id),
     choices: canWait,
     changes: ({ id }, todos, picked) => blockOthers(todos, id, picked),
   },
 };
+
+/** The options of the search, which stay: the design system keeps every one that is thrown away in memory (RES-006). */
+const options = new Map<string, HTMLElement>();
+function updateOptions(search: HTMLElement, choices: WorkedTodo[]) {
+  const fits = new Set(choices.map(({ id }) => id));
+  for (const [id, option] of options) {
+    if (!fits.has(id)) {
+      option.remove();
+    }
+  }
+  let last: HTMLElement | undefined;
+  const first = search.querySelector("acme-option");
+  for (const { id, title } of choices) {
+    const option = options.get(id) ?? h("acme-option", { value: id });
+    options.set(id, option);
+    setAttribute(option, "label", title);
+    setText(option, title);
+    // Moving one that is there already would make the search read all of them again.
+    if (!option.isConnected) {
+      if (last) {
+        last.after(option);
+      } else if (first) {
+        first.before(option);
+      } else {
+        search.append(option);
+      }
+    }
+    last = option;
+  }
+}
 
 /** Asks, and hands over what it takes. Nothing happens when the person cancels. */
 export function askBlockers(
@@ -62,8 +78,9 @@ export function askBlockers(
     }
     return found;
   };
-  const { asks, hint, nothing, table, removeSays, start, choices: choose, changes } = SIDES[side];
-  let picked = start(todo(), todos());
+  const { asks, hint, nothing, table, removeSays } = SIDES[side];
+  const { start, choices: choose, changes } = PICKS[side];
+  let picked = [...start(todo(), todos())];
   const search = part<Combobox>($("block"), "acme-combobox");
   const { find, on, end, open } = askDialog("block", () => {
     search.clear();
@@ -80,36 +97,19 @@ export function askBlockers(
 
   const draw = () => {
     const all = todos();
-    const rows = all.filter((each) => picked.some((other) => todoOf(other) === each.id));
+    const rows = all.filter((each) => picked.includes(each.id));
     setText(find('[slot="heading"]'), asks(todo().title));
     const choices = choose(all, todo(), picked);
-    if (
-      isNew(
-        search,
-        choices.map(({ title }) => title),
-      )
-    ) {
-      for (const option of search.querySelectorAll("acme-option")) {
-        option.remove();
-      }
-      search.append(
-        ...choices.map((choice) =>
-          h("acme-option", { value: choice.id, label: choice.title }, choice.title),
-        ),
-      );
-    }
+    updateOptions(search, choices);
     holder.hidden = !rows.length;
     find(".none").hidden = rows.length > 0;
-    updateTodoTable(
-      holder,
-      rows,
-      actions,
-      (removed) => {
-        picked = picked.filter((other) => todoOf(other) !== removed);
+    updateTodoTable(holder, rows, actions, {
+      run(removed) {
+        picked = picked.filter((other) => other !== removed);
         draw();
       },
-      removeSays,
-    );
+      says: removeSays,
+    });
     find<HTMLElement & { disabled: boolean }>(".save").disabled = !changes(todo(), all, picked)
       .length;
   };

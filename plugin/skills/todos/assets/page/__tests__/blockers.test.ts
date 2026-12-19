@@ -19,9 +19,9 @@ describe("the to-dos that can block another one", () => {
     expect(ids(canBlock(todos, todos[0]!, []))).toEqual(["T-002", "T-003"]);
     expect(ids(canBlock(todos, todos[1]!, []))).toEqual([]);
   });
-  test("leave out the ones that were picked, also when only a step of them was", () => {
+  test("leave out the ones that were picked", () => {
     const todos = worked();
-    expect(ids(canBlock(todos, todos[0]!, ["T-002.1"]))).toEqual(["T-003"]);
+    expect(ids(canBlock(todos, todos[0]!, ["T-002"]))).toEqual(["T-003"]);
   });
   test("leave out what is done", () => {
     const todos = worked((all) => {
@@ -76,6 +76,17 @@ describe("changing blockers", () => {
     ]);
     expect(block(third!, ["T-002"])).toEqual([]);
   });
+  test("leaves one that blocks only a step where it is, and adds a new one to the to-do itself", () => {
+    const [first] = worked();
+    expect(block(first!, ["T-002"])).toEqual([]);
+    expect(block(first!, ["T-002", "T-003"])).toEqual([
+      { id: "T-001", fact: "blockedBy", value: ["T-003"] },
+    ]);
+  });
+  test("takes one that was left out from the steps too, and keeps the to-do's own steps", () =>
+    expect(block(worked()[0]!, [])).toEqual([
+      { id: "T-001.3", fact: "blockedBy", value: ["T-001.2"] },
+    ]));
   test("makes the to-do blocked, and free again", () => {
     const { todos } = picnicList();
     const status = (value: string[]) =>

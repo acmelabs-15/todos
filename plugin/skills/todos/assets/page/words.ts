@@ -3,7 +3,7 @@ import { isAdded } from "../../scripts/history";
 import type { Moment } from "../../scripts/history";
 import type { FactName, Link, Todo } from "../../scripts/list";
 import { ownStatus, same, todoOf } from "../../scripts/todo-rules";
-import { dateText } from "./arrange";
+import { dateText } from "./dates";
 import { PRIORITY_MARKS, tagName } from "./marks";
 
 /** Words, or a value that looks in the page as it does on a card. Each has its text, for a search and for a screen reader. */

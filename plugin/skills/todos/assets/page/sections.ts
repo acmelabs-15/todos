@@ -1,11 +1,12 @@
-/** Sections that open, the same on a card and in the detail view: a name, a count, and a list or a timeline. */
+/** Sections that open, in the detail view and under the map: a name, a count, and a table, a list or a timeline. */
 import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { TodoActions } from "./context";
 import { h, keyed, part, setText } from "./dom";
 import { linkOut } from "./marks";
 import { drawEmpty } from "./messages";
-import type { Empty } from "./messages";
+import { SIDES } from "./sides";
+import type { Side } from "./sides";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
 /**
@@ -40,46 +41,13 @@ export function createSection(name: string, ...content: Node[]) {
   return section;
 }
 
-/** A section with nothing in it is left out. */
 export function updateCount(section: HTMLElement, count: number) {
-  section.hidden = !count;
   setText(part(section, ".count"), String(count));
 }
 
-/** What a section of to-dos says on its button, and when there is none in it. */
-type TodoSection = {
-  name: "Blocked by" | "Blocks";
-  addSays: string;
-  removeSays?: string;
-  empty: Empty;
-};
-
-export const BLOCKED_BY: TodoSection = {
-  name: "Blocked by",
-  addSays: "Add what blocks this to-do",
-  empty: {
-    icon: "acme-lock-open-icon",
-    heading: "Nothing blocks this to-do",
-    text: "Add what has to be done before it.",
-    action: "Add a blocker",
-    isSmall: true,
-  },
-};
-export const BLOCKS: TodoSection = {
-  name: "Blocks",
-  addSays: "Add what this to-do blocks",
-  removeSays: "Stop blocking this one",
-  empty: {
-    icon: "acme-account-tree-icon",
-    heading: "This to-do blocks nothing",
-    text: "Add what can’t be done before it.",
-    action: "Add a to-do",
-    isSmall: true,
-  },
-};
-
 /** A section with to-dos in it. They stand in a table, where a person can change them and take one out. The button in its head adds more. */
-export function createTodoSection({ name, addSays, empty }: TodoSection, add: () => void) {
+export function createTodoSection(side: Side, add: () => void) {
+  const { name, addSays, empty } = SIDES[side];
   const button = h(
     "acme-icon-button",
     { variant: "tertiary", size: "small", "aria-label": addSays },
@@ -98,17 +66,16 @@ export function createTodoSection({ name, addSays, empty }: TodoSection, add: ()
 /** A to-do that is done waits for nothing and holds up nothing, so there is nothing to add to it. */
 export function updateTodoSection(
   section: HTMLElement,
-  { rows, isDone }: { rows: WorkedTodo[]; isDone: boolean },
+  { side, rows, isDone }: { side: Side; rows: WorkedTodo[]; isDone: boolean },
   actions: TodoActions,
   remove: (id: string) => void,
-  removeSays?: string,
 ) {
   updateCount(section, rows.length);
   section.hidden = isDone && !rows.length;
   part(section, ".add").hidden = isDone;
   part(section, ".nothing").hidden = rows.length > 0;
   part(section, ".todo-table").hidden = !rows.length;
-  updateTodoTable(section, rows, actions, remove, removeSays);
+  updateTodoTable(section, rows, actions, { run: remove, says: SIDES[side].removeSays });
 }
 
 export const createLinks = () =>
@@ -118,6 +85,7 @@ export const createLinks = () =>
 export const siteOf = (url: string) => (URL.parse(url)?.hostname ?? "").replace(/^www\./u, "");
 
 export function updateLinks(section: HTMLElement, links: Link[]) {
+  section.hidden = !links.length;
   updateCount(section, links.length);
   keyed(
     part(section, "ul"),

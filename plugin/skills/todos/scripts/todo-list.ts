@@ -1,8 +1,11 @@
 #!/usr/bin/env bun
+// The commands that an agent runs on a list. Results go to stdout as JSON, messages to stderr.
+// Exit 0: right. 1: `check` found problems. 2: a wrong call, a file that can't be read or
+// written, or a list with problems.
+
 import { buildPage } from "./build-page";
 import { listDocuments, readDocuments } from "./documents";
 import type { Stored } from "./documents";
-// The commands an agent runs on a list. Results go to stdout as JSON, messages to stderr.
 import type { List } from "./list";
 import { checkList } from "./list-problems";
 import { openBlockersOf, orderOf, workOut } from "./todo-rules";
