@@ -14,11 +14,11 @@ decided: 2026-12-18 by Peter
 
 A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail view. DEC-015 says how a person moves through them. The detail view shows its to-do's history as the design system's timeline, also in a collapsible section.
 
-A card starts with its title, its status and its priority. Under a separator stand the facts as a data list, category, due date and tags, the same way as in the detail view. Status is a badge with a dot and its word, and priority is a badge without a dot. The due date and the category are badges too, and a due date is red only when it is today or late. Tags stay the design system's tags, so that `#quick` never looks like a category.
+A card starts with its title, and beside it its status and its priority. Under a separator stand the facts as a data list, category, due date and tags, the same way as in the detail view. Status is a badge with a dot and its word, and priority is a badge without a dot. The due date and the category are badges too, and a due date is red only when it is today or late. Tags stay the design system's tags, so that `#quick` never looks like a category.
 
 Everything that opens looks the same: a bold name, and a count in a badge. Links, Blocked by and Blocks are lists, closed on a card and open in the detail view. A link's row also names the site it leads to. The steps have "Step 3 of 4" as their bold name, with the step's words after it. A blocked step names its blocker also on a closed card, because a button that is off has to say why.
 
-The order is the same in both places: what the to-do is (details, links), what is in the way (Blocked by, Blocks), what to do (the steps), and what was done (history). A card has no details and no history. Peter left the order open. It puts the steps last on a card, because their button is what a card leads to.
+The order is the same in both places: what the to-do is (facts, details), what to do (the steps), what is in the way (Blocked by, Blocks), and what belongs to it (links, history). A card has no details and no history. Peter asked for the steps right after the facts or the details.
 
 The header of the detail view holds the title, the status and the priority. It stays in view while the detail scrolls, and closes with an icon.
 

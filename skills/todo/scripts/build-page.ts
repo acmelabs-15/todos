@@ -10,11 +10,11 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 const COMPONENTS = [
   "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
   "collapsible", "collapsible-content", "collapsible-trigger", "context-menu", "copy-button", "data-list",
-  "description-icon", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flow-diagram", "flow-node",
+  "description-icon", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flow-diagram", "flow-node", "h-stack", "history-icon",
   "icon-button", "icon-tile", "item", "item-content", "item-metadata", "link", "markdown", "menu", "menu-content", "menu-item",
   "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "schedule-icon", "search", "segmented-control", "segmented-control-item", "separator", "sidebar",
   "sidebar-content", "show-more", "skeleton", "spinner", "status", "step", "step-trigger", "steps", "tag",
-  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "tooltip", "undo-icon",
+  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "tooltip", "undo-icon", "v-stack",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts, its step and the button of that step. */

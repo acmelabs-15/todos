@@ -1,8 +1,7 @@
 /** History as a timeline. */
 import { ids } from "../../scripts/doc-format";
 import type { HistoryRow } from "../../scripts/list";
-import { fill, h } from "./dom";
-import { createSection, updateCount } from "./sections";
+import { fill, h, setText } from "./dom";
 
 const shortDate = (date: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -21,14 +20,13 @@ const event = ({ date, change }: HistoryRow, about: string) =>
     about && h("span", { slot: "description" }, about),
   );
 
-/** History as a timeline in a section that starts closed. `aboutOf` names what a row is about. */
-export function drawHistory(root: HTMLElement, rows: HistoryRow[], name: string, aboutOf: (row: HistoryRow) => string, hasOlder: boolean) {
-  root.hidden = !rows.length;
-  if (!root.firstElementChild) {
-    root.append(createSection(name, false, h("acme-timeline"), h("p", { class: "older" }, "Older changes are in the doc.")));
-  }
-  updateCount(root.firstElementChild as HTMLElement, rows.length);
-  (root.querySelector(".older") as HTMLElement).hidden = !hasOlder;
+export const createHistory = () => [h("acme-timeline"), h("p", { class: "older" })];
+
+/** Fills what `createHistory` made, wherever it stands. `aboutOf` names what a row is about. */
+export function updateHistory(root: HTMLElement, rows: HistoryRow[], aboutOf: (row: HistoryRow) => string, hasOlder: boolean) {
   const events = rows.map((row) => ({ row, about: aboutOf(row) }));
   fill(root.querySelector("acme-timeline")!, events, ...events.map(({ row, about }) => event(row, about)));
+  const older = root.querySelector(".older") as HTMLElement;
+  older.hidden = !hasOlder && rows.length > 0;
+  setText(older, rows.length ? "Older changes are in the doc." : "Nothing has changed yet.");
 }

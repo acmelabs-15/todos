@@ -6,10 +6,10 @@ import type { DrawContext, TodoActions } from "./card";
 import { nameFor } from "./context-menu";
 import { h, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
-import { drawHistory, nameIds } from "./history";
+import { createHistory, nameIds, updateHistory } from "./history";
 import { createPriority, createStatus, updateMarks } from "./marks";
 import { createDetails, updateDetails } from "./details";
-import { createListSection, updateBlockers, updateLinks, updateTodoList } from "./sections";
+import { createListSection, createSection, updateBlockers, updateCount, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 export interface DetailView extends DrawContext {
@@ -33,13 +33,13 @@ function createDetail(actions: DetailActions) {
   return [
     back,
     createFacts(),
-    // First what it is, then what is in the way, then what to do, and last what was done.
+    // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
-    createListSection("Links", true),
+    createSteps(actions, true),
     createListSection("Blocked by", true),
     createListSection("Blocks", true),
-    createSteps(actions, true),
-    h("section", { class: "past", "aria-label": "History" }),
+    createListSection("Links", true),
+    createSection("History", false, ...createHistory()),
   ];
 }
 
@@ -71,5 +71,6 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   updateTodoList(find(".blocks"), view.blocks);
   updateLinks(find(".links"), todo.links);
   const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));
-  drawHistory(find(".past"), view.history, "History", (row) => nameIds(ownSteps(row).join(", "), view.names), view.hasOlder);
+  updateCount(find(".history"), view.history.length);
+  updateHistory(find(".history"), view.history, (row) => nameIds(ownSteps(row).join(", "), view.names), view.hasOlder);
 }

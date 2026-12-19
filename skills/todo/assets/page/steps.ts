@@ -42,7 +42,7 @@ export function createSteps(actions: TodoActions, expanded: boolean) {
     h("acme-collapsible-trigger", {}, line()),
     h("p", { class: "only" }, line()),
     h("p", { class: "why" }),
-    h("div", { class: "step-buttons" }, finish, mover("Previous", "acme-chevron-left-icon", -1), mover("Next", "acme-chevron-right-icon", 1)),
+    h("acme-h-stack", { class: "step-buttons", gap: "8px" }, finish, mover("Previous", "acme-chevron-left-icon", -1), mover("Next", "acme-chevron-right-icon", 1)),
     h("acme-collapsible-content", {}, stepper),
   );
   // Most cards stay closed, so the stepper is drawn only while it is open.

@@ -12,7 +12,7 @@ import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readTicks, readTodos } from "./documents";
 import { drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
-import { drawHistory, nameIds } from "./history";
+import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
 import { isSeen, nextTick, type SavedTick, type SyncState, syncState } from "./sync";
@@ -190,7 +190,7 @@ function draw() {
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
-  drawHistory($("history"), store.history.slice(0, 50), "Recent history", (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
+  if (($("recent") as Drawer).open) updateHistory($("recent"), store.history.slice(0, 50), (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
   clearTimeout(timer);
@@ -309,6 +309,11 @@ $("view").addEventListener("acme-change", (event) => {
   look.view = (event as CustomEvent<{ value: View }>).detail.value;
   $("list").replaceChildren();
   document.body.dataset.view = look.view;
+  draw();
+});
+$("recent").querySelector(".past")!.append(...createHistory());
+$("show-recent").addEventListener("click", () => {
+  ($("recent") as Drawer).open = true;
   draw();
 });
 $("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));

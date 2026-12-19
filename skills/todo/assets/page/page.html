@@ -44,6 +44,9 @@ document.getElementById("toasts").store = createToastStore();
     <acme-tooltip content="Open the doc, where Claude keeps this list" side="bottom">
       <acme-icon-button id="doc" variant="secondary" size="small" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon></acme-description-icon></acme-icon-button>
     </acme-tooltip>
+    <acme-tooltip content="Recent history" side="bottom">
+      <acme-icon-button id="show-recent" variant="secondary" size="small" aria-label="Recent history"><acme-history-icon></acme-history-icon></acme-icon-button>
+    </acme-tooltip>
     <acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher>
   </div>
 </acme-app-bar>
@@ -105,19 +108,25 @@ document.getElementById("toasts").store = createToastStore();
       </div>
     </div>
     </acme-context-menu>
-    <div id="history"></div>
-    <footer>
-      Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.
-      <span class="agents">Agents: load the <code>todo</code> skill before you change anything here.</span>
-    </footer>
   </main>
 </div>
 
+<footer>
+  Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.
+  <span class="agents">Agents: load the <code>todo</code> skill before you change anything here.</span>
+</footer>
+
 <acme-drawer id="detail" size="30rem" initial-focus="#detail-close">
   <h2 slot="heading" tabindex="-1"></h2>
-  <div slot="description" class="status-line"></div>
+  <acme-h-stack slot="description" class="status-line" gap="8px"></acme-h-stack>
   <acme-drawer-close id="detail-close" slot="header" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
-  <div class="detail"></div>
+  <acme-v-stack class="detail" gap="12px" align-items="stretch"></acme-v-stack>
+</acme-drawer>
+
+<acme-drawer id="recent" size="30rem" initial-focus="#recent-close">
+  <h2 slot="heading">Recent history</h2>
+  <acme-drawer-close id="recent-close" slot="header" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  <div class="past"></div>
 </acme-drawer>
 
 <acme-toast-viewport id="toasts"></acme-toast-viewport>

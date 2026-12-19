@@ -77,6 +77,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
 - [x] A blocked step names its blocker, and what blocks a to-do, what it blocks and its links open as lists
 - [x] An external blocker stands among the others with a badge, and opens its link in a new window
+- [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
@@ -92,6 +93,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/steps.ts`
 - `skills/todo/assets/page/sections.ts`
 - `skills/todo/assets/page/facts.ts`
+- `skills/todo/assets/page/history.ts`
 - `skills/todo/assets/page/marks.ts`
 - `skills/todo/scripts/build-page.ts`
 
