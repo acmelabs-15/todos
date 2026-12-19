@@ -5,7 +5,7 @@
  *   bun run version:sync -- --check exit 1 if any manifest disagrees
  */
 
-export type Manifest = { path: string; field: string };
+type Manifest = { path: string; field: string };
 
 export const manifests: readonly Manifest[] = [
   { path: "plugin/.claude-plugin/plugin.json", field: "version" },

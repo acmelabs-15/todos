@@ -1,32 +1,44 @@
-# Todo
+# Todos
 
-A to-do list that an agent and a person share. The agent works in a doc, the person works on a page, and the two stay the same.
+A to-do list that a person and Claude share. Both change the same to-dos, the person on a page and Claude with a tool.
 
 ## Language
 
 **List**:
-One set of to-dos, held as one doc and one page that link to each other.
+One set of to-dos, held by one page.
 _Avoid_: Project
 
-**Doc**:
-The Claude Doc that holds a list for agents. It is the source of truth.
-_Avoid_: Sheet, database, AI artifact
-
 **Page**:
-The interactive artifact where a person reads and changes a list. It shows a copy of the doc.
-_Avoid_: App, dashboard, human artifact
+The interactive artifact where a person reads and changes a list.
+_Avoid_: App, dashboard, doc
+
+**Database**:
+The store that claude.ai keeps with a page. It holds the list, and nothing else does.
+_Avoid_: Storage, backend, sheet
+
+**Document**:
+One entry of the database: one to-do, or what is true for the whole list.
+_Avoid_: Doc, record, file
 
 **View**:
 One way the page shows the same to-dos: List, Status or Deps.
 _Avoid_: Tab, mode, board
 
 **Card**:
-The short form of a to-do on the page: what matters at a glance, and one step.
+The short form of a to-do on the page: what matters at a glance, and its active step or how many steps are done.
 _Avoid_: Row, tile
 
 **Lane**:
-One row of the Status view. It holds the to-dos of one category.
+One row of the Status view, which holds one group.
 _Avoid_: Swimlane, row
+
+**Column**:
+One status in the Status view. Collapsed, it is a strip with its name and its count, and still takes a card.
+_Avoid_: Stage, list
+
+**Group**:
+The to-dos that stand together because they share something, such as a priority: under one label in List, in one lane in Status.
+_Avoid_: Section, bucket
 
 **Filter**:
 A choice that narrows what a view shows: a category, statuses, priorities or tags.
@@ -41,19 +53,31 @@ One thing to get done, with an ID such as T-001.
 _Avoid_: Task, item, ticket
 
 **Fact**:
-Something the doc says about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
+Something that is written about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
 _Avoid_: Field, property, column
 
+**Category**:
+The one area of life or work that a to-do belongs to.
+_Avoid_: Project, folder
+
+**Tag**:
+A word that cuts across the categories, such as `#quick`. A to-do can have several.
+_Avoid_: Label
+
+**Priority**:
+When to do a to-do: P0 to P3, which the page calls Today, Now, Soon and Someday.
+_Avoid_: Importance, urgency
+
 **Details**:
-Everything else worth knowing about a to-do, in as many words as it needs. They are markdown, not a fact.
+The fact for everything else worth knowing about a to-do, in as many words as it needs. They are markdown.
 _Avoid_: Notes, description
 
 **Status**:
-Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it.
+Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it. One open blocker is enough for Blocked, whether it blocks the whole to-do or a single step.
 _Avoid_: State, stage
 
 **Next step**:
-The first open step that nothing blocks.
+The first open step that nothing blocks, or the first open one when all are blocked.
 _Avoid_: Next action, current step
 
 **Active step**:
@@ -61,33 +85,49 @@ The step that a person is on, which a card or a detail view names. It is the nex
 _Avoid_: Current step, shown step, selected step
 
 **Step**:
-One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one action has none.
+One concrete action of a to-do, with an ID such as T-001.2. A to-do has none when it is one action, and otherwise at least two.
 _Avoid_: Subtask, checklist item
 
+**Action**:
+What a person or Claude did in one go, to one or more to-dos or to the list. Each to-do that it changes gets one write with one History entry, however many facts change.
+_Avoid_: Event, transaction, update
+
 **Change**:
-What a person did on the page that is not in the doc yet: a step or a to-do that is done or not, a new status or priority, other blockers, or a dismissed suggestion.
-_Avoid_: Tick, update, event
+One fact that got another value. An action has one or more.
+_Avoid_: Tick, edit
+
+**Revert**:
+An action that gives facts back the values they had before an earlier action. Nothing is taken out of the History.
+_Avoid_: Rollback, restore
 
 **Suggestion**:
-What Claude thinks a person should check about a to-do, after another one was opened again. Only the person acts on it.
+What Claude thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment
 
-**Blocker**:
-Whatever has to be out of the way before a to-do or step can go on: another to-do or step, or an external blocker.
-_Avoid_: Dependency, prerequisite
+**Review**:
+What the page leaves on a to-do when the person opens it, or a step of it, again: the to-dos that it blocks. Claude looks at them the next time and takes it away.
+_Avoid_: Check, follow-up
 
-**External blocker**:
-A blocker outside the list, such as an order or a reply. It has a name, and a link when there is a page for it.
-_Avoid_: Waiting on, outside dependency
+**Blocker**:
+A to-do or a step that has to be done before another one can be done. Something outside the list, such as an order, gets a to-do of its own.
+_Avoid_: Prerequisite, waiting on, external blocker
 
 **History**:
-The doc's table of every change, newest first. A row is never edited or deleted.
+Every action on a to-do or on the list, newest first. An entry is never edited or deleted, but for one that the page can't read, with the person's yes.
 _Avoid_: Log, changelog, activity
 
-**Sync task**:
-The scheduled task that belongs to one list. It has no schedule, and runs only when the page starts it.
-_Avoid_: Trigger, routine, cron job
+**Entry**:
+One action in the History of one to-do or of the list: its time, who did it, and each changed fact with its old and its new value.
+_Avoid_: Row, record
 
-**Sync run**:
-One background Claude session, started by the sync task, that brings changes into the doc and refreshes the page.
-_Avoid_: Job, worker
+**Note**:
+What an open page tells the chat beside it: which to-do the person looks at, and what people did. It is data and not a request.
+_Avoid_: Message, update
+
+**Notice**:
+What a list tells an agent that has not loaded the skill.
+_Avoid_: Banner, warning
+
+**Copy**:
+A list in a file, made from its database. A new page can be made from it.
+_Avoid_: Backup, export

@@ -12,6 +12,6 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-004: Everything is written for Bun
 
-Every script in this repository, and every script the skill installs, is TypeScript that Bun runs, using Bun's own APIs. There is no Node fallback and no shell wrapper. An agent that installs the skill needs Bun first, and `SKILL.md` says so.
+Every script in this repository, and every script the skill installs, is TypeScript that Bun runs, using Bun's own APIs. There is no Node fallback and no shell wrapper. Making, checking and copying a list need Bun, and changing a to-do does not. `SKILL.md` says which is which.
 
-The skill anatomy asks for `#!/bin/bash` scripts. This decision replaces that one line; the rest of its script rules still hold: messages go to stderr, JSON goes to stdout, and a failure exits with a code that is not zero.
+The skill anatomy asks for `#!/bin/bash` scripts with `set -e`, named by a path that ends in `.sh`. This decision replaces those three lines. An error that nothing handles ends the script with exit code 2, which does the work of `set -e`. The rest of its script rules hold: messages go to stderr and JSON goes to stdout. No script makes a temporary file, so none needs a cleanup trap.

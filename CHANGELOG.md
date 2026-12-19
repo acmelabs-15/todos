@@ -1,4 +1,4 @@
-# @acmelabs/todo
+# @acmelabs/todos
 
 ## 0.1.0
 

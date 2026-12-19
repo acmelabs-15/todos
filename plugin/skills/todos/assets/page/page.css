@@ -1,0 +1,1148 @@
+/* Layout only. Colors, type and controls come from the design system. */
+html {
+  scrollbar-gutter: stable;
+}
+/*
+ * A card that gets the focus must not stand under the header and the toolbar. Only
+ * while the focus is in the list: those two lie in that space themselves, so the
+ * page would jump to the top when a menu there closes and its button has the focus.
+ */
+html:has(#list:focus-within) {
+  scroll-padding-top: calc(var(--bar-h) + 76px);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Placeholders show before the design system has loaded, and hold the same space after. */
+acme-skeleton:not(:defined) {
+  display: block;
+  border-radius: var(--r-sm);
+  background: var(--ds-gray-200);
+}
+
+/* The page fills the window, so that the footer stands at its bottom also under a short list. */
+acme-theme {
+  display: block;
+}
+acme-theme::part(root),
+acme-theme:not(:defined) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.layout,
+body footer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+#header {
+  z-index: 10;
+  display: block;
+  position: sticky;
+  top: 0;
+}
+.identity,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.tools {
+  gap: 6px;
+}
+/* The blue of the solid buttons, on every screen. The blues of the palette turn brighter on one with more colors. */
+.logo {
+  flex: none;
+}
+.logo::part(root) {
+  border: 0;
+  border-radius: var(--r-sm, 6px);
+  background: var(--accent);
+  box-shadow: none;
+}
+.logo > acme-checklist-icon {
+  color: white;
+}
+/* A long name gives way to the buttons. */
+#header::part(start) {
+  flex: 0 1 auto;
+}
+.identity acme-heading {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.panel-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+#menu-tip,
+#appearance-menu,
+#view-menu,
+.drawer-header {
+  display: none;
+}
+.now {
+  display: contents;
+}
+/* As tall as the small buttons beside them. */
+#view > acme-segmented-control-item,
+#appearance::part(control) {
+  block-size: 22px;
+  min-block-size: 0;
+}
+/* claude.ai lays a round button of its own over this corner, and a message must not stand under it. */
+#toasts::part(viewport) {
+  margin-block-end: 44px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 32px;
+  flex: 1;
+  align-content: start;
+  padding: 24px;
+}
+#sidebar {
+  position: sticky;
+  top: calc(var(--bar-h) + 24px);
+  align-self: start;
+  max-height: calc(100dvh - var(--bar-h) - 48px);
+  overflow: auto;
+}
+
+/* Until their components arrive, closed sections and panels stay closed. */
+acme-collapsible-content:not(:defined),
+acme-menu-content:not(:defined),
+acme-drawer:not(:defined) {
+  display: none;
+}
+#context {
+  display: block;
+  min-width: 0;
+}
+/* The table of contents has a line of its own. */
+#sidebar::part(content) {
+  border: 0;
+}
+.filters acme-heading {
+  margin: 0 0 8px 12px;
+  color: var(--text-2);
+}
+.bones {
+  display: grid;
+  gap: 18px;
+  padding: 8px 12px;
+}
+
+/* A count on the corner says that filters are on, and the outline gets firmer. */
+#filters {
+  position: relative;
+  flex: none;
+}
+#filters acme-menu-trigger[data-on]::part(root) {
+  border-color: var(--ds-gray-1000);
+}
+#filters .count {
+  position: absolute;
+  pointer-events: none;
+  inset-block-start: -7px;
+  inset-inline-end: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 4px;
+  border: 2px solid var(--ds-background-100);
+  border-radius: 999px;
+  background: var(--ds-gray-1000);
+  color: var(--ds-background-100);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+/* With many tags the menu scrolls, and the way to clear it stays in sight. */
+#filters acme-menu-content,
+#filters acme-menu-content::part(root) {
+  scroll-padding-block-end: 56px;
+}
+#filters .clearing {
+  position: sticky;
+  inset-block-end: -4px;
+  padding-block-end: 4px;
+  background: var(--ds-background-100);
+}
+/* The search and the views stay in reach, under the header, while the list scrolls. */
+.toolbar {
+  position: sticky;
+  top: var(--bar-h);
+  z-index: 2;
+  display: block;
+  margin-block: -12px 4px;
+  padding-block: 12px;
+  background: var(--ds-background-100);
+  /* The border of a card is drawn around it, so it would show beside the toolbar. */
+  box-shadow:
+    1px 0 var(--ds-background-100),
+    -1px 0 var(--ds-background-100);
+}
+#search {
+  flex: 1 1 12rem;
+  max-width: 24rem;
+}
+.view-tools {
+  flex: none;
+}
+#notice:not(:empty) {
+  margin-block: 16px;
+}
+
+.map acme-heading {
+  margin: 24px 0 12px;
+}
+.group > acme-heading,
+.map acme-heading {
+  color: var(--text-2);
+}
+.todos {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Each card near the screen stands where TanStack Virtual says. It also keeps the place when a height changes, and the browser must not do that a second time. */
+#list[data-virtual] {
+  position: relative;
+  overflow-anchor: none;
+}
+#list[data-virtual] .todo,
+#list[data-virtual] .group > acme-heading {
+  position: absolute;
+  inset-inline: 0;
+}
+#list[data-virtual] .group > acme-heading {
+  margin: 0;
+  padding-block-start: 12px;
+}
+#list[data-virtual] .group:first-child > acme-heading {
+  padding-block-start: 0;
+}
+.todo acme-card {
+  display: block;
+  --acme-card-padding: 16px;
+}
+/* The same box while the card's own definition is still loading. */
+.todo acme-card:not(:defined) {
+  padding: 16px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-lg);
+}
+/* The status and the priority stand beside the title, and go under it where that leaves it too little room. */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.title > acme-h-stack {
+  min-height: 24px;
+}
+/* A badge that opens a menu looks like any other, with an arrow at its end. */
+.badge-menus {
+  display: block;
+}
+.badge-menus acme-menu,
+:is(.status-menu, .priority-menu) :is(acme-menu-trigger, .status) {
+  display: flex;
+}
+:is(.status-menu, .priority-menu) acme-menu-trigger {
+  height: 24px;
+  align-items: center;
+  border-radius: 999px;
+}
+:is(.status-menu, .priority-menu) acme-menu-trigger::part(root) {
+  display: flex;
+  border-radius: 999px;
+}
+:is(.status-menu, .priority-menu) acme-menu-trigger:hover acme-badge {
+  filter: brightness(0.96);
+}
+[data-acme-appearance="dark"] :is(.status-menu, .priority-menu) acme-menu-trigger:hover acme-badge {
+  filter: brightness(1.25);
+}
+.todo-link,
+.todo-link:hover,
+acme-timeline-item acme-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+/* A click anywhere on a card opens the detail view, because its link lies over all of it. What has a use of its own lies over the link. */
+.todo-link::after,
+acme-flow-node::part(label)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+[data-todo] acme-card::part(root),
+acme-flow-node::part(node) {
+  position: relative;
+  isolation: isolate;
+}
+[data-todo]
+  acme-card
+  :is(.badge-menus, .priority-menu, acme-collapsible-trigger, acme-show-more, acme-steps, .movers),
+.node :is(.status-menu, .priority-menu) {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) {
+  [data-todo]:hover acme-card::part(root),
+  acme-flow-node:hover::part(node) {
+    background: var(--ds-gray-100);
+  }
+}
+acme-timeline-item acme-heading a:hover {
+  text-decoration: underline;
+}
+.todo-link:focus-visible,
+.lines a:focus-visible,
+acme-timeline-item acme-heading a:focus-visible,
+.rows a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--ds-focus-ring);
+}
+.title acme-heading {
+  flex: 1 1 8rem;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.todo[data-done] .title acme-heading {
+  color: var(--text-2);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.title acme-badge {
+  flex: none;
+}
+/* A category is a person's own word, so it keeps its own capitals. */
+.category-mark::part(root) {
+  text-transform: none;
+}
+/* The dot takes the color of its badge. */
+.dot::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* The design system (0.3.3) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */
+acme-badge[variant="blue"]::part(root)::before {
+  background-color: var(--ds-blue-200);
+}
+.count {
+  color: var(--text-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* The stack's gap makes the space between the parts of a card. The steps take back the padding that their heading brings. */
+.todo .steps {
+  margin-block: -6px;
+}
+.todo acme-data-list > dl {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+.todo acme-data-list > dl > div > dd {
+  grid-column: 2;
+}
+/* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
+.steps-head,
+.section-head:has(> .add) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 32px;
+  align-items: center;
+}
+.steps-head > acme-collapsible-trigger,
+.section-head:has(> .add) > acme-collapsible-trigger {
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
+}
+.steps-head > .movers,
+.section-head > .add {
+  grid-area: 1 / 2;
+  z-index: 1;
+}
+.joined {
+  display: flex;
+}
+.joined > acme-icon-button:first-child::part(root) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.joined > acme-icon-button:last-child {
+  margin-inline-start: -1px;
+}
+.joined > acme-icon-button:last-child::part(root) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.steps > .movers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px 8px;
+}
+/* As a block it has no space for a line under it, so it stands in the middle like the arrows. */
+.steps .step-line {
+  display: block;
+  max-width: calc(100% - 76px);
+}
+.steps .text {
+  color: var(--text-2);
+}
+/* Every section is named the same way: its name in bold, and the rest lighter. */
+.section-name {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+acme-collapsible-trigger {
+  font-weight: 400;
+}
+/* It stays in sight under the drawer's header, so that a long section can be closed from anywhere. */
+#detail .section-head {
+  position: sticky;
+  top: var(--drawer-header, 0);
+  z-index: 1;
+  background: var(--ds-background-100);
+}
+#detail .section {
+  scroll-margin-top: var(--drawer-header, 0);
+}
+/* A row must not start under the head and the search. */
+#detail .timeline {
+  scroll-margin-top: calc(var(--drawer-header, 0px) + 7rem);
+}
+.section-head .history-search {
+  padding: 0 8px 12px;
+}
+.section .nothing {
+  padding: 4px 0 8px;
+}
+/* A search can leave few rows. The field stays where it is while a person types in it. */
+#detail .searching {
+  min-height: calc(100dvh - var(--drawer-header, 0px) - 4.5rem);
+}
+.section:not([expanded]) .history-search {
+  display: none;
+}
+/* The label lines up with the text around it, and its focus ring keeps clear of it. */
+acme-collapsible {
+  margin-inline: -8px;
+}
+acme-collapsible-trigger::part(trigger) {
+  padding-inline: 8px;
+}
+/* On a card the steps take less room than in the detail view. */
+.todo acme-collapsible-trigger::part(trigger) {
+  min-height: 36px;
+  padding-block: 6px;
+}
+/* The section's own padding is meant for text. Lists line up with the label, and end closer to what follows. */
+acme-collapsible-content > * {
+  margin: 0 -8px -12px;
+}
+/* The stepper has no panels here, and their gaps would stand under it. */
+acme-steps::part(root) {
+  gap: 0;
+}
+
+/* When the board needs more width than it gets, it scrolls by itself. */
+/* The space around the table's columns goes into the margins, so that its edges line up with the toolbar. */
+.board {
+  /* The last line of a card needs this for "10 of 12 steps" and the widest priority. Four of them fit beside the sidebar. */
+  --column: 15.125rem;
+  /* Three of these fill the row. With fewer, a card keeps the size of a card. */
+  --widest-column: 20.5rem;
+  /* A collapsed column: room for its count. */
+  --strip: 3rem;
+  --strips: calc(var(--collapsed) * (var(--strip) + 8px) + 8px);
+  margin-inline: -8px;
+}
+.board-scroller {
+  overflow-x: auto;
+}
+.board-scroller:focus-visible {
+  outline: none;
+  border-radius: 6px;
+  box-shadow: var(--ds-focus-ring);
+}
+.board table {
+  width: 100%;
+  min-width: calc(var(--open) * (var(--column) + 8px) + var(--strips));
+  max-width: calc(var(--open) * (var(--widest-column) + 8px) + var(--strips));
+  table-layout: fixed;
+  border-spacing: 8px 0;
+  font-size: 0.875rem;
+}
+/* The names of the columns stay in sight under the toolbar, while the page scrolls. */
+.board-head {
+  position: sticky;
+  top: calc(var(--bar-h) + 56px);
+  z-index: 1;
+  overflow: hidden;
+  background: var(--ds-background-100);
+}
+.board-head > div {
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: calc(var(--open) * (var(--column) + 8px) + var(--strips));
+  max-width: calc(var(--open) * (var(--widest-column) + 8px) + var(--strips));
+  padding: 0 8px 4px;
+}
+.board-head > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding-inline: 12px 4px;
+  background: var(--ds-background-200);
+  border-radius: 6px;
+}
+.board-head [aria-hidden] {
+  display: flex;
+  gap: 6px;
+}
+/* The icon has its arrows on top of each other, and a column gets narrower from the sides. */
+.board-head acme-unfold-less-icon {
+  display: inline-flex;
+  transform: rotate(90deg);
+}
+.board-head > div > [data-collapsed] {
+  justify-content: center;
+  padding-inline: 0;
+}
+.board-head > div > [data-collapsed] > [aria-hidden],
+.board-head > div > [data-collapsed] acme-unfold-less-icon,
+.board-head > div > :not([data-collapsed]) acme-button acme-badge {
+  display: none;
+}
+.board-head > div > [data-collapsed] acme-button::part(root) {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 999px;
+  /* The badge says enough, also under the pointer. */
+  background: none;
+}
+.board-head > div > [data-collapsed] acme-button::part(label) {
+  overflow: visible;
+}
+.board col[data-collapsed] {
+  width: var(--strip);
+}
+.count {
+  font-variant-numeric: tabular-nums;
+}
+.lane th {
+  padding: 16px 0 4px;
+  text-align: start;
+  font-weight: 600;
+}
+.lane-toggle {
+  position: sticky;
+  inset-inline-start: 0;
+  margin-inline-start: -8px;
+}
+.lane-toggle .count {
+  margin-inline-start: 8px;
+}
+.lane-toggle acme-keyboard-arrow-down-icon {
+  display: inline-flex;
+  transition: transform 0.15s;
+}
+.lane-toggle[aria-expanded="false"] acme-keyboard-arrow-down-icon {
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane-toggle acme-keyboard-arrow-down-icon {
+    transition: none;
+  }
+}
+.board td {
+  height: 4rem;
+  padding: 8px;
+  vertical-align: top;
+  background: var(--ds-background-200);
+  border-radius: 6px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.1s;
+}
+.board td[data-collapsed] {
+  cursor: pointer;
+}
+.board td[data-collapsed]:hover {
+  background: var(--ds-gray-100);
+}
+.board td:not([data-collapsed]) .strip {
+  display: none;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  color: var(--text-2);
+  text-transform: capitalize;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+.strip .count {
+  writing-mode: horizontal-tb;
+}
+/* Where the card can go while somebody drags it, and whether it can stay there. */
+[data-dragging] td {
+  outline: 1px dashed var(--ds-gray-500);
+}
+/* The column that would not take the to-do looks like that too, in red. */
+.board td[data-refused] {
+  outline: 1px dashed var(--ds-red-700);
+}
+[data-dragging] td[data-over] {
+  outline: 2px solid var(--ds-blue-700);
+}
+[data-dragging] td[data-over="no"] {
+  outline-color: var(--ds-red-700);
+}
+.board li[data-dragged] {
+  opacity: 0.4;
+}
+.board td .more {
+  margin-top: 8px;
+}
+/* A to-do that was just refused a status, as long as the message about it is open. A card draws its border as a shadow. */
+[data-todo][data-refused] acme-card::part(root) {
+  box-shadow: 0 0 0 1px var(--ds-red-700);
+}
+.board ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.board acme-card {
+  --acme-card-padding: 16px;
+}
+.board .todo-link {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* The due date has a line of its own over the steps, and the priority stands at the end of the last line. */
+.board-card-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 2px;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+.board-card-facts > div {
+  display: contents;
+  white-space: nowrap;
+}
+.due {
+  grid-column: 1 / -1;
+}
+/* Without steps it stands beside the priority, with the same middle. */
+.due:has(+ [hidden]) {
+  grid-column: auto;
+  line-height: 24px;
+}
+/* As high as the menu and the button that come to it when the card is near. */
+.board-card-facts .progress {
+  line-height: 24px;
+}
+.due[data-level="urgent"] {
+  color: var(--ds-red-900);
+  font-weight: 500;
+}
+.due[data-level="close"] {
+  color: var(--ds-amber-900);
+  font-weight: 500;
+}
+.board-card-facts acme-badge {
+  flex: none;
+}
+/* How many steps are done is a line like the due date, so its words line up with the others. */
+.board-steps acme-show-more {
+  justify-self: start;
+  max-width: none;
+  margin-inline: -7px;
+}
+.board-steps acme-show-more::part(root) {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.board-steps acme-steps {
+  margin-top: 8px;
+}
+.board-steps .movers {
+  display: grid;
+  justify-content: end;
+  margin-top: 8px;
+}
+
+.map acme-flow-diagram {
+  --acme-flow-node-gap: 24;
+  --acme-flow-layer-gap: 40;
+}
+.map .no-dependencies {
+  margin-top: 16px;
+}
+.map .no-dependencies acme-text {
+  margin-bottom: 8px;
+}
+.map .more {
+  margin-top: 12px;
+}
+.node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+acme-drawer::part(header),
+#help::part(header) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 16px;
+  padding-block: 16px;
+  background: var(--ds-background-100);
+  border-bottom: 1px solid var(--hair);
+}
+/* The first line of the title is as high as the button beside it, so both have the same middle. */
+#detail-title,
+#history-title,
+#help-title {
+  padding-block: calc((32px - 1lh) / 2);
+}
+acme-drawer::part(description) {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+/* It brings its own space, so that the header is even when there is nothing below the title. */
+acme-drawer > [slot="description"] {
+  margin-top: 8px;
+}
+#detail-title:focus,
+#history-title:focus,
+#help-title:focus {
+  outline: none;
+}
+acme-drawer [slot="heading"] {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.detail {
+  display: block;
+}
+.details acme-heading {
+  margin-bottom: 8px;
+}
+/* What a to-do blocks that is open again, and under each one what that blocks. */
+.which acme-radio-group {
+  display: block;
+  margin-top: 8px;
+}
+.blocked acme-text {
+  margin-block: 4px 8px;
+}
+.blocked .affected acme-text {
+  margin: 0;
+}
+.affected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 10px;
+}
+.affected > acme-switch {
+  flex: none;
+}
+.affected-title {
+  margin-block-end: 4px !important;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.blocked .rows {
+  margin: 0;
+}
+.blocked li .rows {
+  padding-inline-start: 20px;
+}
+.status-line {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+/* Names stay beside their facts on a phone too, where the component would stack them. */
+#detail acme-data-list > dl {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+#detail acme-data-list > dl > div > dd {
+  grid-column: 2;
+}
+.detail dd {
+  overflow-wrap: anywhere;
+}
+/* Badges and tags differ in height, and every fact keeps the same one. */
+acme-data-list dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 20px;
+}
+.detail .details {
+  margin-top: 8px;
+}
+/* Long details show their start, and fade out where they are cut. */
+.details-text {
+  max-height: 9rem;
+  overflow: hidden;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.details a acme-open-in-new-icon {
+  color: var(--accent-ink, var(--accent));
+}
+.details [data-acme-markdown-prose] {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.details[data-cut] .details-text {
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.details[data-open] .details-text {
+  max-height: none;
+}
+.details acme-show-more {
+  margin-top: 8px;
+}
+/* The columns stand at the same place in every table, and their edges line up with the headings of the sections. */
+.todo-table table {
+  width: 100%;
+  table-layout: fixed;
+}
+.todo-table :is(th, td) {
+  padding-inline: 0 8px;
+  vertical-align: middle;
+  text-align: start;
+}
+.todo-table :is(th, td):nth-child(2) {
+  width: 5.75rem;
+}
+.todo-table :is(th, td):nth-child(3) {
+  width: 7.5rem;
+}
+.todo-table :is(th, td):nth-child(4) {
+  width: 2rem;
+  padding-inline: 0;
+}
+.todo-table tbody th {
+  font-weight: 500;
+}
+.todo-table tbody th > * {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+.todo-table acme-text {
+  min-width: 0;
+  font-weight: inherit;
+}
+.todo-table a {
+  color: var(--text);
+  text-decoration: none;
+}
+.todo-table a:hover {
+  text-decoration: underline;
+}
+.todo-table a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--ds-focus-ring);
+}
+.todo-table :is(.status-menu, .priority-menu) {
+  display: inline-flex;
+}
+/* This dialog already asks what blocks a to-do, so it can't open a second time from inside. */
+#block acme-menu-item[value="Blocked"] {
+  display: none;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+}
+.steps acme-steps {
+  margin-top: 4px;
+}
+.rows li {
+  border-top: 1px solid var(--hair);
+  font-size: 0.875rem;
+}
+.rows acme-item::part(root) {
+  padding-inline: 0;
+}
+acme-open-in-new-icon {
+  display: inline-flex;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-start: 2px;
+  vertical-align: -2px;
+  color: var(--text-2);
+}
+.rows a {
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.skeleton-list .bone {
+  display: grid;
+  gap: 16px;
+  min-height: 8rem;
+  align-content: start;
+}
+
+acme-timeline-item {
+  overflow-wrap: anywhere;
+}
+/* The time and who did it, with the button at the end of the line. All of them are as high as the button, so that a row without one lines up. */
+.when {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--text-2);
+}
+.when acme-tooltip {
+  margin-inline-start: auto;
+}
+.when .revert {
+  margin-block: -4px;
+}
+/* What an action did: an icon for each type of change, and beside it the words with their badges. */
+.lines ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+.lines li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.lines .marker {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  color: var(--text-2);
+}
+.lines .said {
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.lines .said .block {
+  display: block;
+  color: var(--text-2);
+}
+.lines :is(acme-badge, acme-tag) {
+  vertical-align: middle;
+}
+.lines a,
+.see {
+  color: inherit;
+  text-decoration: underline;
+}
+.see {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.see:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--ds-focus-ring);
+}
+/* The entry that a link led to. */
+.did:focus {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--ds-focus-ring);
+}
+/* The help: what a key does, with the key at the end of the line. */
+#help dl {
+  margin: 8px 0 0;
+}
+.keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+}
+.keys > div + div {
+  border-top: 1px solid var(--ds-gray-200);
+}
+.keys dd {
+  flex: none;
+  color: var(--text-2);
+}
+.tips > div + div {
+  margin-top: 12px;
+}
+.tips dt {
+  font-weight: 500;
+}
+.tips dd {
+  color: var(--text-2);
+}
+#help dd {
+  margin: 0;
+}
+#revert .what {
+  overflow-wrap: anywhere;
+}
+/* As tall as all of its rows. Only the ones near the screen are in it. */
+.timeline {
+  overflow: clip;
+  /* The dots lie over what is around them, and would show over the drawer's header. */
+  isolation: isolate;
+}
+footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--hair);
+}
+footer a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Here the view is a menu too, so that the search and every button fit in one row. */
+@media (max-width: 48rem) {
+  #view {
+    display: none;
+  }
+  #view-menu {
+    display: block;
+  }
+  #search {
+    max-width: none;
+  }
+  .view-tools {
+    gap: 0;
+  }
+}
+
+/* The sidebar is a drawer below this width, which is the design system's own threshold. */
+@media (max-width: 37.4375rem) {
+  #menu-tip {
+    display: inline-flex;
+  }
+  #appearance-tip {
+    display: none;
+  }
+  #appearance-menu {
+    display: block;
+    flex: none;
+  }
+  .filters {
+    padding: 20px 8px 0;
+  }
+  .identity {
+    gap: 8px;
+  }
+  .drawer-header {
+    display: flex;
+    box-sizing: border-box;
+    height: var(--bar-h);
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--hair);
+  }
+  #sidebar::part(surface) {
+    inline-size: min(18rem, calc(100vw - 48px));
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 16px;
+  }
+  /* The step's name takes the whole line. Its buttons have words here, and stand at the end of the steps. */
+  .steps .step-line {
+    max-width: 100%;
+  }
+  /* As wide as the cards. A message needs that to keep its buttons in one row. */
+  #toasts::part(viewport) {
+    inline-size: calc(100vw - 32px);
+    inset-inline-end: 16px;
+  }
+  body footer {
+    padding-inline: 16px;
+  }
+  #sidebar {
+    position: static;
+    max-height: none;
+  }
+  /* One column has the whole screen. */
+  .board {
+    --widest-column: 100vw;
+  }
+}

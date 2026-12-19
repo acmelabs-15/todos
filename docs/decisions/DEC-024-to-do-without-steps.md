@@ -10,13 +10,13 @@ from: SPEC-001
 evidence: []
 decided: 2026-12-18 by Peter
 ---
-# DEC-024: A to-do can have no steps
+# DEC-024: A to-do has no steps or at least two
 
-A to-do that is one action needs no step that says the same thing again. In the doc it has one checkbox line of its own instead of steps, `- [ ] T-004 Done`. The reader wants one or the other, so that a to-do can always be checked off, and never in two places that could differ.
+A to-do that is one action needs no step that says the same thing again. It has a `done` of its own instead, which only counts without steps, so that a to-do can always be checked off, and never in two places that could differ. So a to-do has no steps or at least two: `check` names one that has a single step. Peter asked for this rule.
 
-Status still follows from the facts (DEC-005). It needs one fact more: `- **Started**: yes`. Without it, In progress on a to-do with no finished step would turn back into To do at once. It stands in the doc only. The page shows the status, and Peter wants nothing else there.
+Status still follows from the facts (DEC-005). It needs one fact more: `started`. Without it, In progress on a to-do with no finished step would turn back into To do at once. It stands in the database only. The page shows the status, and Peter wants nothing else there.
 
 ## Considered options
 
 - A hidden single step: the page would have to guess which steps are real.
-- Write the status into the doc: it would have to be kept right by hand with every step and blocker, which is what DEC-005 ended.
+- Write the status down: it would have to be kept right by hand with every step and blocker, which is what DEC-005 ended.

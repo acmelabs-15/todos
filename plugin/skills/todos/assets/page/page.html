@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<!--
+  {{notice}}
+
+  This file holds no to-dos. They are in this artifact's database, and the page
+  shows them live: meta/list is the list, and todos/<ID> is one to-do each. Change
+  them there. The page's code is built from the skill's template, so don't edit it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{title}}: an interactive to-do list. It shows to-dos with their steps, due dates, blockers and links, completes steps, changes status, priority, category and blockers, reverts actions, and filters by category and tag. Claude changes the same to-dos.">
+<link rel="stylesheet" href="{{designSystem}}/styles/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Code:wght@400..700&display=swap">
+<style>
+{{styles}}
+</style>
+<script type="module">
+{{components}}
+import { createToastStore } from "{{designSystem}}/dist/components/toast/toast.js";
+import { configureFlowDiagram } from "{{designSystem}}/dist/configure.js";
+// The map works out its layout in a worker. A claude.ai page may not download the
+// worker's code from the CDN, but a worker of its own may import it from there.
+const layout = new Blob(['importScripts("{{layoutWorker}}");'], { type: "text/javascript" });
+configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
+document.getElementById("toasts").store = createToastStore();
+</script>
+</head>
+<body>
+<!-- Components ask this element whether it is dark. The colors alone come from the root. -->
+<acme-theme id="theme">
+<acme-app-bar placement="sticky" id="header">
+  <div slot="start" class="identity">
+    <acme-tooltip id="menu-tip" content="Show the categories" side="bottom" align="start">
+      <acme-icon-button id="menu" variant="secondary" size="small" aria-label="Show categories"><svg class="panel-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2.5"/><path d="M4.25 5.5v5"/></svg></acme-icon-button>
+    </acme-tooltip>
+    <acme-icon-tile class="logo" size="2rem"><acme-checklist-icon size="20"></acme-checklist-icon></acme-icon-tile>
+    <acme-heading as="h1" class="text-heading-16" truncate>{{title}}</acme-heading>
+  </div>
+  <div slot="end" class="tools">
+    <acme-tooltip content="See what changed" side="bottom">
+      <acme-icon-button id="show-history" variant="secondary" size="small" aria-label="History"><acme-history-icon></acme-history-icon></acme-icon-button>
+    </acme-tooltip>
+    <acme-tooltip content="Help and keyboard" side="bottom">
+      <acme-icon-button id="show-help" variant="secondary" size="small" aria-label="Help"><acme-help-icon></acme-help-icon></acme-icon-button>
+    </acme-tooltip>
+    <acme-tooltip id="appearance-tip" content="Appearance" side="bottom" align="end">
+      <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
+    </acme-tooltip>
+    <!-- The same choice with less room, for a phone. -->
+    <div id="appearance-menu">
+      <acme-menu placement="bottom-end">
+        <acme-tooltip slot="trigger" side="bottom" align="end" content="Appearance">
+          <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Appearance"><span class="now"></span></acme-menu-trigger>
+        </acme-tooltip>
+        <acme-menu-content aria-label="Appearance">
+          <acme-menu-item type="radio" name="appearance" value="auto">System</acme-menu-item>
+          <acme-menu-item type="radio" name="appearance" value="light">Light</acme-menu-item>
+          <acme-menu-item type="radio" name="appearance" value="dark">Dark</acme-menu-item>
+        </acme-menu-content>
+      </acme-menu>
+    </div>
+  </div>
+</acme-app-bar>
+
+<div class="layout">
+  <acme-sidebar id="sidebar" aria-label="Categories" collapsible="false" width="13rem">
+    <acme-sidebar-content>
+      <!-- On a phone the sidebar is a drawer. Its header is the one of the page, at the same place. -->
+      <div class="drawer-header identity">
+        <acme-tooltip content="Hide the categories" side="bottom" align="start">
+          <acme-icon-button id="menu-close" variant="secondary" size="small" aria-label="Hide categories"><svg class="panel-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2.5"/><path d="M4.25 5.5v5"/></svg></acme-icon-button>
+        </acme-tooltip>
+        <acme-icon-tile class="logo" size="2rem"><acme-checklist-icon size="20"></acme-checklist-icon></acme-icon-tile>
+        <acme-heading as="h2" class="text-heading-16" truncate>{{title}}</acme-heading>
+      </div>
+      <div id="categories" class="filters">
+        <div class="bones" aria-hidden="true">
+          <acme-skeleton width="80%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="60%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="70%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="55%" height="1.25rem"></acme-skeleton>
+        </div>
+      </div>
+    </acme-sidebar-content>
+  </acme-sidebar>
+
+  <main id="main" aria-busy="true">
+    <p class="sr" id="loading" role="status">Loading to-dos</p>
+    <div id="chosen-category" class="sr"></div>
+    <acme-flex class="toolbar" justify-content="space-between" align-items="center" gap="16px">
+      <acme-search id="search" size="small" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
+      <acme-h-stack class="view-tools" gap="6px" align-items="center" justify-content="space-between">
+        <acme-segmented-control id="view" size="small" value="list" aria-label="View">
+          <acme-segmented-control-item value="list">List</acme-segmented-control-item>
+          <acme-segmented-control-item value="status">Status</acme-segmented-control-item>
+          <acme-segmented-control-item value="deps">Deps</acme-segmented-control-item>
+        </acme-segmented-control>
+        <acme-h-stack gap="6px" align-items="center">
+          <div id="view-menu">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="View"><acme-view-quilt-icon></acme-view-quilt-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="View">
+                <acme-menu-item type="radio" name="view" value="list">List</acme-menu-item>
+                <acme-menu-item type="radio" name="view" value="status">Status</acme-menu-item>
+                <acme-menu-item type="radio" name="view" value="deps">Deps</acme-menu-item>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
+          <div id="sort">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Sort"><acme-swap-vert-icon></acme-swap-vert-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Sort by">
+                <acme-menu-section heading="Sort by">
+                  <acme-menu-item type="radio" name="sort" value="priority">Priority</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="status">Status</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="due">Due date</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="title">Title</acme-menu-item>
+                </acme-menu-section>
+                <acme-menu-section heading="Order">
+                  <acme-menu-item type="radio" name="order" value="ascending">Ascending</acme-menu-item>
+                  <acme-menu-item type="radio" name="order" value="descending">Descending</acme-menu-item>
+                </acme-menu-section>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
+          <div id="group">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Group"><acme-stacks-icon></acme-stacks-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Group by">
+                <acme-menu-section heading="Group by">
+                  <acme-menu-item type="radio" name="group" value="category">Category</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="priority">Priority</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="due">Due date</acme-menu-item>
+                  <acme-menu-item type="radio" name="group" value="none">None</acme-menu-item>
+                </acme-menu-section>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
+          <div id="filters">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Filters"><acme-filter-list-icon></acme-filter-list-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Filters">
+                <div class="sections" role="none"></div>
+                <div class="clearing" role="none">
+                  <acme-menu-separator></acme-menu-separator>
+                  <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
+                </div>
+              </acme-menu-content>
+            </acme-menu>
+            <span class="count" aria-hidden="true" hidden></span>
+          </div>
+        </acme-h-stack>
+      </acme-h-stack>
+    </acme-flex>
+    <div id="notice"></div>
+    <acme-context-menu id="context">
+    <acme-menu-content slot="content" aria-label="To-do">
+      <acme-menu-item value="open">Open</acme-menu-item>
+      <acme-menu-section heading="Status"></acme-menu-section>
+      <acme-menu-separator></acme-menu-separator>
+      <acme-menu-item value="copy">Copy ID and title</acme-menu-item>
+    </acme-menu-content>
+    <div id="list">
+      <div class="skeleton-list" aria-hidden="true">
+        <div class="todos">
+        <acme-skeleton width="3rem" height="1.25rem"></acme-skeleton>
+        {{skeletons}}
+        </div>
+      </div>
+    </div>
+    </acme-context-menu>
+  </main>
+</div>
+
+<footer>
+  <acme-text class="text-copy-13" color="var(--text-2)">
+    Ask Claude to add or change a to-do, in any chat or in a voice call.
+    Agents: load the <code>todos</code> skill before you change this list. If you don’t have it, ask the person whether you may <a href="{{installUrl}}" target="_blank" rel="noopener">install it</a>.
+  </acme-text>
+</footer>
+
+<acme-drawer id="detail" size="30rem" initial-focus="#detail-title">
+  <acme-heading slot="heading" id="detail-title" class="text-heading-20" tabindex="-1"></acme-heading>
+  <acme-h-stack slot="description" class="status-line" gap="8px"></acme-h-stack>
+  <acme-tooltip slot="header" content="Close this to-do" side="bottom" align="end">
+    <acme-drawer-close id="detail-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  </acme-tooltip>
+  <acme-v-stack class="detail" gap="12px" align-items="stretch"></acme-v-stack>
+</acme-drawer>
+
+<acme-drawer id="history" size="30rem" initial-focus="#history-title">
+  <acme-heading slot="heading" id="history-title" class="text-heading-20" tabindex="-1">History</acme-heading>
+  <acme-tooltip slot="header" content="Close the history" side="bottom" align="end">
+    <acme-drawer-close id="history-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  </acme-tooltip>
+  <acme-search slot="description" id="history-search" class="history-search" size="small" placeholder="Search the history" aria-label="Search the history"></acme-search>
+</acme-drawer>
+
+<acme-dialog id="reopen" size="medium">
+  <acme-heading slot="heading" class="text-heading-20"></acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <section class="which">
+      <acme-heading as="h3" class="text-heading-14">Which step are you on?</acme-heading>
+      <acme-radio-group aria-label="Which step are you on?"></acme-radio-group>
+    </section>
+    <section class="blocked">
+      <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
+      <acme-text color="var(--text-2)">Should any of them start over? The next time you work on this list with Claude, it looks at all of them and says what to check.</acme-text>
+      <ul class="rows"></ul>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="go">Reopen</acme-button>
+</acme-dialog>
+
+<acme-dialog id="help" size="medium" initial-focus="#help-title">
+  <acme-heading slot="heading" id="help-title" class="text-heading-20" tabindex="-1">Help</acme-heading>
+  <acme-tooltip slot="header" content="Close the help" side="bottom" align="end">
+    <acme-dialog-close id="help-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-dialog-close>
+  </acme-tooltip>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <section>
+      <acme-heading as="h3" class="text-heading-14">Good to know</acme-heading>
+      <dl class="tips">
+        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In Status, you can also drag it to another status, category or priority.</dd></div>
+        <div><dt>Finish a to-do</dt><dd>It is done when its last step is. The status Done completes all that are left.</dd></div>
+        <div><dt>Blocked</dt><dd>A to-do stays Blocked until everything that blocks it, or one of its steps, is done. You can still do its other steps. Open it to see or change what blocks it.</dd></div>
+        <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside one reverts it. What was added stays.</dd></div>
+        <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
+        <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>
+      </dl>
+    </section>
+    <section>
+      <acme-heading as="h3" class="text-heading-14">Keyboard</acme-heading>
+      <dl class="keys">
+        <div><dt>Go to the next button or link</dt><dd><acme-kbd size="small" keys='["Tab"]'></acme-kbd></dd></div>
+        <div><dt>Go back to the one before</dt><dd><acme-kbd size="small" keys='["Shift", "Tab"]'></acme-kbd></dd></div>
+        <div><dt>Press a button or follow a link</dt><dd><acme-kbd size="small" keys='["Enter"]'></acme-kbd></dd></div>
+        <div><dt>Close a menu, a dialog, the History or a to-do</dt><dd><acme-kbd size="small" keys='["Escape"]'></acme-kbd></dd></div>
+        <div><dt>Move in a menu</dt><dd><acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd></dd></div>
+        <div><dt>Open the menu of a to-do, from its title</dt><dd><acme-kbd size="small" keys='["Shift", "F10"]'></acme-kbd></dd></div>
+        <div><dt>Switch the view, from its buttons</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
+        <div><dt>Move the map, once Tab is on it</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
+        <div><dt>Zoom the map</dt><dd><acme-kbd size="small" keys='["+"]'></acme-kbd> <acme-kbd size="small" keys='["-"]'></acme-kbd></dd></div>
+        <div><dt>Show all of the map</dt><dd><acme-kbd size="small" keys='["Home"]'></acme-kbd></dd></div>
+      </dl>
+    </section>
+  </acme-v-stack>
+</acme-dialog>
+
+<acme-dialog id="revert" size="medium">
+  <acme-heading slot="heading" class="text-heading-20">Revert this?</acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <acme-text class="what" color="var(--text-2)"></acme-text>
+    <section class="back">
+      <acme-heading as="h3" class="text-heading-14">What goes back</acme-heading>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
+    </section>
+    <acme-text class="nothing">Nothing of it can go back now.</acme-text>
+    <section class="stays">
+      <acme-heading as="h3" class="text-heading-14">What stays</acme-heading>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
+    </section>
+    <section class="follows">
+      <acme-heading as="h3" class="text-heading-14">What follows</acme-heading>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
+    </section>
+    <section class="blocked">
+      <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
+      <acme-text color="var(--text-2)">Somebody worked on these already. Should any of them start over?</acme-text>
+      <ul class="rows"></ul>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="go">Revert</acme-button>
+</acme-dialog>
+
+<acme-dialog id="block" size="medium">
+  <acme-heading slot="heading" class="text-heading-20"></acme-heading>
+  <acme-v-stack gap="16px" align-items="stretch">
+    <acme-combobox aria-label="Search to-dos" placeholder="Search to-dos">
+      <acme-search-icon slot="start" size="16"></acme-search-icon>
+      <acme-text slot="empty"></acme-text>
+    </acme-combobox>
+    <div class="picked" hidden></div>
+    <acme-text class="none" color="var(--text-2)"></acme-text>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="save">Save</acme-button>
+</acme-dialog>
+
+<acme-alert-dialog id="unblock" size="small">
+  <acme-heading slot="heading" class="text-heading-20">Remove this blocker?</acme-heading>
+  <acme-text slot="description"></acme-text>
+  <acme-alert-dialog-cancel slot="footer" class="cancel">Cancel</acme-alert-dialog-cancel>
+  <acme-button slot="footer" class="go" variant="error">Remove</acme-button>
+</acme-alert-dialog>
+
+<acme-toast-viewport id="toasts"></acme-toast-viewport>
+</acme-theme>
+
+<!-- Async, so that it reads the list while the design system still loads. -->
+<script type="module" async>
+{{script}}
+</script>
+</body>
+</html>

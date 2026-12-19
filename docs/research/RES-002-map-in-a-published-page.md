@@ -10,7 +10,7 @@ date: 2026-12-18
 
 ## Question
 
-The Map view uses the design system's flow diagram, which works out its layout in a web worker. A published artifact allows fewer sources than a local page. Does the map draw there?
+The Deps view, called Map then, uses the design system's flow diagram, which works out its layout in a web worker. A published artifact allows fewer sources than a local page. Does the map draw there?
 
 ## Answer
 

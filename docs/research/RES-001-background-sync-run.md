@@ -14,7 +14,7 @@ Can a page start a background Claude run that edits an existing Claude Doc, with
 
 ## Answer
 
-Yes. A scheduled task with no schedule edited the doc with nobody there: it checked the step, set the status and the next step, added the History row and cleared the tick, in about a minute. The page then started the same task itself, after the viewer allowed the connector once. That run synced 15 seconds after it started.
+Yes. A scheduled task with no schedule edited the doc with nobody there: it checked the step, set the status and the next step, added the History row and cleared the tick, in about a minute. The page then started the same task itself, after the viewer allowed the connector once. That run synced 15 seconds after it started. DEC-032 replaced the doc and the sync, so nothing uses this run any more.
 
 ## Findings
 

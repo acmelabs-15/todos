@@ -18,5 +18,5 @@ Oxlint and Oxfmt run with Ultracite's presets and the same deviations as in brai
 
 ## Consequences
 
-- The formatter leaves out the built file of TanStack Virtual, the page's HTML, whose `{{name}}` it would change, and every markdown file.
+- The formatter leaves out the built files of the packages in the page's vendor folder (DEC-026, DEC-042), the page's HTML, whose `{{name}}` it would change, and every markdown file.
 - The page finds its own elements with `part`, which names the one that is missing. Before, a missing one showed up later as an error about `null`.

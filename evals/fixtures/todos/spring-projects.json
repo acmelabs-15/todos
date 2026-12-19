@@ -1,0 +1,485 @@
+{
+  "title": "Spring projects",
+  "timeZone": "America/Los_Angeles",
+  "categories": [
+    "Garden",
+    "House",
+    "Block party",
+    "Errands"
+  ],
+  "tags": [
+    "#quick",
+    "#claude-can-do",
+    "#this-week",
+    "#outside"
+  ],
+  "todos": [
+    {
+      "id": "T-001",
+      "title": "Build two raised beds",
+      "category": "Garden",
+      "priority": "P1",
+      "due": "2026-12-21",
+      "tags": [
+        "#outside",
+        "#this-week"
+      ],
+      "blockedBy": [],
+      "links": [
+        {
+          "text": "How to build a raised bed",
+          "url": "https://example.com/raised-beds"
+        }
+      ],
+      "details": "The sunny side of the yard, away from the maple.\n\nEach bed is **4 by 8 feet** and 12 inches high. Leave 3 feet between them, so that the wheelbarrow fits.\n\nFor each bed:\n\n- 3 cedar boards, 2 by 12 inches and 8 feet long\n- 24 deck screws, 3 inches\n- Cardboard for the bottom, to keep the weeds down\n\nDon’t use treated wood, because the beds are for vegetables. The [extension office](https://example.com/beds) says when to plant what.",
+      "steps": [
+        {
+          "id": "T-001.1",
+          "text": "Measure the sunny side",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.2",
+          "text": "Order cedar boards",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.3",
+          "text": "Screw the frames together",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.4",
+          "text": "Fill the beds with soil",
+          "done": false,
+          "blockedBy": [
+            "T-001.3",
+            "T-002"
+          ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T16:45:00Z",
+          "by": "person",
+          "changed": {
+            "T-001.2": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-13T18:20:00Z",
+          "by": "person",
+          "changed": {
+            "T-001.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-001": {
+              "title": [
+                "",
+                "Build two raised beds"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "Get a soil delivery",
+      "category": "Garden",
+      "priority": "P1",
+      "due": "2026-12-23",
+      "tags": [],
+      "blockedBy": [
+        "T-009"
+      ],
+      "links": [],
+      "details": "Two cubic yards.",
+      "steps": [
+        {
+          "id": "T-002.1",
+          "text": "Ask for a quote",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-002.2",
+          "text": "Agree on a delivery window",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-002.3",
+          "text": "Clear the driveway for the truck",
+          "done": false,
+          "blockedBy": [
+            "T-002.2"
+          ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-002": {
+              "blockedBy": [
+                [],
+                [
+                  "T-009"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-14T16:45:00Z",
+          "by": "person",
+          "changed": {
+            "T-002.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-002": {
+              "title": [
+                "",
+                "Get a soil delivery"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "Plan the block party",
+      "category": "Block party",
+      "priority": "P1",
+      "due": "2027-01-16",
+      "tags": [
+        "#claude-can-do"
+      ],
+      "blockedBy": [],
+      "links": [],
+      "details": "",
+      "steps": [
+        {
+          "id": "T-003.1",
+          "text": "Pick a date",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.2",
+          "text": "Ask the neighbors what they can bring",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.3",
+          "text": "Write the invitation",
+          "done": false,
+          "blockedBy": [
+            "T-003.2"
+          ]
+        },
+        {
+          "id": "T-003.4",
+          "text": "Borrow folding tables",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.5",
+          "text": "Print the invitation",
+          "done": false,
+          "blockedBy": [
+            "T-003.3"
+          ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "by": "person",
+          "changed": {
+            "T-003.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-003": {
+              "title": [
+                "",
+                "Plan the block party"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "Fix the dripping kitchen tap",
+      "category": "House",
+      "priority": "P0",
+      "due": "2026-12-17",
+      "tags": [
+        "#quick"
+      ],
+      "blockedBy": [],
+      "links": [
+        {
+          "text": "How-to",
+          "url": "https://example.com/tap"
+        },
+        {
+          "text": "Part number",
+          "url": "https://example.com/washer"
+        }
+      ],
+      "details": "Replace the washer.",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-004": {
+              "title": [
+                "",
+                "Fix the dripping kitchen tap"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "Return the library books",
+      "category": "Errands",
+      "priority": "P2",
+      "due": "2026-12-20",
+      "tags": [
+        "#quick",
+        "#this-week"
+      ],
+      "blockedBy": [],
+      "links": [],
+      "details": "Drop them at the branch on Pine Street.",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-005": {
+              "title": [
+                "",
+                "Return the library books"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "Plant the spring seeds",
+      "category": "Garden",
+      "priority": "P2",
+      "due": "",
+      "tags": [
+        "#outside"
+      ],
+      "blockedBy": [
+        "T-001"
+      ],
+      "links": [],
+      "details": "",
+      "steps": [
+        {
+          "id": "T-006.1",
+          "text": "Sort the seed packets by month",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-006.2",
+          "text": "Sow the peas and radishes",
+          "done": false,
+          "blockedBy": []
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-006": {
+              "title": [
+                "",
+                "Plant the spring seeds"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "Paint the hallway",
+      "category": "House",
+      "priority": "P3",
+      "due": "",
+      "tags": [],
+      "blockedBy": [],
+      "links": [],
+      "details": "",
+      "steps": [
+        {
+          "id": "T-007.1",
+          "text": "Choose a color",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-007.2",
+          "text": "Buy paint and tape",
+          "done": false,
+          "blockedBy": [
+            "T-007.1"
+          ]
+        },
+        {
+          "id": "T-007.3",
+          "text": "Paint two coats",
+          "done": false,
+          "blockedBy": [
+            "T-007.2"
+          ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-007": {
+              "title": [
+                "",
+                "Paint the hallway"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "Replace the smoke alarm battery",
+      "category": "House",
+      "priority": "P1",
+      "due": "2026-12-15",
+      "tags": [
+        "#quick"
+      ],
+      "blockedBy": [],
+      "links": [],
+      "details": "Put in a new 9-volt battery.",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-15T23:10:00Z",
+          "by": "person",
+          "changed": {
+            "T-008": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-008": {
+              "title": [
+                "",
+                "Replace the smoke alarm battery"
+              ]
+            }
+          }
+        }
+      ],
+      "done": true
+    },
+    {
+      "id": "T-009",
+      "title": "Confirm the soil order",
+      "category": "Garden",
+      "priority": "P1",
+      "due": "2026-12-20",
+      "tags": [],
+      "blockedBy": [],
+      "links": [
+        {
+          "text": "Soil order at the garden center",
+          "url": "https://example.com/soil-order"
+        }
+      ],
+      "details": "They write when the soil is in stock.",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "by": "Claude",
+          "changed": {
+            "T-009": {
+              "title": [
+                "",
+                "Confirm the soil order"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "history": []
+}

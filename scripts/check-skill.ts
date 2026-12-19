@@ -1,5 +1,3 @@
-import { cp, rm } from "node:fs/promises";
-
 /**
  * Runs the checks of addyosmani/agent-skills on this skill: its structure, its
  * links, and whether its description fits what a person says better than the
@@ -7,6 +5,8 @@ import { cp, rm } from "node:fs/promises";
  *
  * With `--behavioral` it also runs the behavior evals, which costs tokens.
  */
+import { cp, rm } from "node:fs/promises";
+
 import { $ } from "bun";
 
 const SOURCE = "https://github.com/addyosmani/agent-skills";
@@ -17,9 +17,9 @@ const CATALOG = `${ROOT}.cache/agent-skills`;
 
 /** What goes into the catalog: the skill without its tests, and its evals. */
 const PARTS = [
-  { from: "plugin/skills/todo", to: "skills/todo" },
-  { from: "evals/cases/todo.json", to: "evals/cases/todo.json" },
-  { from: "evals/fixtures/todo", to: "evals/fixtures/todo" },
+  { from: "plugin/skills/todos", to: "skills/todos" },
+  { from: "evals/cases/todos.json", to: "evals/cases/todos.json" },
+  { from: "evals/fixtures/todos", to: "evals/fixtures/todos" },
 ];
 const isShipped = (path: string) => !path.includes("/__tests__");
 
@@ -50,8 +50,8 @@ async function run(script: string, ...options: string[]) {
   // The catalog has dozens of skills. Only this one and what is wrong matter here.
   const about = lines.filter(
     (line, index) =>
-      /\btodo\b|ERROR|FAILED|✗/u.test(line) ||
-      (/WARN/u.test(line) && /\btodo\b/u.test(lines[index - 1] ?? "")),
+      /\btodos\b|ERROR|FAILED|✗/u.test(line) ||
+      (/WARN/u.test(line) && /\btodos\b/u.test(lines[index - 1] ?? "")),
   );
   console.log(`${exitCode ? "✗" : "✓"} ${script} ${options.join(" ")}`);
   for (const line of about) {
@@ -69,7 +69,7 @@ if (import.meta.main) {
         await run(
           "run-evals.js",
           "--behavioral",
-          "todo",
+          "todos",
           ...process.argv.slice(process.argv.indexOf("--behavioral") + 1),
         ),
       ]

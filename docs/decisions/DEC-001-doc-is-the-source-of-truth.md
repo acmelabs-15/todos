@@ -1,6 +1,6 @@
 ---
 id: DEC-001
-status: accepted
+status: superseded by DEC-032
 kind: architecture
 adr-test:
   hard-to-reverse: true

@@ -5,14 +5,14 @@ import core from "ultracite/oxlint/core";
 
 export default defineConfig({
   extends: [core],
-  // TanStack Virtual stands in the skill as a built file (`bun run vendor`).
+  // The packages that the page uses stand in the skill as built files (`bun run vendor`).
   ignorePatterns: [...core.ignorePatterns, "**/vendor"],
   rules: {
     // As in brain: function declarations, with helpers above their callers.
     "func-style": "off",
-    // As in brain: object keys are ordered by meaning, such as a to-do's facts in the order of the doc.
+    // As in brain: object keys are ordered by meaning, such as a to-do's facts in the order of the format.
     "sort-keys": "off",
-    // As in brain: writes to the doc's copy and to the catalog go in order, one after the other.
+    // As in brain: copies into the skill's vendor folder and into the catalog go in order, one after the other.
     "no-await-in-loop": "off",
     "typescript/consistent-type-definitions": ["error", "type"],
   },
@@ -31,7 +31,7 @@ export default defineConfig({
     },
     {
       // Its parts call each other: an action draws, and what is drawn acts. No order of them suits the rule.
-      files: ["plugin/skills/todo/assets/page/page.ts"],
+      files: ["plugin/skills/todos/assets/page/page.ts"],
       rules: { "no-use-before-define": "off" },
     },
   ],
