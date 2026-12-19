@@ -30,6 +30,9 @@ export const categoryMark = (category: string) => h("acme-badge", { class: "cate
 export const dueMark = ({ text, urgent }: { text: string; urgent: boolean }) =>
   h("acme-badge", { size: "small", contrast: "low", variant: urgent ? "red" : "gray" }, h("acme-event-icon", { slot: "start" }), text);
 
+/** A tag without the # that marks it in the doc, because its place on the page says that it is one. */
+export const tagName = (tag: string) => tag.replace(/^#/, "");
+
 /** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
 export const createStatus = () => h("span", { class: "status" });
 export const createPriority = () => h("acme-badge", { class: "priority", size: "small", contrast: "low" });

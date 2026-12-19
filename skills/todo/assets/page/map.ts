@@ -33,12 +33,12 @@ export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: strin
       const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
       if (action === "node") open(id);
     });
-    map = h("section", { class: "map", "aria-label": "Map" }, h("h2"), diagram, h("p"));
+    map = h("section", { class: "map", "aria-label": "Map" }, h("acme-heading", { class: "text-heading-14" }), diagram, h("acme-text", { color: "var(--text-2)" }));
     root.replaceChildren(map);
   }
   const diagram = map.querySelector("acme-flow-diagram") as Diagram;
-  setText(map.querySelector("h2")!, "Arrows go from what comes first to what waits for it");
-  setText(map.querySelector("p")!, apartText(todos.length - linked.length));
+  setText(map.querySelector("acme-heading")!, "Arrows go from what comes first to what waits for it");
+  setText(map.querySelector("acme-text")!, apartText(todos.length - linked.length));
   keyed(diagram, linked, (todo) => todo.id,
     (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, createStatus(), createPriority())),
     updateMarks);

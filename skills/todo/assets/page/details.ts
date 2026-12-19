@@ -21,7 +21,7 @@ export function createDetails() {
   const text = h("acme-markdown");
   const more = h("acme-show-more");
   const view = h("div", { class: "details-text" }, text);
-  const root = h("section", { class: "details" }, h("h3", {}, "Details"), view, more);
+  const root = h("section", { class: "details" }, h("acme-heading", { as: "h3", class: "text-heading-14" }, "Details"), view, more);
   more.addEventListener("acme-expanded-change", (event) => open(root, (event as CustomEvent<{ expanded: boolean }>).detail.expanded));
   // The Tab key can reach a link in the part that is cut off.
   view.addEventListener("focusin", () => root.hasAttribute("data-cut") && open(root, true));

@@ -14,7 +14,7 @@ decided: 2026-12-18 by Peter
 
 A to-do can wait for something outside its list, such as an order or a reply. That was a fact of its own, Waiting on, with a status of its own. Peter could not tell it from what blocks a to-do, and asked to make it one kind of blocker. It is now an external blocker: a name, with a link when there is a page for it.
 
-In the doc each one has a line, `- **External blocker**: [Soil order](https://…)`. On the page it stands in Blocked by with the other blockers, with a badge that says External. A click opens its link in a new window, where another to-do would open its detail view. A card names it above the step's buttons. The status Waiting is gone: such a to-do is Blocked.
+In the doc each one has a line, `- **External blocker**: [Soil order](https://…)`. On the page it stands in Blocked by with the other blockers, with a badge that says External. A click opens its link in a new window, where another to-do would open its detail view. The status Waiting is gone: such a to-do is Blocked.
 
 ## Considered options
 

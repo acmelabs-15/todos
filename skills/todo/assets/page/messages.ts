@@ -28,7 +28,7 @@ export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
   fill(tip.querySelector("dl")!, [kind, text, facts],
     h("div", {}, h("dt", {}, "Status"), h("dd", {}, badge)),
     ...facts.filter(([, value]) => value).map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value))));
-  const words = tip.querySelector("p")!;
+  const words = tip.querySelector("acme-text") as HTMLElement;
   words.hidden = !note;
   words.textContent = note;
   const button = tip.querySelector("acme-button") as HTMLElement;
@@ -48,6 +48,6 @@ export function drawEmpty(root: HTMLElement, heading: string, text: string, acti
   const button = action && h("acme-button", { slot: "actions", variant: "secondary", size: "small" }, action.label);
   button?.addEventListener("click", action!.run);
   root.replaceChildren(
-    h("acme-empty-state", {}, h("h2", { slot: "heading" }, heading), h("p", { slot: "description" }, text), button),
+    h("acme-empty-state", {}, h("acme-heading", { slot: "heading", class: "text-heading-16" }, heading), h("acme-text", { slot: "description" }, text), button),
   );
 }

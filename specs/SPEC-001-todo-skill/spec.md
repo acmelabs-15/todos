@@ -49,16 +49,17 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
   - **Board**: a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: its title, status and priority, then under a separator its category, due date and tags, then one step, with what is in its way. Its title opens the detail view.
+- A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
 - Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4" and its words), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
 - Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
 - A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A toolbar with the search at its start, and the views at its end beside an icon button for the Filters menu, which shows how many filters are on and has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
 - A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view completes a step too, and shows the ID.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
+- Headings, text, tags, stacks and rows are the design system's components, with its type styles.
 - A footer with the way to change the list and the notice for agents. It stands at the bottom of the window also under a short list.
 - An export of the page holds every to-do, also the ones that a filter hides.
-- A blocked step cannot be ticked, and names its blocker.
+- A step that another to-do blocks cannot be ticked, and names that to-do in the detail view.
 - Skeletons in the shape of the list while it loads. A spinner on the step's button while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 
 ## Tech Stack

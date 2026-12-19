@@ -75,7 +75,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
 - [x] A card with several steps opens to show them all
 - [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
-- [x] A blocked step names its blocker, also one outside the list
+- [x] A blocked card says so with its badge, and a blocked step names its blocker in the detail view
 - [x] An external blocker stands among the others with a badge, and opens its link in a new window
 - [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening

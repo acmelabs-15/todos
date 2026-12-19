@@ -3,13 +3,13 @@ import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
 import { activeFilters, type Filter } from "./arrange";
 import { h, keyed, setText } from "./dom";
-import { PRIORITY_MARKS } from "./marks";
+import { PRIORITY_MARKS, tagName } from "./marks";
 
 type Change = (filter: Partial<Filter>) => void;
 
 export function drawCategories(root: HTMLElement, categories: { name: string; open: number }[], chosen: string, change: Change) {
   if (!root.querySelector(".categories")) {
-    root.replaceChildren(h("h2", {}, "Categories"), h("ul", { class: "categories" }));
+    root.replaceChildren(h("acme-heading", { class: "text-heading-14" }, "Categories"), h("ul", { class: "categories" }));
   }
   const total = categories.reduce((sum, category) => sum + category.open, 0);
   keyed(root.querySelector(".categories")!, [{ name: "", open: total }, ...categories], (category) => category.name || "everything",
@@ -65,7 +65,7 @@ export function followFilterMenu(root: HTMLElement) {
 
 export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], change: Change) {
   const active = activeFilters(filter);
-  const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value;
+  const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
   const trigger = root.querySelector("acme-menu-trigger")!;
   trigger.toggleAttribute("data-on", active.length > 0);
   trigger.setAttribute("aria-label", active.length ? `Filters, ${active.length} on` : "Filters");

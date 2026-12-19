@@ -16,11 +16,11 @@ export function nameIds(named: string, names: Map<string, string>) {
 const event = ({ date, change }: HistoryRow, about: string) =>
   h("acme-timeline-item", {},
     h("time", { slot: "date", datetime: date }, shortDate(date)),
-    h("h3", { slot: "heading" }, change),
-    about && h("span", { slot: "description" }, about),
+    h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" }, change),
+    about && h("acme-text", { slot: "description", color: "var(--text-2)" }, about),
   );
 
-export const createHistory = () => [h("acme-timeline"), h("p", { class: "older" })];
+export const createHistory = () => [h("acme-timeline"), h("acme-text", { class: "older", color: "var(--text-2)" })];
 
 /** Fills what `createHistory` made, wherever it stands. `aboutOf` names what a row is about. */
 export function updateHistory(root: HTMLElement, rows: HistoryRow[], aboutOf: (row: HistoryRow) => string, hasOlder: boolean) {

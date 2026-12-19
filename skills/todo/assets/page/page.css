@@ -19,7 +19,7 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 .logo > acme-checklist-icon { color: white; }
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
-.identity h1 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identity acme-heading { min-width: 0; overflow: hidden; white-space: nowrap; }
 #menu { display: none; }
 /* The dot has the color of the sync state. */
 #sync { flex: none; }
@@ -31,8 +31,6 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 .sync-state .dot::before { width: 8px; height: 8px; margin: 2px; }
 .sync-panel { display: block; width: 15rem; padding: 3px; text-align: start; white-space: normal; }
 .sync-panel acme-badge::part(root) { text-transform: none; }
-.sync-panel h2 { margin: 0; font-size: .875rem; font-weight: 600; }
-.sync-panel p { margin: 0; font-size: .875rem; color: var(--text-2); }
 acme-toggle-tip:not(:defined) > :not([slot]) { display: none; }
 
 .layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 32px; flex: 1; align-content: start; padding: 24px; }
@@ -41,7 +39,7 @@ acme-toggle-tip:not(:defined) > :not([slot]) { display: none; }
 /* Until their components arrive, closed sections and panels stay closed. */
 acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-drawer:not(:defined) { display: none; }
 #context { display: block; min-width: 0; }
-.filters h2 { margin: 0 0 8px 12px; font-size: .8125rem; font-weight: 500; color: var(--text-2); }
+.filters acme-heading { margin: 0 0 8px 12px; color: var(--text-2); }
 .filters ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .filters .category { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); font: inherit; font-size: .875rem; text-align: start; cursor: pointer; }
 .category:hover { background: var(--comp); color: var(--text); }
@@ -64,15 +62,15 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 #filters acme-menu-content, #filters acme-menu-content::part(root) { scroll-padding-block-end: 56px; }
 #filters .clearing { position: sticky; inset-block-end: -4px; padding-block-end: 4px; background: var(--ds-background-100); }
 .toolbar {
-  position: sticky; top: var(--bar-h); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  position: sticky; top: var(--bar-h); z-index: 2; display: block;
   margin: -12px 0 8px; padding-block: 12px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
 }
-#search { flex: 1; max-width: 24rem; }
-#done { flex: none; }
+#search { flex: 1 1 12rem; max-width: 24rem; }
+.view-tools { flex: none; }
 #notice:not(:empty) { margin-block: 16px; }
 
-.group > h2, .group-bone { margin: 24px 0 12px; }
-.group > h2 { font-size: .875rem; font-weight: 500; line-height: 1.25rem; color: var(--text-2); }
+.group > acme-heading, .group-bone, .map acme-heading { margin: 24px 0 12px; }
+.group > acme-heading, .map acme-heading { color: var(--text-2); }
 .todos { list-style: none; margin: 0; padding: 0; }
 .todos { display: grid; gap: 12px; }
 .todo acme-card { display: block; --acme-card-padding: 16px; }
@@ -81,11 +79,11 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 /* The status and the priority stand beside the title, and go under it where that leaves it too little room. */
 .title { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 4px 12px; }
 .title > acme-h-stack { min-height: 24px; }
-.title h3 a { color: inherit; text-decoration: none; }
-.title h3 a:hover { text-decoration: underline; }
-.title h3 a:focus-visible, .rows a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
-.title h3 { flex: 1 1 8rem; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
-.todo[data-done] .title h3 { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
+.title a { color: inherit; text-decoration: none; }
+.title a:hover { text-decoration: underline; }
+.title a:focus-visible, .rows a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
+.title acme-heading { flex: 1 1 8rem; text-wrap: pretty; overflow-wrap: anywhere; }
+.todo[data-done] .title acme-heading { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
 .title acme-badge { flex: none; }
 /* A category is a person's own word, so it keeps its own capitals. */
 .category-mark::part(root) { text-transform: none; }
@@ -94,17 +92,18 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 /* The design system (0.3.3) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */
 acme-badge[variant="blue"]::part(root)::before { background-color: var(--ds-blue-200); }
 .count { color: var(--text-2); font-weight: 400; font-variant-numeric: tabular-nums; }
-/* A card is a stack. The heading of a section brings 6px of its own above and below, so the other parts get them too. */
-.todo acme-separator { display: block; margin-block: 8px; }
-.todo acme-data-list { display: block; padding-block-end: 7px; }
+/* The stack's gap makes the space between the parts of a card. The steps take back the padding that their line and buttons bring. */
+.todo .steps { margin-block-start: -6px; }
+.todo .step-buttons { padding-block-end: 0; }
+.todo .steps[expanded] .step-buttons { padding-block-end: 9px; }
 .todo acme-data-list > dl, .sync-panel acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 .todo acme-data-list > dl > div > dd, .sync-panel acme-data-list > dl > div > dd { grid-column: 2; }
 /* The steps stand the same on a card and in a detail: the shown step, its buttons, and all steps when opened. */
 .steps .step-line { overflow-wrap: anywhere; }
 .steps .text { color: var(--text-2); }
-.steps .only { margin: 0; padding: 6px 8px; font-size: .875rem; line-height: 1.5rem; }
+.steps .only { padding: 6px 8px; line-height: 1.5rem; }
 .steps .why a { color: inherit; font-weight: 500; text-decoration: underline; }
-.steps .why { margin: 0; padding: 0 8px 4px; font-size: .875rem; color: var(--text-2); }
+.steps .why { padding: 0 8px 4px; }
 .step-buttons { display: block; padding: 2px 8px 9px; }
 /* Every section is named the same way: its name in bold, and the rest lighter. */
 .section-name { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -143,9 +142,8 @@ acme-steps::part(root) { gap: 0; }
 .board-card-facts .urgent { color: var(--ds-red-900); font-weight: 500; }
 .board-card-facts acme-badge { flex: none; }
 
-.map h2 { margin: 24px 0 12px; font-size: .875rem; font-weight: 500; color: var(--text-2); }
 .map acme-flow-diagram { --acme-flow-height: min(34rem, 70dvh); }
-.map p { font-size: .875rem; color: var(--text-2); }
+.map acme-text { margin-block: 14px; }
 .node { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); }
 
 acme-drawer::part(header) {
@@ -153,10 +151,10 @@ acme-drawer::part(header) {
   padding-block: 16px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
 }
 #detail::part(description) { grid-row: 2; grid-column: 1 / -1; margin: 0; }
-#detail h2:focus { outline: none; }
-acme-drawer h2 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+#detail acme-heading:focus { outline: none; }
+acme-drawer [slot="heading"] { text-wrap: balance; overflow-wrap: anywhere; }
 .detail { display: block; }
-.detail h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
+.details acme-heading { margin-bottom: 8px; }
 .detail .back { justify-self: start; margin-inline-start: -12px; }
 .status-line { display: block; font-size: .875rem; color: var(--text-2); }
 /* Names stay beside their facts on a phone too, where the component would stack them. */
@@ -179,16 +177,17 @@ acme-data-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4p
 .marks { display: flex; align-items: center; gap: 8px; }
 acme-open-in-new-icon { display: inline-flex; width: .875rem; height: .875rem; margin-inline-start: 2px; vertical-align: -2px; color: var(--text-2); }
 .rows a { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
-.status-line .id { font-family: var(--acme-font-mono, monospace); font-size: .8125rem; }
 
-.skeleton-list .bone { display: grid; gap: 10px; min-height: 8rem; align-content: start; }
+.skeleton-list .bone { display: grid; gap: 16px; min-height: 8rem; align-content: start; }
 
-acme-timeline h3 { margin: 0; font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }
-acme-timeline time, acme-timeline [slot="description"] { font-size: .875rem; color: var(--text-2); overflow-wrap: anywhere; }
-.older { margin: 8px 0 0; font-size: .875rem; color: var(--text-2); }
-footer { padding: 16px 24px; border-top: 1px solid var(--hair); font-size: .8125rem; line-height: 1.5; color: var(--text-2); }
+acme-timeline-item { overflow-wrap: anywhere; }
+acme-timeline time { font-size: .875rem; color: var(--text-2); }
+.older { margin-top: 8px; }
+footer { padding: 16px 24px; border-top: 1px solid var(--hair); }
 footer a { color: inherit; text-decoration: underline; }
-footer .agents { display: block; }
+
+/* The toolbar takes two rows here, and nothing that gets the focus may stand behind it. */
+@media (max-width: 48rem) { html { scroll-padding-top: calc(var(--bar-h) + 112px); } }
 
 /* The sidebar is a drawer below this width, which is the design system's own threshold. */
 @media (max-width: 37.4375rem) {
@@ -206,7 +205,7 @@ footer .agents { display: block; }
   body footer { padding-inline: 16px; }
   #sidebar { position: static; max-height: none; }
     /* Two rows here. The search scrolls away under the header, and the views stay. */
-  .toolbar { top: calc(var(--bar-h) - 52px); flex-wrap: wrap; gap: 8px; }
+  .toolbar { top: calc(var(--bar-h) - 52px); }
   .board table { min-width: calc(var(--columns) * 13rem); }
-  #search { flex-basis: 100%; max-width: none; }
+  #search, .view-tools { flex: 1 0 100%; max-width: none; }
 }

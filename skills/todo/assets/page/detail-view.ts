@@ -57,7 +57,7 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   back.hidden = !view.cameFrom;
   setText(back, `Back to ${view.cameFrom}`);
   const line = drawer.querySelector(".status-line")!;
-  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("span", { class: "id" }));
+  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("acme-text", { as: "span", class: "id text-label-13-mono", color: "var(--text-2)" }));
   updateMarks(line, todo);
   setText(line.querySelector(".id")!, todo.id);
 

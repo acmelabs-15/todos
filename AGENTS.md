@@ -38,6 +38,7 @@ bun run check        # the types, the tests and the records
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
 - `skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
 - The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `skills/todo/scripts/build-page.ts`, or the page never loads it.
+- Headings are `acme-heading` and paragraphs `acme-text`. Their size comes from a type style class such as `text-heading-16`, because the `size` attribute leaves the line height as it was. Space between the parts of a stack is its `gap`, not a margin.
 - To match a component's color, use the token that the component uses, such as `--accent` for the solid button, and not the palette's blue: the palette looks different on a screen with more colors (RES-004). A test browser doesn't show that.
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
 - `skills/todo/scripts/__tests__/fixtures/exported-doc.md` is a real export from Claude Docs. When the doc template or the sample list changes, make a doc from the sample and export it again; don't edit the file by hand.

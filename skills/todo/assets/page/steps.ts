@@ -5,7 +5,7 @@
 import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./card";
 import { fill, h, setText } from "./dom";
-import { inWords, linkOut, linkToTodo } from "./marks";
+import { inWords, linkToTodo } from "./marks";
 
 /** The step that a person moved to, or else the next step. A to-do that is done shows its last one. */
 export function shownStep(todo: WorkedTodo, chosen?: string): WorkedStep {
@@ -17,7 +17,8 @@ type Button = HTMLElement & { disabled: boolean; loading: boolean };
 /** The to-do that each section shows now. Its buttons stay while it changes. */
 const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; shown: number }>();
 
-export function createSteps(actions: TodoActions, expanded: boolean) {
+/** In the detail view the steps start open, and a step says what blocks it. A card leaves that to its badge. */
+export function createSteps(actions: TodoActions, inDetail: boolean) {
   const move = (by: number) => () => {
     const { todo, shown } = shows.get(root)!;
     actions.show(todo.steps[shown + by]!.id);
@@ -38,10 +39,10 @@ export function createSteps(actions: TodoActions, expanded: boolean) {
   stepper.addEventListener("acme-change", (event) => actions.show(shows.get(root)!.todo.steps[(event as CustomEvent<{ value: number }>).detail.value]!.id));
 
   // The buttons stand above the stepper, so that they stay in place when it opens.
-  const root = h("acme-collapsible", { class: "steps", expanded },
+  const root = h("acme-collapsible", { class: "steps", expanded: inDetail },
     h("acme-collapsible-trigger", {}, line()),
-    h("p", { class: "only" }, line()),
-    h("p", { class: "why" }),
+    h("acme-text", { class: "only" }, line()),
+    inDetail && h("acme-text", { class: "why", color: "var(--text-2)" }),
     h("acme-h-stack", { class: "step-buttons", gap: "8px" }, finish, mover("Previous", "acme-chevron-left-icon", -1), mover("Next", "acme-chevron-right-icon", 1)),
     h("acme-collapsible-content", {}, stepper),
   );
@@ -76,16 +77,17 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   setText(line.querySelector(".text")!, step.text);
 
   const { openBlockers } = step;
-  // Only another to-do turns the button off. The page can't know when something outside the list is settled.
-  const external = step.done ? [] : todo.externalBlockers;
-  find(".why").hidden = !openBlockers.length && !external.length;
-  fill(find(".why"), [openBlockers, openBlockers.map((id) => context.names.get(id)), external],
-    "Blocked by ", ...inWords([...openBlockers.map((id) => linkToTodo(id, context.names)), ...external.map(linkOut)]));
+  const why = root.querySelector(".why") as HTMLElement | null;
+  if (why) {
+    why.hidden = !openBlockers.length;
+    fill(why, [openBlockers, openBlockers.map((id) => context.names.get(id))], "Blocked by ", ...inWords(openBlockers.map((id) => linkToTodo(id, context.names))));
+  }
 
   const finish = find(".finish");
   fill(finish, step.done, h(step.done ? "acme-undo-icon" : "acme-check-icon", { slot: "start" }), step.done ? "Reopen step" : "Complete step");
   finish.setAttribute("aria-label", `${step.done ? "Reopen" : "Complete"} step: ${step.text}`);
   finish.setAttribute("variant", step.done ? "secondary" : "default");
+  // Only another to-do turns the button off. The page can't know when something outside the list is settled.
   finish.disabled = openBlockers.length > 0;
   // Until a tick is saved, a second click would finish the step that came into its place.
   finish.loading = todo.steps.some(({ id }) => context.saving.has(id));
