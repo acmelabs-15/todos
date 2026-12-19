@@ -346,13 +346,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A throwaway page shows that its own `update` merges as Claude's does (RES-008), and what it hears when a write fails.
 
 **Acceptance criteria:**
-- [ ] One `update` from the page changes a priority, completes one step and adds a History row, and leaves the other steps alone
-- [ ] Two updates to different facts of one to-do, from the page and from Claude, are both kept
-- [ ] It is known what the page shows and hears when a write is refused and when the connection is gone
+- [x] One `update` from the page changes a priority, completes one step and adds a History row, and leaves the other steps alone
+- [x] Two updates to different facts of one to-do, from the page and from Claude, are both kept
+- [x] It is known what the page shows and hears when a write is refused and when the connection is gone
 
 **Verification:**
-- [ ] Read the throwaway page's database after each try
-- [ ] RES-008 has the findings
+- [x] Read the throwaway page's database after each try
+- [x] RES-008 has the findings
 
 **Files likely touched:**
 - `docs/research/RES-008-page-database.md`
@@ -364,13 +364,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The skill, its folder, its plugin, its evals and everything that names them are called `todos` (DEC-034). Nothing else changes in this task.
 
 **Acceptance criteria:**
-- [ ] The skill, the plugin and both manifests are called `todos`
-- [ ] The package is `@acmelabs/todos`, and the folders of the spec and the evals carry the new name
-- [ ] No file leads to the old name, apart from the records that tell what happened
+- [x] The skill, the plugin and both manifests are called `todos`
+- [x] The package is `@acmelabs/todos`, and the folders of the spec and the evals carry the new name
+- [x] No file leads to the old name, apart from the records that tell what happened
 
 **Verification:**
-- [ ] `bun run check` and `bun run validate` pass
-- [ ] An install into an empty configuration lists `todos`
+- [x] `bun run check` and `bun run validate` pass
+- [x] An install into an empty configuration lists `todos`
 
 **Files likely touched:**
 - the folders of the skill, the spec and the evals, `package.json`, both manifests, the checks and the guides

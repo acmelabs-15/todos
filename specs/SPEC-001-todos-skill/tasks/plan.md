@@ -70,26 +70,25 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 16 | Filter the list from one menu | task | resolved | 04, 15 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 17 | Act on a to-do from its context menu | task | resolved | 13, 15 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; Shift+F10 in Chrome, and copying on the sample page by Peter |
-| 18 | Prove one write from the page | task | open | — | — |
-| 19 | Rename the skill to todos | task | open | — | — |
-| 20 | Hold a list in the page's database | task | open | 18, 19 | — |
-| 21 | Save what a person changes | task | open | 20 | — |
-| 22 | Show the whole History and no sync | task | open | 20, 21 | — |
-| 23 | Rewrite the skill for one live list | task | open | 20 | — |
-| 24 | Checkpoint: the page and Claude change the same list | checkpoint | open | 21, 22, 23 | — |
+| 18 | Prove one write from the page | task | resolved | — | a1a13ca94facc3f4d4a0b79f94fdd5778248f9b3; tried in a published page, RES-008 has the findings |
+| 19 | Rename the skill to todos | task | resolved | — | bcad4a5aa87571e19cef68916082a26b7014c928; `bun run check` and `bun run validate` pass |
+| 20 | Hold a list in the page's database | task | in-progress | 18, 19 | — |
+| 21 | Save what a person changes | task | in-progress | 20 | — |
+| 22 | Show the whole History and no sync | task | in-progress | 20, 21 | — |
+| 23 | Rewrite the skill for one live list | task | in-progress | 20 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23 | — |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 18, 19 |
-| 2 | 20 |
-| 3 | 21, 23 |
-| 4 | 22 |
-| 5 | 24 (checkpoint) |
-| 6 | 25 |
+| 1 | 20 |
+| 2 | 21, 23 |
+| 3 | 22 |
+| 4 | 24 (checkpoint) |
+| 5 | 25 |
 
-Critical path, 6 rows: 18, 20, 21, 22, 24, 25.
+Critical path, 5 rows: 20, 21, 22, 24, 25.
 
 Files that more than one task in a wave touches: none.
 
