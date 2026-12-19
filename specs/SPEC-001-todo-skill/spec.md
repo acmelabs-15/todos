@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, RES-001, RES-002]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, RES-001, RES-002, RES-003, RES-004]
 ---
 # SPEC-001: The todo skill
 
@@ -46,7 +46,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it, and the theme switcher stands at its bottom.
 - Four views of the same to-dos:
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
-  - **Board**: a column for each status and a lane for each category. A card opens its detail. It cannot be dragged, because the status follows from the steps.
+  - **Board**: a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
 - A card shows what matters at a glance: its status, due date, category and tags as badges and tags, its priority, what it waits on, its links, and one step. Its title opens the detail view.
@@ -54,7 +54,8 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 - Blocked by and Blocks are sections that open to a list of links, with a count. They start closed on a card and open in the detail view.
 - A detail view for each to-do, with an address of its own. It shows every fact, its steps, its details as formatted text that opens when it is long, what blocks it, what it blocks, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has submenus for status, priority and tags. Done starts off. A row under it names each filter that is on and takes it off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
-- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail offers the same.
+- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view offers the same.
+- Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Recent History, at the end.
 - An export of the page holds every to-do, also the ones that a filter hides.
 - A blocked step cannot be ticked, and names its blocker.
@@ -72,9 +73,10 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 bun install
 bun test                # the scripts and the page's rules
 bun run preview         # the page with sample to-dos and a stand-in for Claude
-bun run check:skill     # the agent-skills structure and trigger checks
+bun run check:records   # finds records that have fallen behind the code
+bun run check:skill     # the agent-skills structure and trigger checks, from task 08 on
 bun run typecheck       # TypeScript
-bun run check           # the tests, the skill checks and the types
+bun run check           # the tests, the types and both checks
 ```
 
 ## Project Structure
@@ -90,6 +92,7 @@ skills/todo/scripts/                  checks a list, works out its state, builds
 evals/cases/todo.json                 trigger and behavior evals
 evals/fixtures/todo/                  inputs for the behavior evals
 scripts/preview/                      serves the page with sample to-dos
+scripts/check-records.ts              finds records that have fallen behind the code (DEC-010)
 scripts/check-skill.ts                runs the agent-skills checks
 .claude-plugin/                       manifests, so the repository installs directly
 README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use
@@ -148,6 +151,10 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 20. As an agent, I want a checker, so that I catch a bad ID, value or blocker cycle before I save.
 21. As a sync run, I want the waiting ticks in one place, so that I apply each one exactly once.
 22. As a new user, I want to point my agent at the repository, so that it installs the skill for me.
+23. As Peter, I want the same buttons for the steps wherever I see them, so that I never have to work out how they work.
+24. As Peter, I want to look at a step without changing it, so that looking around costs nothing.
+25. As Peter, I want details that hold more than one line, so that sizes, materials and links stand with the to-do.
+26. As Peter, I want to see which filters are on and take one off, so that I know why a to-do is missing.
 
 ## Out of scope
 
@@ -166,8 +173,10 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - A tick on the page appears in the doc with its History row, with no request to Claude.
 - After that sync, the open page shows the new state without a reload.
 - With the sync task missing, ticks are kept, and the next session applies them.
-- From any to-do's detail, a person reaches what blocks it, and comes back, with the keyboard alone.
+- From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
 - Order, Board, Map and Dates show the same to-dos under the same filters.
+- The steps of a to-do have the same buttons on a closed card, an open one and in the detail view, and they act on the same step.
+- Details with paragraphs, lists and links come back from the doc as they went in.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
@@ -175,4 +184,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-None. RES-001 confirmed that the page can start the sync task, and RES-002 that the map draws in a published page.
+None. RES-001 confirmed that the page can start the sync task, RES-002 that the map draws in a published page, and RES-003 that a doc keeps details as a quote.

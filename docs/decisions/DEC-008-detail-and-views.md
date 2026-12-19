@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-008: Each to-do has a detail view, and the list has three views
 
-Opening a to-do shows everything about it: its facts, its steps as the design system's stepper, its history, what blocks it and what it blocks. Each of those to-dos is a link to its own detail, so a person can follow a chain and go back.
+Opening a to-do shows everything about it: its facts, its steps as the design system's stepper, its details (DEC-016), its history, what blocks it and what it blocks. Each of those to-dos is a link to its own detail, so a person can follow a chain and go back.
 
 Peter asked for the detail, the links and the stepper, and left the other views open. The views are Order, which is the cards of DEC-007; Map, which draws what blocks what with the design system's flow diagram; and Dates, which groups the cards by due date.
 

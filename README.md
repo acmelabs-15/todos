@@ -4,7 +4,7 @@ An agent skill that keeps a to-do list you and Claude share.
 
 You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: tick a step on the page, and it is checked in the doc a moment later, without asking Claude.
 
-> **In progress.** The doc, the checker and the page work with sample data. The sync, the skill's instructions and the install steps are being built. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
+> **In progress.** The doc, the page and the sync between them work, with a sample list. The skill's instructions, its evals and the install steps come next. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
 
 ## What you get
 
@@ -40,6 +40,7 @@ You need [Bun](https://bun.sh) 1.4.
 bun install
 bun run preview   # the page with sample to-dos, at http://localhost:4173
 bun test
+bun run check     # the types, the tests and the records
 ```
 
 The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:

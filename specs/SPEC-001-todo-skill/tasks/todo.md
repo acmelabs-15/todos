@@ -49,6 +49,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] Holds facts only, with each to-do in one section
+- [x] Holds details of any length as a quote, and reads them back with their paragraphs, lists and links (RES-003)
 - [x] Carries the agent notice, the page's link and the sync task's ID at the top
 - [x] Reads a list back out of a doc that Claude Docs exported, and names a line it cannot read
 
@@ -78,7 +79,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Verification:**
 - [x] `bun test todo-rules arrange steps build-page` passes
-- [ ] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
+- [x] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
 - `skills/todo/assets/page/page.html`
@@ -86,6 +87,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/page.ts`
 - `skills/todo/assets/page/documents.ts`
 - `skills/todo/assets/page/card.ts`
+- `skills/todo/assets/page/steps.ts`
+- `skills/todo/assets/page/related.ts`
+- `skills/todo/assets/page/marks.ts`
 - `skills/todo/scripts/build-page.ts`
 
 **Scope:** M
@@ -143,7 +147,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] The skill ranks first for its signature prompts among the agent-skills catalog
 
 **Verification:**
-- [ ] `bun run check` passes
+- [ ] `bun run check` passes, and runs `bun run check:skill` too
 
 **Files likely touched:**
 - `evals/cases/todo.json`
@@ -213,11 +217,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 13: Open a to-do in detail
 
-**Description:** A drawer with everything about one to-do: its facts, its steps as a stepper, its history, what blocks it and what it blocks.
+**Description:** A drawer with everything about one to-do: its facts, its steps as a stepper, its details, its history, what blocks it and what it blocks.
 
 **Acceptance criteria:**
-- [x] Each blocker, and each to-do that this one blocks, is a link to its own detail
-- [x] Each detail has an address, and going back returns to the one before
+- [x] Each blocker, and each to-do that this one blocks, is a link to its own detail view
+- [x] Each detail view has an address, and going back returns to the one before
 - [x] A step can be reached from the stepper, and completed or reopened with the buttons above it
 - [x] Long details show their start, and open to the rest
 - [x] Its history opens as a timeline, newest first
@@ -229,6 +233,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/detail-view.ts`
+- `skills/todo/assets/page/details.ts`
 - `skills/todo/assets/page/page.ts`
 - `skills/todo/assets/page/page.css`
 
@@ -266,7 +271,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Verification:**
 - [x] `bun test arrange` passes
-- [ ] Browser check at 360 and 1440 px, light and dark
+- [x] Browser check at 360 and 1440 px, light and dark
 
 **Files likely touched:**
 - `skills/todo/assets/page/board.ts`
@@ -289,7 +294,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Verification:**
 - [x] `bun test arrange` passes
-- [ ] Browser check at 360 and 1440 px, keyboard only
+- [x] Browser check at 360 and 1440 px, keyboard only
 
 **Files likely touched:**
 - `skills/todo/assets/page/filters.ts`

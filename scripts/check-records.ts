@@ -1,0 +1,65 @@
+/** Finds records that have fallen behind the code or each other (DEC-010): bun run check:records */
+
+export interface Records {
+  spec: string;
+  plan: string;
+  /** The task blocks, todo.md. */
+  tasks: string;
+  /** The title of each decision and each piece of research, by ID. */
+  titles: Map<string, string>;
+  /** The files that people and agents read first, by name. */
+  guides: Map<string, string>;
+  /** Every file of the repository, from its root. */
+  files: Set<string>;
+  /** The names of the scripts in package.json. */
+  commands: Set<string>;
+}
+
+/** Paths in code marks that end in a file name. One with a placeholder or a star in it names no real file. */
+const paths = (text: string) => [...text.matchAll(/`([\w.-]+(?:\/[\w.-]+)+\.\w+)`/g)].map(([, path]) => path!);
+
+export function recordProblems({ spec, plan, tasks, titles, guides, files, commands }: Records): string[] {
+  // A guide may name a file by the end of its path, such as `__tests__/read-doc.test.ts`.
+  const exists = (path: string) => [...files].some((file) => file === path || file.endsWith(`/${path}`));
+  const sources = spec.match(/^sources: \[(.*)\]$/m)?.[1]?.split(/,\s*/) ?? [];
+  const started = new Set([...plan.matchAll(/^\| (\d\d) \|.*\| (?:in-progress|resolved) \|/gm)].map(([, number]) => number));
+  return [
+    ...[...titles.keys()].filter((id) => !sources.includes(id)).map((id) => `spec.md does not list ${id} in its sources`),
+    ...sources.filter((id) => !titles.has(id)).map((id) => `spec.md lists ${id} in its sources, which does not exist`),
+    ...[...titles].filter(([id]) => id.startsWith("DEC")).map(([id, title]) => `- ${id}: ${title}`)
+      .filter((line) => !plan.split("\n").includes(line)).map((line) => `plan.md has no line “${line}”`),
+    ...tasks.split(/^## Task /m).slice(1).filter((block) => started.has(block.slice(0, 2))).flatMap((block) =>
+      paths(block).filter((path) => !exists(path)).map((path) => `todo.md, task ${block.slice(0, 2)}, names ${path}, which does not exist`)),
+    ...[...guides].flatMap(([name, text]) => [
+      ...paths(text).filter((path) => !exists(path)).map((path) => `${name} names ${path}, which does not exist`),
+      ...[...text.matchAll(/\bbun run ([\w:-]+)/g)].filter(([, command]) => !commands.has(command!)).map(([, command]) => `${name} names bun run ${command}, which package.json does not have`),
+    ]),
+  ];
+}
+
+async function readRecords(root: string): Promise<Records> {
+  const read = (path: string) => Bun.file(`${root}/${path}`).text();
+  const every = await Array.fromAsync(new Bun.Glob("**/*").scan({ cwd: root, dot: true }));
+  const files = every.filter((path) => !/^(node_modules|\.git)\//.test(path));
+  const titles = await Promise.all(files.filter((path) => /^docs\/(decisions|research)\//.test(path)).toSorted().map(async (path) => {
+    const [, id = path, title = ""] = (await read(path)).match(/^# (\w+-\d+): (.*)$/m) ?? [];
+    return [id, title] as const;
+  }));
+  const spec = "specs/SPEC-001-todo-skill";
+  return {
+    spec: await read(`${spec}/spec.md`),
+    plan: await read(`${spec}/tasks/plan.md`),
+    tasks: await read(`${spec}/tasks/todo.md`),
+    titles: new Map(titles),
+    guides: new Map(await Promise.all(["README.md", "AGENTS.md"].map(async (name) => [name, await read(name)] as const))),
+    files: new Set(files),
+    commands: new Set(Object.keys(JSON.parse(await read("package.json")).scripts)),
+  };
+}
+
+if (import.meta.main) {
+  const problems = recordProblems(await readRecords(`${import.meta.dir}/..`));
+  for (const problem of problems) console.error(problem);
+  console.log(problems.length ? `${problems.length} records have fallen behind` : "the records match the code");
+  process.exitCode = problems.length ? 1 : 0;
+}

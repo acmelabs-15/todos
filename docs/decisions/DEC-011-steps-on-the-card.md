@@ -7,7 +7,7 @@ adr-test:
   surprising: false
   real-trade-off: true
 from: SPEC-001
-evidence: []
+evidence: [RES-004]
 decided: 2026-12-18 by Peter
 ---
 # DEC-011: A card opens to all its steps, and a detail to its history
