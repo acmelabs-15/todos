@@ -102,8 +102,8 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 34 | Work on a to-do in the Status and the Deps view | task | resolved | 21, 33 | 079358b8b528560216a54d62d1350423ebb6c39d; `bun run check`: 388 pass; each menu, step and column tried in Chrome |
 | 35 | Collapse a column, and open a to-do with a click anywhere | task | resolved | 34 | f9b623d4d82268460e468258a1d1982831c34d68; `bun run check`: 388 pass; each column, drag, control and tooltip tried in Chrome, and 37 entries of the sample page scrolled to the end |
 | 36 | Sort by status, and label each group | task | resolved | 34 | f9b623d4d82268460e468258a1d1982831c34d68; `bun run check`: 388 pass; each sort seen in Chrome at 390 and 1440 px, 300 to-dos open as fast as before |
-| 37 | Group the Status view | task | in-progress | 35 | — |
-| 38 | Add what a to-do blocks from its detail view | task | in-progress | 21 | — |
+| 37 | Group the Status view | task | resolved | 35 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; each grouping and each kind of drag tried in Chrome |
+| 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
 
 ## Parallel waves
 | Wave | Rows |
