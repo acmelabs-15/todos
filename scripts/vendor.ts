@@ -1,7 +1,7 @@
 /**
  * Puts the packages that the page needs into the skill, because an installed
  * skill has none of its own: bun run vendor. Run it after a package's version
- * changes. A test compares the files with what this makes.
+ * changes. A test compares the notice at the top of each file.
  */
 import { VENDORED } from "../plugin/skills/todos/scripts/build-page";
 
@@ -58,8 +58,21 @@ async function licenseOf(name: string) {
   return { version, license };
 }
 
-/** The parts of a package that the page uses, as one file with its licenses. */
-export async function vendor({ name, brings = [], from, uses }: Vendored) {
+/** The versions and licenses of what is in a package's file. They stand at its top. */
+export async function noticeOf({ name, brings = [] }: Vendored) {
+  const own = await licenseOf(name);
+  const others = await Promise.all(
+    brings.map(async (each) => {
+      const { version, license } = await licenseOf(each);
+      return `/*!\n * It brings ${each} ${version} along.\n *\n${license}\n */\n`;
+    }),
+  );
+  return `/*!\n * ${name} ${own.version}, made by \`bun run vendor\`. Don't edit it.\n *\n${own.license}\n */\n${others.join("")}`;
+}
+
+/** The parts of a package that the page uses, as one file. Another version of Bun writes the same code a little differently. */
+async function vendor(each: Vendored) {
+  const { name, from, uses } = each;
   const source = `${ROOT}/vendor-entry.ts`;
   const {
     outputs: [output],
@@ -72,15 +85,8 @@ export async function vendor({ name, brings = [], from, uses }: Vendored) {
   if (!output) {
     throw new Error(`${name} was not built`);
   }
-  const own = await licenseOf(name);
-  const others = await Promise.all(
-    brings.map(async (each) => {
-      const { version, license } = await licenseOf(each);
-      return `/*!\n * It brings ${each} ${version} along.\n *\n${license}\n */\n`;
-    }),
-  );
   const code = await output.text();
-  return `/*!\n * ${name} ${own.version}, made by \`bun run vendor\`. Don't edit it.\n *\n${own.license}\n */\n${others.join("")}${code.replaceAll(/^\/\/ .*\n/gmu, "")}`;
+  return `${await noticeOf(each)}${code.replaceAll(/^\/\/ .*\n/gmu, "")}`;
 }
 
 if (import.meta.main) {

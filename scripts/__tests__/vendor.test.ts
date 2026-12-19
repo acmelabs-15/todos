@@ -1,15 +1,13 @@
 import { expect, test } from "bun:test";
 
-import { fileOf, PACKAGES, vendor } from "../vendor";
+import { fileOf, noticeOf, PACKAGES } from "../vendor";
 
 test.each(PACKAGES.map((each) => [each.name, each] as const))(
-  "the skill's copy of %s is the installed version, with its licenses",
+  "the skill's copy of %s has the installed version, its licenses and the parts that the page uses",
   async (_, each) => {
-    const copy = await Bun.file(fileOf(each)).text();
-    expect(copy).toBe(await vendor(each));
-    expect(copy).toMatch(/MIT License|Apache License/u);
-    for (const name of each.brings ?? []) {
-      expect(copy).toContain(`It brings ${name} `);
-    }
+    const notice = await noticeOf(each);
+    expect(notice).toMatch(/MIT License|Apache License/u);
+    expect(await Bun.file(fileOf(each)).text()).toStartWith(notice);
+    expect(Object.keys(await import(fileOf(each)))).toEqual(expect.arrayContaining(each.uses));
   },
 );
