@@ -1,7 +1,7 @@
 /** The page: it reads its copy of the list, shows it, and saves ticks for a sync run to pick up. */
 import { ids } from "../../scripts/doc-format";
 import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
-import { neededFor, orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
+import { orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
 import { activeFilters, arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
 import { drawBoard } from "./board";
@@ -88,22 +88,27 @@ const worked = (ticks: Tick[] = currentTicks()) => workOut(store.todos ?? [], ti
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: store.list?.timeZone || undefined }).format(new Date());
 
-const clock = (iso: string) => {
+const moment = (iso: string) => {
   const date = new Date(iso);
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return new Intl.DateTimeFormat("en-US", sameDay ? { timeStyle: "short" } : { month: "short", day: "numeric" }).format(date);
+  const day = date.toDateString() === new Date().toDateString() ? "Today" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+  return `${day} at ${new Intl.DateTimeFormat("en-US", { timeStyle: "short" }).format(date)}`;
 };
+
+const tryAgain = () => (store.list?.syncTaskId ? "Try again" : undefined);
 
 function syncLook(state: SyncState): SyncLook {
   const ticks = currentTicks().length;
-  const count = ticks === 1 ? "1 tick" : `${ticks} ticks`;
-  if (look.saveFailed) return { kind: "error", text: "Not saved" };
-  if (look.saving.size) return { kind: "busy", text: "Saving" };
-  if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing" };
-  if (state.name === "waiting") return { kind: "info", text: `${count} to sync`, action: "Sync now" };
-  if (state.name === "stuck") return { kind: "warning", text: `${count} not synced`, action: store.list?.syncTaskId ? "Try again" : undefined };
   const syncedAt = store.list?.syncedAt;
-  return syncedAt ? { kind: "success", text: "Synced", detail: clock(syncedAt) } : { kind: "success", text: "Up to date" };
+  const facts: SyncLook["facts"] = [
+    ["Last synced", syncedAt ? moment(syncedAt) : "Not yet"],
+    ["To sync", ticks ? (ticks === 1 ? "1 step" : `${ticks} steps`) : ""],
+  ];
+  if (look.saveFailed) return { kind: "error", text: "Not saved", facts, note: "Your last change was not saved. Check your connection, then try it again." };
+  if (look.saving.size) return { kind: "busy", text: "Saving", facts, note: "" };
+  if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing", facts, note: "Claude is bringing your changes into the doc. This takes about a minute." };
+  if (state.name === "waiting") return { kind: "info", text: `${ticks} to sync`, facts, note: "This goes into the doc by itself in a moment.", action: "Sync now" };
+  if (state.name === "stuck") return { kind: "warning", text: `${ticks} not synced`, facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
+  return { kind: "success", text: "Synced", facts, note: "" };
 }
 
 function drawMessages(state: SyncState) {
@@ -115,7 +120,7 @@ function drawMessages(state: SyncState) {
     return drawNotice(notice, { variant: "error", heading: "Your last tick was not saved", text: "Check your connection, then tick it again." });
   }
   if (state.name === "stuck" && !look.starting) {
-    return drawNotice(notice, { variant: "warning", heading: "Your ticks are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow." });
+    return drawNotice(notice, { variant: "warning", heading: "Your ticks are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
   }
   if (store.damaged.length) {
     return drawNotice(notice, { variant: "warning", heading: "Part of this page is damaged", text: `The doc is fine. Ask Claude to repair the page's copy of ${store.damaged.join(", ")}.` });
@@ -161,7 +166,8 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
 function stopLoading() {
   $("main").removeAttribute("aria-busy");
   setText($("loading"), "");
-  for (const id of ["list", "categories", "sync"]) $(id).replaceChildren();
+  for (const id of ["list", "categories"]) $(id).replaceChildren();
+  $("sync").hidden = true;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -180,7 +186,7 @@ function draw() {
   const groups = arrange(todos, look.order, look.filter);
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
-  const context: DrawContext = { todos: new Map(todos.map((todo) => [todo.id, todo])), names, neededFor: neededFor(todos), today: today(), shown: look.shown, saving: look.saving };
+  const context: DrawContext = { names, today: today(), shown: look.shown, saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
@@ -191,7 +197,7 @@ function draw() {
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
   if (($("recent") as Drawer).open) updateHistory($("recent"), store.history.slice(0, 50), (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
-  drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
+  drawSync($("sync"), $("sync-said"), syncLook(state));
 
   clearTimeout(timer);
   if ("wakeAt" in state) timer = setTimeout(state.name === "waiting" ? startRun : draw, Math.max(0, state.wakeAt - Date.now()));
@@ -299,7 +305,7 @@ async function startRun() {
   draw();
 }
 
-$("retry").addEventListener("click", startRun);
+$("sync-now").addEventListener("click", startRun);
 $("search").addEventListener("acme-input", (event) => change({ query: (event as CustomEvent<{ value: string }>).detail.value }));
 $("filters").addEventListener("acme-request", (event) => {
   const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;

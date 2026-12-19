@@ -3,7 +3,6 @@ import type { HistoryRow } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { ids } from "../../scripts/doc-format";
 import type { DrawContext, TodoActions } from "./card";
-import { nameFor } from "./context-menu";
 import { h, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, nameIds, updateHistory } from "./history";
@@ -58,11 +57,9 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   back.hidden = !view.cameFrom;
   setText(back, `Back to ${view.cameFrom}`);
   const line = drawer.querySelector(".status-line")!;
-  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("span", { class: "id" }), h("acme-copy-button", { variant: "tertiary", size: "tiny", "aria-label": "Copy ID and title" }, h("span", { class: "sr" }, "Copy ID and title")));
+  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("span", { class: "id" }));
   updateMarks(line, todo);
   setText(line.querySelector(".id")!, todo.id);
-
-  (line.querySelector("acme-copy-button") as HTMLElement & { value: string }).value = nameFor(todo);
 
   updateFacts(find("acme-data-list"), todo, view.today);
   updateSteps(find(".steps"), todo, view);

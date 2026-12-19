@@ -5,7 +5,7 @@
 import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./card";
 import { fill, h, setText } from "./dom";
-import { linksToTodos } from "./marks";
+import { inWords, linkOut, linkToTodo } from "./marks";
 
 /** The step that a person moved to, or else the next step. A to-do that is done shows its last one. */
 export function shownStep(todo: WorkedTodo, chosen?: string): WorkedStep {
@@ -76,8 +76,11 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   setText(line.querySelector(".text")!, step.text);
 
   const { openBlockers } = step;
-  find(".why").hidden = !openBlockers.length;
-  fill(find(".why"), [openBlockers, openBlockers.map((id) => context.names.get(id))], "Blocked by ", ...linksToTodos(openBlockers, context.names));
+  // Only another to-do turns the button off. The page can't know when something outside the list is settled.
+  const external = step.done ? [] : todo.externalBlockers;
+  find(".why").hidden = !openBlockers.length && !external.length;
+  fill(find(".why"), [openBlockers, openBlockers.map((id) => context.names.get(id)), external],
+    "Blocked by ", ...inWords([...openBlockers.map((id) => linkToTodo(id, context.names)), ...external.map(linkOut)]));
 
   const finish = find(".finish");
   fill(finish, step.done, h(step.done ? "acme-undo-icon" : "acme-check-icon", { slot: "start" }), step.done ? "Reopen step" : "Complete step");

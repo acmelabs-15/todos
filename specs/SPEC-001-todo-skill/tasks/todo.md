@@ -75,7 +75,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
 - [x] A card with several steps opens to show them all
 - [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
-- [x] A blocked step names its blocker, and what blocks a to-do, what it blocks and its links open as lists
+- [x] A blocked step names its blocker, also one outside the list
 - [x] An external blocker stands among the others with a badge, and opens its link in a new window
 - [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
@@ -107,6 +107,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
 - [ ] A tick made during a run is kept and synced by the next run
 - [x] A failed or missing sync task leaves the ticks saved and says so
+- [x] The header's button opens a panel with the status, the last sync and what is left to sync, and offers a sync only when there is something to do
 - [x] Two open pages start one run for one tick, and an undo after a failed run still reaches the doc
 
 **Verification:**
@@ -229,6 +230,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Each detail view has an address, and going back returns to the one before
 - [x] A step can be reached from the stepper, and completed or reopened with the buttons above it
 - [x] Long details show their start, and open to the rest
+- [x] What blocks a to-do, what it blocks and its links stand there as lists
 - [x] Its history opens as a timeline, newest first
 - [x] Its header, with the status and the priority, stays in view while the detail scrolls
 
@@ -317,7 +319,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] It opens the detail, marks the next step done, and copies the ID and title
 - [x] A to-do whose next step is blocked, or that is done, cannot be marked
 - [x] A short message confirms a copy and a finished step, and the step can be undone there
-- [x] The detail offers the same actions, and a link to another site keeps the browser's menu
+- [x] The detail view completes a step too and shows the ID, and a link to another site keeps the browser's menu
 
 **Verification:**
 - [ ] Browser check with the mouse and with Shift+F10

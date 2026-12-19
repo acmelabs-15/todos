@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, RES-001, RES-002, RES-003, RES-004]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, RES-001, RES-002, RES-003, RES-004]
 ---
 # SPEC-001: The todo skill
 
@@ -42,19 +42,19 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state, an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018).
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018).
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it, and the theme switcher stands at its bottom.
 - Four views of the same to-dos:
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
   - **Board**: a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: its title, status and priority, then under a separator its category, due date and tags, then one step, what blocks it, what it blocks, and its links. Its title opens the detail view.
+- A card shows what matters at a glance: its title, status and priority, then under a separator its category, due date and tags, then one step, with what is in its way. Its title opens the detail view.
 - Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4" and its words), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
-- Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They start closed on a card and open in the detail view. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
-- A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. What a card shows too stands in the same order there. Its header stays in view, with the title, the status, the priority and an icon to close it.
+- Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
+- A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
-- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view offers the same.
+- A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view completes a step too, and shows the ID.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - A footer with the way to change the list and the notice for agents. It stands at the bottom of the window also under a short list.
 - An export of the page holds every to-do, also the ones that a filter hides.

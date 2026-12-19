@@ -19,7 +19,3 @@ It used to stand under the last to-do. Peter found that the wrong place: it is a
 ## Considered options
 
 - A fifth view beside Order, Board, Map and Dates: those show the to-dos under the filters, and History follows neither.
-
-## Consequences
-
-- On a phone the header has no room for the word Synced beside the list's name. There the green dot says it, and the word is left to a screen reader. Every other state keeps its words or has a button.

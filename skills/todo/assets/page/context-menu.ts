@@ -36,7 +36,7 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
   addEventListener("contextmenu", (event) => {
     const target = event.target as Element;
     const id = target.closest?.("[data-todo]")?.getAttribute("data-todo") ?? "";
-    const todo = target.closest?.('a[target="_blank"], acme-link[target="_blank"]') ? undefined : actions.todo(id);
+    const todo = target.closest?.('a[target="_blank"]') ? undefined : actions.todo(id);
     menu.disabled = !todo;
     if (!todo) return;
     meant = id;

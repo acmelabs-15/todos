@@ -14,12 +14,12 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - **Board** shows where everything stands: a column for each status, a lane for each category.
 - **Map** draws what blocks what.
 - **Dates** groups the cards by when they are due.
-- A card shows one step, with buttons to complete it or look at the others, and opens to show them all.
+- A card shows one step and what is in its way, with buttons to complete it or look at the others, and opens to show them all.
 - **Filters** narrows every view by status, priority and tag, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, finish its next step or copy its ID for Claude.
 - Open a to-do to see its steps, its details, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
 - The clock in the header opens the recent history of the whole list.
-- The header always shows whether the page and the doc are the same.
+- The header always shows whether the page and the doc are the same. Press it to see when they last synced.
 
 **The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its details, its steps, the rules for changing it, and a History of every change. Any agent that opens it can follow it, even without the skill.
 

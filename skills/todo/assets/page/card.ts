@@ -1,18 +1,14 @@
 /** A to-do as a card, and the groups of cards in the Order and Dates views. */
-import { otherBlockers, type WorkedTodo } from "../../scripts/todo-rules";
+import type { WorkedTodo } from "../../scripts/todo-rules";
 import { h, keyed, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createPriority, createStatus, updateMarks } from "./marks";
-import { createListSection, updateBlockers, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 /** What every view needs to draw a to-do. */
 export interface DrawContext {
   /** The title of each to-do and the text of each step. */
   names: Map<string, string>;
-  todos: Map<string, WorkedTodo>;
-  /** The open to-dos that wait for each to-do. */
-  neededFor: Map<string, string[]>;
   today: string;
   /** The step that a person moved to, by to-do. Every other to-do shows its next step. */
   shown: Map<string, string>;
@@ -34,12 +30,9 @@ const createTodo = (actions: TodoActions) =>
         h("acme-v-stack", { gap: "4px", "align-items": "stretch" },
           h("div", { class: "title" }, h("h3", {}, h("a")), h("acme-h-stack", { gap: "8px" }, createStatus(), createPriority())),
           h("acme-separator"),
-          // The same order as in the detail view.
+          // What blocks it, what it blocks and its links are in the detail view. The step says what is in its way.
           createFacts(),
           createSteps(actions, false),
-          createListSection("Blocked by", false),
-          createListSection("Blocks", false),
-          createListSection("Links", false),
         ),
       ),
     ),
@@ -58,10 +51,6 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
 
   updateFacts(find("acme-data-list"), todo, context.today);
   updateSteps(find(".steps"), todo, context);
-  const known = (ids: Iterable<string>) => [...ids].flatMap((id) => context.todos.get(id) ?? []);
-  updateBlockers(find(".blocked-by"), known(otherBlockers(todo)), isDone ? [] : todo.externalBlockers);
-  updateLinks(find(".links"), todo.links);
-  updateTodoList(find(".blocks"), known(context.neededFor.get(todo.id) ?? []));
 }
 
 export interface CardGroup {

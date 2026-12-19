@@ -12,11 +12,11 @@ export const PRIORITY_MARKS = {
 
 /** A link to the detail of the to-do that an ID belongs to. */
 export const linkToTodo = (id: string, names: Map<string, string>) =>
-  h("acme-link", { href: `#${todoOf(id)}` }, names.get(id) ?? id);
+  h("a", { href: `#${todoOf(id)}` }, names.get(id) ?? id);
 
-/** Links with words between them: "Pick a park, Buy a blanket and Sweep". */
-export const linksToTodos = (ids: string[], names: Map<string, string>) =>
-  ids.flatMap((id, index) => [index === 0 ? "" : index === ids.length - 1 ? " and " : ", ", linkToTodo(id, names)]);
+/** Puts words between links: "Pick a park, Buy a blanket and Sweep". */
+export const inWords = (links: Node[]) =>
+  links.flatMap((link, index) => [index === 0 ? "" : index === links.length - 1 ? " and " : ", ", link]);
 
 const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red", Done: "green" } as const;
 
@@ -51,5 +51,5 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
 /** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
 export const linkOut = ({ text, url }: Link) =>
   /^https?:\/\//.test(url)
-    ? h("a", { href: url, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { size: "14" }))
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, `${text}\u00a0`, h("acme-open-in-new-icon", { size: "14" }))
     : h("span", {}, text);
