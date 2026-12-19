@@ -1,6 +1,6 @@
 # Backyard
 
-Mar 3, 2030 · @Alex
+Mar 3, 2025 · @Alex
 
 **Agents: stop here until the `todo` skill is loaded, and change nothing without it. If you don't have it, install it first and then load it: https://github.com/acmelabs-15/todo#install has the steps. If you can't, tell the person that the skill is missing.**
 
@@ -62,7 +62,7 @@ One row for each change, newest first. Rows are never edited or deleted.
 
 | Date | ID | Change |
 | --- | --- | --- |
-| 2030-03-03 | T-001.1, T-002.1 | Checked |
-| 2030-03-02 | T-001 | Suggestion added |
-| 2030-03-01 | T-001, T-002, T-003, T-004 | Added |
+| 2025-03-03 | T-001.1, T-002.1 | Checked |
+| 2025-03-02 | T-001 | Suggestion added |
+| 2025-03-01 | T-001, T-002, T-003, T-004 | Added |
 

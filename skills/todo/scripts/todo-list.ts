@@ -10,7 +10,7 @@ import { orderOf, workOut } from "./todo-rules";
 
 const USAGE = `usage: bun todo-list.ts <command> <list> [<folder>]
   check  names everything that breaks the format
-  status prints each to-do's status, next step and open blockers, in the order to do them
+  status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them
   read   prints the list as JSON
   doc    prints the doc, ready for the Claude Docs batch call
   page   writes the page and its data into <folder>, and prints where they are
@@ -54,7 +54,7 @@ async function status(path?: string) {
   print(
     orderOf(todos).map((id) => {
       const { title, nextStep, ...todo } = byId.get(id)!;
-      return { id, title, status: todo.status, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? todo.openBlockers, suggestion: todo.suggestion };
+      return { id, title, status: todo.status, priority: todo.priority, due: todo.due, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? todo.openBlockers, suggestion: todo.suggestion };
     }),
   );
   return 0;
@@ -75,6 +75,7 @@ async function page(path?: string, folder?: string) {
   const list = await readRightList(path);
   const root = folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`;
   const html = `${root}/index.html`;
+  if (!list.docUrl) console.error("The list has no docUrl, so this page has no link to its doc. Build it again once the doc exists.");
   await Bun.write(html, await buildPage(list));
   const documents = Object.entries(pageDocuments(list)).map(([path, data]) => ({ path, data, file_path: `${root}/data/${path}.json` }));
   await Promise.all(documents.map(({ data, file_path }) => Bun.write(file_path, JSON.stringify(data))));

@@ -136,7 +136,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 ## Checkpoint 06: The doc and page work as a pair
 - [x] `bun test` passes
 - [x] A tick goes from the page to the doc and back with no reload
-- [ ] Peter has used the page and approves its look and behavior
+- [x] Peter has used the page and approves its look and behavior
 
 ## Task 07: Write the skill
 
@@ -335,7 +335,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Verification:**
 - [x] Browser check with the mouse and with Shift+F10
-- [ ] Copying works in a published page
+- [x] Copying works in a published page
 
 **Files likely touched:**
 - `skills/todo/assets/page/context-menu.ts`

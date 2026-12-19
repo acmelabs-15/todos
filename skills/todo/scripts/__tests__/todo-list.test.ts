@@ -50,9 +50,9 @@ test("doc prints the call that creates the doc", async () => {
 test("status prints each to-do's status, next step and blockers, in the order to do them", async () => {
   const { exitCode, out } = await run(["status", await saved("right.json", picnicList())]);
   expect(JSON.parse(out)).toEqual([
-    { id: "T-002", title: "Buy a blanket", status: "To do", nextStep: "T-002.1 Order one online", blockers: [], suggestion: "" },
-    { id: "T-003", title: "Water the tomatoes", status: "Blocked", nextStep: "T-003.1 Fill the can", blockers: ["T-002"], suggestion: "" },
-    { id: "T-001", title: "Plan the picnic", status: "In progress", nextStep: "T-001.2 Invite two friends", blockers: [], suggestion: "" },
+    { id: "T-002", title: "Buy a blanket", status: "To do", priority: "P2", due: "", nextStep: "T-002.1 Order one online", blockers: [], suggestion: "" },
+    { id: "T-003", title: "Water the tomatoes", status: "Blocked", priority: "P0", due: "", nextStep: "T-003.1 Fill the can", blockers: ["T-002"], suggestion: "" },
+    { id: "T-001", title: "Plan the picnic", status: "In progress", priority: "P1", due: "2030-06-01", nextStep: "T-001.2 Invite two friends", blockers: [], suggestion: "" },
   ]);
   expect(exitCode).toBe(0);
 });
@@ -73,6 +73,12 @@ test("page writes the page and its data, and prints the database calls", async (
   expect(files.map(({ op, path }: { op: string; path: string }) => `${op} ${path}`)).toContain("set todos/T-003");
   expect(await Bun.file(files.at(-1).file_path).json()).toEqual(picnicList().todos[2]);
   expect(exitCode).toBe(0);
+});
+
+test("page says that a list without its doc's address makes a page without a link to it", async () => {
+  const withDoc = { ...picnicList(), docUrl: "https://claude.ai/artifact/doc" };
+  expect((await run(["page", await saved("right.json", picnicList()), "built"])).err).toContain("The list has no docUrl");
+  expect((await run(["page", await saved("linked.json", withDoc), "built"])).err).toBe("");
 });
 
 test("sync prints the sync task once both artifacts exist", async () => {
