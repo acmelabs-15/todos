@@ -123,4 +123,4 @@ No open rows: every row is resolved or superseded.
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
-- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes, and Peter has not said yet.
+- How Claude can bring up at once what to check after a to-do was opened again (IDEA-002).
