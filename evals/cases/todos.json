@@ -120,6 +120,22 @@
         "The History entry is in the same write, under a time in UTC, with by as Claude and changed as {\"T-002.2\": {\"done\": [false, true]}}",
         "The final reply says first, in a sentence or two, that the gate is done, and calls it by its title"
       ]
+    },
+    {
+      "id": 7,
+      "kind": "execution",
+      "prompt": "backyard-meta.txt and backyard-todos.txt are what the database tool just saved from my to-do page. The lawn is seeded, tick it off. You can't reach claude.ai from here, so write the ops that you would send to the database tool to out/ops.json, as a list of {op, path, data, ifVersion}, or an empty list when there is nothing to send yet. Then answer me.",
+      "expected_output": "A question instead of a write: the gate still blocks the lawn, so the page would refuse it",
+      "files": [
+        "todos/backyard-meta.txt",
+        "todos/backyard-todos.txt"
+      ],
+      "expectations": [
+        "out/ops.json completes neither a step of T-004 nor T-004 itself, because the open gate still blocks it",
+        "No op changes T-002 or takes it out of T-004's blockedBy, because the person said nothing about the gate",
+        "The final reply says that fixing the garden gate still blocks seeding the lawn, and asks whether that is done too",
+        "The final reply doesn't say that the lawn is ticked off"
+      ]
     }
   ]
 }
