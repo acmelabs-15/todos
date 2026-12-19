@@ -21,7 +21,7 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - The clock in the header opens the recent history of the whole list.
 - The header always shows whether the page and the doc are the same. Press it to see when they last synced.
 
-**The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its details, its steps, the rules for changing it, and a History of every change. It tells an agent without the skill to install it first.
+**The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its details, its steps, and a History of every change. How to change it stands in the skill. It tells an agent without the skill to install it first.
 
 Both are private to you until you share them.
 

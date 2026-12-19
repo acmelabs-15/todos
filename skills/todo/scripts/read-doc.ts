@@ -8,7 +8,7 @@ const STEP = /^\s*[-*] \[([ xX])\] (T-\S+) (.*)$/;
 const namedLines = (markdown: string) =>
   new Map([...markdown.matchAll(new RegExp(FACT, "gm"))].map(([, name, value]) => [name!, value!]));
 
-const SECTIONS = ["Format", "Rules", "To-dos", "History"];
+const SECTIONS = ["To-dos", "History"];
 
 /** Nobody reads another section, so what stands in it would get lost. */
 function checkSections(markdown: string) {
@@ -90,11 +90,11 @@ function readTodos(markdown: string): Todo[] {
   return todos.map(readTodo);
 }
 
-/** What the Format section allows for a fact, from a line such as "one of Home, Garden." */
-function allowed(format: Map<string, string>, name: string) {
-  const values = format.get(name)?.match(/^(?:one|any) of (.*)\.$/)?.[1];
-  if (values === undefined) throw new Error(`the Format section has no ${name} line that ends in a full stop`);
-  return words(values);
+/** Without its categories or tags a list would read as one that has none. */
+function fromTop(top: Map<string, string>, name: string) {
+  const value = top.get(name);
+  if (value === undefined) throw new Error(`the top of the doc has no ${name} line`);
+  return words(value);
 }
 
 /**
@@ -103,15 +103,14 @@ function allowed(format: Map<string, string>, name: string) {
  */
 export function readDoc(markdown: string): List {
   const top = namedLines(markdown.split("\n## ")[0]!);
-  const format = namedLines(section(markdown, "Format"));
   const list: List = {
     title: words(markdown.match(/^# (.*)$/m)?.[1]),
     timeZone: words(top.get("Time zone")),
     docUrl: "",
     pageUrl: links(top.get("Page"))[0]?.url ?? "",
     syncTaskId: top.get("Sync task")?.match(/trig_\w+/)?.[0] ?? "",
-    categories: ids(allowed(format, "Category")),
-    tags: allowed(format, "Tags").match(/#\S+/g) ?? [],
+    categories: ids(fromTop(top, "Categories")),
+    tags: fromTop(top, "Tags").match(/#\S+/g) ?? [],
     todos: readTodos(section(markdown, "To-dos")),
     history: readHistory(section(markdown, "History")),
   };

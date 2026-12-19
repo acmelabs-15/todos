@@ -122,7 +122,7 @@ Use the person's link, the doc's link on the page, or a search of their artifact
 
 ### Step 2: Read the doc now
 
-Read it again even when you read it a minute ago, because a sync run or the person may have changed it. Its Format and Rules sections are the full rules for editing it.
+Read it again even when you read it a minute ago, because a sync run or the person may have changed it.
 
 ### Step 3: Bring in what waits on the page
 
@@ -132,7 +132,13 @@ This comes before your own change. Read the page's `changes` collection and do w
 
 ### Step 4: Edit the doc
 
-Make the change and add its History rows in the same edit. Change only what was asked. Ask before you add a category or a tag, or split a to-do into more steps.
+Open [references/list-format.md](references/list-format.md) first. It has the exact form of [facts](references/list-format.md#facts), [checkboxes](references/list-format.md#details-and-checkboxes), [IDs](references/list-format.md#ids) and [History](references/list-format.md#history), and the scripts refuse a line that is written another way.
+
+Make the change and add its rows at the top of History in the same edit. Change only what was asked, and leave out a fact that you don't know. A new to-do gets the next unused number and stands last.
+
+Every to-do, step and History row stays. When a to-do is dropped, check its lines and say why in its details.
+
+Ask before you add a category, a tag or a blocker that the person didn't name, or split a to-do into more steps.
 
 ### Step 5: Check it
 
@@ -148,7 +154,7 @@ Do what [Update the page](#update-the-page) says.
 
 ### Step 7: Say what changed
 
-Take a sentence or two, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide.
+Take a sentence or two, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide. Do that, and take the Suggestion's line away.
 
 ## Answer a question
 
@@ -168,22 +174,13 @@ For a question such as "what should I do next?", do steps 1 to 3 of [Change a li
 | The task never ran | The page may not start it yet. The person presses Resync on the page, and allows it |
 | A run waits for approval | The person sets the task to approve automatically, in its own settings |
 
-**`check` or `read` names a line in the doc.** Correct it by the doc's Format section. Ask when its meaning isn't clear.
+**`check` or `read` names a line in the doc.** Correct it as [references/list-format.md](references/list-format.md) says. Ask when its meaning isn't clear.
 
 **The doc is gone.** Tell the person before anything else. The page's database still holds every to-do and recent History, so a new doc can be made from it.
 
 ## The page
 
-The page is one HTML file without any to-dos. They stand in the artifact's database, which the page reads live:
-
-| Document | Holds |
-| --- | --- |
-| `meta/list` | The list's name, categories and tags, the doc's address, the sync task's ID, and `syncedAt`, when the page last matched the doc |
-| `todos/<ID>` | One to-do, as `Todo` in [`scripts/list.ts`](scripts/list.ts) |
-| `meta/history` | The newest 500 History rows when the page was built |
-| `history/<time>` | Rows added since, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
-| `changes/<ID>.<fact>` | What the person changed and the doc does not have yet. Only the page adds these |
-| `meta/sync` | When a run started or failed |
+The page is one HTML file without any to-dos. They stand in the artifact's database, which the page reads live. [The page's database](references/list-format.md#the-pages-database) lists its documents.
 
 ### Publish the page
 
@@ -231,11 +228,10 @@ A `review` change asks whether other to-dos still fit, because the one it names 
 
 - **One outcome each.** "Build two raised beds", not "Garden stuff". Steps are the actions that get there. A to-do that is one action has no steps.
 - **A step starts with a verb** and can be done in one sitting: "Measure the sunny side".
-- **Blockers are real needs**, not an order you would like. They never form a circle. `blockedBy` holds IDs from this list, and what somebody else owes them is an external blocker, with a link when there is a page for it.
+- **Blockers are real needs**, not an order you would like. They never form a circle, and they stay once they are done. `blockedBy` holds IDs from this list, and what somebody else owes them is an external blocker, with a link when there is a page for it.
 - **Priority says when**: P0 today, P1 now, P2 soon, P3 someday. When everything is P1, nothing is. Ask.
 - **Few categories, few tags.** A category is an area of life or work, and each to-do has one. The page shows them in the order of the list, so put what matters most first. A tag cuts across them, such as `#quick`.
 - **Details hold the rest**: sizes, account names, links, why it matters. No passwords, keys or card numbers.
-- **Never write a status.** It follows from the steps and the blockers.
 
 **Example.** "I need to get the beds in before Easter, soil's on order, and mom wants the tap fixed":
 
@@ -263,7 +259,8 @@ A `review` change asks whether other to-dos still fit, because the one it names 
 | --- | --- |
 | "It's one checkbox, I'll just set it on the page" | The doc is the truth. The next build of the page would undo it, and History would not know. |
 | "I read the doc earlier in this chat" | A sync run can change it at any minute. An edit on old text loses that change. |
-| "The doc has the rules, so I don't need the checker" | A wrong ID or a circle of blockers looks fine to the eye and breaks the next read. |
+| "I can see in the doc how a to-do is written" | It shows only what this list uses so far. The order of the facts and the words of History stand in the reference. |
+| "I followed the format, so I don't need the checker" | A wrong ID or a circle of blockers looks fine to the eye and breaks the next read. |
 | "A History row for this is overkill" | It is how the person finds out what you did, and what the sync run reads to advise them. |
 | "I'll build the page by hand, it's only HTML" | The page, its data and the sync task fit together. A page made by hand can't sync. |
 | "They'll want a due date, so I'll pick one" | It then shows up as late. Leave it blank, or ask. |

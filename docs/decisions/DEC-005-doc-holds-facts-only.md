@@ -26,5 +26,5 @@ His current doc writes those down, in a table of 12 columns and a separate Detai
 
 ## Consequences
 
-- An agent that reads the doc works out the status itself. The doc's Format section says how, and the skill's script does it.
+- An agent that reads the doc works out the status itself. The skill says how, and its script does it (DEC-029).
 - The page carries the same rules as the script.

@@ -1,4 +1,4 @@
-/** How the doc writes a list's parts, and how it reads them back. The doc template describes the same format in words. */
+/** How the doc writes a list's parts, and how it reads them back. `references/list-format.md` describes the same format in words. */
 import type { Link, Priority, Todo } from "./list";
 
 /** Keeps a person's words as words: nothing in them can turn into formatting or a new cell. */

@@ -39,6 +39,7 @@ bun run check        # the types, the tests, the records and the skill
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
+- What an agent reads stands in `SKILL.md`, or in `skills/todo/references/` when only some runs need it. `skills/todo/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
 - `skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
 - The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `skills/todo/scripts/build-page.ts`, or the page never loads it.
 - Headings are `acme-heading` and paragraphs `acme-text`. Their size comes from a type style class such as `text-heading-16`, because the `size` attribute leaves the line height as it was. Space between the parts of a stack is its `gap`, not a margin.

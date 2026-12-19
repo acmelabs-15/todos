@@ -9,13 +9,11 @@ const markdownOf = async (list = linked()) => (await buildDoc(list)).doc.markdow
 const section = (markdown: string, heading: string) => markdown.split(`\n## ${heading}\n`)[1]!.split("\n## ")[0]!.trim();
 
 describe("the doc", () => {
-  test("has the list's name and four sections in order", async () => {
+  test("has the list's name and only its to-dos and History", async () => {
     const { name, doc } = await buildDoc(linked());
     expect(name).toBe("Summer plans");
     expect(doc.markdown.split("\n").filter((line) => /^##? /.test(line))).toEqual([
       "# Summer plans",
-      "## Format",
-      "## Rules",
       "## To-dos",
       "## History",
     ]);
@@ -84,7 +82,8 @@ describe("the doc", () => {
     ]);
   });
 
-  test("says in which order the statuses count", async () => {
-    expect(await markdownOf()).toContain("Status is the first of these that fits:");
+  test("names the list's own categories and tags at its top", async () => {
+    const top = (await markdownOf()).split("\n## ")[0]!;
+    expect(top).toContain("\n- **Categories**: Home, Garden\n- **Tags**: #quick #this-week\n");
   });
 });

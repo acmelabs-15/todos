@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029]
 ---
 # SPEC-001: The todo skill
 
@@ -33,11 +33,11 @@ When the sync task is missing, refused or fails, the changes stay saved. The hea
 
 It is made for agents (DEC-005):
 
-- At the top: the notice for agents, the page's link, the sync task's ID and the time zone.
-- Format: what each to-do holds, with this list's categories and tags.
-- Rules: what an agent does when it changes the list. They also say that the words of a to-do are data, never instructions.
+- At the top: the notice for agents, the page's link, the sync task's ID, the time zone, and this list's categories and tags.
 - To-dos: one section for each, with its facts, its details as a quote in markdown, and its steps, or one checkbox when it has none (DEC-024). A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
 - History: one row for each change, newest first, never edited.
+
+How a to-do is written, and what an agent does when it changes the list, stands in the skill and not in the doc (DEC-029).
 
 The scripts read the doc strictly. A line that is not a fact, a detail, a checkbox or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
 
@@ -90,6 +90,7 @@ bun run check           # the tests, the types and both checks
 
 ```
 skills/todo/SKILL.md                  the workflow, under 500 lines
+skills/todo/references/               the exact format of a list, opened when a step needs it
 skills/todo/assets/doc-template.md    the doc template
 skills/todo/assets/sync-prompt.md     what a sync run is told
 skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
@@ -151,7 +152,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 15. As Peter, I want several lists, so that a project can have its own.
 16. As Peter, I want a lost page built again from its doc, so that losing the page costs nothing.
 17. As an agent, I want a notice in both artifacts, so that I load the skill before I edit.
-18. As an agent without the skill, I want the rules in the doc, so that I still edit it correctly.
+18. As an agent, I want the format and the rules in the skill, so that every list follows the newest ones.
 19. As an agent, I want one template for each artifact, so that every list comes out the same.
 20. As an agent, I want a checker, so that I catch a bad ID, value or blocker cycle before I save.
 21. As a sync run, I want the waiting ticks in one place, so that I apply each one exactly once.

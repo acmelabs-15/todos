@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { FACTS, link, links, plain, words } from "../doc-format";
+import { readDoc } from "../read-doc";
 
 test("words keep every character on the way into the doc and back", () => {
   const odd = "Choose *red* | blue <b> \\ [x](y) snake_case ~now~ `code`";
@@ -11,8 +12,18 @@ test("a link keeps its text, and its address stays whole", () => {
   expect(links(link(wool))).toEqual([{ text: "Wool [thick]", url: "https://example.com/wool_%28fibre%29" }]);
 });
 
-test("the doc template explains every fact, in the order the doc holds them", async () => {
-  const template = await Bun.file(`${import.meta.dir}/../../assets/doc-template.md`).text();
-  const format = template.split("## Format")[1]!.split("Each step is")[0]!;
-  expect([...format.matchAll(/^- \*\*(.+?)\*\*:/gm)].map(([, name]) => name!)).toEqual(FACTS.map(({ name }) => name));
+describe("the skill's reference on the doc", async () => {
+  const format = await Bun.file(`${import.meta.dir}/../../references/list-format.md`).text();
+  const facts = FACTS.map(({ name }) => name);
+
+  test("explains every fact, in the order the doc holds them", () => {
+    expect([...format.matchAll(/^\| \*\*(.+?)\*\* \|/gm)].map(([, name]) => name!)).toEqual(facts);
+  });
+
+  test("has an example with every fact, which the doc's reader takes as it stands", () => {
+    const example = format.match(/```markdown\n([\s\S]*?)```/)![1]!;
+    expect([...new Set([...example.matchAll(/^- \*\*(.+?)\*\*:/gm)].map(([, name]) => name!))]).toEqual(facts);
+    const doc = `# x\n\n- **Categories**: Garden\n- **Tags**: #outside\n\n## To-dos\n\n${example}\n## History\n\n| Date | ID | Change |\n| --- | --- | --- |\n`;
+    expect(readDoc(doc).todos).toHaveLength(1);
+  });
 });

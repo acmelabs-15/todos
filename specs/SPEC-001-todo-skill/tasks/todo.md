@@ -51,7 +51,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Holds facts only, with each to-do in one section
 - [x] Holds details of any length as a quote, and reads them back with their paragraphs, lists and links (RES-003)
-- [x] Carries the agent notice, the page's link and the sync task's ID at the top
+- [x] Carries the agent notice, the page's link, the sync task's ID, and the list's categories and tags at the top, and no rules (DEC-029)
 - [x] Reads a list back out of a doc that Claude Docs exported, and names a line it cannot read
 
 **Verification:**

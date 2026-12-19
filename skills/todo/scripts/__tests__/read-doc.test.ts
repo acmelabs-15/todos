@@ -42,7 +42,7 @@ describe("reading the doc back", () => {
     const list = linked();
     Object.assign(list.todos[1]!, { started: true, suggestion: "Check whether *two* still fit." });
     expect(readDoc(await markdownOf(list))).toEqual(list);
-    expect(() => readDoc("# x\n\n## Format\n\n- **Category**: one of A.\n- **Tags**: any of none yet.\n\n## To-dos\n\n### T-001: A\n\n- **Started**: soon\n\n## History\n")).toThrow("T-001 has Started with something else than yes: soon");
+    expect(() => readDoc("# x\n\n- **Categories**: A\n- **Tags**: none yet\n\n## To-dos\n\n### T-001: A\n\n- **Started**: soon\n\n## History\n")).toThrow("T-001 has Started with something else than yes: soon");
   });
 
   test("gives a to-do without steps back, done or not", async () => {
@@ -147,8 +147,8 @@ describe("reading the doc back", () => {
     expect(() => readDoc(markdown)).toThrow(says);
   });
 
-  test.each(["Category", "Tags"])("says so when the format's %s line is written another way", async (name) => {
-    const markdown = (await markdownOf()).replace(new RegExp(`(\\*\\*${name}\\*\\*: .*)\\.\n`), "$1\n");
-    expect(() => readDoc(markdown)).toThrow(`the Format section has no ${name} line that ends in a full stop`);
+  test.each(["Categories", "Tags"])("says so when the top has no %s line", async (name) => {
+    const markdown = (await markdownOf()).replace(`- **${name}**: `, `${name}: `);
+    expect(() => readDoc(markdown)).toThrow(`the top of the doc has no ${name} line`);
   });
 });
