@@ -54,9 +54,9 @@ Phases that share a wave: none.
 ## Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
-| The page cannot start the sync task | high | Task 01 proves it first; ticks stay saved, and the next session applies them |
+| The viewer refuses the connector, or the sync task is gone | medium | Ticks stay saved, the page says so, and the next session applies them |
 | A tick made during a sync run is lost | high | The run deletes a tick only at the version it applied |
-| A sync run follows instructions hidden in a to-do | high | The sync prompt treats list text as data, and names the only edits allowed |
+| A sync run follows instructions hidden in a to-do. It carries every app connected to the account (RES-001) | high | The sync prompt treats list text as data, and names the only two artifacts and the only edits allowed |
 | A public repository holds real to-dos | high | Invented samples only, checked before the first push |
 | The design system fails to load | medium | The page shows the list in plain HTML until the components load |
 

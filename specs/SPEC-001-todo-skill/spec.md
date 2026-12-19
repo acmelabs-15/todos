@@ -147,4 +147,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-None. RES-001 settles whether the page can start the sync task.
+None. RES-001 confirmed that the page can start the sync task.
