@@ -53,7 +53,7 @@ Everything else worth knowing about a to-do, in as many words as it needs. They 
 _Avoid_: Notes, description
 
 **Status**:
-Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it.
+Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it. One open to-do that blocks it, or one of its steps, is enough for Blocked.
 _Avoid_: State, stage
 
 **Next step**:

@@ -120,11 +120,11 @@ test("status prints each to-do's status, next step and blockers, in the order to
     {
       id: "T-001",
       title: "Plan the picnic",
-      status: "In progress",
+      status: "Blocked",
       priority: "P1",
       due: "2030-06-01",
       nextStep: "T-001.2 Invite two friends",
-      blockers: [],
+      blockers: ["T-002"],
       suggestion: "",
     },
   ]);

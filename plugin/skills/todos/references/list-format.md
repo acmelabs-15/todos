@@ -78,7 +78,7 @@ A to-do's ID is `T-` and three digits or more, and a step's is the same with its
 Neither is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
 - **Done**: every step is done, or `done` is true when it has none.
-- **Blocked**: an open blocker holds up the to-do or every open step.
+- **Blocked**: another to-do that blocks it or one of its steps is still open, also when that one is itself Blocked. Steps that nothing blocks can still be completed.
 - **In progress**: a step is done, or it is started.
 - **To do**: none of these.
 

@@ -65,7 +65,7 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 - An export of the page holds every to-do, also the ones that a filter hides.
 - A message says when a change was not saved, and when the page can't reach its list and may show an older copy.
 - A change that Claude makes shows on the open page by itself, and moves nothing that the person is using.
-- A step that another to-do blocks cannot be completed. The to-do has the status Blocked, and the section Blocked by of its detail view names the other one.
+- A step that another to-do blocks cannot be completed. Its to-do has the status Blocked until that other one is done, also while other steps on it can still be completed (DEC-028). The section Blocked by of its detail view names the other one.
 - A view with nothing to show says why and what to do next, in the design system's Empty State: no to-dos yet, nothing that fits the search or the filters, all done, or nothing that depends on anything else. Its button clears what hides the to-dos.
 - Skeletons in the shape of the list while it loads. A spinner on the step's button while its change is saved. Nothing jumps when the content arrives.
 

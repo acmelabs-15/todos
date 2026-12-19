@@ -6,7 +6,7 @@ import { workOut } from "../../../scripts/todo-rules";
 import { backLines, followLines, staySays } from "../revert-dialog";
 import { textOf } from "../words";
 
-/** The blanket is bought, and the tomatoes, which it blocked, can go on. */
+/** The blanket is bought, and the picnic and the tomatoes, which it blocked, can go on. */
 function bought() {
   const { todos } = picnicList();
   todos[1]!.steps[0]!.done = true;
@@ -35,15 +35,18 @@ describe("the dialog before a revert", () => {
       "Buy a blanket: Reopen step 1: Order one online",
     ]));
   test("names the to-dos that are blocked again, or no longer", () => {
-    expect(follow(bought(), [...reopen], [])).toEqual(["Water the tomatoes is blocked again"]);
+    expect(follow(bought(), [...reopen], [])).toEqual([
+      "Plan the picnic is blocked again",
+      "Water the tomatoes is blocked again",
+    ]);
     expect(
       follow(workOut(picnicList().todos), [{ id: "T-002.1", fact: "done", value: true }], []),
-    ).toEqual(["Water the tomatoes is no longer blocked"]);
+    ).toEqual(["Plan the picnic is no longer blocked", "Water the tomatoes is no longer blocked"]);
   });
   test("also names one that starts over", () => {
     const todos = bought();
     const over = [{ id: "T-003", fact: "started", value: false }] as const;
-    expect(follow(todos, [...reopen], [...over])).toEqual(["Water the tomatoes is blocked again"]);
+    expect(follow(todos, [...reopen], [...over])).toContain("Water the tomatoes is blocked again");
   });
   test.each([
     [

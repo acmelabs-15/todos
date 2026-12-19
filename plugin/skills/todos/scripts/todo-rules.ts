@@ -71,11 +71,6 @@ export function ownStatus(todo: Todo): Exclude<Status, "Blocked"> {
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 
-function statusOf(todo: Todo, openBlockers: string[]): Status {
-  const own = ownStatus(todo);
-  return openBlockers.length && own !== "Done" ? "Blocked" : own;
-}
-
 /** What has to be done before a step: its to-do's blockers and its own. */
 export const stepBlockers = (todo: Todo, step: Step) => [...todo.blockedBy, ...step.blockedBy];
 
@@ -99,6 +94,23 @@ export const namesOf = (todos: Todo[]) =>
     ]),
   );
 
+const otherTodos = (own: string, blockers: string[]) =>
+  new Set(blockers.map(todoOf).filter((id) => id !== own));
+
+/** The other to-dos that block a to-do or one of its steps, also the ones that are done. */
+export const blockersOf = (todo: Todo) =>
+  otherTodos(
+    todo.id,
+    [todo, ...todo.steps].flatMap((item) => item.blockedBy),
+  );
+
+/** The other to-dos that still hold up a to-do or one of its steps. Any of them makes it Blocked. */
+export const openBlockersOf = (todo: Pick<WorkedTodo, "id" | "openBlockers" | "steps">) =>
+  otherTodos(
+    todo.id,
+    [todo, ...todo.steps].flatMap((item) => item.openBlockers),
+  );
+
 /**
  * Works out each to-do's status, next step and open blockers, with the changes
  * that are still being saved already applied. Returns new to-dos, in the same order.
@@ -114,32 +126,16 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
     const open = steps.filter((step) => !step.done);
     const nextStep = open.find((step) => !step.openBlockers.length) ?? open[0];
     const openBlockers = isDone(todo) ? [] : stillOpen(todo.blockedBy);
+    const isBlocked = openBlockersOf({ id: todo.id, openBlockers, steps }).size > 0;
     return {
       ...todo,
       steps,
       openBlockers,
       nextStep,
-      status: statusOf(todo, nextStep?.openBlockers ?? openBlockers),
+      status: isBlocked ? "Blocked" : ownStatus(todo),
     };
   });
 }
-
-const otherTodos = (todo: Todo, blockers: string[]) =>
-  new Set(blockers.map(todoOf).filter((id) => id !== todo.id));
-
-/** The other to-dos that block a to-do or one of its steps, also the ones that are done. */
-export const blockersOf = (todo: Todo) =>
-  otherTodos(
-    todo,
-    [todo, ...todo.steps].flatMap((item) => item.blockedBy),
-  );
-
-/** The other to-dos that still hold up a to-do or one of its steps. */
-export const openBlockersOf = (todo: WorkedTodo) =>
-  otherTodos(
-    todo,
-    [todo, ...todo.steps].flatMap((item) => item.openBlockers),
-  );
 
 /** The to-dos that each to-do still blocks, by ID. */
 export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {

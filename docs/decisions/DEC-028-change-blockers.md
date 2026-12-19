@@ -22,11 +22,14 @@ The dialog and the Blocked by and Blocks sections of the detail view show to-dos
 
 Removing a blocker takes it from the to-do and from its steps. The change is a `blockedBy` with the IDs that are left, for the to-do and for each step that had it.
 
+**One open blocker is enough.** A to-do is Blocked as long as any to-do that blocks it, or one of its steps, is open, whatever the status of that other one. So it can't go to In progress. Its steps that nothing blocks can still be completed, and it stays Blocked while they are. At first it was Blocked only when nothing on it could be done. Then a to-do with a blocker in its detail view could be dragged to In progress, and nothing on the card said why.
+
 Peter asked for each of these.
 
 ## Considered options
 
 - A status that a person sets without saying why: the list could not say what it waits for, and nothing would ever take it back.
+- Blocked only when no step is free: it says what a person can work on, but Blocked by and the status then tell two stories, and only a look at the steps explains it.
 
 ## Consequences
 

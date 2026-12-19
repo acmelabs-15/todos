@@ -255,12 +255,10 @@ describe("the reason why a to-do can't have a status", () => {
     expect(says).toEndWith("It is blocked by “T-901”, “T-902”, “T-903”, and 2 more.");
     expect(says.length).toBeLessThan(300);
   });
-  test("says so when only a step of its own blocks it", () =>
-    expect(
-      refused("T-003", "In progress", (todos) => {
-        todos[2]!.blockedBy = ["T-003.1"];
-      }),
-    ).toStartWith("“Water the tomatoes” stays blocked by one of its own steps."));
+  test("names what blocks only one of its steps, also when something else on it can be done", () =>
+    expect(refused("T-001", "In progress")).toStartWith(
+      "“Plan the picnic” stays blocked by “Buy a blanket”.",
+    ));
   test("says that a done one has to be opened first", () =>
     expect(
       refused("T-002", "Blocked", (todos) => {

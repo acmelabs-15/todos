@@ -94,8 +94,11 @@ describe("the list", () => {
   test("sorts by status, with the most urgent first in each", () => {
     expect(groups("status")).toEqual([
       ["To do", "T-002"],
+      ["Blocked", "T-003", "T-001"],
+    ]);
+    expect(groups("status", {}, finishBlanket)).toEqual([
+      ["To do", "T-003"],
       ["In progress", "T-001"],
-      ["Blocked", "T-003"],
     ]);
   });
   test("sorts by due date, with a label for when that is", () => {
@@ -134,7 +137,7 @@ describe("the list", () => {
       ["Now", "T-001"],
       ["Today", "T-002", "T-003"],
     ]);
-    expect(down("status").map(([label]) => label)).toEqual(["Blocked", "In progress", "To do"]);
+    expect(down("status").map(([label]) => label)).toEqual(["Blocked", "To do"]);
     expect(down("due", {}, dates("", "2030-05-29", "2030-06-30"))).toEqual([
       ["Later", "T-003"],
       ["Late", "T-002"],
@@ -188,7 +191,7 @@ describe("the board", () => {
   test("puts each to-do in its category's lane and its status's column, and leaves empty lanes out", () => {
     expect(lanes()).toEqual([
       ["Garden", "Blocked: T-003"],
-      ["Home", "To do: T-002", "In progress: T-001"],
+      ["Home", "To do: T-002", "Blocked: T-001"],
     ]);
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
@@ -205,7 +208,7 @@ describe("the board", () => {
   test("can have a lane for each priority, also for one that no to-do has, because a card can go there", () => {
     expect(lanes(undefined, "priority")).toEqual([
       ["Today", "Blocked: T-003"],
-      ["Now", "In progress: T-001"],
+      ["Now", "Blocked: T-001"],
       ["Soon", "To do: T-002"],
       ["Someday"],
     ]);
@@ -223,9 +226,7 @@ describe("the board", () => {
     ]);
   });
   test("can have all to-dos in one lane without a name", () => {
-    expect(lanes(undefined, "none")).toEqual([
-      ["", "To do: T-002", "In progress: T-001", "Blocked: T-003"],
-    ]);
+    expect(lanes(undefined, "none")).toEqual([["", "To do: T-002", "Blocked: T-001,T-003"]]);
   });
   test("gives a to-do that comes from another lane its category or its priority, and never a date", () => {
     const gives = (grouping: Grouping) =>

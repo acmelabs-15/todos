@@ -6,10 +6,11 @@ import { effectsOf } from "../effects";
 
 const day = (number: number) => `2030-05-${String(number).padStart(2, "0")}T10:00:00Z`;
 
-/** The blanket blocks the tomatoes. Each change gives the to-dos facts and entries. */
+/** The blanket blocks the tomatoes, and here not the picnic. Each change gives the to-dos facts and entries. */
 function list(change: (todos: { picnic: Todo; blanket: Todo; tomatoes: Todo }) => void) {
   const { todos } = picnicList();
   const [picnic, blanket, tomatoes] = todos as [Todo, Todo, Todo];
+  picnic.steps[2]!.blockedBy = [];
   change({ picnic, blanket, tomatoes });
   return todos;
 }
@@ -29,6 +30,16 @@ describe("what an action blocks and unblocks", () => {
       { at: day(4), todo: "T-003", by: "T-002", blocked: true },
       { at: day(3), todo: "T-003", by: "T-002", blocked: false },
     ]);
+  });
+
+  test("is also a to-do of which it blocks only one step", () => {
+    const todos = list(({ picnic, blanket, tomatoes }) => {
+      tomatoes.blockedBy = [];
+      picnic.steps[2]!.blockedBy = ["T-002"];
+      blanket.steps[0]!.done = true;
+      blanket.history.unshift(entry(day(3), done("T-002.1")));
+    });
+    expect(effectsOf(todos)).toEqual([{ at: day(3), todo: "T-001", by: "T-002", blocked: false }]);
   });
 
   test("leaves out one that something else still blocks", () => {

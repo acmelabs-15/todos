@@ -5,7 +5,7 @@ import type { Stored } from "./documents";
 // The commands an agent runs on a list. Results go to stdout as JSON, messages to stderr.
 import type { List } from "./list";
 import { checkList } from "./list-problems";
-import { orderOf, workOut } from "./todo-rules";
+import { openBlockersOf, orderOf, workOut } from "./todo-rules";
 
 const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>]
   check  names everything that breaks the format
@@ -83,7 +83,7 @@ async function status(path?: string, most?: string) {
       priority: todo.priority,
       due: todo.due,
       nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "",
-      blockers: nextStep?.openBlockers ?? todo.openBlockers,
+      blockers: [...openBlockersOf({ id, ...todo })],
       suggestion: todo.suggestion,
     })),
   );

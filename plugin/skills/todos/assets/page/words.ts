@@ -129,12 +129,12 @@ export const quote = (value: string) => `“${short(value)}”`;
 /** A few names in a sentence. A list that others can change can have any number of them, and of any length. */
 const MOST_NAMES = 3;
 
-/** What blocks something, in words. Without another to-do, it is a step of its own. */
+/** What blocks something, in words. */
 export function blockersSay(ids: Iterable<string>, names: Naming["names"]) {
   const all = [...new Set([...ids].map((id) => names.get(id) ?? id))];
   const more = all.length - MOST_NAMES;
   const parts = [...all.slice(0, MOST_NAMES).map(quote), ...(more > 0 ? [`${more} more`] : [])];
-  return new Intl.ListFormat("en-US").format(parts) || "one of its own steps";
+  return new Intl.ListFormat("en-US").format(parts);
 }
 
 /** Puts the same thing between some pieces. */
