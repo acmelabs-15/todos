@@ -2,7 +2,7 @@
 name: todos
 description: Keeps a person's to-do list as one interactive claude.ai page whose to-dos the person and any agent change, also by voice. Use when someone asks to make, track or organize a to-do list, chores or things to get done, or to turn notes into one. Use when they add, change, finish, reopen or drop a to-do, want a change taken back, ask what to do next, what is due or what is blocked, or want a copy of their list. Use before you change any artifact that says to load the `todos` skill. Not for an agent's own working checklist, TODO comments in code, an implementation plan or a timed reminder.
 license: MIT
-compatibility: Needs tools for claude.ai artifacts with a database. Its scripts need Bun 1.4 or newer; changing a to-do needs no script.
+compatibility: Needs tools for claude.ai artifacts with a database. Its scripts need Bun 1.5; changing a to-do needs no script.
 ---
 
 # Todos
@@ -33,7 +33,7 @@ Apply this skill when:
 ## Loading Constraints
 
 - **The list lives on claude.ai.** You need tools for artifacts and for an artifact's database, such as `db_list`, `db_get` and `db_write`. Look for them before you start. When they are missing, say so, prepare what you can as files, and stop before the step that needs them.
-- **Only some work needs Bun.** Making a page, checking a whole list and copying one run a script. Changing a to-do doesn't. No Bun on the machine? Ask before you install it.
+- **Only some work needs Bun.** Making a page, checking a whole list and copying one run a script. Changing a to-do doesn't. They need Bun 1.5. When `bun --version` says less, or there is none, install it with `npm install -g bun@1.5`: without asking in a cloud workspace of your own, and on the person's computer only after they say yes.
 
 ## Core Rules
 
@@ -226,7 +226,7 @@ Start with a copy: save `meta` and `todos` as files, and run `read` and then `ch
 
 ## Running the Script
 
-It needs Bun and no packages. `<skill-dir>` is the folder of this file, `plugin/skills/todos` in its repository.
+It needs Bun 1.5 and no packages. `<skill-dir>` is the folder of this file, `plugin/skills/todos` in its repository.
 
 ```bash
 bun <skill-dir>/scripts/todo-list.ts check <list>                     # every problem, by name

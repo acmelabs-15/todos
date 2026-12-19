@@ -34,7 +34,7 @@ The database lives as long as the page. When you delete the page, its list is go
 
 ## Install
 
-You need [Bun](https://bun.sh) 1.4 or newer where Claude runs commands, and a claude.ai account with artifacts, because the list lives there.
+You need [Bun](https://bun.sh) 1.5 where Claude runs commands, and a claude.ai account with artifacts, because the list lives there.
 
 There are two ways in, and both give you the same plugin and the same updates. Pick one.
 
