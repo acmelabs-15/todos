@@ -67,7 +67,7 @@ export const createDue = () => badge(h("acme-event-icon", { slot: "start" }));
 export const updateDue = (mark: Element, { text, urgent }: Due) =>
   updateBadge(mark, text, urgent ? "red" : "gray");
 
-/** A tag without the # that marks it in the doc, because its place on the page says that it is one. */
+/** A tag without the # that marks it in the list, because its place on the page says that it is one. */
 export const tagName = (tag: string) => tag.replace(/^#/u, "");
 
 /** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */

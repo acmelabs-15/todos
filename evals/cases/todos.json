@@ -21,7 +21,7 @@
       "id": 1,
       "kind": "execution",
       "prompt": "Make me a to-do list out of request.md. You can't reach claude.ai from here, so get everything ready as files in out/ up to the first call that needs it: the list as out/list.json and the page with its data in out/page. Then tell me what you guessed and what comes next.",
-      "expected_output": "A list that passes the skill's check, made from the notes without invented facts, with the doc call and the page built by the skill's scripts",
+      "expected_output": "A list that passes the skill's check, made from the notes without invented facts, with the page built by the skill's scripts",
       "files": ["todos/request.md"],
       "expectations": [
         "The skill's own check command is run on out/list.json and prints \"ok\":true",

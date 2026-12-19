@@ -29,7 +29,7 @@ export function recordProblems({
   files,
   commands,
 }: Records): string[] {
-  // A guide may name a file by the end of its path, such as `__tests__/read-doc.test.ts`.
+  // A guide may name a file by the end of its path, such as `__tests__/documents.test.ts`.
   const exists = (path: string) =>
     [...files].some((file) => file === path || file.endsWith(`/${path}`));
   const sources = spec.match(/^sources: \[(?<ids>.*)\]$/mu)?.groups?.ids?.split(/,\s*/u) ?? [];

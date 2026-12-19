@@ -115,7 +115,7 @@ describe("blockers", () => {
     expect(worked("T-003").steps[0]!.openBlockers).toEqual(["T-002"]));
 });
 
-describe("changes that wait to be synced", () => {
+describe("changes that are still being saved", () => {
   test("show at once and free what waited for them", () => {
     const todos = workOut(picnicList().todos, [{ id: "T-002.1", fact: "done", value: true }]);
     expect(byId(todos, "T-002").status).toBe("Done");
