@@ -9,7 +9,13 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 
 #header { z-index: 10; display: block; position: sticky; top: 0; }
 .identity, .tools { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.logo { flex: none; }
+/* A white icon on blue, and in the dark a blue icon on white. */
+.logo { --mark: white; --tile: var(--ds-blue-700); flex: none; }
+[data-acme-appearance="dark"] .logo { --mark: var(--ds-blue-700); --tile: white; }
+.logo::part(root) { border: 0; border-radius: var(--r-sm, 6px); background: var(--tile); box-shadow: none; }
+.logo > acme-checklist-icon { color: var(--mark); }
+/* A long name gives way to the sync state and the doc. */
+#header::part(start) { flex: 0 1 auto; }
 .identity h1 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #menu { display: none; }
 #sync { display: inline-flex; align-items: center; gap: 8px; min-height: 1.5rem; font-size: .875rem; color: var(--text-2); white-space: nowrap; }

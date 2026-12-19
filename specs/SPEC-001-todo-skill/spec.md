@@ -42,7 +42,7 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
 
 ### The page template
 
-- A sticky app header: a checklist icon and the list's name, the sync state, a link to the doc, a theme switcher.
+- A sticky app header: a checklist icon on a small tile (white on blue, and blue on white in the dark), the list's name, the sync state, a link to the doc, a theme switcher.
 - Categories with open counts in a sidebar, which is a drawer on a phone.
 - Four views of the same to-dos:
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.

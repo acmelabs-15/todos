@@ -10,7 +10,7 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 const COMPONENTS = [
   "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "checklist-icon", "close-icon", "context-menu", "copy-button",
   "collapsible", "collapsible-content", "collapsible-trigger", "data-list", "description-icon", "drawer",
-  "drawer-close", "empty-state", "flow-diagram", "flow-node", "icon-button", "item", "item-content", "item-metadata",
+  "drawer-close", "empty-state", "flow-diagram", "flow-node", "icon-button", "icon-tile", "item", "item-content", "item-metadata",
   "link", "menu", "menu-content", "menu-icon", "menu-item", "menu-separator", "menu-trigger", "schedule-icon", "search",
   "segmented-control", "segmented-control-item", "sidebar", "sidebar-content", "skeleton", "spinner", "status", "step",
   "step-content", "step-trigger", "steps", "tag", "theme-switcher", "timeline", "timeline-item", "toast", "toast-viewport",
