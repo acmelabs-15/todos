@@ -33,9 +33,10 @@ export type History = {
 /** The timeline in each box that `createHistory` made. */
 const timelines = new WeakMap<HTMLElement, ReturnType<typeof createTimeline>>();
 
-export function createHistory() {
+/** `fromTop` is for a History that has a drawer of its own. */
+export function createHistory(fromTop = false) {
   const box = h("div", { class: "timeline" });
-  timelines.set(box, createTimeline(box));
+  timelines.set(box, createTimeline(box, fromTop));
   return [
     box,
     h("acme-text", { class: "none", color: "var(--text-2)" }, "Nothing has changed yet."),

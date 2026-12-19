@@ -355,7 +355,7 @@ function followPerson() {
       location.hash = categoryAddress(look.filter.category);
     }
   });
-  part($("history"), ".past").append(...createHistory());
+  part($("history"), ".past").append(...createHistory(true));
   $("show-history").addEventListener("click", () => {
     $<Openable>("history").open = true;
     draw();

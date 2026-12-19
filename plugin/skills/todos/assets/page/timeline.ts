@@ -60,8 +60,11 @@ function fillRow(row: Row, line: Line, index: number, count: number) {
   setAttribute(row.element, "aria-posinset", String(index + 1));
 }
 
-/** Makes a timeline in a box of its own, which is as tall as all of its rows. */
-export function createTimeline(box: HTMLElement) {
+/**
+ * Makes a timeline in a box of its own, which is as tall as all of its rows. With
+ * `fromTop` it shows the newest rows each time it opens, wherever it was left.
+ */
+export function createTimeline(box: HTMLElement, fromTop: boolean) {
   const list = h("acme-timeline");
   box.append(list);
   /** They are used again for whatever is near, because the design system keeps a removed one in memory (RES-006). */
@@ -74,6 +77,9 @@ export function createTimeline(box: HTMLElement) {
   let virtualizer: Virtualizer<HTMLElement, HTMLElement> | undefined;
   let scroller: HTMLElement | undefined;
   let placing = false;
+
+  /** Nothing has a place in a drawer or a section that is closed. */
+  const isShown = () => box.getClientRects().length > 0;
 
   /** How far the box is from the top of what scrolls around it. */
   const topIn = (around: HTMLElement) =>
@@ -114,12 +120,14 @@ export function createTimeline(box: HTMLElement) {
   }
 
   function update() {
-    // Nothing is drawn in a drawer or a section that is closed.
     scroller ??= scrollerOf(box);
-    if (!scroller || !box.getClientRects().length) {
+    if (!scroller || !isShown()) {
       return;
     }
     const around = scroller;
+    if (fromTop && !virtualizer) {
+      around.scrollTop = 0;
+    }
     const { owner, count } = rows;
     const scrollMargin = topIn(around);
     const options: VirtualizerOptions<HTMLElement, HTMLElement> = {
@@ -133,6 +141,8 @@ export function createTimeline(box: HTMLElement) {
       getItemKey: (index) => `${owner} ${count - index}`,
       estimateSize: () => GUESS,
       scrollMargin,
+      // It scrolls to this when it starts, so a person who opens the section must not be moved.
+      initialOffset: () => around.scrollTop,
       overscan: 4,
       onChange: place,
     };
@@ -151,9 +161,17 @@ export function createTimeline(box: HTMLElement) {
     }
   }
 
-  // It starts when its drawer or its section opens, and follows what moves it, such as steps that open above it.
+  /** Starts over the next time it shows. What is closed can change its size and its place and tells nobody, so nothing known about it still holds. */
+  function stop() {
+    virtualizer?._didMount()();
+    virtualizer = undefined;
+  }
+
+  // It starts when its drawer or its section opens, stops when that closes, and follows what moves it, such as steps that open above it.
   const follow = new ResizeObserver(() => {
-    if (!virtualizer || (scroller && virtualizer.options.scrollMargin !== topIn(scroller))) {
+    if (!isShown()) {
+      stop();
+    } else if (!virtualizer || (scroller && virtualizer.options.scrollMargin !== topIn(scroller))) {
       update();
     }
   });
