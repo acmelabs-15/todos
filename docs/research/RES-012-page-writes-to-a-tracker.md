@@ -29,8 +29,14 @@ By the documentation, yes. The page calls the connector of whoever looks at it. 
 - Every open page hears a change of the database. So if each of them updated the tracker on hearing it, two open pages would update it twice. The page where the person made the change can do it alone. Source: RES-008 and this repository's `claude.ts`, checked 2026-12-19.
 - Claude's own changes don't go through the page, so with no page open nobody updates the tracker, unless Claude does it itself. Source: DEC-032, checked 2026-12-19.
 
+- `git` changes files and no GitHub issue. Issues need the API, which `gh` uses with the sign-in that somebody has already. In a claude.ai chat `gh` has the REST API for the repositories that the chat was given, and not GraphQL. Source: `gh` in this chat's shell, checked 2026-12-19.
+- Atlassian has a command line tool, `acli`. It signs in through the browser or with a token, and can create, edit, move and link Jira work items. Source: https://developer.atlassian.com/cloud/acli/guides/how-to-get-started/ and https://developer.atlassian.com/cloud/acli/changelog/, checked 2026-12-19.
+- The shell of this chat reaches `atlassian.net`, and not the place where `acli` is downloaded from (403). Source: requests from the shell, checked 2026-12-19.
+- A click on the page can hand something to the chat beside it, after the person confirms it. So a sync button can ask Claude to run the script when the page can't sync itself. Source: RES-010, checked 2026-12-19.
+
 ## Follow-ups
 
+- Can the Claude of somebody else read and change the database of a list that was shared with them, also with a public link? The script needs that.
 - Does the GitHub connector of claude.ai have the same tools as GitHub's own server? Peter's account lists one that is not connected.
 
 ## Next action

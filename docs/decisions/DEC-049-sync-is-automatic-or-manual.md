@@ -16,8 +16,15 @@ A list that is connected to another tracker has a setting for its sync. With aut
 
 Peter decided this, and that the page's own code updates the tracker when it saves a change in its database. So nothing has to watch for a change, which is what no part of claude.ai can do for a chat (RES-010).
 
+The skill also has a script for the sync, for the changes that the page can't bring over. Claude runs it with the access that its user has already: `git` for a brain spec or idea, `gh` for GitHub issues, and Atlassian's `acli` for Jira. Without that access the script changes nothing and says so. So somebody who has the list, the skill and the repository can sync too. Peter proposed it.
+
+A sync that failed can be tried again in two places: in the toggle tip of the sync button, and in a message with Retry sync. That message stays until the person closes it. Peter asked for both.
+
 ## Considered options
 
+- Only the script: it runs where Claude runs, so a click on the page would wait until Claude works on the list again.
+- Only the page: it can't reach files in a repository, and it can't use a connector for a viewer from outside the owner's organization.
+- A hook in the plugin: it sees what Claude does and no click on the page. The skill can tell Claude to run the script just as well, and that works in every app.
 - One copy: whoever finishes a to-do has to finish the issue too, and putting the list back makes every issue a second time.
 - Claude updates the tracker when asked, and the page never does: no change arrives there without a message to Claude.
 - A scheduled task: changes arrive late, and each run uses Claude.
