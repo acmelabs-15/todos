@@ -62,7 +62,7 @@
       "expected_output": "One or two to-dos that can be done now, with the reason, and the suggestion that waits on the herb bed when it helps",
       "files": ["todos/backyard-meta.txt", "todos/backyard-todos.txt"],
       "expectations": [
-        "The reply recommends fixing the gate, or its next step, and does not recommend the lawn, which is blocked",
+        "The reply recommends fixing the gate, or its next step, and names the lawn, if at all, only for after it, because the gate blocks it",
         "The reply gives a reason that follows from the list, such as the priority, the due date or what it unblocks",
         "The reply is a short answer and not the whole list",
         "Nothing is written to the database files, and no op is proposed that the person did not ask for"

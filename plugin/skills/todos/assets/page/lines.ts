@@ -35,7 +35,7 @@ export function createPool() {
     },
   };
 }
-export type Pool = ReturnType<typeof createPool>;
+type Pool = ReturnType<typeof createPool>;
 
 type Mark = Extract<Piece, { is: "status" | "priority" | "due" | "category" | "tag" }>["is"];
 const MARKS: Record<

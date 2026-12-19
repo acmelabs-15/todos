@@ -149,7 +149,7 @@ function buttonOf({ at, todo, moment }: Item): Partial<RowContent> {
 }
 
 /** From this many entries on, a History has a search. Fewer are read faster than a search is typed. */
-export const SEARCH_FROM = 20;
+const SEARCH_FROM = 20;
 
 /** The entries that have each word in what they show. */
 export function search(history: History, query: string): Item[] {

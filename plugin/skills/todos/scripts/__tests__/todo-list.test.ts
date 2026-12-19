@@ -74,6 +74,8 @@ test("read puts saved documents together as the list that page made them from", 
 test("read says which collection is missing, and refuses a file that db_list did not save", async () => {
   const todos = await saved("todos.txt", savedBy(listDocuments(picnicList()), "todos"));
   expect((await run(["read", todos])).err).toContain("save the collections meta and todos");
+  const empty = await saved("empty.txt", '{"id":"T-001","data":null}');
+  expect((await run(["read", empty])).err).toContain("a line has no id and data");
   expect((await run(["read", await saved("right.json", picnicList())])).err).toContain(
     "cannot read right.json as saved documents",
   );

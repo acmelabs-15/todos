@@ -148,7 +148,7 @@ export function readDocuments(documents: Stored[]): Parts {
 // Changes
 
 /** Who acts, and which entry it takes back, when it does. */
-export type Act = { at: string; by: string; reverts?: string };
+type Act = { at: string; by: string; reverts?: string };
 
 /**
  * What to write for an action: for each to-do one merge, with the new values and

@@ -31,7 +31,7 @@ export const everything: Filter = {
 /** What the page shows the to-dos as. */
 export type View = "list" | "status" | "deps";
 
-export type ActiveFilter = {
+type ActiveFilter = {
   name: "Status" | "Priority" | "Tags";
   /** Nothing means that any value fits. */
   chosen: string[];

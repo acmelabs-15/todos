@@ -9,7 +9,7 @@ export type Problem = {
   problem: string;
 };
 
-export const isWebAddress = (text: string) =>
+const isWebAddress = (text: string) =>
   /^https?:\/\/[^\s<>"\\|]+$/u.test(text) && URL.canParse(text);
 
 /** A time in UTC, as the database names its History entries: 2030-03-29T10:30:00Z, with or without milliseconds. */

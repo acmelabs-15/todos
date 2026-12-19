@@ -39,7 +39,7 @@ type Doing = {
   find: (id: string, at: string) => number;
 };
 
-export type Rows = {
+type Rows = {
   /** Whose rows they are, so that the heights of one to-do's rows are not taken for another's. */
   owner: string;
   count: number;
@@ -51,7 +51,7 @@ export type Rows = {
 const GUESS = 92;
 
 /** The element that scrolls around another one. A drawer has it in its own shadow tree. */
-export function scrollerOf(element: Element): HTMLElement | undefined {
+function scrollerOf(element: Element): HTMLElement | undefined {
   let around: Node | null = element.assignedSlot ?? element.parentNode;
   while (around) {
     if (around instanceof HTMLElement && /auto|scroll/u.test(getComputedStyle(around).overflowY)) {

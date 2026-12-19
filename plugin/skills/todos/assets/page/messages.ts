@@ -2,7 +2,7 @@
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { fill, h } from "./dom";
 
-export type Notice = {
+type Notice = {
   variant: "error" | "warning" | "default";
   heading: string;
   text: string;
@@ -10,7 +10,7 @@ export type Notice = {
 };
 
 /** What the page knows that a person should. */
-export type News = {
+type News = {
   cantRead: boolean;
   /** It read the list before, and then lost it. */
   isOld: boolean;

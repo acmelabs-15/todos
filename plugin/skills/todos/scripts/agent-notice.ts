@@ -1,7 +1,7 @@
 /** What a list tells an agent that opens it without the skill: in the page's code, in its footer and in its database. */
 export const INSTALL_URL = "https://github.com/acmelabs-15/todos#install";
 /** The same file that the skill has, of the newest release. */
-export const FORMAT_URL =
+const FORMAT_URL =
   "https://raw.githubusercontent.com/acmelabs-15/todos/latest/plugin/skills/todos/references/list-format.md";
 
 /** In markdown. */

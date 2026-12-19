@@ -25,7 +25,7 @@ import type { Stay } from "./revert";
 import { blockersSay, factName, linesOf } from "./words";
 import type { Line, Naming } from "./words";
 
-export type Reverting = {
+type Reverting = {
   /** The to-do that has the entry, and the time of it. */
   id: string;
   at: string;

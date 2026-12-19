@@ -10,7 +10,7 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import { momentsOf } from "./moments";
 
 /** Why a fact keeps the value that it has. */
-export type Why =
+type Why =
   /** Another action changed it since. */
   | "changed later"
   /** The History doesn't fit together there, so the old value can be wrong. */
@@ -25,7 +25,7 @@ export type Why =
   | "added";
 
 export type Stay = { id: string; fact: Fact; why: Why };
-export type Reversal = { changes: Change[]; stays: Stay[] };
+type Reversal = { changes: Change[]; stays: Stay[] };
 
 type Parts = { id: string; fact: Fact; from: unknown };
 

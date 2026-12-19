@@ -6,7 +6,7 @@ import type { Entry, Step, Todo } from "./list";
 import { inOrder, same } from "./todo-rules";
 
 /** A value that an entry says, and another one that was there when the next thing happened. */
-export type Unexplained = { id: string; fact: string; said: unknown; found: unknown };
+type Unexplained = { id: string; fact: string; said: unknown; found: unknown };
 
 export type Moment = {
   entry: Entry;

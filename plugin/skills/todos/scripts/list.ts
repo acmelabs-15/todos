@@ -75,7 +75,7 @@ export type Todo = {
   blockedBy: string[];
   links: Link[];
   details: string;
-  /** None when the to-do is one action. */
+  /** None when the to-do is one action, and otherwise at least two (DEC-024). */
   steps: Step[];
   /** Whether a to-do without steps is done. With steps, they decide it, and this stays false. */
   done: boolean;
@@ -105,7 +105,7 @@ type Facts = Omit<Todo, "id" | "steps" | "history"> & Pick<Step, "text" | "order
 export type Fact = keyof Facts;
 
 /** The facts that an entry can name, by what it is about, with what kind of value each one has. */
-export const FACTS = {
+const FACTS = {
   todo: {
     title: "text",
     category: "text",

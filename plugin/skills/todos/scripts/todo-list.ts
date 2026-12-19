@@ -102,7 +102,7 @@ async function readSaved(path: string): Promise<Stored[]> {
   try {
     return lines.map((line) => {
       const { id, data } = JSON.parse(line) as Stored;
-      if (typeof id !== "string" || typeof data !== "object") {
+      if (typeof id !== "string" || typeof data !== "object" || data === null) {
         throw new TypeError("a line has no id and data");
       }
       return { id, data };

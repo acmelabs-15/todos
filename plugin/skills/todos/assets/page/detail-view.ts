@@ -18,7 +18,7 @@ import {
 } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
-export type DetailView = {
+type DetailView = {
   todo: WorkedTodo;
   blockedBy: WorkedTodo[];
   blocks: WorkedTodo[];

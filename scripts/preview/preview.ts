@@ -38,7 +38,7 @@ async function fakeClaude() {
   return output.text();
 }
 
-export function servePage(list: List, port = 0) {
+function servePage(list: List, port = 0) {
   const { origin } = serveDesignSystem().url;
   return Bun.serve({
     hostname: "localhost",

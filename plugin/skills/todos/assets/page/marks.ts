@@ -94,7 +94,7 @@ export function updateStatus(mark: Element, { status }: WorkedTodo) {
 }
 
 /** Whether an address leads out of the list. Only such a link gets the icon, and opens in a new tab. */
-export function isExternal(url: string) {
+function isExternal(url: string) {
   const to = URL.parse(url, location.href);
   return to !== null && /^https?:$/u.test(to.protocol) && to.origin !== location.origin;
 }

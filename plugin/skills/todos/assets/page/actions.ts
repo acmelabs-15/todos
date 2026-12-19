@@ -15,7 +15,7 @@ import { askRevert } from "./revert-dialog";
 import { SIDES } from "./sides";
 import { toast } from "./toast";
 
-export type Host = {
+type Host = {
   todos: () => WorkedTodo[];
   /** What the to-dos would be with these changes. */
   after: (changes: Change[]) => WorkedTodo[];

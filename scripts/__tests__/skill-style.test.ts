@@ -19,6 +19,9 @@ describe.each(["SKILL.md", "references/list-format.md"])("%s", (path) => {
       [...headings].map(({ groups }) => groups!.name!).filter((name) => !isTitle(name)),
     ).toEqual([]);
   });
+  test("has the colon of a bold label inside the bold", async () => {
+    expect((await read(path)).match(/^\s*(?:-|\d+\.) \*\*[^*]+\*\*:.*$/gmu)).toBeNull();
+  });
   test("rules its tables with |---|", async () => {
     expect((await read(path)).match(/^\|.*\s-{3,}.*\|$/gmu)).toBeNull();
   });

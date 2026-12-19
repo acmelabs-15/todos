@@ -91,7 +91,6 @@ const COMPONENTS = [
   "sidebar",
   "sidebar-content",
   "skeleton",
-  "spinner",
   "stacks-icon",
   "step",
   "step-trigger",

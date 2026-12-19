@@ -2,7 +2,7 @@
 import { openBlockersOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 
-export type Arrow = {
+type Arrow = {
   id: string;
   source: string;
   target: string;

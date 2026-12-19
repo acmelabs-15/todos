@@ -1,5 +1,3 @@
-import { cp, rm } from "node:fs/promises";
-
 /**
  * Runs the checks of addyosmani/agent-skills on this skill: its structure, its
  * links, and whether its description fits what a person says better than the
@@ -7,6 +5,8 @@ import { cp, rm } from "node:fs/promises";
  *
  * With `--behavioral` it also runs the behavior evals, which costs tokens.
  */
+import { cp, rm } from "node:fs/promises";
+
 import { $ } from "bun";
 
 const SOURCE = "https://github.com/addyosmani/agent-skills";

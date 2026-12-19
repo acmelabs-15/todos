@@ -54,7 +54,7 @@ describe("the page's HTML", () => {
     ).toEqual([]);
   });
 
-  test("defines every design system element that it uses", async () => {
+  test("defines every design system element that it uses, and no other", async () => {
     const html = await buildPage(linked());
     const used = new Set(
       [...html.matchAll(/(?:<|h\(\s*|")(?<tag>acme-[a-z-]+)(?=[\s>"])/gu)].map((match) =>
@@ -70,6 +70,7 @@ describe("the page's HTML", () => {
       ),
     );
     expect([...used].filter((tag) => !defined.has(tag))).toEqual([]);
+    expect([...defined].filter((tag) => !used.has(tag))).toEqual([]);
   });
 
   test("loads only files that its version of the design system has", async () => {

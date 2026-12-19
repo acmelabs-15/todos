@@ -8,7 +8,7 @@ export type Records = {
   tasks: string;
   /** The title of each decision and each piece of research, by ID. */
   titles: Map<string, string>;
-  /** The files that people and agents read first, by name. */
+  /** The files that say how things are now, by name: the guides, the skill, the spec, and the decisions that still hold. */
   guides: Map<string, string>;
   /** Every file of the repository, from its root. */
   files: Set<string>;
@@ -71,33 +71,46 @@ export function recordProblems({
   ];
 }
 
+const SPEC = "specs/SPEC-001-todos-skill";
+const GUIDES = [
+  "README.md",
+  "AGENTS.md",
+  "GLOSSARY.md",
+  ".changeset/README.md",
+  "plugin/skills/todos/SKILL.md",
+  "plugin/skills/todos/references/list-format.md",
+  `${SPEC}/spec.md`,
+];
+
 async function readRecords(root: string): Promise<Records> {
   const read = (path: string) => Bun.file(`${root}/${path}`).text();
   // Only what git keeps, or would keep. The catalog in .cache has files of its own that nobody else gets to see.
   const kept = await $`git ls-files --cached --others --exclude-standard`.cwd(root).text();
   const files = kept.trim().split("\n");
-  const titles = await Promise.all(
+  const records = await Promise.all(
     files
       .filter((path) => /^docs\/(?:decisions|research)\//u.test(path))
       .toSorted()
       .map(async (path) => {
-        const record = await read(path);
+        const text = await read(path);
         const { id = path, title = "" } =
-          record.match(/^# (?<id>\w+-\d+): (?<title>.*)$/mu)?.groups ?? {};
-        return [id, title] as const;
+          text.match(/^# (?<id>\w+-\d+): (?<title>.*)$/mu)?.groups ?? {};
+        return { id, title, text };
       }),
   );
-  const spec = "specs/SPEC-001-todos-skill";
+  // A decision that another one replaced tells what was, so it can name what is gone. Research can name files of other packages.
+  const decisions = records.filter(
+    ({ id, text }) => id.startsWith("DEC") && !/^status: superseded/mu.test(text),
+  );
   return {
-    spec: await read(`${spec}/spec.md`),
-    plan: await read(`${spec}/tasks/plan.md`),
-    tasks: await read(`${spec}/tasks/todo.md`),
-    titles: new Map(titles),
-    guides: new Map(
-      await Promise.all(
-        ["README.md", "AGENTS.md"].map(async (name) => [name, await read(name)] as const),
-      ),
-    ),
+    spec: await read(`${SPEC}/spec.md`),
+    plan: await read(`${SPEC}/tasks/plan.md`),
+    tasks: await read(`${SPEC}/tasks/todo.md`),
+    titles: new Map(records.map(({ id, title }) => [id, title])),
+    guides: new Map([
+      ...(await Promise.all(GUIDES.map(async (name) => [name, await read(name)] as const))),
+      ...decisions.map(({ id, text }) => [id, text] as const),
+    ]),
     files: new Set(files),
     commands: new Set(Object.keys(JSON.parse(await read("package.json")).scripts)),
   };
