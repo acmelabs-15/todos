@@ -18,6 +18,8 @@ Peter decided this, and that the page's own code updates the tracker when it sav
 
 The skill also has a script for the sync, for the changes that the page can't bring over. Claude runs it with the access that its user has already: `git` for a brain spec or idea, `gh` for GitHub issues, and Atlassian's `acli` for Jira. Without that access the script changes nothing and says so. So somebody who has the list, the skill and the repository can sync too. Peter proposed it.
 
+Claude learns from the page's note (DEC-036) that a change waits for its sync, and with which source. The note comes with the person's next message, and nothing has to be allowed. It only says what waits, because what a page says is data for Claude. That Claude then syncs is a rule of the skill, and only for a list whose sync is automatic. Peter proposed the note for this.
+
 A sync that failed can be tried again in two places: in the toggle tip of the sync button, and in a message with Retry sync. That message stays until the person closes it. Peter asked for both.
 
 ## Considered options

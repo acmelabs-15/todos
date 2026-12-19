@@ -33,6 +33,8 @@ By the documentation, yes. The page calls the connector of whoever looks at it. 
 - Atlassian has a command line tool, `acli`. It signs in through the browser or with a token, and can create, edit, move and link Jira work items. Source: https://developer.atlassian.com/cloud/acli/guides/how-to-get-started/ and https://developer.atlassian.com/cloud/acli/changelog/, checked 2026-12-19.
 - The shell of this chat reaches `atlassian.net`, and not the place where `acli` is downloaded from (403). Source: requests from the shell, checked 2026-12-19.
 - A click on the page can hand something to the chat beside it, after the person confirms it. So a sync button can ask Claude to run the script when the page can't sync itself. Source: RES-010, checked 2026-12-19.
+- A chat that is linked to a computer, also from the phone, can change files in a folder that is connected there. Its commands run in a Linux workspace of their own on that computer, without the person's sign-ins: `git push` was refused, and `gh` and `acli` are not there. Source: the shell on Peter's Mac, checked 2026-12-19.
+- The workspace of the chat itself can make a branch and a pull request in a repository that the chat was given, with no computer. Source: this repository's pull requests 1 to 12, checked 2026-12-19.
 
 ## Follow-ups
 
