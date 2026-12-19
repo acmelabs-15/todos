@@ -123,7 +123,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/sync.ts`
-- `skills/todo/assets/page/reopen.ts`
+- `skills/todo/assets/page/reopen-dialog.ts`
+- `skills/todo/assets/page/changes.ts`
+- `skills/todo/assets/page/actions.ts`
 - `skills/todo/assets/page/page.ts`
 - `skills/todo/assets/sync-prompt.md`
 - `skills/todo/scripts/build-sync-task.ts`
@@ -235,7 +237,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] Each blocker, and each to-do that this one blocks, is a link to its own detail view
-- [x] Each detail view has an address, and going back returns to the one before
+- [x] Each detail view has an address, and the browser's Back returns to the one before
 - [x] A click on a step in the stepper makes it the active one
 - [x] Long details show their start, and open to the rest
 - [x] What blocks a to-do, what it blocks and its links stand there as lists
@@ -326,7 +328,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] It opens the detail, marks a to-do as done or opens it again, and copies the ID and title
-- [x] A blocked to-do cannot be marked as done
+- [x] A to-do that another one blocks cannot be marked as done. One that only something outside the list holds up can (DEC-017)
 - [x] A short message confirms a copy and a new status, and the status can be undone there
 - [x] The detail view changes the status too and shows the ID, and a link to another site keeps the browser's menu
 

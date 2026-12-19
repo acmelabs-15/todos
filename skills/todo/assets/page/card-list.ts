@@ -5,7 +5,8 @@
 import { defaultRangeExtractor, observeWindowOffset, observeWindowRect, Virtualizer, type VirtualizerOptions, windowScroll } from "@tanstack/virtual-core";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
-import { drawCards, type DrawContext, headingId, type TodoActions } from "./card";
+import { drawCards, headingId } from "./card";
+import type { DrawContext, TodoActions } from "./context";
 import { isPhone } from "./dom";
 
 /** What stands in the list from top to bottom: the cards, and the heading of each group that shows one. */

@@ -100,4 +100,18 @@ export function affectedBy(todos: WorkedTodo[], opened: string[], resets: Set<st
   });
 }
 
+/** The ones among them that nothing blocked before, and something does after a change. */
+export const blockedAgain = (affected: Affected[], after: WorkedTodo[]) =>
+  after.filter(({ id, status }) => status === "Blocked" && affected.some(({ todo }) => todo.id === id && todo.status !== "Blocked"));
+
+/**
+ * What a sync run should look at after changes to a to-do: the ones that wait for
+ * it when it is open again. One that is done again leaves nothing to look at.
+ */
+export function reviewAfter({ id }: WorkedTodo, affected: Affected[], after: WorkedTodo[], waiting: Change[]): Change[] {
+  const isDone = after.find((todo) => todo.id === id)?.status === "Done";
+  const isAsked = waiting.some((change) => change.id === id && change.fact === "review" && change.value);
+  return isDone && isAsked ? [{ id, fact: "review", value: "" }] : review(id, everyone(affected));
+}
+
 export const everyone = (affected: Affected[]): WorkedTodo[] => affected.flatMap(({ todo, under }) => [todo, ...everyone(under)]);

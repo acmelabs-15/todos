@@ -1,30 +1,11 @@
 /** A to-do as a card, and the groups of cards in the List view. */
-import type { Change, Priority } from "../../scripts/list";
-import type { Status, WorkedTodo } from "../../scripts/todo-rules";
+import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
+import type { DrawContext, TodoActions } from "./context";
 import { h, keyed, setAttribute, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createSteps, updateSteps } from "./steps";
-
-/** What every view needs to draw a to-do. */
-export interface DrawContext {
-  /** The title of each to-do and the text of each step. */
-  names: Map<string, string>;
-  today: string;
-  /** What is being saved now, as names from `keyOf`. */
-  saving: Set<string>;
-}
-
-export interface TodoActions {
-  /** Goes to another step. */
-  move(id: string, changes: Change[]): void;
-  setStatus(id: string, status: Status): void;
-  setPriority(id: string, priority: Priority): void;
-  /** Takes a suggestion away. */
-  dismiss(id: string): void;
-  draw(): void;
-}
 
 const createTodo = (actions: TodoActions) =>
   h("li", { class: "todo" },

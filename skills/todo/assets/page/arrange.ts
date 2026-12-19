@@ -72,30 +72,32 @@ export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
   return { open: shown.filter(isOpen), done: shown.filter((todo) => !isOpen(todo)) };
 }
 
-const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
-
-const format = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${date}T00:00:00Z`));
-
-/** Says when a to-do is due, seen from today. Both are YYYY-MM-DD in the list's time zone. */
-export function dueText(due: string, today: string): { text: string; urgent: boolean } {
-  const days = day(due) - day(today);
-  if (days < 0) return { text: days === -1 ? "1 day late" : `${-days} days late`, urgent: true };
-  if (days === 0) return { text: "Due today", urgent: true };
-  if (days === 1) return { text: "Due tomorrow", urgent: false };
-  if (days < 7) return { text: `Due ${format(due, { weekday: "long" })}`, urgent: false };
-  const sameYear = due.slice(0, 4) === today.slice(0, 4);
-  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) };
-  return { text: `Due ${format(due, options)}`, urgent: false };
+/** A date as the day and the date, such as "Mon, Dec 21". The year stands there only when it is another one. */
+function dateText(date: string, today: string) {
+  const year = date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" as const };
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...year }).format(new Date(`${date}T00:00:00Z`));
 }
 
-/** The due date as a fact of its own, with no "Due" before it. A late one also shows its date. */
-export function dueFact({ due, status }: WorkedTodo, today: string): string {
-  if (!due || status === "Done") return due;
-  const days = day(due) - day(today);
-  const { text } = dueText(due, today);
-  if (days < 0) return `${text} (${due})`;
-  return text.replace(/^Due (.)/, (_, first: string) => first.toUpperCase());
+export interface Due {
+  /** Such as "Mon, Dec 21", after a nearer word for a day that is close or late: "Today (Fri, Dec 18)". */
+  text: string;
+  /** The same in a few words, for a small card: "Due today". */
+  short: string;
+  /** It is due today, or late. */
+  urgent: boolean;
+}
+
+/** When a to-do is due, seen from today. Both are YYYY-MM-DD in the list's time zone. Nothing without a date. */
+export function dueOf({ due, status }: Pick<WorkedTodo, "due" | "status">, today: string): Due | undefined {
+  if (!due) return undefined;
+  const date = dateText(due, today);
+  const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
+  // A done to-do is no longer late.
+  if (status === "Done" || days > 1) return { text: date, short: `Due ${date}`, urgent: false };
+  if (days === 1) return { text: `Tomorrow (${date})`, short: "Due tomorrow", urgent: false };
+  if (days === 0) return { text: `Today (${date})`, short: "Due today", urgent: true };
+  const late = days === -1 ? "1 day late" : `${-days} days late`;
+  return { text: `${late} (${date})`, short: late, urgent: true };
 }
 
 export interface Lane {

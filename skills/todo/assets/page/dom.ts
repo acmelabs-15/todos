@@ -1,5 +1,11 @@
 /** Small helpers to draw with. They change what is there instead of drawing it again, so focus and scroll stay. */
 
+/** An element of the page by its ID. */
+export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** A drawer, a dialog or a menu. */
+export type Openable = HTMLElement & { open: boolean };
+
 export type Child = Node | string | false | undefined;
 
 /** Makes an element. Text is always text, so nothing a list holds can turn into markup. */
@@ -47,11 +53,16 @@ export function keyed<T>(
   for (const element of old.values()) element.remove();
 }
 
+/** Whether an element has to be drawn again to show this. It remembers what it was asked last. */
+export function isNew(element: Element, shows: unknown) {
+  const { dataset } = element as HTMLElement;
+  const mark = JSON.stringify(shows);
+  if (dataset.shows === mark) return false;
+  dataset.shows = mark;
+  return true;
+}
+
 /** Fills an element again only when what it shows has changed. */
 export function fill(element: Element, shows: unknown, ...children: Child[]) {
-  const mark = JSON.stringify(shows);
-  const holder = element as HTMLElement;
-  if (holder.dataset.shows === mark) return;
-  holder.dataset.shows = mark;
-  element.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
+  if (isNew(element, shows)) element.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
 }

@@ -1,7 +1,7 @@
 /** The status and the priority of a to-do as badges that open a menu, where a person can change them. */
 import { PRIORITIES, type Priority } from "../../scripts/list";
 import { type Status, STATUSES, type WorkedTodo } from "../../scripts/todo-rules";
-import type { TodoActions } from "./card";
+import type { TodoActions } from "./context";
 import { markChoice, onChoice } from "./choice-menu";
 import { h, setAttribute } from "./dom";
 import { createPriority, createStatus, PRIORITY_MARKS, updatePriority, updateStatus } from "./marks";

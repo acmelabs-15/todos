@@ -1,7 +1,7 @@
 /** The Status view, a board: a table with a column for each status and a lane for each category. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { dueText, type Lane } from "./arrange";
-import type { DrawContext } from "./card";
+import { dueOf, type Lane } from "./arrange";
+import type { DrawContext } from "./context";
 import { fill, h, keyed, setAttribute, setText } from "./dom";
 import { createPriority, statusMark, updatePriority } from "./marks";
 
@@ -15,11 +15,11 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", todo.status === "Done");
   updatePriority(element.querySelector(".priority")!, todo);
-  const due = todo.due && todo.status !== "Done" ? dueText(todo.due, context.today) : undefined;
+  const due = todo.status === "Done" ? undefined : dueOf(todo, context.today);
   // A to-do without steps has no progress to show.
   const steps = todo.steps.length > 0 && `${todo.steps.filter((step) => step.done).length} of ${todo.steps.length} steps`;
   fill(element.querySelector(".board-card-facts > span")!, [due, steps],
-    due && h("span", { class: due.urgent ? "urgent" : "" }, due.text), steps && h("span", {}, steps));
+    due && h("span", { class: due.urgent ? "urgent" : "" }, due.short), steps && h("span", {}, steps));
 }
 
 /** Which lanes a person closed. */

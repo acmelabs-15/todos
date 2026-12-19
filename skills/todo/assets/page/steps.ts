@@ -4,7 +4,7 @@
  * stepper with all of them.
  */
 import { keyOf, type WorkedTodo } from "../../scripts/todo-rules";
-import type { DrawContext, TodoActions } from "./card";
+import type { DrawContext, TodoActions } from "./context";
 import { tellPointed } from "./choice-menu";
 import { fill, h, isPhone, setAttribute, setText } from "./dom";
 import { inWords, linkToTodo } from "./marks";

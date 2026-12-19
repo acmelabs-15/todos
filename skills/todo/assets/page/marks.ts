@@ -1,6 +1,7 @@
 /** The marks and links that every view shows for a to-do. */
 import type { Link } from "../../scripts/list";
 import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import type { Due } from "./arrange";
 import { fill, h, setAttribute } from "./dom";
 
 export const PRIORITY_MARKS = {
@@ -31,7 +32,7 @@ export const statusMark = (status: Status, withArrow = false) =>
 export const categoryMark = (category: string) => h("acme-badge", { class: "category-mark", size: "small", contrast: "low" }, category);
 
 /** When a to-do is due. Only an urgent date gets a color. */
-export const dueMark = ({ text, urgent }: { text: string; urgent: boolean }) =>
+export const dueMark = ({ text, urgent }: Due) =>
   h("acme-badge", { size: "small", contrast: "low", variant: urgent ? "red" : "gray" }, h("acme-event-icon", { slot: "start" }), text);
 
 /** A tag without the # that marks it in the doc, because its place on the page says that it is one. */

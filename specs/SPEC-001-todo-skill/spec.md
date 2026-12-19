@@ -50,13 +50,13 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
-- A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
+- A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
 - The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
 - Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
 - Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
 - What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
 - Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view. History has the same heading. All four start closed, and the steps start open. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
-- A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
+- A detail view for each to-do, with an address of its own. It shows every fact in the same order as a card, with the ID last, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
 - A context menu on a to-do: open it, mark it as done or open it again, copy its ID and title. A short message confirms the last two, with an Undo for the status.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
@@ -70,7 +70,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 
 - Claude Docs, claude.ai artifacts (page database and connector access), Claude scheduled tasks.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
-- `@tanstack/virtual-core` 3.22.2, loaded from jsDelivr.
+- `@tanstack/virtual-core` 3.22.2, as a file in the skill.
 - Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
 
 ## Commands
@@ -79,6 +79,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 bun install
 bun test                # the scripts and the page's rules
 bun run preview         # the page with sample to-dos and a stand-in for Claude
+bun run vendor          # puts a new version of TanStack Virtual into the skill
 bun run check:records   # finds records that have fallen behind the code
 bun run check:skill     # the agent-skills structure and trigger checks, from task 08 on
 bun run typecheck       # TypeScript

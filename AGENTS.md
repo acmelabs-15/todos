@@ -22,6 +22,7 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 bun install
 bun test             # the scripts and the page's rules
 bun run preview      # the page with sample to-dos, at http://localhost:4173
+bun run vendor       # puts a new version of TanStack Virtual into the skill
 bun run check:records  # finds records that have fallen behind the code
 bun run typecheck    # TypeScript
 bun run check        # the types, the tests and the records

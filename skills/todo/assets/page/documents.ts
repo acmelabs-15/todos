@@ -6,6 +6,7 @@ import { fillList } from "../../scripts/fill-list";
 import { ids } from "../../scripts/doc-format";
 import { type Change, type HistoryDocument, isId, isStepId, isSyncTaskId, isTodoId, type ListDocument, PRIORITIES, type Priority, type Todo } from "../../scripts/list";
 import { isDate, isTimeZone } from "../../scripts/list-problems";
+import type { Database } from "./claude";
 import type { SavedChange } from "./sync";
 
 type Parts = Record<string, unknown>;
@@ -64,3 +65,36 @@ function isChange({ id, fact, value }: Parts) {
 
 export const readChanges = (documents: Parts[]): SavedChange[] =>
   documents.filter(isChange).map(({ id, fact, value, at }) => ({ id, fact, value, at: String(at) }) as SavedChange);
+
+interface Handlers {
+  list(list: ListDocument): void;
+  todos(read: ReturnType<typeof readTodos>): void;
+  changes(changes: SavedChange[]): void;
+  run(run: { startedAt: string; failedAt: string }): void;
+  history(history: HistoryDocument): void;
+  failed(error: Error): void;
+}
+
+/** Reads the whole database, and again each time a part of it changes. */
+export function follow(db: Database, { list, todos, changes, run, history, failed }: Handlers) {
+  db.doc("meta/list").onSnapshot((snapshot) => snapshot.exists && list(readList(snapshot.data())), failed);
+  db.collection("todos").onSnapshot(({ docs, metadata }) => {
+    // An empty answer from the cache can mean that the real one is still on its way.
+    if (docs.length || !metadata?.fromCache) todos(readTodos(docs.map((doc) => doc.data())));
+  }, failed);
+  db.collection("changes").onSnapshot(({ docs }) => changes(readChanges(docs.map((doc) => doc.data()))), failed);
+  db.doc("meta/sync").onSnapshot((snapshot) => {
+    const { startedAt = "", failedAt = "" } = snapshot.exists ? snapshot.data() : {};
+    run({ startedAt: String(startedAt), failedAt: String(failedAt) });
+  }, failed);
+  let built: Parts = {};
+  let added: Parameters<typeof joinHistory>[1] = [];
+  db.doc("meta/history").onSnapshot((snapshot) => {
+    if (snapshot.exists) built = snapshot.data();
+    history(joinHistory(built, added));
+  }, failed);
+  db.collection("history").onSnapshot(({ docs }) => {
+    added = docs.map((doc) => ({ id: doc.id, data: doc.data() }));
+    history(joinHistory(built, added));
+  }, failed);
+}

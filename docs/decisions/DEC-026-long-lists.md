@@ -14,7 +14,7 @@ decided: 2026-12-18 by Peter
 
 The List view is one list, however long it is. TanStack Virtual works out which cards are near the screen and where they stand, and only those are in the page. There are no pages.
 
-The page uses `@tanstack/virtual-core`. The package for Lit wraps the same code for elements that are built with Lit, and this page only uses such elements. It loads from the CDN like the design system, at one exact version, because an installed skill has no packages of its own. When it can't load, the page draws every card.
+The page uses `@tanstack/virtual-core`. The package for Lit wraps the same code for elements that are built with Lit, and this page only uses such elements. An installed skill has no packages, so the skill holds the parts it uses as one file with its license, which `bun run vendor` makes from the installed version. A test compares the two.
 
 Peter chose this. He would rather use a package than code of our own that does the same.
 
@@ -22,6 +22,8 @@ Peter chose this. He would rather use a package than code of our own that does t
 
 - Pages: they cut one list into parts that mean nothing to a person.
 - Code of our own that keeps the far cards as plain text: the browser's own search would find all of them. But it has to do the hard part itself, which is to keep the place while heights change, and that is what the package is for.
+
+- Load it from the CDN, as the design system is: the list had to wait for it on a slow line, and the CDN makes that file itself, so nothing says that it stays the same.
 
 ## Consequences
 

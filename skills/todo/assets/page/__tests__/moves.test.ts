@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change, Todo } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
-import { activeStep, affectedBy, everyone, finish, jump, moveTo, next, openedBy, previous, start, startOver } from "../moves";
+import { activeStep, affectedBy, everyone, finish, jump, moveTo, next, openedBy, previous, reviewAfter, start, startOver } from "../moves";
 
 /** The picnic, whose third step waits for the second one and for a blanket. */
 function picnic(done: string[] = ["T-001.1"], { blanket = true, ...parts }: Partial<Todo> & { blanket?: boolean } = {}) {
@@ -124,5 +124,19 @@ describe("a move to another status", () => {
   });
   test("is off while something blocks it", () => {
     for (const status of ["To do", "In progress", "Done"] as const) expect(moveTo(picnic([], blocked), status)).toBeUndefined();
+  });
+});
+
+describe("what a sync run looks at", () => {
+  const todos = workOut(picnicList().todos);
+  const blanket = todos[1]!;
+  const asked: Change = { id: "T-002", fact: "review", value: "T-001, T-003" };
+  const finished = todos.map((todo) => (todo === blanket ? { ...todo, status: "Done" as const } : todo));
+  test("is what waits for a to-do that is open again", () =>
+    expect(reviewAfter(blanket, affectedBy(todos, ["T-002"], new Set()), todos, [])).toEqual([{ ...asked, value: expect.stringContaining("T-00") }] as never));
+  test("is nothing more once it is done again", () => expect(reviewAfter(blanket, [], finished, [asked])).toEqual([{ ...asked, value: "" }]));
+  test("stays as it is otherwise", () => {
+    expect(reviewAfter(blanket, [], finished, [])).toEqual([]);
+    expect(reviewAfter(blanket, [], todos, [asked])).toEqual([]);
   });
 });

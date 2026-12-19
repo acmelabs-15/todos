@@ -2,7 +2,7 @@
 import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createPriorityMenu, createStatusMenu, updatePriorityMenu, updateStatusMenu } from "./badge-menus";
-import type { TodoActions } from "./card";
+import type { TodoActions } from "./context";
 import { h, keyed, setAttribute, setText } from "./dom";
 import { linkOut } from "./marks";
 

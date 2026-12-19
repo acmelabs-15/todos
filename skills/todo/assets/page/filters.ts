@@ -3,10 +3,10 @@ import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
 import { activeFilters, type Filter } from "./arrange";
 import { hideTooltipWhileOpen } from "./choice-menu";
-import { h, keyed, setAttribute, setText } from "./dom";
+import { h, isNew, keyed, setAttribute, setText } from "./dom";
 import { PRIORITY_MARKS, tagName } from "./marks";
 
-type Change = (filter: Partial<Filter>) => void;
+type Narrow = (filter: Partial<Filter>) => void;
 
 type Toc = HTMLElement & { items: { id: string; href: string; label: string; level: number }[] };
 
@@ -49,9 +49,7 @@ export function drawCategories(root: HTMLElement, headings: HTMLElement, categor
   }
   const items = all.map(({ name, open }) => ({ id: categoryId(name), href: categoryAddress(name), label: `${name || "Everything"} (${open})`, level: 1 }));
   const toc = root.querySelector("acme-toc") as Toc;
-  if (toc.dataset.shows === JSON.stringify(items)) return;
-  toc.dataset.shows = JSON.stringify(items);
-  toc.items = items;
+  if (isNew(toc, items)) toc.items = items;
 }
 
 /** One filter of the menu: a section of checked choices. */
@@ -87,7 +85,7 @@ export function followFilterMenu(root: HTMLElement) {
   }, { capture: true });
 }
 
-export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], change: Change) {
+export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], narrow: Narrow) {
   const active = activeFilters(filter);
   const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
   const trigger = root.querySelector("acme-menu-trigger")!;
@@ -100,9 +98,9 @@ export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[]
   setText(count, String(active.length));
   const choices = (values: readonly string[]) => values.map((value) => ({ value, label: label(value) }));
   const sections = [
-    { name: "Status", chosen: filter.statuses, choices: choices(STATUSES), choose: (statuses) => change({ statuses: statuses as Filter["statuses"] }) },
-    { name: "Priority", chosen: filter.priorities, choices: choices(PRIORITIES), choose: (priorities) => change({ priorities: priorities as Filter["priorities"] }) },
-    { name: "Tags", chosen: filter.tags, choices: choices(tags), choose: (chosen) => change({ tags: chosen }) },
+    { name: "Status", chosen: filter.statuses, choices: choices(STATUSES), choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }) },
+    { name: "Priority", chosen: filter.priorities, choices: choices(PRIORITIES), choose: (priorities) => narrow({ priorities: priorities as Filter["priorities"] }) },
+    { name: "Tags", chosen: filter.tags, choices: choices(tags), choose: (chosen) => narrow({ tags: chosen }) },
   ] satisfies Section[];
   keyed(root.querySelector(".sections")!, sections, ({ name }) => name, ({ name }) => h("acme-menu-section", { heading: name }), updateSection);
   (root.querySelector(".clear") as HTMLElement & { disabled: boolean }).disabled = !active.length;

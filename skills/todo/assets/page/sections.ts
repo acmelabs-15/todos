@@ -1,7 +1,7 @@
 /** Sections that open, the same on a card and in the detail view: a name, a count, and a list or a timeline. */
 import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import type { TodoActions } from "./card";
+import type { TodoActions } from "./context";
 import { h, keyed, setText } from "./dom";
 import { linkOut } from "./marks";
 import { createTodoTable, updateTodoTable } from "./todo-table";

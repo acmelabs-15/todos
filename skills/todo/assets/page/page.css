@@ -175,7 +175,6 @@ acme-drawer::part(header) {
 acme-drawer [slot="heading"] { text-wrap: balance; overflow-wrap: anywhere; }
 .detail { display: block; }
 .details acme-heading { margin-bottom: 8px; }
-.detail .back { justify-self: start; margin-inline-start: -12px; }
 /* What waits for a to-do that is open again, and under each one what waits for that. */
 .which acme-radio-group { display: block; margin-top: 8px; }
 .waiting acme-text { margin-block: 4px 8px; }

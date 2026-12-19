@@ -1,6 +1,6 @@
 /** The Deps view, a map: an arrow from each blocker to what it blocks. */
 import { blockersOf, type WorkedTodo } from "../../scripts/todo-rules";
-import { h, isPhone, keyed, setText } from "./dom";
+import { h, isNew, isPhone, keyed, setText } from "./dom";
 import { createPriority, createStatus, updateMarks } from "./marks";
 
 type Diagram = HTMLElement & {
@@ -42,9 +42,7 @@ export function drawMap(root: HTMLElement, { linked, edges }: ReturnType<typeof 
   keyed(diagram, linked, (todo) => todo.id,
     (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, createStatus(), createPriority())),
     updateMarks);
-  const shows = JSON.stringify([linked.map((todo) => [todo.id, todo.title]), edges]);
-  if (diagram.dataset.shows === shows) return;
-  diagram.dataset.shows = shows;
+  if (!isNew(diagram, [linked.map((todo) => [todo.id, todo.title]), edges])) return;
   diagram.direction = isPhone() ? "down" : "right";
   diagram.nodes = linked.map((todo) => ({ id: todo.id, label: todo.title, width: 220 }));
   diagram.edges = edges;

@@ -2,9 +2,9 @@
 import type { HistoryRow } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { ids } from "../../scripts/doc-format";
-import type { DrawContext, TodoActions } from "./card";
+import type { DetailActions, DrawContext } from "./context";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
-import { h, setText } from "./dom";
+import { h, type Openable, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { createDetails, updateDetails } from "./details";
@@ -18,23 +18,12 @@ export interface DetailView extends DrawContext {
   history: HistoryRow[];
   /** The doc holds more History than the page. */
   hasOlder: boolean;
-  /** The title of the to-do that a link was followed from, or blank. */
-  cameFrom: string;
-}
-
-export interface DetailActions extends TodoActions {
-  back(): void;
-  /** Asks whether a to-do should no longer block another one. */
-  unblock(id: string, blocker: string): void;
 }
 
 function createDetail(actions: DetailActions) {
-  const back = h("acme-button", { class: "back", variant: "tertiary", size: "small" });
-  back.addEventListener("click", actions.back);
   const dismiss = h("acme-button", { slot: "actions", variant: "secondary", size: "small" }, "Dismiss");
   dismiss.addEventListener("click", () => actions.dismiss(dismiss.closest<HTMLElement>("[data-todo]")!.dataset.todo!));
   return [
-    back,
     h("acme-alert", { class: "suggestion", heading: "Claude suggests" }, h("span"), dismiss),
     createFacts(),
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
@@ -47,32 +36,28 @@ function createDetail(actions: DetailActions) {
   ];
 }
 
-export function drawDetail(drawer: HTMLElement, view: DetailView, actions: DetailActions) {
+export function drawDetail(drawer: Openable, view: DetailView, actions: DetailActions) {
   const body = drawer.querySelector(".detail") as HTMLElement;
   if (!body.firstElementChild) body.append(...createDetail(actions));
   const find = (selector: string) => body.querySelector(selector) as HTMLElement;
   const { todo } = view;
   // What a person opened stays open while they go from one to-do to the next, and is closed again the next time.
-  if (!(drawer as HTMLElement & { open: boolean }).open) {
+  if (!drawer.open) {
     for (const section of body.querySelectorAll<HTMLElement & { expanded: boolean }>(".section")) section.expanded = false;
   }
 
   const heading = drawer.querySelector('[slot="heading"]') as HTMLElement;
   setText(heading, todo.title);
   // The link that was followed is gone, so the focus would be lost with it.
-  if (drawer.dataset.todo !== todo.id && (drawer as HTMLElement & { open: boolean }).open) heading.focus();
+  if (drawer.dataset.todo !== todo.id && drawer.open) heading.focus();
   drawer.dataset.todo = todo.id;
-  const back = find(".back");
-  back.hidden = !view.cameFrom;
-  setText(back, `Back to ${view.cameFrom}`);
   const line = drawer.querySelector(".status-line")!;
-  if (!line.firstElementChild) line.append(createBadgeMenus(actions), h("acme-text", { as: "span", class: "id text-label-13-mono", color: "var(--text-2)" }));
+  if (!line.firstElementChild) line.append(createBadgeMenus(actions));
   updateBadgeMenus(line.querySelector(".badge-menus")!, todo);
-  setText(line.querySelector(".id")!, todo.id);
 
   find(".suggestion").hidden = !todo.suggestion;
   setText(find(".suggestion > span"), todo.suggestion);
-  updateFacts(find("acme-data-list"), todo, view.today);
+  updateFacts(find("acme-data-list"), todo, view.today, true);
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);
   // The sections stay when another to-do takes the place of this one.
