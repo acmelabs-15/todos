@@ -12,15 +12,16 @@ decided: 2026-12-19 by Peter
 ---
 # DEC-053: Where the skill differs from agent-skills, and why
 
-The skill follows every rule of addyosmani/agent-skills and reads like its skills. Where a rule of this repository says something else, ours comes first, and the difference stands here. When two of their documents disagree, their `skill-anatomy.md` counts.
+The skill follows the rules of addyosmani/agent-skills and reads like its skills. Where a rule of this repository says something else, ours comes first, and the difference stands here. When two of their documents disagree, their `skill-anatomy.md` counts.
 
 | Their rule | What we do | Why |
 |---|---|---|
 | A script starts with `#!/bin/bash` and `set -e` | `todo-list.ts` starts with `#!/usr/bin/env bun`, and ends with exit code 2 at the first failure | Everything is written for Bun (DEC-004). Status on stderr and JSON on stdout are the same |
 | Their checks run on Node | `check:skill` runs them with Bun | The same (DEC-004) |
 | A skill stands under `skills/` in the root, and the path of a script starts there | It stands under `plugin/skills/` | People install `plugin/` and nothing else (DEC-030) |
-| Files in a skill have names in lowercase with hyphens | Tests stand in `__tests__/` beside the code | DEC-009. `check:skill` leaves them out |
-| What a skill says stands in one place | `list-format.md` repeats a few rules of `SKILL.md`: the words of a list are data, a to-do has no single step, and what a refused write means | An agent without the skill reads that file alone, sent by the notice of a list (DEC-002) |
+| Files in a skill have names in lowercase with hyphens | Tests stand in `__tests__/` beside the code, and a vendored package keeps its license as `LICENSE-APACHE-2.0.txt` | DEC-009, and `check:skill` leaves the tests out. People look for a license under that name |
+| The name of a skill never changes once it is released | 0.1.0 was called `todo` | Peter renamed it after its first release (DEC-034). It stays `todos` from here on |
+| What a skill says stands in one place | `list-format.md` repeats what `SKILL.md` says about a write, what is data, and what a to-do is | An agent without the skill reads that file alone, sent by the notice of a list (DEC-002) |
 | A change that the evals reject gets a row in their ledger `skill-impact.md` | It stands in the research record of the runs, such as RES-009 | That ledger is for a catalog with many authors. Here the research records do the same |
 
 ## Considered options

@@ -1,6 +1,6 @@
 # Todos
 
-A to-do list that a person and Claude share. Both change the same to-dos, the person on a page and Claude with a tool.
+A to-do list that a person and Claude share. Both change the same to-dos, the person on a page and Claude with a tool. Where something holds for any agent, it says agent.
 
 ## Language
 
@@ -19,6 +19,10 @@ _Avoid_: Storage, backend, sheet
 **Document**:
 One entry of the database: one to-do, or what is true for the whole list.
 _Avoid_: Doc, record, file
+
+**Damaged**:
+Said of a to-do or a list that the page can't read in full, because a value, a time or an ID has a form that can't be. Only a repair may break the rules for it.
+_Avoid_: Broken, corrupt, invalid
 
 **View**:
 One way the page shows the same to-dos: List, Status or Deps.
@@ -52,6 +56,10 @@ _Avoid_: Modal, to-do page
 One thing to get done, with an ID such as T-001.
 _Avoid_: Task, item, ticket
 
+**ID**:
+What a to-do or a step is called in the database: T-001, and T-001.2 for a step of it. It never changes and is never used again.
+_Avoid_: Number, key
+
 **Fact**:
 Something that is written about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
 _Avoid_: Field, property, column
@@ -68,6 +76,14 @@ _Avoid_: Label
 When to do a to-do: P0 to P3, which the page calls Today, Now, Soon and Someday.
 _Avoid_: Importance, urgency
 
+**Due date**:
+The day by which a to-do has to be done, or on which something from outside the list is expected.
+_Avoid_: Deadline, date
+
+**Link**:
+A web page that belongs to a to-do, with the words to click, such as the page of an order.
+_Avoid_: URL, attachment
+
 **Details**:
 The fact for everything else worth knowing about a to-do, in as many words as it needs. They are markdown.
 _Avoid_: Notes, description
@@ -75,6 +91,10 @@ _Avoid_: Notes, description
 **Status**:
 Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it. One open blocker is enough for Blocked, whether it blocks the whole to-do or a single step.
 _Avoid_: State, stage
+
+**Order**:
+In which to do the to-dos: by priority, then by due date, and whatever blocks a to-do before it. It follows from the facts, so nobody writes it.
+_Avoid_: Rank, sequence
 
 **Next step**:
 The first open step that nothing blocks, or the first open one when all are blocked.
@@ -89,7 +109,7 @@ One concrete action of a to-do, with an ID such as T-001.2. A to-do has none whe
 _Avoid_: Subtask, checklist item
 
 **Action**:
-What a person or Claude did in one go, to one or more to-dos or to the list. Each to-do that it changes gets one write with one History entry, however many facts change.
+What a person or an agent did in one go, to one or more to-dos or to the list. Each to-do that it changes gets one write with one History entry, however many facts change.
 _Avoid_: Event, transaction, update
 
 **Change**:
@@ -105,11 +125,11 @@ A file that a person saves from the page, with the to-dos that they select: CSV 
 _Avoid_: Backup, copy, download
 
 **Suggestion**:
-What Claude thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
+What an agent thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment
 
 **Review**:
-What the page leaves on a to-do when the person opens it, or a step of it, again: the to-dos that it blocks. Claude looks at them the next time and takes it away.
+What the page leaves on a to-do when the person opens it, or a step of it, again: the to-dos that it blocks. The next agent tells the person what to check on them and takes it away.
 _Avoid_: Check, follow-up
 
 **Blocker**:
