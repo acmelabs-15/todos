@@ -540,6 +540,10 @@ acme-steps::part(root) {
   color: var(--ds-red-900);
   font-weight: 500;
 }
+.board-card-facts .close {
+  color: var(--ds-amber-900);
+  font-weight: 500;
+}
 .board-card-facts acme-badge {
   flex: none;
 }

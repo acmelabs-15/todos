@@ -62,10 +62,13 @@ export function createCategory() {
 export const updateCategory = (mark: Element, category: string) =>
   updateBadge(mark, category, "gray");
 
-/** When a to-do is due. Only an urgent date gets a color. */
+/** Amber is the design system's warning color. Its badges name colors and not meanings. */
+const DUE_VARIANTS = { urgent: "red", close: "amber", later: "gray" } as const;
+
+/** When a to-do is due. Only a date that is close, today or late gets a color. */
 export const createDue = () => badge(h("acme-event-icon", { slot: "start" }));
-export const updateDue = (mark: Element, { text, urgent }: Due) =>
-  updateBadge(mark, text, urgent ? "red" : "gray");
+export const updateDue = (mark: Element, { text, level }: Due) =>
+  updateBadge(mark, text, DUE_VARIANTS[level]);
 
 /** A tag without the # that marks it in the list, because its place on the page says that it is one. */
 export const tagName = (tag: string) => tag.replace(/^#/u, "");

@@ -84,7 +84,7 @@ export function listDocuments(list: List, now = new Date().toISOString()): Recor
 const named = <T>(value: unknown, read: (entries: [string, unknown][]) => T) =>
   isParts(value) ? read(Object.entries(value)) : value;
 
-const readRows = (value: unknown) =>
+const rowsIn = (value: unknown) =>
   named(value, (entries) =>
     byTime(
       entries.flatMap(([at, rows]) =>
@@ -113,12 +113,12 @@ export const readTodoDocument = (id: string, { steps, history, ...facts }: Parts
   ...facts,
   id,
   steps: readSteps(steps),
-  history: readRows(history),
+  history: rowsIn(history),
 });
 
 export function readListDocument(document: Parts): Parts {
   const { notice: _, history, ...facts } = document;
-  return { ...facts, history: readRows(history) };
+  return { ...facts, history: rowsIn(history) };
 }
 
 export type Stored = { id: string; data: Parts };
@@ -141,6 +141,9 @@ const SAYS = {
   done: ["Checked", "Unchecked"],
   started: ["Started", "Not started"],
 } as const;
+
+/** The History rows in a write, newest first. */
+export const rowsOf = (write: Parts) => (rowsIn(write.history) ?? []) as HistoryRow[];
 
 /** What History says about a change, or nothing when a person would not call it one. */
 function saysOf({ fact, value }: Change, before: Change["value"]): string {

@@ -112,13 +112,16 @@ function dateText(date: string, today: string) {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** A date counts as close from this many days before it. */
+export const CLOSE_DAYS = 3;
+
 export type Due = {
   /** Such as "Mon, Dec 21", after a nearer word for a day that is close or late: "Today (Fri, Dec 18)". */
   text: string;
   /** The same in a few words, for a small card: "Due today". */
   short: string;
-  /** It is due today, or late. */
-  urgent: boolean;
+  /** Urgent is today or late. Close is up to `CLOSE_DAYS` before it. */
+  level: "urgent" | "close" | "later";
 };
 
 /** When a to-do is due, seen from today. Both are YYYY-MM-DD in the list's time zone. Nothing without a date. */
@@ -132,17 +135,20 @@ export function dueOf(
   const date = dateText(due, today);
   const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
   // A done to-do is no longer late.
-  if (status === "Done" || days > 1) {
-    return { text: date, short: `Due ${date}`, urgent: false };
+  if (status === "Done" || days > CLOSE_DAYS) {
+    return { text: date, short: `Due ${date}`, level: "later" };
+  }
+  if (days > 1) {
+    return { text: `In ${days} days (${date})`, short: `Due in ${days} days`, level: "close" };
   }
   if (days === 1) {
-    return { text: `Tomorrow (${date})`, short: "Due tomorrow", urgent: false };
+    return { text: `Tomorrow (${date})`, short: "Due tomorrow", level: "close" };
   }
   if (days === 0) {
-    return { text: `Today (${date})`, short: "Due today", urgent: true };
+    return { text: `Today (${date})`, short: "Due today", level: "urgent" };
   }
   const late = days === -1 ? "1 day late" : `${-days} days late`;
-  return { text: `${late} (${date})`, short: late, urgent: true };
+  return { text: `${late} (${date})`, short: late, level: "urgent" };
 }
 
 export type Lane = {

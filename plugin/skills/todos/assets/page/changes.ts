@@ -1,82 +1,91 @@
-import { writesFor } from "../../scripts/documents";
-/** Saves what a person changes. Each change goes into its to-do in one write, with its History row (DEC-033). */
-import type { Change, Todo } from "../../scripts/list";
+/**
+ * Writes what a person changes into the database, and nowhere else. The page shows
+ * what the database says, so a change shows because it is there (DEC-035). The
+ * database answers at once with the new value, and takes it back when it is refused.
+ */
+import { rowsOf, writesFor } from "../../scripts/documents";
+import type { Change, HistoryRow, Todo } from "../../scripts/list";
 import { keyOf, todoOf } from "../../scripts/todo-rules";
 import type { Database } from "./claude";
 
 /** How long a write may take before the page says that it is not saved yet. A lost connection can keep it waiting for minutes. */
 export const SLOW_MS = 10_000;
 
-/** `changed` runs after everything that changes what this says. */
-export function createChanges(changed: () => void) {
-  let database: Database | undefined;
-  /** The ones on their way to the database, by `keyOf`. The page shows them as made. */
-  const unsaved = new Map<string, Change>();
-  /** The last write of each to-do. They go one after another, so that the last click wins. */
-  const writing = new Map<string, Promise<void>>();
-  let hasFailed = false;
-  let isSlow = false;
+type Events = {
+  /** Something about the saving is new. */
+  changed: () => void;
+  /** The database has these changes now. */
+  saved: (rows: HistoryRow[]) => void;
+};
 
-  /** It always settles, also when the write fails. */
-  async function send(db: Database, id: string, data: object, before: Promise<void> | undefined) {
-    await before;
-    const slow = setTimeout(() => {
+export function createChanges({ changed, saved }: Events) {
+  let database: Database | undefined;
+  /** How many writes are on their way for each fact, by `keyOf`. */
+  const onTheWay = new Map<string, number>();
+  let hasFailed = false;
+  let slow = 0;
+
+  const count = (changes: Change[], by: 1 | -1) => {
+    for (const key of changes.map(keyOf)) {
+      const left = (onTheWay.get(key) ?? 0) + by;
+      if (left) {
+        onTheWay.set(key, left);
+      } else {
+        onTheWay.delete(key);
+      }
+    }
+  };
+
+  async function send(db: Database, id: string, data: Record<string, unknown>, changes: Change[]) {
+    let isSlow = false;
+    const timer = setTimeout(() => {
       isSlow = true;
+      slow += 1;
       changed();
     }, SLOW_MS);
+    count(changes, 1);
     try {
       await db.doc(`todos/${id}`).update(data);
+      saved(rowsOf(data));
     } catch (error) {
       console.warn(`A change to ${id} was not saved:`, error);
       hasFailed = true;
     }
-    clearTimeout(slow);
-    isSlow = false;
-  }
-
-  /** Once they are saved, the to-do itself says what they say. When they are not, it still says what it did before. */
-  async function settle(sent: Promise<void>, changes: Change[]) {
-    await sent;
-    for (const change of changes) {
-      // A newer change of the same fact is still on its way.
-      if (unsaved.get(keyOf(change)) === change) {
-        unsaved.delete(keyOf(change));
-      }
-    }
+    clearTimeout(timer);
+    slow -= isSlow ? 1 : 0;
+    count(changes, -1);
     changed();
   }
 
   return {
-    waiting: () => [...unsaved.values()],
     /** What is being saved now, as names from `keyOf`. */
     get saving(): ReadonlySet<string> {
-      return new Set(unsaved.keys());
+      return new Set(onTheWay.keys());
     },
     get hasFailed() {
       return hasFailed;
     },
     get isSlow() {
-      return isSlow;
+      return slow > 0;
     },
     connect(found: Database) {
       database = found;
     },
-    /** `todos` are the to-dos as the page shows them now, so that History has the right old value. */
+    /** One write for each to-do. `todos` are the to-dos as they are now, so that History has the right old value. */
     save(changes: Change[], todos: Todo[]) {
-      if (!database) {
+      const writes = writesFor(todos, changes, new Date().toISOString());
+      if (!database || !writes.size) {
         return changed();
       }
       hasFailed = false;
-      for (const [id, data] of writesFor(todos, changes, new Date().toISOString())) {
-        const own = changes.filter((change) => todoOf(change.id) === id);
-        for (const change of own) {
-          unsaved.set(keyOf(change), change);
-        }
-        const sent = send(database, id, data, writing.get(id));
-        writing.set(id, sent);
-        void settle(sent, own);
+      for (const [id, data] of writes) {
+        void send(
+          database,
+          id,
+          data,
+          changes.filter((change) => todoOf(change.id) === id),
+        );
       }
-      changed();
     },
   };
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, mock, setSystemTime, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
-import type { Change } from "../../../scripts/list";
+import type { Change, HistoryRow } from "../../../scripts/list";
 import { createChanges, SLOW_MS } from "../changes";
 import type { Database } from "../claude";
 
@@ -26,9 +26,10 @@ function page() {
       },
     }),
   } as unknown as Database;
-  const changes = createChanges(() => {});
+  const saved = mock<(rows: HistoryRow[]) => void>(() => {});
+  const changes = createChanges({ changed: () => {}, saved });
   changes.connect(db);
-  return { changes, writes, save: (...made: Change[]) => changes.save(made, todos) };
+  return { changes, saved, writes, save: (...made: Change[]) => changes.save(made, todos) };
 }
 
 /** Lets everything run that only waits for a promise. */
@@ -51,12 +52,10 @@ afterEach(() => {
 });
 
 describe("a change", () => {
-  test("shows at once, and is one write to its to-do with the History row in it", async () => {
-    const { changes, writes, save } = page();
+  test("is one write to its to-do with the History row in it, and nothing else", async () => {
+    const { changes, saved, writes, save } = page();
     save(invited, urgent);
-    expect(changes.waiting()).toEqual([invited, urgent]);
     expect([...changes.saving]).toEqual(["T-001.2.done", "T-001.priority"]);
-    await settle();
     expect(writes.map(({ path, data }) => ({ path, data }))).toEqual([
       {
         path: "todos/T-001",
@@ -72,43 +71,48 @@ describe("a change", () => {
         },
       },
     ]);
+    expect(saved).not.toHaveBeenCalled();
     writes[0]!.answer();
     await settle();
-    expect([changes.waiting(), changes.saving.size, changes.hasFailed]).toEqual([[], 0, false]);
+    expect([changes.saving.size, changes.hasFailed]).toEqual([0, false]);
+    expect(saved.mock.calls).toEqual([
+      [
+        [
+          { at: NOW, id: "T-001.2", change: "Checked" },
+          { at: NOW, id: "T-001", change: "Priority: P1 → P0" },
+        ],
+      ],
+    ]);
   });
 
-  test("waits for the write before it on the same to-do, and not for one on another", async () => {
+  test("goes to the database in the order it was made, and is being saved until the last one is", async () => {
     const { changes, writes, save } = page();
     save(urgent);
     save({ ...urgent, value: "P3" });
-    save({ id: "T-002.1", fact: "done", value: true });
-    await settle();
-    expect(writes.map(({ path }) => path)).toEqual(["todos/T-001", "todos/T-002"]);
+    expect(writes.map(({ data }) => data)).toMatchObject([{ priority: "P0" }, { priority: "P3" }]);
     writes[0]!.answer();
     await settle();
-    expect(writes[2]!.data).toMatchObject({ priority: "P3" });
-    // The second click still shows while only the first one is saved.
-    expect(changes.waiting()).toContainEqual({ ...urgent, value: "P3" });
+    expect([...changes.saving]).toEqual(["T-001.priority"]);
+    writes[1]!.answer();
+    await settle();
+    expect(changes.saving.size).toBe(0);
   });
 
-  test("that was not saved is taken back, and the page says so until the next one", async () => {
-    const { changes, writes, save } = page();
+  test("that was refused is said to be not saved until the next one, and nobody is told of it", async () => {
+    const { changes, saved, writes, save } = page();
     save(urgent);
-    await settle();
     writes[0]!.answer(new Error("refused"));
     await settle();
-    expect([changes.waiting(), changes.hasFailed]).toEqual([[], true]);
+    expect([changes.saving.size, changes.hasFailed]).toEqual([0, true]);
     expect(console.warn).toHaveBeenCalled();
+    expect(saved).not.toHaveBeenCalled();
     save(urgent);
     expect(changes.hasFailed).toBe(false);
-    await settle();
-    expect(writes).toHaveLength(2);
   });
 
   test("that takes long to save is said to be not saved yet, until it is", async () => {
     const { changes, writes, save } = page();
     save(urgent);
-    await settle();
     expect(changes.isSlow).toBe(false);
     jest.advanceTimersByTime(SLOW_MS);
     expect(changes.isSlow).toBe(true);
@@ -117,10 +121,9 @@ describe("a change", () => {
     expect(changes.isSlow).toBe(false);
   });
 
-  test("about something that is not in the list, or that changes nothing, is not saved", async () => {
+  test("about something that is not in the list, or that changes nothing, is not saved", () => {
     const { changes, writes, save } = page();
     save({ ...urgent, id: "T-999" }, { ...urgent, value: "P1" });
-    await settle();
-    expect([changes.waiting(), writes]).toEqual([[], []]);
+    expect([changes.saving.size, writes]).toEqual([0, []]);
   });
 });

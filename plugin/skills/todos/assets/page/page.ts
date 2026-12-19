@@ -21,7 +21,7 @@ import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
-import { findDatabase } from "./claude";
+import { findDatabase, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
@@ -48,6 +48,7 @@ import {
   noMatches,
   noticeFor,
 } from "./messages";
+import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
 import { followToasts } from "./toast";
 
@@ -86,8 +87,10 @@ const look = {
   order: [] as string[],
 };
 
-const changes = createChanges(() => draw());
-const worked = (more: Change[] = []) => workOut(store.todos ?? [], [...changes.waiting(), ...more]);
+const note = createNote();
+const changes = createChanges({ changed: () => draw(), saved: note.saved });
+/** The to-dos as the database has them, or as they would be with more changes. */
+const worked = (more: Change[] = []) => workOut(store.todos ?? [], more);
 const open = (id: string) => {
   location.hash = id;
 };
@@ -250,6 +253,10 @@ function draw() {
     return;
   }
   stopLoading();
+  // Claude can give the list another name, and the one in the page's code stays the old one.
+  for (const heading of document.querySelectorAll(".identity acme-heading")) {
+    setText(heading, list.title || heading.textContent);
+  }
 
   const placed = new Set(look.order);
   if (todos.some((todo) => !placed.has(todo.id))) {
@@ -313,6 +320,7 @@ function chooseView(view: View) {
 function followAddress() {
   const address = location.hash.slice(1);
   look.detail = isTodoId(address) ? address : "";
+  note.look(look.detail);
   const category = categoryIn(address, store.list?.categories ?? []);
   if (category === undefined || category === look.filter.category) {
     return draw();
@@ -426,7 +434,15 @@ async function readList() {
   changes.connect(db);
 }
 
+async function tellClaude() {
+  const room = await findRoom();
+  if (room) {
+    note.connect(room);
+  }
+}
+
 followPerson();
 followAddress();
 void componentsReady();
 void readList();
+void tellClaude();

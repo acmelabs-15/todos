@@ -49,7 +49,7 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   fill(
     part(element, ".board-card-facts > span"),
     [due, steps],
-    due && h("span", { class: due.urgent ? "urgent" : "" }, due.short),
+    due && h("span", { class: due.level }, due.short),
     steps && h("span", {}, steps),
   );
 }
