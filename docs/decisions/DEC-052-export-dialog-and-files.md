@@ -15,7 +15,7 @@ decided: 2026-12-19 by Peter
 A button with a sync icon in the header opens a dialog:
 
 - **Method:** a select. Only the export of a file works now. A sync with a Jira board and one with GitHub issues stand there too and can't be chosen yet (IDEA-003).
-- **Format:** CSV for Jira and spreadsheets, or JSON for other tools.
+- **Format:** CSV for Jira and spreadsheets, or JSON for other tools and to bring the list back (DEC-056).
 - **To-dos:** a list of checkboxes under their categories. All are on at first. A to-do whose blocker is not selected says that the file leaves the blocker out.
 - **Export** closes the dialog, and the button in the header shows a spinner. Then a message says that it worked or failed, and stays until the person closes it. After a failure it has a button to try again. When the person tells claude.ai not to save the file, there is no message, because they know.
 
