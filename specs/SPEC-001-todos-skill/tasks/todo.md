@@ -752,7 +752,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] Two evals with invented sources, one from Jira and one from GitHub issues
 
 **Files likely touched:**
-- `SKILL.md`, a file in `references/`, `evals/`
+- `SKILL.md`, `references/other-trackers.md`, `evals/`
 
 **Scope:** M
 
@@ -838,7 +838,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 47: Let Claude make the same export as the page
 
-**Description:** The script makes the CSV and the JSON file from a copy of the list, with the code that the page uses (DEC-054).
+**Description:** The script makes the CSV and the JSON file from the saved database, with the code that the page uses (DEC-054).
 
 **Acceptance criteria:**
 - [ ] The file is the same as the one that the page saves for the same list and the same selection

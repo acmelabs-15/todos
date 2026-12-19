@@ -321,7 +321,13 @@ export function changeList(
     );
   }
 
-  const damaged = new Set(problems.map(({ id }) => todoOf(id)));
+  // Nobody could restore what is changed now, because a damaged to-do gets no backup.
+  const damaged = problems.filter(({ id }) => writes.has(todoOf(id)));
+  if (damaged.length) {
+    throw new CallError(
+      `This is damaged already, so nothing was prepared. Restore it first, or repair all of it with this change:\n${sayProblems(damaged)}`,
+    );
+  }
   const saved = new Map(backups.map(({ id, data, version }) => [id, { data, version }]));
   const worked = new Map(workOut(after.todos).map((todo) => [todo.id, todo]));
   const ids = [...writes.keys()].toSorted((a, b) => Number(b === "list") - Number(a === "list"));
@@ -344,16 +350,12 @@ export function changeList(
       const backup = saved.get(id);
       return [
         { op, path: pathOf(id), ...(ifVersion ? { ifVersion } : {}), data },
-        ...(damaged.has(id)
-          ? []
-          : [
-              {
-                op: "set" as const,
-                path: `backups/${id}`,
-                ...(backup?.version ? { ifVersion: backup.version } : {}),
-                data: withVersion(backup?.data, held.get(id) as Parts),
-              },
-            ]),
+        {
+          op: "set",
+          path: `backups/${id}`,
+          ...(backup?.version ? { ifVersion: backup.version } : {}),
+          data: withVersion(backup?.data, held.get(id) as Parts),
+        },
       ];
     }),
   };

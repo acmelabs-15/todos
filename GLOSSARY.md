@@ -132,6 +132,10 @@ _Avoid_: Rollback, undo
 A file with to-dos from a list, which a person saves from the page or Claude makes: CSV with the columns of Jira, or JSON with everything. A JSON file with every to-do can become the same list again.
 _Avoid_: Backup, copy, download
 
+**Tracker**:
+A tool outside the list where tasks stand already, such as Jira or GitHub issues. A list can start from one, and does not follow it afterwards.
+_Avoid_: Source, backlog
+
 **Suggestion**:
 What an agent thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment

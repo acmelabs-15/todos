@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, RES-015]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015]
 ---
 # SPEC-001: The todos skill
 
@@ -30,6 +30,10 @@ An action is one write for each to-do that it changes, with the new values and i
 - **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History entry go into one write.
 
 An agent can write the database wrongly, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
+
+### Lists from other trackers
+
+A list can start from Jira, GitHub issues, a brain spec, a brain idea or something like them (DEC-051). A reference of the skill says what becomes of each fact (DEC-060). The list is a copy from that moment, and each to-do links back to where it came from.
 
 ### Backups
 
@@ -103,7 +107,7 @@ bun run check           # the types, lint, format, the tests, both checks and th
 
 ```
 plugin/skills/todos/SKILL.md                  the workflow, under 500 lines
-plugin/skills/todos/references/               the exact form of the database, opened when a step needs it
+plugin/skills/todos/references/               the exact form of the database, and what becomes of an issue from another tracker, opened when a step needs it
 plugin/skills/todos/assets/page/              the page template: HTML, styles and its TypeScript
 plugin/skills/todos/assets/page/vendor/       the packages that the page uses, as built files
 plugin/skills/todos/scripts/                  checks a list, works out its state, prepares a change, restores, exports, and builds the page
@@ -202,6 +206,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 45. As Peter, I want Claude to make the same export when I ask for it, so that I can have the file without opening the page.
 46. As Peter, I want every change backed up without asking for it, so that a mistake never costs me my list.
 47. As Peter, I want Claude to restore a damaged list in the same page, so that its address and everything that links to it still work.
+48. As Peter, I want a list made from Jira or GitHub issues, so that I don't have to type what exists already.
 
 ## Out of scope
 
@@ -236,6 +241,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - The steps of a to-do have the same buttons on a card of List, closed or open, and in the detail view. A card of Status has them once its steps are open. All of them act on the same step.
 - Details with paragraphs, lists and links show as formatted text.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
+- A list from another tracker has every to-do that was asked for, with its steps, its blockers and a link back, and says what was left out.
 - An exported CSV file has a row for each selected to-do and step, with its parent before it, and every blocker that goes along on both sides. The JSON file has every fact and the History. Claude's file is the same as the page's.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.

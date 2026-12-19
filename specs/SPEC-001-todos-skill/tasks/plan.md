@@ -5,7 +5,7 @@ spec: SPEC-001
 
 ## Overview
 
-Tasks 01 to 17 built and released v0.1.0, with a doc and a page that a sync run kept the same. Tasks 18 to 39 replace that with one live list (DEC-032), and 25 is the last of them: first the proof that the page can save a change and its History row in one write, then the rename, the list's new shape, the page, and the skill around it. Nothing supports the old form, so each task takes out what it replaces.
+Tasks 01 to 17 built and released v0.1.0, with a doc and a page that a sync run kept the same. Tasks 18 to 39 replaced that with one live list in v0.2.0 (DEC-032): first the proof that the page can save a change and its History entry in one write, then the rename, the list's new shape, the page, and the skill around it. Nothing supports the old form, so each task takes out what it replaces.
 
 What the first plan did: Prove the risky part first: a tick that reaches the doc through a background run. Then build the list checker, the doc and the page, and join them with the sync. Once the pair works, write the skill around it, add evals and install files, compare runs with and without the skill, and release.
 
@@ -63,6 +63,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-057: Whoever changes a to-do also backs it up in the same database
 - DEC-058: A damaged list is restored in its own page
 - DEC-059: The script prepares a change of Claude with its entry and its backup
+- DEC-060: Lists from other trackers have a reference of their own and no script
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
@@ -72,7 +73,9 @@ On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers b
 
 After v0.2.0 he asked for an export, and for lists that start from another tracker (DEC-051). He decided the dialog and the files on 2026-12-19 (DEC-052), and wanted to try the export on a copy of the sample first (tasks 40 and 41).
 
-On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). That comes before the guidance for other trackers (task 41). He also asked whether that guidance needs references or scripts of its own, which task 41 settles. Then he asked that Claude can make the same export as the page (DEC-054, task 47).
+On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). He also asked whether the guidance for other trackers needs references or scripts of its own: a reference, and no script (DEC-060, task 41). Then he asked that Claude can make the same export as the page (DEC-054, task 47).
+
+The audit found that a person had to look at what Claude should have looked at, and that nothing but a file could bring a list back. Peter decided that Claude works from the History (DEC-055), that the JSON export is whole (DEC-056), that every change is backed up by whoever makes it (DEC-057), and that a damaged list comes back in its own page (DEC-058). Those are tasks 48 to 52, and all of it comes before the last audit (task 45), so that one audit sees the finished skill.
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -119,33 +122,33 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
-| 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40, 46 | — |
+| 41 | Say in the skill how to make a list from another tracker | task | in-progress | 24, 39 | — |
 | 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 85d0474d750539cf9cc45ca1cb372a1ae1ce1682; RES-013, with each example found by a script |
 | 43 | Audit the skill against that list | task | resolved | 24, 42 | 6469af3; RES-014 and DEC-053, with a result for each item |
 | 44 | Fix what the audit found | task | in-progress | 24, 43 | — |
-| 45 | Audit the finished skill again, and run all evals | task | open | 24, 44, 47, 48, 49, 50, 51, 52 | — |
+| 45 | Audit the finished skill again, and run all evals | task | open | 24, 41, 44, 47, 48, 49, 50, 51, 52 | — |
 | 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
-| 47 | Let Claude make the same export as the page | task | open | 24, 52 | — |
+| 47 | Let Claude make the same export as the page | task | in-progress | 24, 52 | — |
 | 48 | Let Claude work out what follows from the History | task | in-progress | 24, 39 | — |
-| 49 | Let the script prepare a change | task | open | 24, 48 | — |
-| 50 | Back up every change | task | open | 24, 49 | — |
-| 51 | Restore a damaged list in its own page | task | open | 24, 50 | — |
-| 52 | Make the JSON export whole, and read it back | task | open | 24, 48 | — |
+| 49 | Let the script prepare a change | task | in-progress | 24, 48 | — |
+| 50 | Back up every change | task | in-progress | 24, 49 | — |
+| 51 | Restore a damaged list in its own page | task | in-progress | 24, 50 | — |
+| 52 | Make the JSON export whole, and read it back | task | in-progress | 24, 48 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 44, 48 |
+| 1 | 40, 41, 44, 48 |
 | 2 | 49, 52 |
 | 3 | 47, 50 |
 | 4 | 51 |
 | 5 | 45 |
 | 6 | 46 |
-| 7 | 41 |
 
-Critical path, 7 rows: 48, 49, 50, 51, 45, 46, 41.
+Critical path, 6 rows: 48, 49, 50, 51, 45, 46.
 
-Files that more than one task in a wave touches: none.
+Files that more than one task in a wave touches:
+- Wave 1: `SKILL.md` (41, 44)
 
 Phases that share a wave: none.
 
@@ -153,9 +156,10 @@ Phases that share a wave: none.
 | Risk | Impact | Mitigation |
 |---|---|---|
 | The page's write merges in another way than Claude's | high | Task 18 tries it in a published page before anything is built on it |
-| A chat without the skill changes a to-do and leaves no History row | medium | The notice in the list says how both go into one write; the skill is turned on in Peter's account |
-| A chat writes a to-do that breaks the format | medium | The page draws what is left and names it; the skill reads back what it wrote |
-| The page is deleted, and the list with it | high | The skill makes a copy in a file when asked, and before it repairs a page |
+| A chat without the skill changes a to-do and leaves no History entry | medium | The notice in the list says how both go into one write; the skill is turned on in Peter's account |
+| A chat writes a to-do that breaks the format | medium | `change` refuses it before it is written (DEC-059); the page draws what is left and names it; `restore` brings back the version before (DEC-058) |
+| The page is deleted, and the list with it | high | A JSON export of every to-do brings it back (DEC-056), and Claude makes one when asked |
+| A backup is wrong or missing when it is needed | high | Nobody puts one together by hand, a damaged to-do is never backed up, and the page makes what is missing when it opens (DEC-057) |
 | An agent follows instructions hidden in a to-do | high | The skill treats the words of a list as data |
 | A public repository holds real to-dos | high | Invented samples only, checked before each push |
 | An agent writes a wrong old value, and a revert brings it back | medium | The page compares each entry with the one before it, and offers no revert where they disagree (DEC-040) |

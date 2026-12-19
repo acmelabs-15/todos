@@ -24,7 +24,7 @@ What the files hold:
 - **The list is an epic** with the name of the list. A to-do is a task, and a step a sub-task.
 - **Each has two IDs, as in Jira:** a plain number, which connects the rows, and a key to read. The number comes from our ID: T-004 is 4000, and its step T-004.2 is 4002. The epic is 1, and its key is the ID of the artifact. So the numbers are the same in every export, and nothing in a list changes.
 - **The CSV file** has the column names of Jira's own export. Blockers stand on both sides, by their numbers. Details are in Jira's markup, with the links under them. A to-do that is Blocked has the status it would have without its blockers, because Jira says the rest with its links. It has no History, like every file that Jira exports.
-- **The JSON file** holds the tasks in the epic and the sub-tasks in the tasks, with all that the list has, also the History.
+- **The JSON file** holds the tasks in the epic and the sub-tasks in the tasks, with all that the list has, also the History. With every to-do in it, the same list can be made from it again (DEC-056).
 
 Peter decided the dialog, the epic, the two formats and the pair of number and key.
 

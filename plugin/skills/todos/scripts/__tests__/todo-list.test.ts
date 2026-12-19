@@ -219,7 +219,8 @@ test.each([
   [["check", "right.json", "right.json"], "name one list, or the saved files of one database"],
   [["change", "-", "there"], USAGE],
   [["restore", "there"], USAGE],
-  [["history", "yesterday", "right.json"], USAGE],
+  [["history", "yesterday", "right.json"], "yesterday is not a time in UTC"],
+  [["export", "csv", "there", "my page", "right.json"], "my page is not the slug of a page"],
   [["export", "pdf", "there", "address", "right.json"], USAGE],
   [["page", "right.json"], USAGE],
   [["tidy"], USAGE],
@@ -317,7 +318,12 @@ test("restore prints what comes back, and fails when something can't", async () 
   const { restored, files: writes } = JSON.parse(out);
   expect(restored).toMatchObject([{ id: "T-002", lost: [] }]);
   expect(await Bun.file(writes[0].file_path).json()).toEqual(documents["todos/T-002"]);
-  expect((await run(["restore", "restored", ...ruined])).exitCode).toBe(1);
+  const part = await saved(
+    "part.txt",
+    savedBy(Object.fromEntries(backups.filter(([path]) => path !== "backups/T-002")), "backups"),
+  );
+  expect((await run(["restore", "restored", ...ruined, part])).exitCode).toBe(1);
+  expect((await run(["restore", "restored", ...ruined])).err).toContain("no file has a backup");
 });
 
 const ADDRESS = "https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000";

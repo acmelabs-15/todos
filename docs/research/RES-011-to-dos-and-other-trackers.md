@@ -1,7 +1,7 @@
 ---
 id: RES-011
-status: in-progress
-outcome: partial
+status: resolved
+outcome: answered
 kind: research
 from: IDEA-001#06
 date: 2026-12-19
@@ -14,7 +14,9 @@ How does each fact of a Jira issue, a GitHub issue, a brain spec and a brain ide
 
 ## Answer
 
-Partial. All four have a title, a state and blockers. The file can have a row for each to-do and each step, with the columns that Jira's own guide names. The comparison fact by fact is not complete.
+All four have a title, a state and blockers, and three of them have something under an issue that can be a step. `plugin/skills/todos/references/other-trackers.md` has the match for each fact. These have none everywhere: a priority in GitHub, in a spec and in an idea, a due date in a spec and in an idea, and "started" in GitHub. An assignee, a sprint, points and comments have no place in a to-do.
+
+The CSV file for Jira has a row for the list, each to-do and each step, with the columns of Jira's own export (DEC-052).
 
 ## Findings
 
@@ -47,6 +49,10 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 - Two people report trouble with Jira Cloud's JSON import: it left out the history without a word, and an epic has to be named by a key that it already has in Jira. Source: https://community.atlassian.com/forums/Jira-questions/JSON-imports-with-history-data/qaq-p/3222287 and https://community.atlassian.com/t5/Jira-Software-questions/What-is-the-correct-way-to-attach-Epic-Links-to-issues-in-Jira/qaq-p/962297, checked 2026-12-19.
 - A page of claude.ai can read the ID of its own artifact: it is the first part of the address that the page runs at, before `.frame.claudeusercontent.com`. A link of the form `https://claude.ai/artifact/<ID>` opens the artifact. Source: an artifact made to test it, opened in Chrome, checked 2026-12-19.
 - The page's database has no number for itself or for a document. A document has the name that it was given, and a version that goes up. Source: the types of the `db` capability, runtime contract 0.2.111, checked 2026-12-19.
+- GitHub lists what blocks an issue, and what it blocks, as issues with a title, a state, labels and a milestone with `due_on`. Source: https://docs.github.com/en/rest/issues/issue-dependencies, checked 2026-12-19.
+- GitHub lists the sub-issues of an issue, and its parent. Each comes as an issue with everything that one has. Source: https://docs.github.com/en/rest/issues/sub-issues, checked 2026-12-19.
+- Jira's default priorities are Highest, High, Medium, Low and Lowest, and an administrator can change them. Source: https://community.atlassian.com/learning/lesson/configure-jira-system-fields, checked 2026-12-19.
+- Every status of Jira belongs to one of three categories, To Do, In Progress or Done, and nobody can rename those. Source: https://community.atlassian.com/t5/Jira-articles/Jira-Image-of-the-Day-Using-Status-Categories/ba-p/2802077, checked 2026-12-19.
 
 ## Follow-ups
 
@@ -54,4 +60,4 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 
 ## Next action
 
-Compare each fact of `references/list-format.md` with the four, one by one. Read how statuses, priorities and due dates work in Jira and in GitHub issues first.
+None.

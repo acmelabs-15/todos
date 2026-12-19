@@ -257,13 +257,16 @@ describe("what would break the list is refused, and nothing is prepared", () => 
   ])("%j", (changes, why) => refuses(changes, why));
 });
 
-test("a list that is damaged elsewhere can still be changed, and the damaged to-do gets no backup", () => {
+describe("a list that is damaged", () => {
   const damage = ({ todos }: List) => {
     todos[0]!.category = "Work";
   };
-  const { writes } = after(databaseOf(damage), {
-    "T-001": { due: "" },
-    "T-002": { priority: "P3" },
+  test("can still be changed elsewhere", () => {
+    const { writes } = after(databaseOf(damage), { "T-002": { priority: "P3" } });
+    expect(writes.map(({ path }) => path)).toEqual(["todos/T-002", "backups/T-002"]);
   });
-  expect(writes.map(({ path }) => path)).toEqual(["todos/T-001", "todos/T-002", "backups/T-002"]);
+  test("is not changed where it is damaged, because that would have no backup", () =>
+    refuses({ "T-001": { due: "" } }, "This is damaged already", damage));
+  test("is repaired by a change that puts it right", () =>
+    expect(todoAfter({ "T-001": { category: "Home" } }, "T-001", damage).category).toBe("Home"));
 });

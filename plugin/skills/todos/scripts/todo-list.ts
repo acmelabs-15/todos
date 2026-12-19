@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // The commands that an agent runs on a list. Results go to stdout as JSON, messages to stderr.
 // Exit 0: right. 1: `check` found problems, or `restore` can't bring everything back.
-// 2: a wrong call, a file that can't be read or written, or a list with problems.
+// 2: a wrong call, a file that can't be read or written, a list with problems, or a change
+// that would break the list or changes nothing.
 import { plugin } from "bun";
 
 import { versionOf } from "./backups";
@@ -139,7 +140,10 @@ async function status(...args: string[]) {
 }
 
 async function history(since = "", ...files: string[]) {
-  need(isTime(since) && files.length);
+  need(since && files.length);
+  if (!isTime(since)) {
+    throw new CallError(`${since} is not a time in UTC, such as 2030-03-29T10:30:00Z`);
+  }
   const { todos, ...about } = checkList(await readList(files)).list;
   const actions = [asTodo(about), ...todos].flatMap(({ id, title, history: entries }) =>
     entries
@@ -185,6 +189,12 @@ async function exportList(format?: string, folder?: string, address?: string, ..
   // An installed skill has no packages, so the page's code gets the ones in vendor/.
   await plugin(vendored);
   const { addressOf, exportFile } = await import("../assets/page/export-file");
+  const artifact = addressOf(address);
+  if (!artifact.id) {
+    throw new CallError(
+      `${address} is not the slug of a page, such as 0a1b2c3d-0000-4000-8000-000000000000`,
+    );
+  }
   const { todos, ...about } = await readRightList(files);
   const unknown = ids.find((id) => !todos.some((todo) => todo.id === id));
   if (unknown) {
@@ -196,7 +206,7 @@ async function exportList(format?: string, folder?: string, address?: string, ..
       about,
       todos: chosen,
       isWhole: chosen.length === todos.length,
-      address: addressOf(address),
+      address: artifact,
       at: new Date().toISOString(),
     },
     format,

@@ -7,6 +7,7 @@ import { isParts, readDocuments } from "./documents";
 import type { Parts } from "./documents";
 import type { Entry } from "./list";
 import { checkList } from "./list-problems";
+import { CallError } from "./saved";
 import type { Database } from "./saved";
 import { todoOf } from "./todo-rules";
 
@@ -31,6 +32,11 @@ export function restoreList(
   ids: string[] = [],
   now = Date.now(),
 ) {
+  if (!backups.length) {
+    throw new CallError(
+      "no file has a backup. Save the collection backups too. When there is nothing in it, nothing can be restored",
+    );
+  }
   const held = new Map(documents.map(({ id, data }) => [id, data]));
   const saved = new Map(backups.map((backup) => [backup.id, backup]));
   const problemsOf = (id: string) =>

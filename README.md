@@ -25,6 +25,8 @@ The page is private to you until you share it.
 
 ## How it works
 
+A list can also start from what you have: notes, Jira issues, GitHub issues, or a spec. Claude makes the to-dos from it, each with a link back.
+
 The to-dos stand in the page's own database, a small store that claude.ai keeps with the page. The page shows it live and saves each click there. Claude changes the same to-dos with a tool, so a page that is open shows it right away. Try it in a voice call with the page in front of you: "Set the library books to today."
 
 You can ask for any change that way: a new to-do, another date, a step to add, a blocker that is settled. With the page open beside the chat, Claude can also see what you just changed there.

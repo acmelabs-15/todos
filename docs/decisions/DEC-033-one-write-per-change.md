@@ -45,4 +45,5 @@ The page had no way to write two documents together. With History apart, a lost 
 - History has no limit of its own. A document holds 256 KiB, which is about 2,000 entries for each to-do.
 - A change to the list itself, such as a new tag, has its entry in `meta/list` in the same way.
 - An entry has a time and not only a date, so the order within a day is right.
+- Claude's script puts the write together and adds a backup beside it (DEC-057, DEC-059).
 - An agent has to read a to-do before it writes it, because the database asks for the version. That stops it from writing over a change it has not seen.

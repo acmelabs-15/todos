@@ -23,4 +23,4 @@ Peter decided this. The work stops there. A sync that changes the tracker itself
 
 - Sync with the tracker, automatically or with a button: Peter talked it through and found it out of scope. All he wanted was an export.
 - A form of our own for the file: Jira could not read it without work by hand.
-- A backup on the page: Claude already gives a copy that can bring the list back.
+- A format of its own for a backup: the JSON file holds all of the list, so it is one (DEC-056).

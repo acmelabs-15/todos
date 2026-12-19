@@ -108,9 +108,15 @@ test("names each action that only the damaged to-do has", () => {
   ]);
 });
 
-test("says what it can't bring back", () => {
+test("refuses to look without any backup, because nothing would look wrong", () => {
   const held = database();
   held.backups = [];
+  expect(() => restoreList(held, [], NOW)).toThrow("no file has a backup");
+});
+
+test("says what it can't bring back", () => {
+  const held = database();
+  held.backups = held.backups.filter(({ id }) => id !== "T-002");
   held.documents.find(({ id }) => id === "T-002")!.data.priority = "High";
   expect(restoreList(held, [], NOW)).toMatchObject({
     restored: [],
