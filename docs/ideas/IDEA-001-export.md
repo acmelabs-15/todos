@@ -20,11 +20,16 @@ A spec for the import and the export that Peter confirmed.
 - Skills: ask-user-question, domain-modeling, context-engineering.
 - What exists, checked 2026-12-19: Claude gives a copy as a list file, and the skill can make a page from it again. The menu of claude.ai exports any page as Markdown, and ours hands it a table with every to-do, also the hidden ones, with ten columns. The table has no History and no dates of when something was done.
 - What a page can do, from the types of the `downloads` capability, runtime contract 0.2.111: offer a file it made, among them `json`, `md`, `csv`, `xlsx`, `pdf`, `html` and `ics`. claude.ai usually shows a confirmation with the name and the size of the file. A small file of a common type may skip it. It is not a permission that stays. Somebody who has only the public link can't save one.
-- Row 04, partial. Peter said on 2026-12-19: a button in the header opens a dialog or a drawer, and no toggle tip. There a person picks the type, which is only the export for now, sees every to-do with a switch that starts on, and starts the export with a button.
-  - Claude recommends: a drawer, because the list can be long and the page has its details in drawers already. The button says Export as long as there is no sync. The choice of a type comes with the second type. Checkboxes in place of switches, because one of them can stand for a whole category and show that only a part is picked (`acme-checkbox` has a mixed state).
-  - When a to-do is left out that blocks one which goes along, the file can't hold that blocker. The drawer says so.
-- Row 03, partial: the person picks the to-dos, and all of them are picked at first, also the done ones. Assumed until Peter says something else: each step is a row of its own, which Jira makes a sub-task.
-- Pending question: whether Claude builds the drawer as a prototype on a copy of the sample page.
+- Row 04, partial. What Peter said on 2026-12-19:
+  - A sync button in the header opens a dialog. It has a select for the method: the export, and Jira and GitHub as options that can't be picked yet.
+  - The to-dos are a nested list with checkboxes, under their categories, and all of them are picked at first.
+  - The footer has Cancel, and a button that says Export or Sync, after the method.
+  - That button closes the dialog. The button in the header shows a spinner until it is finished.
+  - Then a message says that it worked or failed. The person closes it. After a failure it has a button to try again.
+- Row 03, partial. Peter wants a to-do to be a task and a step a sub-task, the list itself to be their parent, and what blocks what as Jira's own links. He pointed out that Jira has a history too.
+  - Claude recommends: the list is an epic, with the link of the page in its description. Our IDs stay, and the file has a number made from each, such as 4000 for T-004 and 4002 for T-004.2, because Jira gives each issue a new key anyway (RES-011). The history of a to-do goes along as one comment.
+- When a to-do is left out that blocks one which goes along, the file can't hold that blocker. The dialog says so.
+- Pending question: whether our own IDs change, and whether the history goes along as a comment.
 
 ## Map
 | # | Question | Type | Status | Blocked by | Result |
