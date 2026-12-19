@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { List } from "../list";
-import { factOf, blockedByEach, orderOf, workOut } from "../todo-rules";
+import { blockedByEach, factOf, orderOf, workOut } from "../todo-rules";
 import { byId, finishBlanket, picnicList, worked } from "./fixtures/lists";
 import type { ListChange } from "./fixtures/lists";
 

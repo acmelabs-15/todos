@@ -1,12 +1,8 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
-
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
+// @vitest-environment happy-dom
+import { expect, test } from "bun:test";
 
 import { createLines, createPool, fillLines } from "../lines";
 import type { Line } from "../words";
-
-beforeAll(() => GlobalRegistrator.register());
-afterAll(() => GlobalRegistrator.unregister());
 
 test("a row that is used again shows a value as a badge, also where the last one had an icon of that name", () => {
   const root = createLines();

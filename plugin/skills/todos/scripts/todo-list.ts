@@ -29,7 +29,7 @@ async function textOf(path: string) {
   if (!(await file.exists())) {
     throw new CallError(`cannot read ${path}`);
   }
-  return file.text();
+  return await file.text();
 }
 
 async function readList(path: string | undefined): Promise<unknown> {

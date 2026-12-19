@@ -57,9 +57,7 @@ export function drawCategories(
     toc.addEventListener(
       "click",
       (event) => {
-        const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement) as
-          | HTMLAnchorElement
-          | undefined;
+        const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
         if (
           !link ||
           event.button ||
@@ -142,6 +140,9 @@ export function followFilterMenu(root: HTMLElement) {
 const labelOf = (value: string) =>
   PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
 
+const choicesOf = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: labelOf(value) }));
+
 /** The menu of filters. The Status view has a column for each status, which a person can collapse. */
 export function drawFilterMenu(
   root: HTMLElement,
@@ -165,27 +166,25 @@ export function drawFilterMenu(
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
-  const choices = (values: readonly string[]) =>
-    values.map((value) => ({ value, label: labelOf(value) }));
   const sections = [
     {
       name: "Status",
       chosen: filter.statuses,
       // Its choices stay in the menu, because the design system would keep the old ones in memory (RES-006).
       isHidden: !hasStatuses,
-      choices: choices(STATUSES),
+      choices: choicesOf(STATUSES),
       choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }),
     },
     {
       name: "Priority",
       chosen: filter.priorities,
-      choices: choices(PRIORITIES),
+      choices: choicesOf(PRIORITIES),
       choose: (priorities) => narrow({ priorities: priorities as Filter["priorities"] }),
     },
     {
       name: "Tags",
       chosen: filter.tags,
-      choices: choices(tags),
+      choices: choicesOf(tags),
       choose: (chosen) => narrow({ tags: chosen }),
     },
   ] satisfies Section[];

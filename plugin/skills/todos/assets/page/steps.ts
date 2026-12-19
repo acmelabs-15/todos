@@ -8,7 +8,7 @@ import { keyOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./context";
 import { h, isPhone, keyedParts, noted, part, setAttribute, setText } from "./dom";
-import { activeStep, jump, previous as goBack, next as goOn } from "./moves";
+import { activeStep, jump, next as goOn, previous as goBack } from "./moves";
 import { tellPointed } from "./tooltips";
 
 type Button = HTMLElement & { disabled: boolean; loading: boolean };

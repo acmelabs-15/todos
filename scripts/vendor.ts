@@ -2,6 +2,8 @@
  * Puts the packages that the page needs into the skill, because an installed
  * skill has none of its own: bun run vendor. Run it after a package's version
  * changes. A test checks the notice at the top of each file, and that the code was not edited.
+ * The Apache License has to go along in full, and the package under it has only its short notice.
+ * So its text stands in the folder too.
  */
 import { VENDORED } from "../plugin/skills/todos/scripts/build-page";
 
@@ -43,15 +45,9 @@ export const PACKAGES: Vendored[] = [
 /** The file of a package in the skill. */
 export const fileOf = ({ from }: Vendored) => `${FOLDER}/${VENDORED[from]}`;
 
-/** The Apache License has to go along in full. Its packages have only its short notice. */
-const APACHE = {
-  file: `${FOLDER}/LICENSE-APACHE-2.0.txt`,
-  source: `${ROOT}/node_modules/typescript/LICENSE`,
-};
-
 async function licenseOf(name: string) {
   const folder = `${ROOT}/node_modules/${name}`;
-  const { version } = await Bun.file(`${folder}/package.json`).json();
+  const { version } = (await Bun.file(`${folder}/package.json`).json()) as { version: string };
   const plain = Bun.file(`${folder}/LICENSE`);
   const text = await ((await plain.exists()) ? plain : Bun.file(`${folder}/LICENSE.md`)).text();
   const license = text.trim().replaceAll(/^/gmu, " * ").replaceAll(/ +$/gmu, "");
@@ -98,5 +94,4 @@ if (import.meta.main) {
     await Bun.write(fileOf(each), await vendor(each));
     console.log(`wrote ${fileOf(each)}`);
   }
-  await Bun.write(APACHE.file, Bun.file(APACHE.source));
 }

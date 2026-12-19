@@ -1,0 +1,19 @@
+# The format of the ACMElabs repositories: Ultracite's Oxfmt preset, with lines of 100 and a
+# comma after the last item. `bun fmt` reads it.
+[fmt]
+printWidth = 100
+trailingComma = "all"
+sortPackageJson = true
+ignorePatterns = [
+  # Built files (`bun run vendor`).
+  "**/vendor",
+  # Templates: the formatter would read {{name}} as code and change it.
+  "**/*.html",
+  # The words of the skill and of the records.
+  "**/*.md",
+]
+
+[fmt.sortImports]
+ignoreCase = true
+newlinesBetween = true
+order = "asc"

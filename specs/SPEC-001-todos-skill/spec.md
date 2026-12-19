@@ -74,7 +74,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 - claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
 - `@tanstack/virtual-core` 3.22.2 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
-- Bun 1.5 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages, and run on Bun 1.4 too.
+- Bun 1.5 for everything: TypeScript, Bun's own APIs, `bun:test`, and its own type check, linter and formatter (DEC-004, DEC-031). The skill's scripts use no packages, and run on Bun 1.4 too.
 
 ## Commands
 
@@ -85,11 +85,10 @@ bun run preview         # the page with sample to-dos and a stand-in for Claude
 bun run vendor          # puts the packages that the page uses into the skill
 bun run check:records   # finds records that have fallen behind the code
 bun run check:skill     # the agent-skills structure and trigger checks
-bun run typecheck       # TypeScript
 bun run validate        # Claude Code's own check of the plugin
 bun run changeset       # notes a change for the next release
-bun run lint            # Oxlint, with the rules of the ACMElabs repositories (DEC-031)
-bun run format          # Oxfmt, the same way
+bun lint                # the rules of the ACMElabs repositories (DEC-031)
+bun fmt                 # writes the format
 bun run check           # the types, lint, format, the tests, both checks and the versions
 ```
 

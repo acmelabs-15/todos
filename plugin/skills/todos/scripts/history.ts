@@ -28,8 +28,7 @@ function undo(after: Todo, { changed }: Entry) {
   let before = after;
   for (const [id, facts] of Object.entries(changed)) {
     const item = (id === after.id ? before : before.steps.find((step) => step.id === id)) as
-      | Parts
-      | undefined;
+      Parts | undefined;
     const old = { ...item };
     for (const [fact, [from, to]] of Object.entries(facts)) {
       if (!same(item?.[fact], to)) {

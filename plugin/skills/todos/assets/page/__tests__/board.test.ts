@@ -1,14 +1,10 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
-
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
+// @vitest-environment happy-dom
+import { expect, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { byLane } from "../lanes";
-
-beforeAll(() => GlobalRegistrator.register());
-afterAll(() => GlobalRegistrator.unregister());
 
 /** A board, and what stands in each of its lanes. The page's parts look for a browser when they load. */
 async function boardOf() {

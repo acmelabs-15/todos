@@ -30,8 +30,7 @@ export function whenOf(at: string, timeZone: string, today: string) {
 
 /** One thing that a History shows: an action, or what another to-do's action did to this one. */
 export type Item = { at: string; todo: Todo } & (
-  | { moment: Moment; effect?: undefined }
-  | { effect: Effect; moment?: undefined }
+  { moment: Moment; effect?: undefined } | { effect: Effect; moment?: undefined }
 );
 
 const itemsOf = (todo: Todo): Item[] =>

@@ -79,7 +79,7 @@ function blockedIn(todos: WorkedTodo[], changes: Change[]): Change[] {
     const todo = after.find((each) => each.id === todoOf(id));
     const step = todo?.steps.find((each) => each.id === id);
     const blockers = step && todo ? stepBlockers(todo, step) : (todo?.blockedBy ?? []);
-    return fact === "done" && value === true && openOf(blockers).length > 0;
+    return fact === "done" && value && openOf(blockers).length > 0;
   });
 }
 

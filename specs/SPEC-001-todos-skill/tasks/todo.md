@@ -736,7 +736,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] The review's findings are fixed
 - [x] `todos@acmelabs` and `todos@todos` install from the public repositories, and `todo` is gone from the marketplace
-- [ ] The sample doc, the two sync tasks and the throwaway pair are deleted, after Peter says yes
+- [x] The sample doc, the two sync tasks and the throwaway pair are deleted, after Peter said yes
 
 **Verification:**
 - [x] CI is green, and the release reached both places

@@ -16,11 +16,7 @@ export type Place = { id: string; label: string };
 
 /** The first letter without its accent, so that it fits the order. Whatever starts without a letter comes before all of them. */
 const letterOf = ({ title }: WorkedTodo) =>
-  title
-    .trim()
-    .normalize("NFD")
-    .match(/^\p{Letter}/u)?.[0]
-    .toUpperCase() ?? "#";
+  /^\p{Letter}/u.exec(title.trim().normalize("NFD"))?.[0].toUpperCase() ?? "#";
 
 type Sorting = {
   label: (todo: WorkedTodo) => string;

@@ -4,25 +4,22 @@
   "private": true,
   "description": "An agent skill that keeps a to-do list as one interactive claude.ai page that you and Claude both change.",
   "license": "MIT",
-  "type": "module",
-  "engines": {
-    "bun": "~1.5.0"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/acmelabs-15/todos.git"
   },
+  "type": "module",
   "scripts": {
     "test": "bun test",
     "check:records": "bun scripts/check-records.ts",
     "preview": "bun scripts/preview/preview.ts",
     "check:skill": "bun scripts/check-skill.ts",
     "vendor": "bun scripts/vendor.ts",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint plugin/skills scripts oxlint.config.ts oxfmt.config.ts",
-    "format": "oxfmt plugin/skills scripts oxlint.config.ts oxfmt.config.ts",
-    "format:check": "oxfmt --check plugin/skills scripts oxlint.config.ts oxfmt.config.ts",
-    "check": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run check:records && bun run check:skill && bun run version:sync --check",
+    "check": "bun check --no-script && bun lint && bun fmt --check && bun test && bun run check:records && bun run check:skill && bun run version:sync --check",
     "version:sync": "bun scripts/version/version-sync.ts",
     "validate": "bun scripts/validate.ts",
     "changeset": "changeset",
-    "version": "changeset version && bun run version:sync"
+    "version": "changeset version && bun run version:sync && bun fmt"
   },
   "devDependencies": {
     "@acmelabs/design-system": "0.3.3",
@@ -31,16 +28,13 @@
     "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.2",
-    "@happy-dom/global-registrator": "21.0.4",
     "@tanstack/virtual-core": "3.22.2",
     "@types/bun": "^1.5.0",
-    "oxfmt": "0.68.0",
+    "happy-dom": "21.0.4",
     "oxlint": "1.83.0",
-    "typescript": "^7.1.2",
     "ultracite": "7.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/acmelabs-15/todos.git"
+  "engines": {
+    "bun": "~1.5.0"
   }
 }

@@ -32,7 +32,7 @@ export function recordProblems({
   // A guide may name a file by the end of its path, such as `__tests__/documents.test.ts`.
   const exists = (path: string) =>
     [...files].some((file) => file === path || file.endsWith(`/${path}`));
-  const sources = spec.match(/^sources: \[(?<ids>.*)\]$/mu)?.groups?.ids?.split(/,\s*/u) ?? [];
+  const sources = /^sources: \[(?<ids>.*)\]$/mu.exec(spec)?.groups?.ids?.split(/,\s*/u) ?? [];
   const started = new Set(
     [...plan.matchAll(/^\| (?<number>\d\d) \|.*\| (?:in-progress|resolved) \|/gmu)].map(
       ({ groups }) => groups?.number,
@@ -94,7 +94,7 @@ async function readRecords(root: string): Promise<Records> {
       .map(async (path) => {
         const text = await read(path);
         const { id = path, title = "" } =
-          text.match(/^# (?<id>\w+-\d+): (?<title>.*)$/mu)?.groups ?? {};
+          /^# (?<id>\w+-\d+): (?<title>.*)$/mu.exec(text)?.groups ?? {};
         return { id, title, text };
       }),
   );
@@ -102,6 +102,7 @@ async function readRecords(root: string): Promise<Records> {
   const decisions = records.filter(
     ({ id, text }) => id.startsWith("DEC") && !/^status: superseded/mu.test(text),
   );
+  const { scripts } = JSON.parse(await read("package.json")) as { scripts: object };
   return {
     spec: await read(`${SPEC}/spec.md`),
     plan: await read(`${SPEC}/tasks/plan.md`),
@@ -112,7 +113,7 @@ async function readRecords(root: string): Promise<Records> {
       ...decisions.map(({ id, text }) => [id, text] as const),
     ]),
     files: new Set(files),
-    commands: new Set(Object.keys(JSON.parse(await read("package.json")).scripts)),
+    commands: new Set(Object.keys(scripts)),
   };
 }
 

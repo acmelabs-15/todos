@@ -80,7 +80,7 @@ const look = {
   grouping: "category" as Grouping,
   /** The to-do whose detail is open, or blank. */
   detail: "",
-  filter: { ...everything, keep: new Set() } as Filter,
+  filter: { ...everything, keep: new Set<string>() },
   /** The to-do that was refused a status, while the message about it is open, and how to close that. */
   refused: undefined as { id: string; status: Status; close: () => void } | undefined,
   /** Worked out once for a day and kept while the person works, so that no card moves under the pointer. */

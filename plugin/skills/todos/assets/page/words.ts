@@ -126,6 +126,12 @@ function both(
 }
 export const quote = (value: string) => `“${short(value)}”`;
 
+/** A longer text, on a line of its own. */
+const blockOf = (name: string, text: unknown): Piece => ({
+  is: "block",
+  text: `${name}: ${short(String(text)) || "none"}`,
+});
+
 /** A few names in a sentence. A list that others can change can have any number of them, and of any length. */
 const MOST_NAMES = 3;
 
@@ -224,22 +230,16 @@ const TELL: Partial<Record<FactName, (telling: Telling) => Line[]>> = {
   category: (telling) =>
     both("category", "Category", telling, (text) => ({ is: "category", text })),
   timeZone: (telling) => both("timeZone", "Time zone", telling, String),
-  details: (telling) => {
-    const value = (name: string, text: unknown): Piece => ({
-      is: "block",
-      text: `${name}: ${short(String(text)) || "none"}`,
-    });
-    return [
-      {
-        icon: "details",
-        pieces: [
-          `${verb("change", telling)} the details`,
-          value("Before", telling.from),
-          value("After", telling.to),
-        ],
-      },
-    ];
-  },
+  details: (telling) => [
+    {
+      icon: "details",
+      pieces: [
+        `${verb("change", telling)} the details`,
+        blockOf("Before", telling.from),
+        blockOf("After", telling.to),
+      ],
+    },
+  ],
   suggestion: (telling) => {
     const { from, to } = telling;
     const words = to ? "Suggestion" : `${verb("remove", telling)} the suggestion`;
