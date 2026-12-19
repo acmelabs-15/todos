@@ -25,10 +25,34 @@ export function toast(message: Message, action?: { label: string; run: () => voi
   return Boolean(id);
 }
 
-export const followToasts = () =>
+/**
+ * Puts the messages into the drawer that is open. A drawer blocks every click on
+ * what is outside of it, and a message has a button.
+ */
+function followDrawers(viewport: HTMLElement) {
+  const { parentElement: home } = viewport;
+  const place = () => {
+    const host = document.querySelector("acme-drawer[open]") ?? home;
+    if (host && viewport.parentElement !== host) {
+      host.append(viewport);
+    }
+  };
+  // A message that goes in before the drawer itself shows would stand behind it.
+  const watch = new MutationObserver(() =>
+    requestAnimationFrame(() => requestAnimationFrame(place)),
+  );
+  for (const drawer of document.querySelectorAll("acme-drawer")) {
+    watch.observe(drawer, { attributeFilter: ["open"] });
+  }
+  place();
+}
+
+export function followToasts() {
+  followDrawers($("toasts"));
   $("toasts").addEventListener("acme-request", (event) => {
     const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
     if (action === "toast-action") {
       actions.get(id)?.();
     }
   });
+}
