@@ -734,13 +734,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The review, a release with the new name, and nothing left of the old form.
 
 **Acceptance criteria:**
-- [ ] The review's findings are fixed
-- [ ] `todos@acmelabs` and `todos@todos` install from the public repositories, and `todo` is gone from the marketplace
+- [x] The review's findings are fixed
+- [x] `todos@acmelabs` and `todos@todos` install from the public repositories, and `todo` is gone from the marketplace
 - [ ] The sample doc, the two sync tasks and the throwaway pair are deleted, after Peter says yes
 
 **Verification:**
-- [ ] CI is green, and the release reached both places
-- [ ] The folder on Peter's Mac is at the released commit
+- [x] CI is green, and the release reached both places
+- [x] The folder on Peter's Mac is at the released commit
 
 **Files likely touched:**
 - `.changeset/`, and the entry in acmelabs-15/marketplace
