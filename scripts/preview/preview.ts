@@ -35,7 +35,7 @@ async function fakeClaude() {
   if (!output) {
     throw new Error("the stand-in for Claude was not built");
   }
-  return output.text();
+  return await output.text();
 }
 
 function servePage(list: List, port = 0) {

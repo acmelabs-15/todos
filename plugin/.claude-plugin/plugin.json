@@ -9,11 +9,5 @@
   "homepage": "https://github.com/acmelabs-15/todos",
   "repository": "https://github.com/acmelabs-15/todos",
   "license": "MIT",
-  "keywords": [
-    "skills",
-    "todos",
-    "to-do-list",
-    "artifacts",
-    "claude-code"
-  ]
+  "keywords": ["skills", "todos", "to-do-list", "artifacts", "claude-code"]
 }

@@ -1,6 +1,6 @@
 /** What a person can do with the blockers of a to-do, as the changes it takes. */
 import type { Change } from "../../scripts/list";
-import { allBlockersOf, allBlockedBy } from "../../scripts/list-problems";
+import { allBlockedBy, allBlockersOf } from "../../scripts/list-problems";
 import { blockersOf, same, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 

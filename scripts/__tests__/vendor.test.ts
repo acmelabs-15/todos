@@ -10,7 +10,7 @@ test.each(PACKAGES.map((each) => [each.name, each] as const))(
     const copy = await Bun.file(fileOf(each)).text();
     expect(copy).toStartWith(notice);
     const { hash = "", code = "" } =
-      copy.slice(notice.length).match(/^\/\*.*SHA-256 (?<hash>\w+)\. \*\/\n(?<code>.*)$/su)
+      /^\/\*.*SHA-256 (?<hash>\w+)\. \*\/\n(?<code>.*)$/su.exec(copy.slice(notice.length))
         ?.groups ?? {};
     expect(hashOf(code)).toBe(hash);
     expect(Object.keys(await import(fileOf(each)))).toEqual(expect.arrayContaining(each.uses));

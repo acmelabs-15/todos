@@ -4,7 +4,7 @@ import { added, entry, picnicList } from "../../../scripts/__tests__/fixtures/li
 import type { Todo } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { effectsOf } from "../effects";
-import { whenOf, ownHistory, search, wholeHistory } from "../history";
+import { ownHistory, search, whenOf, wholeHistory } from "../history";
 import type { Item } from "../history";
 
 const about = (item: Item) =>

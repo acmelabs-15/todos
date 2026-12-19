@@ -87,11 +87,7 @@ const named = <T>(value: unknown, read: (entries: [string, unknown][]) => T) =>
 
 const entriesIn = (value: unknown) =>
   named(value, (entries) =>
-    byTime(
-      entries.map(([at, entry]) =>
-        isParts(entry) ? { ...(entry as Entry), at } : (entry as unknown as Entry),
-      ),
-    ),
+    byTime(entries.map(([at, entry]) => (isParts(entry) ? { ...entry, at } : (entry as Entry)))),
   );
 
 const numberOf = (id: string) => Number(id.split(".")[1]) || 0;

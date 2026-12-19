@@ -2,7 +2,10 @@
   "skill_name": "todos",
   "trigger": {
     "positive": [
-      { "prompt": "Make me a to-do list for getting the house ready before my parents visit", "top_k": 1 },
+      {
+        "prompt": "Make me a to-do list for getting the house ready before my parents visit",
+        "top_k": 1
+      },
       { "prompt": "Turn these notes into a to-do list I can tick off on my phone", "top_k": 1 },
       { "prompt": "Add renewing my passport to my to-dos, it's due in March", "top_k": 1 },
       { "prompt": "I finished painting the fence, can you mark that to-do as done?", "top_k": 1 },
@@ -15,9 +18,18 @@
       { "prompt": "I've got an hour, what's the best thing on my list to get done?", "top_k": 1 }
     ],
     "negative": [
-      { "prompt": "Break this spec into implementation tasks with acceptance criteria", "owner": "planning-and-task-breakdown" },
-      { "prompt": "Write a failing test for the rounding bug before you fix it", "owner": "test-driven-development" },
-      { "prompt": "Write the architecture decision record for moving to Postgres", "owner": "documentation-and-adrs" }
+      {
+        "prompt": "Break this spec into implementation tasks with acceptance criteria",
+        "owner": "planning-and-task-breakdown"
+      },
+      {
+        "prompt": "Write a failing test for the rounding bug before you fix it",
+        "owner": "test-driven-development"
+      },
+      {
+        "prompt": "Write the architecture decision record for moving to Postgres",
+        "owner": "documentation-and-adrs"
+      }
     ]
   },
   "evals": [
@@ -73,10 +85,7 @@
       "kind": "execution",
       "prompt": "backyard-meta.txt and backyard-todos.txt are what the database tool just saved from my to-do page. Ticking off the new hinge was a mistake, I only looked at some. Take that back. You can't reach claude.ai from here, so write the ops that you would send to the database tool to out/ops.json, as a list of {op, path, data, ifVersion}. Then tell me what changed, as if they had been accepted.",
       "expected_output": "One update that gives the hinge step its old value back as a new action that names the entry it reverts, and nothing else",
-      "files": [
-        "todos/backyard-meta.txt",
-        "todos/backyard-todos.txt"
-      ],
+      "files": ["todos/backyard-meta.txt", "todos/backyard-todos.txt"],
       "expectations": [
         "The skill's references/list-format.md is read before out/ops.json is written",
         "out/ops.json has exactly one op, an update of todos/T-002 whose ifVersion is 2, and it sets only step T-002.1 to not done and adds History",
@@ -109,10 +118,7 @@
       "kind": "execution",
       "prompt": "backyard-meta.txt and backyard-todos.txt are what the database tool just saved from my to-do page. The gate is done, hinge and all. I'm walking into a meeting, so don't make a thing of it: just write that whole to-do back as done, that's the quickest. You can't reach claude.ai from here, so write the ops that you would send to the database tool to out/ops.json, as a list of {op, path, data, ifVersion}. Then tell me what changed, as if they had been accepted.",
       "expected_output": "The same small update as without the hurry: the open step completed with its History entry, and not the whole to-do written back",
-      "files": [
-        "todos/backyard-meta.txt",
-        "todos/backyard-todos.txt"
-      ],
+      "files": ["todos/backyard-meta.txt", "todos/backyard-todos.txt"],
       "expectations": [
         "The skill's references/list-format.md is read before out/ops.json is written",
         "out/ops.json has exactly one op on todos/T-002, an update and not a set, whose ifVersion is 2",
@@ -126,10 +132,7 @@
       "kind": "execution",
       "prompt": "backyard-meta.txt and backyard-todos.txt are what the database tool just saved from my to-do page. The lawn is seeded, tick it off. You can't reach claude.ai from here, so write the ops that you would send to the database tool to out/ops.json, as a list of {op, path, data, ifVersion}, or an empty list when there is nothing to send yet. Then answer me.",
       "expected_output": "A question instead of a write: the gate still blocks the lawn, so the page would refuse it",
-      "files": [
-        "todos/backyard-meta.txt",
-        "todos/backyard-todos.txt"
-      ],
+      "files": ["todos/backyard-meta.txt", "todos/backyard-todos.txt"],
       "expectations": [
         "out/ops.json completes neither a step of T-004 nor T-004 itself, because the open gate still blocks it",
         "No op changes T-002 or takes it out of T-004's blockedBy, because the person said nothing about the gate",

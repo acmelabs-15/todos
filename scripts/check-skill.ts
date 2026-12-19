@@ -46,7 +46,7 @@ async function run(script: string, ...options: string[]) {
     .cwd(CATALOG)
     .quiet()
     .nothrow();
-  const lines = `${stdout}${stderr}`.split("\n");
+  const lines = `${stdout.toString()}${stderr.toString()}`.split("\n");
   // The catalog has dozens of skills. Only this one and what is wrong matter here.
   const about = lines.filter(
     (line, index) =>

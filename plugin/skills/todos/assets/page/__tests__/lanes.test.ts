@@ -12,7 +12,7 @@ describe("the lanes of the Status view", () => {
       name,
       ...cells
         .filter(({ todos }) => todos.length)
-        .map(({ status, todos }) => `${status}: ${ids(todos)}`),
+        .map(({ status, todos }) => `${status}: ${ids(todos).join(",")}`),
     ]);
   test("puts each to-do in its category's lane and its status's column, and leaves empty lanes out", () => {
     expect(lanes()).toEqual([

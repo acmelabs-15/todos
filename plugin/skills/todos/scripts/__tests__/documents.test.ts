@@ -219,8 +219,9 @@ test("the notice shows writes that the list can read", () => {
   }
 });
 
-describe("the format that an agent reads", async () => {
-  const words = await Bun.file(`${import.meta.dir}/../../references/list-format.md`).text();
+const words = await Bun.file(`${import.meta.dir}/../../references/list-format.md`).text();
+
+describe("the format that an agent reads", () => {
   const examples = [...words.matchAll(/```json\n(?<json>[\s\S]*?)```/gu)].map(({ groups }) =>
     JSON.parse(groups!.json!),
   );

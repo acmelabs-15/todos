@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { categoryIn, categoryId } from "../filters";
+import { categoryId, categoryIn } from "../filters";
 
 describe("the address of a category", () => {
   const names = ["Garden", "Block party", "50% off"];

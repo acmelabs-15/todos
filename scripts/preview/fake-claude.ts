@@ -71,7 +71,7 @@ function listen(listener: () => void) {
     listener();
   };
   // Nobody waits for the data. It arrives through the listener.
-  start();
+  void start();
   return () => {
     listeners.delete(listener);
   };

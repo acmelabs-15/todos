@@ -1,18 +1,8 @@
 {
   "title": "Spring projects",
   "timeZone": "America/Los_Angeles",
-  "categories": [
-    "Garden",
-    "House",
-    "Block party",
-    "Errands"
-  ],
-  "tags": [
-    "#quick",
-    "#claude-can-do",
-    "#this-week",
-    "#outside"
-  ],
+  "categories": ["Garden", "House", "Block party", "Errands"],
+  "tags": ["#quick", "#claude-can-do", "#this-week", "#outside"],
   "todos": [
     {
       "id": "T-001",
@@ -20,10 +10,7 @@
       "category": "Garden",
       "priority": "P1",
       "due": "2026-12-21",
-      "tags": [
-        "#outside",
-        "#this-week"
-      ],
+      "tags": ["#outside", "#this-week"],
       "blockedBy": [],
       "links": [
         {
@@ -55,10 +42,7 @@
           "id": "T-001.4",
           "text": "Fill the beds with soil",
           "done": false,
-          "blockedBy": [
-            "T-001.3",
-            "T-002"
-          ]
+          "blockedBy": ["T-001.3", "T-002"]
         }
       ],
       "history": [
@@ -67,10 +51,7 @@
           "by": "person",
           "changed": {
             "T-001.2": {
-              "done": [
-                false,
-                true
-              ]
+              "done": [false, true]
             }
           }
         },
@@ -79,10 +60,7 @@
           "by": "person",
           "changed": {
             "T-001.1": {
-              "done": [
-                false,
-                true
-              ]
+              "done": [false, true]
             }
           }
         },
@@ -91,10 +69,7 @@
           "by": "Claude",
           "changed": {
             "T-001": {
-              "title": [
-                "",
-                "Build two raised beds"
-              ]
+              "title": ["", "Build two raised beds"]
             }
           }
         }
@@ -107,9 +82,7 @@
       "priority": "P1",
       "due": "2026-12-23",
       "tags": [],
-      "blockedBy": [
-        "T-009"
-      ],
+      "blockedBy": ["T-009"],
       "links": [],
       "details": "Two cubic yards.",
       "steps": [
@@ -129,9 +102,7 @@
           "id": "T-002.3",
           "text": "Clear the driveway for the truck",
           "done": false,
-          "blockedBy": [
-            "T-002.2"
-          ]
+          "blockedBy": ["T-002.2"]
         }
       ],
       "history": [
@@ -140,12 +111,7 @@
           "by": "Claude",
           "changed": {
             "T-002": {
-              "blockedBy": [
-                [],
-                [
-                  "T-009"
-                ]
-              ]
+              "blockedBy": [[], ["T-009"]]
             }
           }
         },
@@ -154,10 +120,7 @@
           "by": "person",
           "changed": {
             "T-002.1": {
-              "done": [
-                false,
-                true
-              ]
+              "done": [false, true]
             }
           }
         },
@@ -166,10 +129,7 @@
           "by": "Claude",
           "changed": {
             "T-002": {
-              "title": [
-                "",
-                "Get a soil delivery"
-              ]
+              "title": ["", "Get a soil delivery"]
             }
           }
         }
@@ -181,9 +141,7 @@
       "category": "Block party",
       "priority": "P1",
       "due": "2027-01-16",
-      "tags": [
-        "#claude-can-do"
-      ],
+      "tags": ["#claude-can-do"],
       "blockedBy": [],
       "links": [],
       "details": "",
@@ -204,9 +162,7 @@
           "id": "T-003.3",
           "text": "Write the invitation",
           "done": false,
-          "blockedBy": [
-            "T-003.2"
-          ]
+          "blockedBy": ["T-003.2"]
         },
         {
           "id": "T-003.4",
@@ -218,9 +174,7 @@
           "id": "T-003.5",
           "text": "Print the invitation",
           "done": false,
-          "blockedBy": [
-            "T-003.3"
-          ]
+          "blockedBy": ["T-003.3"]
         }
       ],
       "history": [
@@ -229,10 +183,7 @@
           "by": "person",
           "changed": {
             "T-003.1": {
-              "done": [
-                false,
-                true
-              ]
+              "done": [false, true]
             }
           }
         },
@@ -241,10 +192,7 @@
           "by": "Claude",
           "changed": {
             "T-003": {
-              "title": [
-                "",
-                "Plan the block party"
-              ]
+              "title": ["", "Plan the block party"]
             }
           }
         }
@@ -256,9 +204,7 @@
       "category": "House",
       "priority": "P0",
       "due": "2026-12-17",
-      "tags": [
-        "#quick"
-      ],
+      "tags": ["#quick"],
       "blockedBy": [],
       "links": [
         {
@@ -278,10 +224,7 @@
           "by": "Claude",
           "changed": {
             "T-004": {
-              "title": [
-                "",
-                "Fix the dripping kitchen tap"
-              ]
+              "title": ["", "Fix the dripping kitchen tap"]
             }
           }
         }
@@ -293,10 +236,7 @@
       "category": "Errands",
       "priority": "P2",
       "due": "2026-12-20",
-      "tags": [
-        "#quick",
-        "#this-week"
-      ],
+      "tags": ["#quick", "#this-week"],
       "blockedBy": [],
       "links": [],
       "details": "Drop them at the branch on Pine Street.",
@@ -307,10 +247,7 @@
           "by": "Claude",
           "changed": {
             "T-005": {
-              "title": [
-                "",
-                "Return the library books"
-              ]
+              "title": ["", "Return the library books"]
             }
           }
         }
@@ -322,12 +259,8 @@
       "category": "Garden",
       "priority": "P2",
       "due": "",
-      "tags": [
-        "#outside"
-      ],
-      "blockedBy": [
-        "T-001"
-      ],
+      "tags": ["#outside"],
+      "blockedBy": ["T-001"],
       "links": [],
       "details": "",
       "steps": [
@@ -350,10 +283,7 @@
           "by": "Claude",
           "changed": {
             "T-006": {
-              "title": [
-                "",
-                "Plant the spring seeds"
-              ]
+              "title": ["", "Plant the spring seeds"]
             }
           }
         }
@@ -380,17 +310,13 @@
           "id": "T-007.2",
           "text": "Buy paint and tape",
           "done": false,
-          "blockedBy": [
-            "T-007.1"
-          ]
+          "blockedBy": ["T-007.1"]
         },
         {
           "id": "T-007.3",
           "text": "Paint two coats",
           "done": false,
-          "blockedBy": [
-            "T-007.2"
-          ]
+          "blockedBy": ["T-007.2"]
         }
       ],
       "history": [
@@ -399,10 +325,7 @@
           "by": "Claude",
           "changed": {
             "T-007": {
-              "title": [
-                "",
-                "Paint the hallway"
-              ]
+              "title": ["", "Paint the hallway"]
             }
           }
         }
@@ -414,9 +337,7 @@
       "category": "House",
       "priority": "P1",
       "due": "2026-12-15",
-      "tags": [
-        "#quick"
-      ],
+      "tags": ["#quick"],
       "blockedBy": [],
       "links": [],
       "details": "Put in a new 9-volt battery.",
@@ -427,10 +348,7 @@
           "by": "person",
           "changed": {
             "T-008": {
-              "done": [
-                false,
-                true
-              ]
+              "done": [false, true]
             }
           }
         },
@@ -439,10 +357,7 @@
           "by": "Claude",
           "changed": {
             "T-008": {
-              "title": [
-                "",
-                "Replace the smoke alarm battery"
-              ]
+              "title": ["", "Replace the smoke alarm battery"]
             }
           }
         }
@@ -471,10 +386,7 @@
           "by": "Claude",
           "changed": {
             "T-009": {
-              "title": [
-                "",
-                "Confirm the soil order"
-              ]
+              "title": ["", "Confirm the soil order"]
             }
           }
         }
