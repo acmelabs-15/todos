@@ -14,8 +14,10 @@ const isTitle = (heading: string) =>
 
 describe.each(["SKILL.md", "references/list-format.md"])("%s", (path) => {
   test("has its sections in title case", async () => {
-    const headings = (await read(path)).matchAll(/^## (.+)$/gmu);
-    expect([...headings].map(([, name]) => name!).filter((name) => !isTitle(name))).toEqual([]);
+    const headings = (await read(path)).matchAll(/^## (?<name>.+)$/gmu);
+    expect(
+      [...headings].map(({ groups }) => groups!.name!).filter((name) => !isTitle(name)),
+    ).toEqual([]);
   });
   test("rules its tables with |---|", async () => {
     expect((await read(path)).match(/^\|.*\s-{3,}.*\|$/gmu)).toBeNull();
