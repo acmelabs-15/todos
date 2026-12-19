@@ -76,7 +76,7 @@ function matches(todo: WorkedTodo, filter: Filter) {
   const text = [
     todo.id,
     todo.title,
-    ...todo.externalBlockers.map((blocker) => blocker.text),
+    ...todo.links.map((link) => link.text),
     words(todo.details),
     ...todo.tags,
     ...todo.steps.map((step) => step.text),

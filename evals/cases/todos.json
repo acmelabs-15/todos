@@ -27,7 +27,7 @@
         "The skill's own check command is run on out/list.json and prints \"ok\":true",
         "Getting the old couch out has several steps, and every step of the list starts with a verb",
         "Painting the living room is blocked by the to-do or the step that moves the old couch out, through its ID in blockedBy",
-        "The new couch's delivery, whose day the store has yet to confirm, has no made-up date. It is the external blocker of a to-do that it holds up as a whole, or stands in the details of one whose first steps can be done before it",
+        "The new couch's delivery, whose day the store has yet to confirm, is a to-do of its own with no made-up date, named by what the person does about it. It blocks the to-do or the step that needs the new couch",
         "A to-do has a due date only when the notes give one: the library books on 2030-03-08 and nothing for the gutters",
         "No to-do has a status written into it, and every to-do's data file has a History row that says Added",
         "out/page/index.html and its data files come from the skill's page command and were not written by hand",

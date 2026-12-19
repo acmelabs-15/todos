@@ -89,7 +89,6 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       due: read.text("due"),
       tags: read.texts("tags"),
       blockedBy: read.texts("blockedBy"),
-      externalBlockers: read.each("externalBlockers", "link", link),
       links: read.each("links", "link", link),
       details: read.text("details"),
       steps: read.each("steps", "step", step),

@@ -29,10 +29,6 @@ This to-do, `todos/T-004`, has everything that one can have:
   "due": "2030-05-12",
   "tags": ["#outside"],
   "blockedBy": ["T-001", "T-003.2"],
-  "externalBlockers": [
-    { "text": "Soil order", "url": "https://example.com/orders/7" },
-    { "text": "The last frost", "url": "" }
-  ],
   "links": [{ "text": "Bed plan", "url": "https://example.com/plan" }],
   "details": "Sun from 10 to 4. **Tomatoes** go at the back.",
   "started": true,
@@ -60,14 +56,13 @@ A fact with no value can be left out. To take a value away, write it blank: `""`
 | `priority` | `P0`, `P1`, `P2` or `P3` |
 | `due` | A date, `YYYY-MM-DD` |
 | `tags` | Any of the list's tags |
-| `blockedBy` | The IDs of the to-dos or steps that have to be done first |
-| `externalBlockers` | What holds it up outside the list, as `{text, url}`. The `url` is blank when there is no page for it. Take one out when it is settled, because nothing else tells that it no longer holds the to-do up |
-| `links` | Pages that belong to it, as `{text, url}` |
+| `blockedBy` | The IDs of the to-dos or steps that have to be done first. Something outside the list, such as an order, gets a to-do of its own |
+| `links` | Pages that belong to it, as `{text, url}`, such as the page of an order |
 | `details` | Markdown: paragraphs, lists, bold words and links |
 | `started` | `true`, once somebody works on it. It matters only while no step is done |
 | `done` | `true`, only for a to-do without steps. With steps, they decide it |
 | `suggestion` | What Claude suggests, in one or two sentences, when the person is not there to answer |
-| `review` | The IDs of the to-dos that waited for this one when the person opened it again on the page |
+| `review` | The IDs of the to-dos that this one blocks, left there when the person opened it again on the page |
 
 ## Steps
 
@@ -82,7 +77,7 @@ A to-do's ID is `T-` and three digits or more, and a step's is the same with its
 Neither is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
 - **Done**: every step is done, or `done` is true when it has none.
-- **Blocked**: it has an external blocker, or an open blocker holds up the to-do or every open step.
+- **Blocked**: an open blocker holds up the to-do or every open step.
 - **In progress**: a step is done, or it is started.
 - **To do**: none of these.
 
@@ -117,9 +112,9 @@ Every change is an `update` of one document, with the version that you read:
 
 The tables below leave `history` out. Add it to each write as above, with the words of the last column. A change of several facts is one write with several rows under one time.
 
-An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy`, `externalBlockers` or `links` when one of them does. The examples change the to-do at the top of this file.
+An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy` or `links` when one of them does. The examples change the to-do at the top of this file.
 
-A link between two to-dos stands in one place only, as `blockedBy` of the one that waits. What a to-do blocks is never written, because it follows from that. Before you add a blocker, look at two things: its ID is in the list, and it doesn't wait for this to-do itself, also not by way of others. Either would block the to-do for good, and the page then calls it damaged.
+A link between two to-dos stands in one place only, as `blockedBy` of the one that is blocked. What a to-do blocks is never written, because it follows from that. Before you add a blocker, look at two things: its ID is in the list, and this to-do doesn't block it, also not by way of others. Either would block the to-do for good, and the page then calls it damaged.
 
 ### One fact of a to-do
 
@@ -134,8 +129,6 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 | Take a tag off | `{"tags": []}` | `Tags: #outside → blank` |
 | Add a blocker from this list | `{"blockedBy": ["T-001", "T-003.2", "T-006"]}` | `Blocked by: T-001, T-003.2 → T-001, T-003.2, T-006` |
 | Take a blocker away | `{"blockedBy": ["T-001"]}` | `Blocked by: T-001, T-003.2 → T-001` |
-| Add a blocker from outside the list | `{"externalBlockers": [{"text": "Soil order", "url": "https://example.com/orders/7"}, {"text": "The last frost", "url": ""}, {"text": "A reply from Sam", "url": ""}]}` | `External blockers: Soil order, The last frost → Soil order, The last frost, A reply from Sam` |
-| Settle one from outside | `{"externalBlockers": [{"text": "The last frost", "url": ""}]}` | `External blockers: Soil order, The last frost → The last frost` |
 | Add a link | `{"links": [{"text": "Bed plan", "url": "https://example.com/plan"}, {"text": "Seed shop", "url": "https://example.com/seeds"}]}` | `Links: Bed plan → Bed plan, Seed shop` |
 | Change the details | `{"details": "Sun from 10 to 4. **Beans** go at the back."}` | `Details changed` |
 | Start it | `{"started": true}` | `Started` |

@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, DEC-035, DEC-036, DEC-037, DEC-038]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041]
 ---
 # SPEC-001: The todos skill
 
@@ -21,12 +21,12 @@ The database is the only copy, and the page shows it live:
 | `meta/list` | The list's title, time zone, categories and tags, the notice for agents, and the History of the list itself |
 | `todos/<ID>` | One to-do: its facts, its details, its steps under their IDs, and its own History |
 
-A change is one write to the to-do's document, with the new value and its History row in it (DEC-033). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
+An action is one write to the to-do's document, with the new values and its History entry in it (DEC-033). The entry says who did it, and each fact that changed with its old and its new value (DEC-040). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
 
 - **The page** writes a change to the database and shows what the database says (DEC-035). That takes a few milliseconds. When saving fails, the change goes away again and a message says so.
 - **The open chat** can get a note from the page with the person's next message: what they changed and which to-do they look at (DEC-036).
 - **Claude** reads a to-do, changes it, and reads it again. A chat with Bun runs `check` on the whole list after a larger change.
-- **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History row go into one write.
+- **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History entry go into one write.
 
 An agent can write the database wrongly, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
@@ -34,7 +34,7 @@ The database goes when the page is deleted. `read` turns what stands in it into 
 
 ### After a to-do is opened again
 
-The page asks at once which of the to-dos that wait for it start over, and leaves a `review` on the one that is open again. The next chat that works on the list looks at it, says what the person should check, and takes the `review` away. It writes a Suggestion when the person is not there to decide (DEC-025).
+The page asks at once which of the to-dos that it blocks start over, and leaves a `review` on the one that is open again. The next chat that works on the list looks at it, says what the person should check, and takes the `review` away. It writes a Suggestion when the person is not there to decide (DEC-025).
 
 ### The page template
 
@@ -43,16 +43,18 @@ The page asks at once which of the to-dos that wait for it start over, and leave
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
-  - **Deps**: a map of all that is still in the way, also from outside the list. An arrow says which step waits when it is not the whole to-do. The to-dos without a dependency stand under it in a table (DEC-038).
+  - **Deps**: a map of all that is still in the way. An arrow says which step is blocked when it is not the whole to-do. The to-dos without a dependency stand under it in a table (DEC-038).
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
 - A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. A due date is red when it is today or late, and amber in the three days before (DEC-037). What blocks it shows as the Blocked badge. Its title opens the detail view.
 - The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
 - Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
-- Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
+- Opening a done to-do again asks which step to go back to, and which of the to-dos that it blocks start over (DEC-025).
 - What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
-- Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). That includes a blocker from outside the list. Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view. History has the same heading. All four start closed, and the steps start open. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
+- Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). Something outside the list, such as an order, is a to-do of its own with a link (DEC-039). Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view. History has the same heading. All four start closed, and the steps start open.
 - A detail view for each to-do, with an address of its own. It shows every fact in the same order as a card, with the ID last, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its whole History as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- The History of the list and of a to-do holds every change, however many. Only the rows near the screen are in the page (DEC-026). A long one has a search, and in the detail view the name of a section stays in sight, so that it can be closed from anywhere (DEC-018).
+- A History entry is one action: what it did in its first line, and under it what else it changed, such as the steps that it completed. It says when Claude did it. It also shows what the action blocked or unblocked, with a link, and those to-dos show it in their own History. The page works that out and saves none of it (DEC-040).
+- An entry that can be reverted has a button for it at the end of its first line. A dialog says what goes back, what stays and why, and which to-dos are blocked again. One of those with progress can start over, with a switch that starts off. The revert is an entry of its own with a link to the one it reverted, and that one shows Reverted (DEC-041).
+- The History of the list and of a to-do holds every action, however many. Only the rows near the screen are in the page (DEC-026). A long one has a search, and in the detail view the name of a section stays in sight, so that it can be closed from anywhere (DEC-018).
 - A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
 - A context menu on a to-do: open it, mark it as done or open it again, copy its ID and title. A short message confirms the last two, with an Undo for the status.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
@@ -118,7 +120,7 @@ Plain functions over a list, named in the glossary's words. No classes and no pa
 /** The status a to-do's facts give it. */
 function statusOf(todo: Todo, openBlockers: string[]): Status {
   if (isDone(todo)) return "Done";
-  if (todo.externalBlockers.length || openBlockers.length) return "Blocked";
+  if (openBlockers.length) return "Blocked";
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 ```
@@ -133,9 +135,9 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 
 ## Boundaries
 
-- Always: write a change and its History row together; read a to-do right before changing it.
+- Always: write a change and its History entry together; read a to-do right before changing it.
 - Ask first: a change to a list the person already has; a new category or tag; splitting a to-do into steps.
-- Never: put real to-dos in this public repository; ask the person for a permission; delete a to-do or a History row; make an artifact public.
+- Never: put real to-dos in this public repository; ask the person for a permission; delete a to-do or a History entry; make an artifact public.
 
 ## User Stories
 
@@ -172,6 +174,11 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 31. As Peter, I want Claude to know what I changed on the page without telling it, so that we talk about the same list.
 32. As Peter, I want to ask for any kind of change in a voice call and see it on the page, so that I never have to stop and type.
 33. As Peter, I want a due date that is close to stand out, so that it doesn't surprise me.
+34. As Peter, I want to see the old and the new value of every change, so that I know what it was before.
+35. As Peter, I want one action to be one entry with everything that came of it, so that I can follow what happened.
+36. As Peter, I want to revert an action from the History, so that I can fix a slip or something that Claude misheard, also days later.
+37. As Peter, I want to see what a revert does before it happens, so that it never surprises me.
+38. As Peter, I want to see whether Claude or I did something, so that I find its mistakes.
 
 ## Out of scope
 
@@ -189,10 +196,12 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 ## Success Criteria
 
 - One request creates a page with its to-dos, and nothing asks for a permission, then or later.
-- A change on the page stands in its database within a second, with its History row in the same document.
+- A change on the page stands in its database within a second, with its History entry in the same document.
 - A change that Claude makes shows on the open page without a reload, from this chat, from a new one and in a voice call.
 - The skill has a write for every fact of a to-do, a step and the list, and a test that reads each one.
-- With the skill loaded, every change by Claude has its History row, also in a voice call.
+- With the skill loaded, every change by Claude has its History entry, also in a voice call.
+- Reverting an action gives every fact its value from before, unless it changed again since, and a second revert brings the action back.
+- A change that was made without an entry is named by `check` and in the History, and is never reverted by guessing.
 - Two changes to different facts of one to-do at the same moment are both kept.
 - A list that `read` took from a page makes a new page that shows the same to-dos and the same History.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.

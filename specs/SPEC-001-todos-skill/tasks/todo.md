@@ -458,6 +458,99 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
+## Task 26: Turn outside blockers into to-dos
+
+**Description:** `externalBlockers` goes from the format, the checker, the page and the sample. Something outside the list is a to-do with a link.
+
+**Acceptance criteria:**
+- [ ] No file of the skill knows an external blocker, and the sample has the soil order as a to-do that blocks the delivery
+- [ ] The page and the skill say "blocked by" and "blocks", and nothing waits
+- [ ] The map, the tables and the dialogs work with to-dos only
+
+**Verification:**
+- [ ] `bun test` passes
+- [ ] Browser check of Deps, Blocked by and the dialogs
+
+**Files likely touched:**
+- `list.ts`, `fill-list.ts`, `list-problems.ts`, `arrows.ts`, `map.ts`, `todo-table.ts`, and the sample
+
+**Scope:** M
+
+## Task 27: Keep the old and the new values of each action
+
+**Description:** A History entry has who did it and each changed fact with its old and new value. The page and the checker read an entry by playing the History back from the to-do as it is now, and the page makes the words.
+
+**Acceptance criteria:**
+- [ ] Each action on the page writes one entry for each to-do that it changes, with old and new values, and `because` in the others
+- [ ] An action that finishes a to-do or opens it again says so in its first line, with the steps under it
+- [ ] An entry says when Claude did it
+- [ ] `check` names a value that no entry explains, and an entry that does not follow from the one before it
+
+**Verification:**
+- [ ] `bun test` passes, with a test for the words of each kind of change
+- [ ] 3,000 entries open in the browser as fast as before
+
+**Files likely touched:**
+- `list.ts`, `documents.ts`, `fill-list.ts`, `list-problems.ts`, a new `history.ts` for both sides, and the page's `history.ts` and `timeline.ts`
+
+**Scope:** M
+
+## Task 28: Show what an action blocked and unblocked
+
+**Description:** The page works out from the entries of the to-dos which ones an action blocked or unblocked, and shows it on both sides.
+
+**Acceptance criteria:**
+- [ ] A to-do's History shows when another one blocked or unblocked it, with a link to that one
+- [ ] The entry that did it names the to-dos under it, with links
+- [ ] Nothing of it is saved
+
+**Verification:**
+- [ ] `bun test` passes, also for a to-do with two blockers and one whose blockers changed
+- [ ] Browser check on both sides
+
+**Files likely touched:**
+- a new `effects.ts` on the page, and `history.ts`
+
+**Scope:** S
+
+## Task 29: Revert an action from its History entry
+
+**Description:** The button, the dialog and the entry of a revert, and Undo does the same.
+
+**Acceptance criteria:**
+- [ ] The button stands only where something can go back
+- [ ] The dialog names what goes back, what stays and why, and what is blocked again; only to-dos with progress have a switch, and it starts off
+- [ ] A revert takes every to-do with it that the action changed
+- [ ] The new entry links to the old one, the old one shows Reverted, and a second revert moves the badge
+- [ ] Undo writes the same entry without the dialog
+
+**Verification:**
+- [ ] `bun test` passes, with a test for each reason to stay
+- [ ] Browser check at 360 and 1440 px, light and dark, and with the keyboard
+
+**Files likely touched:**
+- a new `revert.ts` and `revert-dialog.ts` on the page, `actions.ts`, `history.ts`, `page.html`
+
+**Scope:** M
+
+## Task 30: Teach the skill the new History
+
+**Description:** The format, the writes and the workflows describe entries, and how Claude reverts.
+
+**Acceptance criteria:**
+- [ ] The reference has a write for every kind of change with its entry, and one for a revert
+- [ ] The notice in the list shows entries
+- [ ] An eval covers a revert, and one covers something outside the list
+
+**Verification:**
+- [ ] `bun run check` passes; the tests read every example
+- [ ] A test run changes and reverts a to-do in a real page's database
+
+**Files likely touched:**
+- `SKILL.md`, `list-format.md`, `agent-notice.ts`, the evals, README
+
+**Scope:** S
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

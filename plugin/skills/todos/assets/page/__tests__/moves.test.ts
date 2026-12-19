@@ -85,10 +85,6 @@ describe("a new status", () => {
     expect(finish(picnic([], { steps: [], ...blocked }))).toBeUndefined();
     expect(finish(picnic(all))).toBeUndefined();
   });
-  test("Done stays on for something outside the list, because only a person knows when that is settled", () =>
-    expect(
-      finish(picnic([], { steps: [], externalBlockers: [{ text: "The permit", url: "" }] })),
-    ).toEqual(done("T-001")));
   test("To do takes every step back, and that somebody started", () => {
     expect(startOver(picnic(["T-001.1", "T-001.2"], { started: true }))).toEqual([
       ...open("T-001.1", "T-001.2"),

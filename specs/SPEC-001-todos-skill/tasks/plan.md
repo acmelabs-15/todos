@@ -33,7 +33,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-020: Three views, and a menu that sorts the list
 - DEC-023: Badges change the status and the priority, and two arrows move through the steps
 - DEC-024: A to-do can have no steps
-- DEC-025: Opening a to-do again asks about what waits for it, and Claude suggests
+- DEC-025: Opening a to-do again asks about what it blocks, and Claude suggests
 - DEC-026: A long list is drawn with TanStack Virtual
 - DEC-027: The categories are a table of contents
 - DEC-028: A person can change blockers on the page
@@ -41,16 +41,21 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-030: It installs and releases the way brain does
 - DEC-031: The code follows the lint and format rules of the ACMElabs repositories
 - DEC-032: The page's database holds the list
-- DEC-033: A change and its History row are one write
+- DEC-033: A change and its History entry are one write
 - DEC-034: The skill is called todos
 - DEC-035: The page shows what its database says, and nothing else
 - DEC-036: The page tells Claude what the person did
 - DEC-037: A due date that is close has the warning color
 - DEC-038: Deps shows all that is still in the way, and the rest in a table
+- DEC-039: Every blocker is a to-do
+- DEC-040: History has one entry for each action, with the old and the new values
+- DEC-041: An action can be reverted from its History entry
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
 
 On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
+
+On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release.
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -80,19 +85,28 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 21 | Save what a person changes | task | in-progress | 20 | — |
 | 22 | Show the whole History and no sync | task | in-progress | 20, 21 | — |
 | 23 | Rewrite the skill for one live list | task | in-progress | 20 | — |
-| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30 | — |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
+| 26 | Turn outside blockers into to-dos | task | in-progress | 20, 21 | — |
+| 27 | Keep the old and the new values of each action | task | open | 20, 21, 26 | — |
+| 28 | Show what an action blocked and unblocked | task | open | 27 | — |
+| 29 | Revert an action from its History entry | task | open | 27, 28 | — |
+| 30 | Teach the skill the new History | task | open | 23, 27, 29 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
 | 1 | 20 |
 | 2 | 21, 23 |
-| 3 | 22 |
-| 4 | 24 (checkpoint) |
-| 5 | 25 |
+| 3 | 22, 26 |
+| 4 | 27 |
+| 5 | 28 |
+| 6 | 29 |
+| 7 | 30 |
+| 8 | 24 (checkpoint) |
+| 9 | 25 |
 
-Critical path, 5 rows: 20, 21, 22, 24, 25.
+Critical path, 9 rows: 20, 21, 26, 27, 28, 29, 30, 24, 25.
 
 Files that more than one task in a wave touches: none.
 
@@ -107,6 +121,8 @@ Phases that share a wave: none.
 | The page is deleted, and the list with it | high | The skill makes a copy in a file when asked, and before it repairs a page |
 | An agent follows instructions hidden in a to-do | high | The skill treats the words of a list as data |
 | A public repository holds real to-dos | high | Invented samples only, checked before each push |
+| An agent writes a wrong old value, and a revert brings it back | medium | The page compares each entry with the one before it, and offers no revert where they disagree (DEC-040) |
+| A revert changes several to-dos and the connection goes in between | low | The to-do itself is saved first, and the message names what was not saved |
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions

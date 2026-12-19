@@ -1,17 +1,10 @@
-/** The Deps view, a map: an arrow from each blocker to what waits for it. Under it stand the to-dos that have none. */
+/** The Deps view, a map: an arrow from each blocker to what it blocks. Under it stand the to-dos that have none. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { fitMap, READABLE, shapeOf } from "./arrows";
-import type { arrowsOf, External } from "./arrows";
+import type { arrowsOf } from "./arrows";
 import type { TodoActions } from "./context";
 import { h, isNew, keyedParts, part, setText } from "./dom";
-import {
-  createCategory,
-  createPriority,
-  createStatus,
-  linkOut,
-  updateCategory,
-  updateMarks,
-} from "./marks";
+import { createCategory, createPriority, createStatus, updateCategory, updateMarks } from "./marks";
 import { createSection, updateCount } from "./sections";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
@@ -52,37 +45,30 @@ async function showStart(diagram: Diagram) {
   }
 }
 
-const isTodo = (item: WorkedTodo | External): item is WorkedTodo => "title" in item;
-
-const createNode = (item: WorkedTodo | External) =>
+const createNode = ({ id }: WorkedTodo) =>
   h(
     "acme-flow-node",
-    { "node-id": item.id },
-    isTodo(item)
-      ? h("div", { class: "node" }, createStatus(), createPriority(), createCategory())
-      : h(
-          "div",
-          { class: "node external" },
-          h("acme-badge", { size: "small", contrast: "low" }, "External"),
-          item.url && linkOut(item, "Open"),
-        ),
+    { "node-id": id },
+    h("div", { class: "node" }, createStatus(), createPriority(), createCategory()),
   );
 
 /** `category` is the one that the view shows. A to-do from another one says which. */
-function updateNode(node: HTMLElement, item: WorkedTodo | External, category: string) {
-  if (isTodo(item)) {
-    updateMarks(node, item);
-    const mark = part(node, ".category-mark");
-    updateCategory(mark, item.category);
-    mark.hidden = !category || item.category === category;
-  }
+function updateNode(node: HTMLElement, todo: WorkedTodo, category: string) {
+  updateMarks(node, todo);
+  const mark = part(node, ".category-mark");
+  updateCategory(mark, todo.category);
+  mark.hidden = !category || todo.category === category;
 }
 
 function createFrame() {
   return h(
     "section",
     { class: "map", "aria-label": "Dependencies" },
-    h("acme-heading", { class: "text-heading-14" }, "What comes first points to what waits for it"),
+    h(
+      "acme-heading",
+      { class: "text-heading-14" },
+      "An arrow goes from a blocker to what it blocks",
+    ),
     h("acme-flow-diagram", { "aria-label": "What blocks what", "max-zoom": "1.25" }),
     createSection(
       "No dependencies",
@@ -92,7 +78,7 @@ function createFrame() {
         h(
           "acme-text",
           { color: "var(--text-2)" },
-          "Do these whenever you like. Nothing has to come first, and nothing waits for them.",
+          "Do these whenever you like. Nothing blocks them, and they block nothing.",
         ),
         createTodoTable("No dependencies"),
         h("acme-button", { class: "more", variant: "secondary", size: "small" }),
@@ -101,11 +87,10 @@ function createFrame() {
   );
 }
 
-function updateDiagram(diagram: Diagram, { linked, externals, arrows }: Shown, category: string) {
-  const items = [...externals, ...linked];
+function updateDiagram(diagram: Diagram, { linked, arrows }: Shown, category: string) {
   keyedParts(
     diagram,
-    items,
+    linked,
     ({ id }) => id,
     createNode,
     (node, item) => updateNode(node, item, category),
@@ -115,11 +100,7 @@ function updateDiagram(diagram: Diagram, { linked, externals, arrows }: Shown, c
     diagram.clientWidth || innerWidth,
     Math.min(544, innerHeight * 0.7),
   );
-  const nodes = items.map((item) => ({
-    id: item.id,
-    label: isTodo(item) ? item.title : item.text,
-    width: NODE_WIDTH,
-  }));
+  const nodes = linked.map(({ id, title }) => ({ id, label: title, width: NODE_WIDTH }));
   if (isNew(diagram, [nodes, arrows, direction, height])) {
     diagram.style.setProperty("--acme-flow-height", `${height}px`);
     Object.assign(diagram, { direction, nodes, edges: arrows });
@@ -153,8 +134,7 @@ export function createMap(root: HTMLElement, actions: TodoActions, open: (id: st
     part(made, "acme-flow-diagram").addEventListener("acme-request", (event) => {
       const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
       if (action === "node") {
-        // Something outside the list has no detail view. What it holds up does, and names it.
-        open(last?.shown.externals.find((external) => external.id === id)?.holdsUp[0] ?? id);
+        open(id);
       }
     });
     part(made, ".no-dependencies").setAttribute("expanded", "");

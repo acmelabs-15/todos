@@ -51,8 +51,6 @@ export type Todo = {
   due: string;
   tags: string[];
   blockedBy: string[];
-  /** What holds it up outside the list, such as an order or a reply. The address is blank when there is no page for it. */
-  externalBlockers: Link[];
   links: Link[];
   details: string;
   /** None when the to-do is one action. */
@@ -63,7 +61,7 @@ export type Todo = {
   started: boolean;
   /** What Claude suggests to do about it, for a person to decide. Blank most of the time. */
   suggestion: string;
-  /** The to-dos that waited for this one when it was opened again. Claude still has to say what to check on them. */
+  /** The to-dos that this one blocked when it was opened again. Claude still has to say what to check on them. */
   review: string[];
   /** Newest first. */
   history: HistoryRow[];
@@ -84,10 +82,8 @@ export type List = {
 export type Change =
   | { id: string; fact: "done" | "started"; value: boolean }
   | { id: string; fact: "priority"; value: Priority }
-  /** The IDs that a to-do or a step waits for, separated by commas, or blank. */
+  /** The IDs of what blocks a to-do or a step, separated by commas, or blank. */
   | { id: string; fact: "blockedBy"; value: string }
-  /** What is left of what holds it up outside the list, as JSON. A person can only take one away. */
-  | { id: string; fact: "externalBlockers"; value: string }
   /** A person can only take a suggestion away. */
   | { id: string; fact: "suggestion"; value: "" }
   /** The IDs of the to-dos that Claude should look at, now that this one is open again, or blank. */

@@ -12,9 +12,9 @@ decided: 2026-12-19 by Peter
 ---
 # DEC-038: Deps shows all that is still in the way, and the rest in a table
 
-The Deps view draws an arrow from everything that a to-do still waits for. An arrow goes away when its blocker is done, also when that was only one step. When only some steps wait, the arrow says so: "for step 4". Something outside the list is on the map too, because a to-do would be Blocked there with nothing to show why. One order that holds up two to-dos stands there once.
+The Deps view draws an arrow from everything that still blocks a to-do. An arrow goes away when its blocker is done, also when that was only one step. When only some steps are blocked, the arrow says so: "for step 4".
 
-A category or the search picks the to-dos, and each brings in what it waits for and what waits for it. One from another category says which.
+A category or the search picks the to-dos, and each brings in what blocks it and what it blocks. One from another category says which.
 
 Under the map, No dependencies is a section with a count and the table that the detail view has for blockers. It shows the first ten, and a button shows the rest.
 

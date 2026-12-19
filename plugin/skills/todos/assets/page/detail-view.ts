@@ -98,11 +98,8 @@ export function drawDetail(drawer: Openable, view: DetailView, actions: DetailAc
   updateDetails(find(".details"), todo.id, todo.details);
   // The sections stay when another to-do takes the place of this one.
   const shown = () => markOf(drawer, "todo");
-  updateTodoSection(
-    find(".blocked-by"),
-    [...view.blockedBy, ...(todo.status === "Done" ? [] : todo.externalBlockers)],
-    actions,
-    (blocker) => actions.unblock(shown(), blocker),
+  updateTodoSection(find(".blocked-by"), view.blockedBy, actions, (blocker) =>
+    actions.unblock(shown(), blocker),
   );
   updateTodoSection(
     find(".blocks"),

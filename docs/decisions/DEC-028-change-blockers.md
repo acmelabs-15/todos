@@ -14,7 +14,7 @@ decided: 2026-12-18 by Peter
 
 The status menu has "Blocked…". It opens a dialog that asks what blocks the to-do. A person searches the to-dos in a combobox, and each one they pick joins a table under it. Save makes them the blockers of the to-do, and its status follows from that as before. On a to-do that is blocked already, the same choice opens the dialog with its blockers.
 
-The search offers only what can block the to-do. One that is done holds up nothing, and one that waits for this to-do would close a circle.
+The search offers only what can block the to-do. One that is done holds up nothing, and one that this to-do blocks would close a circle.
 
 The dialog and the Blocked by and Blocks sections of the detail view show to-dos in the same table. Its columns are the name, which opens the detail view, the priority and the status, which are the same menus as on a card, and a button that removes the row. A long name is cut with an ellipsis, so that each row has one line. In the detail view that button asks first. There a click changes the list at once, and in the dialog nothing changes before Save.
 
@@ -28,5 +28,4 @@ Peter asked for each of these.
 
 ## Consequences
 
-- Something outside the list, such as an order, stands in the same table without a menu. A person can remove it there, which Peter asked for, and only Claude adds one.
 - A to-do that is done has to be opened again before it can be blocked.

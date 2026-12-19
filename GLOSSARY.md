@@ -68,28 +68,32 @@ _Avoid_: Current step, shown step, selected step
 One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one action has none.
 _Avoid_: Subtask, checklist item
 
+**Action**:
+What a person or Claude did to a to-do, or to the list, in one go. It is one write and one History entry, however many facts it changes.
+_Avoid_: Event, transaction, update
+
 **Change**:
-What a person or Claude did to a to-do or to the list. It is one write, with its History row in it.
-_Avoid_: Tick, update, event
+One fact that got another value. An action has one or more.
+_Avoid_: Tick, edit
+
+**Revert**:
+An action that gives facts back the values they had before an earlier action. Nothing is taken out of the History.
+_Avoid_: Rollback, restore
 
 **Suggestion**:
 What Claude thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment
 
 **Review**:
-A note on a to-do that the person opened again, with the to-dos that waited for it. Claude looks at them the next time and takes the note away.
+A note on a to-do that the person opened again, with the to-dos that it blocks. Claude looks at them the next time and takes the note away.
 _Avoid_: Check, follow-up
 
 **Blocker**:
-Whatever has to be out of the way before a to-do or step can go on: another to-do or step, or an external blocker.
-_Avoid_: Dependency, prerequisite
-
-**External blocker**:
-A blocker outside the list, such as an order or a reply. It has a name, and a link when there is a page for it.
-_Avoid_: Waiting on, outside dependency
+A to-do or a step that has to be done before another one can go on. Something outside the list, such as an order, gets a to-do of its own.
+_Avoid_: Prerequisite, waiting on, external blocker
 
 **History**:
-Every change of a to-do or of the list, newest first. A row is never edited or deleted.
+Every action on a to-do or on the list, newest first. An entry is never edited or deleted.
 _Avoid_: Log, changelog, activity
 
 **Copy**:

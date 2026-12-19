@@ -10,7 +10,7 @@ const set = (entries: { id: string }[], value: boolean): Change[] =>
   entries.map(({ id }) => ({ id, fact: "done", value }));
 const isOpen = (step: WorkedStep) => !step.done;
 
-/** Whether these steps can be done together. A step may wait for another one of them, and for nothing else. */
+/** Whether these steps can be done together. Another one of them may block a step, and nothing else. */
 const areFree = (steps: WorkedStep[]) =>
   steps.every(({ openBlockers }) =>
     openBlockers.every((id) => steps.some((step) => step.id === id)),
@@ -104,11 +104,11 @@ export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
   return isDone && todo.steps.length > 1 ? { asks: "step" } : { changes: start(todo) };
 }
 
-/** Asks Claude to look at the to-dos that wait for one that is open again. */
+/** Asks Claude to look at the to-dos that one blocks which is open again. */
 export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
   waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id).join(", ") }] : [];
 
-/** The IDs that are no longer done after these changes to a to-do, its own among them. Others can wait for each. */
+/** The IDs that are no longer done after these changes to a to-do, its own among them. Each can block others. */
 export function openedBy(todo: WorkedTodo, changes: Change[]): string[] {
   const opened = changes.filter(({ fact, value }) => fact === "done" && !value).map(({ id }) => id);
   return opened.length && todo.status === "Done" ? [...new Set([todo.id, ...opened])] : opened;
@@ -118,11 +118,11 @@ export type Affected = {
   todo: WorkedTodo;
   /** Something on it is done or started, so it can start over. */
   hasProgress: boolean;
-  /** The ones that wait for it in turn, once it starts over. */
+  /** The ones that it blocks in turn, once it starts over. */
   under: Affected[];
 };
 
-/** The to-dos that wait for something that is open again, and for the ones among them that start over too. Each stands once. */
+/** The to-dos that are blocked by something that is open again, and by the ones among them that start over too. Each stands once. */
 export function affectedBy(
   todos: WorkedTodo[],
   opened: string[],
@@ -161,7 +161,7 @@ export const everyone = (affected: Affected[]): WorkedTodo[] =>
   affected.flatMap(({ todo, under }) => [todo, ...everyone(under)]);
 
 /**
- * What Claude should look at after changes to a to-do: the ones that wait for it
+ * What Claude should look at after changes to a to-do: the ones that it blocks
  * when it is open again. One that is done again leaves nothing to look at.
  */
 export function reviewAfter(

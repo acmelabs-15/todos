@@ -3,7 +3,7 @@ import type { Change } from "../../scripts/list";
 import { factOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { askBlock } from "./block-dialog";
-import { externalId, settle, unblock } from "./blockers";
+import { unblock } from "./blockers";
 import type { DetailActions } from "./context";
 import { askDialog } from "./dialog";
 import { setText } from "./dom";
@@ -93,20 +93,14 @@ export function createActions({ todos, after, save, draw }: Host): DetailActions
     dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
     unblock(id, blocker) {
       const todo = known(id);
-      const external = todo.externalBlockers.find((each) => externalId(each) === blocker);
       const { find: findPart, on, end, open } = askDialog("unblock");
-      const name = external?.text ?? known(blocker).title;
       setText(
         findPart('[slot="description"]'),
-        `“${todo.title}” will no longer wait for “${name}”. ${external ? "Its history keeps the name." : "Both to-dos stay in the list."}`,
+        `“${known(blocker).title}” will no longer block “${todo.title}”. Both to-dos stay in the list.`,
       );
       on(".go", "click", () => {
         end();
-        const now = find(id) ?? todo;
-        make(
-          external ? settle(now, blocker) : unblock(now, blocker),
-          `Blocker removed: ${todo.title}`,
-        );
+        make(unblock(find(id) ?? todo, blocker), `Blocker removed: ${todo.title}`);
       });
       open();
     },

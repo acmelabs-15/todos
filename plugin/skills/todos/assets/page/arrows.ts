@@ -1,11 +1,6 @@
-/** What the Deps view shows: the to-dos that are linked, and an arrow from each blocker to what waits for it. */
-import type { Link } from "../../scripts/list";
+/** What the Deps view shows: the to-dos that are linked, and an arrow from each blocker to what it blocks. */
 import { openBlockersOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { externalId } from "./blockers";
-
-/** Something outside the list, with the to-dos that it holds up. */
-export type External = Link & { id: string; holdsUp: string[] };
 
 export type Arrow = {
   id: string;
@@ -22,7 +17,7 @@ function stepNames(todo: WorkedTodo, stepIds: Set<string>) {
   return `${numbers.length === 1 ? "step" : "steps"} ${words}`;
 }
 
-/** Says which step waits, and for which. Nothing when the whole to-do waits for all of the other. */
+/** Says which step is blocked, and by which. Nothing when all of the other one blocks the whole to-do. */
 function labelOf(todo: WorkedTodo, blocker: WorkedTodo) {
   const from = (ids: string[]) => ids.filter((id) => todoOf(id) === blocker.id);
   const own = from(todo.openBlockers);
@@ -37,7 +32,7 @@ function labelOf(todo: WorkedTodo, blocker: WorkedTodo) {
 }
 
 /**
- * Each to-do in sight gets all that it still waits for and all that waits for it,
+ * Each to-do in sight gets all that still blocks it and all that it blocks,
  * also when a category or the search leaves those out. Otherwise one could be
  * blocked with nothing to show why.
  */
@@ -45,7 +40,6 @@ export function arrowsOf(todos: WorkedTodo[], inSight: WorkedTodo[]) {
   const isInSight = new Set(inSight.map(({ id }) => id));
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
   const arrows: Arrow[] = [];
-  const externals = new Map<string, External>();
   for (const todo of todos) {
     for (const id of openBlockersOf(todo)) {
       const blocker = byId.get(id);
@@ -59,24 +53,11 @@ export function arrowsOf(todos: WorkedTodo[], inSight: WorkedTodo[]) {
         });
       }
     }
-    for (const { text, url } of isInSight.has(todo.id) && todo.status !== "Done"
-      ? todo.externalBlockers
-      : []) {
-      // One order can hold up several to-dos. It is one thing to wait for.
-      const id = externalId({ text, url });
-      const external = externals.get(id) ?? { id, text, url, holdsUp: [] };
-      if (!external.holdsUp.includes(todo.id)) {
-        external.holdsUp.push(todo.id);
-        arrows.push({ id: `${id}-${todo.id}`, source: id, target: todo.id });
-      }
-      externals.set(id, external);
-    }
   }
   const ends = new Set(arrows.flatMap(({ source, target }) => [source, target]));
   return {
     arrows,
     linked: todos.filter(({ id }) => ends.has(id)),
-    externals: [...externals.values()],
     apart: inSight.filter(({ id }) => !ends.has(id)),
   };
 }

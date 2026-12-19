@@ -190,7 +190,7 @@ document.getElementById("toasts").store = createToastStore();
       <acme-radio-group aria-label="Which step are you on?"></acme-radio-group>
     </section>
     <section class="waiting">
-      <acme-heading as="h3" class="text-heading-14">These wait for it</acme-heading>
+      <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
       <acme-text color="var(--text-2)">Should any of them start over? The next time you work on this list with Claude, it looks at all of them and says what to check.</acme-text>
       <ul class="rows"></ul>
     </section>
@@ -204,7 +204,7 @@ document.getElementById("toasts").store = createToastStore();
   <acme-v-stack gap="16px" align-items="stretch">
     <acme-combobox aria-label="Search to-dos" placeholder="Search to-dos">
       <acme-search-icon slot="start" size="16"></acme-search-icon>
-      <acme-text slot="empty">No to-do fits. One that is done, or that waits for this one, can’t block it.</acme-text>
+      <acme-text slot="empty">No to-do fits. One that is done, or that this one blocks, can’t block it.</acme-text>
     </acme-combobox>
     <div class="picked" hidden></div>
     <acme-text class="none" color="var(--text-2)">Pick each to-do that has to be done before this one.</acme-text>

@@ -23,8 +23,8 @@ const isWhole = (todo: Todo) =>
 const withTime = (rows: List["history"]) => rows.filter(({ at }) => isTime(at));
 
 /**
- * `damaged` names the to-dos that lost something on the way, or that wait for
- * something that can never be done. They are drawn with what is left. One whose ID is wrong is left out, because everything about a
+ * `damaged` names the to-dos that lost something on the way, or that are
+ * blocked by something that can never be done. They are drawn with what is left. One whose ID is wrong is left out, because everything about a
  * to-do goes by its ID.
  */
 export function readTodos(documents: Stored[]): { todos: Todo[]; damaged: string[] } {

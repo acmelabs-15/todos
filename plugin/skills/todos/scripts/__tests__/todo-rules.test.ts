@@ -28,21 +28,13 @@ describe("a to-do's status", () => {
   });
   test("is Done when every step is checked", () =>
     expect(worked("T-002", (list) => finish(list, "T-002.1")).status).toBe("Done"));
-  test("is Blocked while something outside the list holds it up", () =>
-    expect(
-      worked(
-        "T-001",
-        (list) => (list.todos[0]!.externalBlockers = [{ text: "The park permit", url: "" }]),
-      ).status,
-    ).toBe("Blocked"));
   test("is Blocked when a blocker holds up every open step", () => {
     expect(worked("T-003").status).toBe("Blocked");
     expect(worked("T-001", (list) => finish(list, "T-001.2")).status).toBe("Blocked");
   });
-  test("stays Done whatever it waited on", () => {
+  test("stays Done whatever blocked it", () => {
     const done = worked("T-003", (list) => {
       finish(list, "T-003.1");
-      list.todos[2]!.externalBlockers = [{ text: "Rain", url: "" }];
     });
     expect(done.status).toBe("Done");
     expect(done.openBlockers).toEqual([]);

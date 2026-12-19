@@ -25,7 +25,6 @@
         "#this-week"
       ],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [
         {
           "text": "How to build a raised bed",
@@ -87,12 +86,8 @@
       "priority": "P1",
       "due": "2026-12-23",
       "tags": [],
-      "blockedBy": [],
-      "externalBlockers": [
-        {
-          "text": "Soil order at the garden center",
-          "url": "https://example.com/soil-order"
-        }
+      "blockedBy": [
+        "T-009"
       ],
       "links": [],
       "details": "Two cubic yards.",
@@ -122,7 +117,7 @@
         {
           "at": "2026-12-16T19:30:00Z",
           "id": "T-002",
-          "change": "External blocker: blank → Soil order at the garden center"
+          "change": "Blocked by: blank → T-009"
         },
         {
           "at": "2026-12-14T16:45:00Z",
@@ -146,7 +141,6 @@
         "#claude-can-do"
       ],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -208,7 +202,6 @@
         "#quick"
       ],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [
         {
           "text": "How-to",
@@ -247,7 +240,6 @@
         "#this-week"
       ],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [],
       "details": "Drop them at the branch on Pine Street.",
       "steps": [],
@@ -271,7 +263,6 @@
       "blockedBy": [
         "T-001"
       ],
-      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -304,7 +295,6 @@
       "due": "",
       "tags": [],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -349,7 +339,6 @@
         "#quick"
       ],
       "blockedBy": [],
-      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -369,6 +358,30 @@
         {
           "at": "2026-12-12T17:05:00Z",
           "id": "T-008",
+          "change": "Added"
+        }
+      ]
+    },
+    {
+      "id": "T-009",
+      "title": "Confirm the soil order",
+      "category": "Garden",
+      "priority": "P1",
+      "due": "2026-12-20",
+      "tags": [],
+      "blockedBy": [],
+      "links": [
+        {
+          "text": "Soil order at the garden center",
+          "url": "https://example.com/soil-order"
+        }
+      ],
+      "details": "They write when the soil is in stock.",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "id": "T-009",
           "change": "Added"
         }
       ]

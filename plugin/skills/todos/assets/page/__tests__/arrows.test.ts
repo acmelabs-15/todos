@@ -59,21 +59,6 @@ describe("an arrow", () => {
     expect(linked.map(({ id }) => id)).toEqual(["T-002", "T-003"]);
     expect(arrows).toHaveLength(1);
   });
-
-  test("comes from something outside the list too, which is there once for all that it holds up", () => {
-    const order = { text: "The order", url: "https://example.com/order" };
-    const { externals, arrows, apart } = found(([picnic, blanket, tomatoes]) => {
-      for (const todo of [picnic!, blanket!, tomatoes!]) {
-        todo.blockedBy = [];
-        todo.steps = [];
-      }
-      picnic!.externalBlockers = [order];
-      tomatoes!.externalBlockers = [order];
-    });
-    expect(externals).toMatchObject([{ ...order, holdsUp: ["T-001", "T-003"] }]);
-    expect(arrows.map(({ target }) => target)).toEqual(["T-001", "T-003"]);
-    expect(apart.map(({ id }) => id)).toEqual(["T-002"]);
-  });
 });
 
 describe("the map", () => {

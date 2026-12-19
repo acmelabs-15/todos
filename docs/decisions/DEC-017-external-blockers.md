@@ -1,6 +1,6 @@
 ---
 id: DEC-017
-status: accepted
+status: superseded by DEC-039
 kind: decision
 adr-test:
   hard-to-reverse: true

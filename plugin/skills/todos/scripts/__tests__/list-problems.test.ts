@@ -50,17 +50,6 @@ describe("values", () => {
     ["tags", ["#later"], "T-002: tag #later is not one of this list's tags"],
     ["title", " ", "T-002: the title is blank"],
     [
-      "externalBlockers",
-      [{ text: "a\nb", url: "" }],
-      "T-002: an external blocker has a line break",
-    ],
-    ["externalBlockers", [{ text: " ", url: "" }], "T-002: an external blocker has no name"],
-    [
-      "externalBlockers",
-      [{ text: "The order", url: "shop" }],
-      "T-002: external blocker The order needs a web address, or none",
-    ],
-    [
       "links",
       [{ text: "Shop", url: "javascript:alert(1)" }],
       "T-002: link Shop needs a web address",

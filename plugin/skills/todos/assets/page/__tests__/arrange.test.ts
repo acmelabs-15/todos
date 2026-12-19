@@ -172,12 +172,12 @@ describe("which to-dos show", () => {
       expect(shown({ query }).open).toEqual(["T-002"]);
     },
   );
-  test("by words in its details and in its external blockers", () => {
+  test("by words in its details and in its links", () => {
     expect(shown({ query: "shade" }).open).toEqual(["T-001"]);
     expect(
       shown(
         { query: "permit" },
-        (todos) => (todos[0]!.externalBlockers = [{ text: "The permit", url: "" }]),
+        (todos) => (todos[0]!.links = [{ text: "The permit", url: "https://example.com" }]),
       ).open,
     ).toEqual(["T-001"]);
   });

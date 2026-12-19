@@ -1,6 +1,6 @@
 /**
  * The dialog for a to-do that is open again. It asks for the step to go back to,
- * and which of the to-dos that wait for it have to start over.
+ * and which of the to-dos that it blocks have to start over.
  */
 import type { Change } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";

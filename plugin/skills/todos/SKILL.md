@@ -134,8 +134,8 @@ Ask before you add a category, a tag or a blocker that the person didn't name, o
 
 ### Step 3: Look at what else it touches
 
-- **You opened a to-do again that was done.** Others may have been done because of it. Name the ones that wait for it, and ask which should start over.
-- **A to-do has a `review`.** The person opened it again on the page, and these are the IDs that waited for it. Read them and their History, tell the person what to check, redo or change, and clear it with `"review": []`. You don't know why it was opened again, so suggest and don't decide.
+- **You opened a to-do again that was done.** Others may have been done because of it. Name the ones that it blocks, and ask which should start over.
+- **A to-do has a `review`.** The person opened it again on the page, and these are the IDs of the to-dos that it blocks. Read them and their History, tell the person what to check, redo or change, and clear it with `"review": []`. You don't know why it was opened again, so suggest and don't decide.
 - **A to-do has a `suggestion`.** An agent left it for the person. Pass it on when it is about what you are doing, and ask what they decide. Then do what they say and clear it.
 
 After a larger change, such as several new to-dos or new blockers, save `meta` and `todos` as files, and run `read` and `check`.
@@ -166,7 +166,7 @@ For a question such as "what should I do next?", read the list as in step 1. Wit
 
 - **One outcome each.** "Build two raised beds", not "Garden stuff". Steps are the actions that get there. A to-do that is one action has no steps.
 - **A step starts with a verb** and can be done in one sitting: "Measure the sunny side".
-- **Blockers are real needs**, not an order you would like. They never form a circle. `blockedBy` holds IDs from this list, and an ID stays there once it is done. What somebody else owes them is an external blocker, with a link when there is a page for it, and it goes when it is settled. One like that holds up the whole to-do, so what only a later step waits for goes into the details.
+- **Blockers are real needs**, not an order you would like. They never form a circle. `blockedBy` holds IDs from this list, and an ID stays there once it is done. What they need from outside the list, such as an order or a reply, is a to-do of its own that blocks the others. Name it by what the person does about it, "Check that the soil arrived", make it due on the day they expect it, and put the order's page into its links.
 - **Priority says when**: P0 today, P1 now, P2 soon, P3 someday. When everything is P1, nothing is. Ask.
 - **Few categories, few tags.** A category is an area of life or work, and each to-do has one. The page shows them in the order of the list, so put what matters most first. A tag cuts across them, such as `#quick`.
 - **Details hold the rest**: sizes, account names, links, why it matters. No passwords, keys or card numbers.

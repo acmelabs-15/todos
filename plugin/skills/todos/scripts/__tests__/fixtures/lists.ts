@@ -18,7 +18,6 @@ const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
   due: "",
   tags: [],
   blockedBy: [],
-  externalBlockers: [],
   links: [],
   details: "",
   steps: [],

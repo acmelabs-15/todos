@@ -1,6 +1,6 @@
 import { fillList } from "./fill-list";
 import { isId, isStepId, isTodoId, PRIORITIES } from "./list";
-import type { HistoryRow, Link, List, Step, Todo } from "./list";
+import type { HistoryRow, List, Step, Todo } from "./list";
 import { stepBlockers, todoOf } from "./todo-rules";
 
 export type Problem = {
@@ -88,20 +88,6 @@ function idProblems(todos: Todo[]) {
   return problems;
 }
 
-function externalBlockerProblems({ text, url }: Link) {
-  const problems: string[] = [];
-  if (!text.trim()) {
-    problems.push("an external blocker has no name");
-  }
-  if (hasLineBreak(text)) {
-    problems.push("an external blocker has a line break");
-  }
-  if (url && !isWebAddress(url)) {
-    problems.push(`external blocker ${text} needs a web address, or none`);
-  }
-  return problems;
-}
-
 function stepProblems({ id, text }: Step) {
   const problems: Problem[] = [];
   if (!text.trim()) {
@@ -148,9 +134,6 @@ function valueProblems(todo: Todo, { categories, tags }: List) {
   if (hasLineBreak(todo.suggestion)) {
     add("the suggestion has a line break");
   }
-  for (const problem of todo.externalBlockers.flatMap(externalBlockerProblems)) {
-    add(problem);
-  }
   if (todo.done && todo.steps.length) {
     add("done is only for a to-do without steps; check its steps instead");
   }
@@ -172,7 +155,7 @@ function needsById(todos: Todo[]) {
   return needs;
 }
 
-/** An ID, the ones that it waits for in turn, and itself again. */
+/** An ID, what blocks it, what blocks that in turn, and itself again. */
 type Circle = [string, ...string[]];
 
 /** Circles of blockers that share nothing with each other. Another one can come to light once these are fixed. */

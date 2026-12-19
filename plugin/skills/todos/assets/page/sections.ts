@@ -50,7 +50,7 @@ export const createTodoSection = (name: "Blocked by" | "Blocks") =>
 
 export function updateTodoSection(
   section: HTMLElement,
-  rows: (WorkedTodo | Link)[],
+  rows: WorkedTodo[],
   actions: TodoActions,
   remove: (id: string) => void,
   removeSays?: string,

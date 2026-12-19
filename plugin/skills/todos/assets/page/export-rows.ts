@@ -9,9 +9,7 @@ export const exportRows = (todos: WorkedTodo[]) =>
     Category: todo.category,
     Priority: todo.priority,
     Due: todo.due,
-    "Blocked by": [...todo.openBlockers, ...todo.externalBlockers.map(({ text }) => text)].join(
-      ", ",
-    ),
+    "Blocked by": todo.openBlockers.join(", "),
     Steps: todo.steps
       .map((step) => `[${step.done ? "x" : " "}] ${step.id} ${step.text}`)
       .join("; "),

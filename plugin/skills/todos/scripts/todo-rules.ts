@@ -2,7 +2,7 @@
  * What follows from a list's facts. One copy serves both sides: the scripts
  * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Change, Link, Step, Todo } from "./list";
+import type { Change, Step, Todo } from "./list";
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -51,9 +51,6 @@ export function factOf(
   if (fact === "blockedBy") {
     return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
   }
-  if (fact === "externalBlockers") {
-    return JSON.stringify(todo.externalBlockers);
-  }
   if (fact !== "done") {
     return todo[fact];
   }
@@ -70,9 +67,6 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   return todos.map((todo) => ({
     ...todo,
     blockedBy: blockers(todo),
-    externalBlockers: JSON.parse(
-      now(todo.id, "externalBlockers", JSON.stringify(todo.externalBlockers)),
-    ) as Link[],
     done: now(todo.id, "done", todo.done),
     started: now(todo.id, "started", todo.started),
     priority: now(todo.id, "priority", todo.priority),
@@ -90,7 +84,7 @@ function statusOf(todo: Todo, openBlockers: string[]): Status {
   if (isDone(todo)) {
     return "Done";
   }
-  if (todo.externalBlockers.length || openBlockers.length) {
+  if (openBlockers.length) {
     return "Blocked";
   }
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
@@ -134,7 +128,7 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
 const otherTodos = (todo: Todo, blockers: string[]) =>
   new Set(blockers.map(todoOf).filter((id) => id !== todo.id));
 
-/** The other to-dos that a to-do or one of its steps waits for, also the ones that are done. */
+/** The other to-dos that block a to-do or one of its steps, also the ones that are done. */
 export const blockersOf = (todo: Todo) =>
   otherTodos(
     todo,
@@ -148,7 +142,7 @@ export const openBlockersOf = (todo: WorkedTodo) =>
     [todo, ...todo.steps].flatMap((item) => item.openBlockers),
   );
 
-/** The to-dos that wait for each to-do, by ID. */
+/** The to-dos that each to-do still blocks, by ID. */
 export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
   const waiting = new Map<string, string[]>();
   for (const todo of todos) {
@@ -161,7 +155,7 @@ export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
 
 /**
  * The order to do things in: the most urgent first, and whatever blocks a to-do
- * before it. A blocker is as urgent as the most urgent to-do that waits for it.
+ * before it. A blocker is as urgent as the most urgent to-do that it blocks.
  */
 export function orderOf(todos: WorkedTodo[]): string[] {
   const byId = new Map(todos.map((todo) => [todo.id, todo]));

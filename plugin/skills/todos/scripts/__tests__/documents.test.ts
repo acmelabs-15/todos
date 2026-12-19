@@ -190,21 +190,6 @@ describe("a change", () => {
       "T-002": { review: ["T-001", "T-003"] },
     }));
 
-  test("takes away something outside the list, and History keeps its name", () => {
-    const order = { text: "The order", url: "" };
-    const reply = { text: "A reply", url: "https://example.com" };
-    const waiting = [{ ...todos[0]!, externalBlockers: [order, reply] }];
-    const value = JSON.stringify([reply]);
-    expect(
-      writesFor(waiting, [{ id: "T-001", fact: "externalBlockers", value }], NOW).get("T-001"),
-    ).toEqual({
-      externalBlockers: [reply],
-      history: {
-        [NOW]: [{ id: "T-001", change: "External blockers: The order, A reply → A reply" }],
-      },
-    });
-  });
-
   test("takes a suggestion away", () => {
     const suggested = [{ ...todos[0]!, suggestion: "Look again." }];
     expect(

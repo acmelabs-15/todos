@@ -1,5 +1,4 @@
 /** To-dos as a table: its title, which opens the detail view, then the priority and the status, which can be changed, and in some tables a button that takes one out. */
-import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import {
   createPriorityMenu,
@@ -7,13 +6,8 @@ import {
   updatePriorityMenu,
   updateStatusMenu,
 } from "./badge-menus";
-import { externalId } from "./blockers";
 import type { TodoActions } from "./context";
 import { around, h, keyedParts, markOf, noted, part, setAttribute, setText } from "./dom";
-import { linkOut } from "./marks";
-
-type Row = WorkedTodo | Link;
-const isTodo = (row: Row): row is WorkedTodo => "id" in row;
 
 /** `canRemove` adds the column for the button. */
 export const createTodoTable = (name: string, canRemove = false) =>
@@ -68,22 +62,10 @@ const createTodoRow = (actions: TodoActions, removeSays?: string) =>
     removeSays !== undefined && h("td", {}, createRemove(removeSays)),
   );
 
-/** Something outside the list has no priority or status here. */
-const createLinkRow = (link: Link, removeSays?: string) =>
-  h(
-    "tr",
-    {},
-    h("th", { scope: "row" }, linkOut(link, oneLine(link.text))),
-    h("td"),
-    h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")),
-    removeSays !== undefined && h("td", {}, createRemove(removeSays)),
-  );
-
 export function updateTodoTable(
   root: HTMLElement,
-  rows: Row[],
+  rows: WorkedTodo[],
   actions: TodoActions,
-  /** Gets the ID of the to-do, or what `externalId` calls it. */
   remove?: (id: string) => void,
   removeSays = "Remove this blocker",
 ) {
@@ -94,18 +76,11 @@ export function updateTodoTable(
   keyedParts(
     body,
     rows,
-    (row) => (isTodo(row) ? row.id : externalId(row)),
-    (row) =>
-      isTodo(row)
-        ? createTodoRow(actions, remove && removeSays)
-        : createLinkRow(row, remove && removeSays),
+    (row) => row.id,
+    () => createTodoRow(actions, remove && removeSays),
     (element, row) => {
       if (remove) {
-        const name = isTodo(row) ? row.title : row.text;
-        setAttribute(part(element, ".remove"), "aria-label", `Remove ${name}`);
-      }
-      if (!isTodo(row)) {
-        return;
+        setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
       }
       setAttribute(part(element, "a"), "href", `#${row.id}`);
       const name = part(element, "a > acme-text");
