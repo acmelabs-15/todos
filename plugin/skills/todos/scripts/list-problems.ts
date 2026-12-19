@@ -312,7 +312,9 @@ export function checkList(value: unknown, now = Date.now()): { list: List; probl
  */
 export function checkEachAlone(value: unknown, now = Date.now()): Problem[] {
   const { list, problems } = fillList(value);
-  const named = list.todos.flatMap(({ history }) => history.map(({ because }) => because ?? ""));
+  const named = [list, ...list.todos].flatMap(({ history }) =>
+    history.map(({ because }) => because ?? ""),
+  );
   return [
     ...problems,
     ...partProblems(list),

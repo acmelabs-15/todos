@@ -65,6 +65,16 @@ type Restored = {
   replaced: Replaced;
 };
 
+/** Whether one version of the list has a category or a tag that another one doesn't. */
+const hasMore = (version: Parts, other: Parts) =>
+  ["categories", "tags"].some((part) => {
+    const there = other[part];
+    const here = version[part];
+    return (
+      Array.isArray(here) && here.some((name) => !Array.isArray(there) || !there.includes(name))
+    );
+  });
+
 const sayProblem = ({ id, problem }: Problem) => `${id} ${problem}`;
 
 /** What comes back of one, and what goes away with it. */
@@ -101,7 +111,7 @@ function writesFor(
   }
   // The newest version has to be the one that the list has, or the next restore would bring back another one.
   let backup: Backup = { versions: {} };
-  for (const each of versions) {
+  for (const each of versions.toReversed()) {
     backup = withVersion(backup, each);
   }
   return [write, { op: "set", path: `backups/${id}`, ...versionNumber(backups), data: backup }];
@@ -137,7 +147,7 @@ export function restoreList(
     checkList(readDocuments([...held].map(([id, data]) => ({ id, data }))), now).problems;
   const problemsAlone = (id: string, data: Parts) =>
     checkEachAlone(readDocuments([{ id, data }]), now)
-      .filter((each) => todoOf(each.id) === id)
+      .filter((each) => (each.id === "list") === (id === "list"))
       .map(({ problem }) => problem);
   const isRight = (id: string, data?: Parts) => data && !problemsAlone(id, data).length;
 
@@ -153,45 +163,62 @@ export function restoreList(
     }
   }
 
-  /** Takes the newest version when the list has fewer problems with it, and no action on a to-do goes away. */
-  function takeIfBetter(id: string, problems: number) {
-    const data = held.get(id);
+  /**
+   * Whether one can go back to its newest version to put right what is wrong between them.
+   * A to-do never loses an action for that. The list can, when a category or a tag comes back.
+   */
+  function canGoBack(id: string) {
+    const data = current.get(id);
     const newest = versionsOf(id).find((version) => isRight(id, version));
     if (!data || !newest || chosen.has(id) || Bun.deepEquals(newest, data)) {
       return false;
     }
-    if (id !== "list" && lostIn([data], newest).length) {
-      return false;
-    }
-    takeNewest(id);
-    if (problemsNow().length < problems) {
-      return true;
-    }
-    chosen.delete(id);
-    held.set(id, data);
-    return false;
+    return !lostIn([data], newest).length || (id === "list" && hasMore(newest, data));
   }
 
-  /** What is wrong between them can come from one that somebody changed without an entry, or from a list that lost a category. */
+  /**
+   * What is wrong between them can come from a change without an entry, or from a list that
+   * lost a category. So all that can go back does, and then each one that doesn't help stays.
+   */
   function settle() {
-    let isBetter: boolean;
-    do {
-      const problems = problemsNow();
-      const named = problems.flatMap(({ id, problem }) => [
-        todoOf(id),
-        ...(problem.match(/\bT-\d{3,}/gu) ?? []),
-      ]);
-      isBetter =
-        problems.length > 0 &&
-        [...new Set(["list", ...named])].some((id) => takeIfBetter(id, problems.length));
-    } while (isBetter);
+    const before = problemsNow().length;
+    if (!before) {
+      return;
+    }
+    // The list comes last, so that it goes back rather than a to-do when one of them is enough.
+    const all = [...current.keys()].filter(canGoBack);
+    const tried = [...all.filter((id) => id !== "list"), ...all.filter((id) => id === "list")];
+    const leaveOut = (id: string, data = current.get(id)) => {
+      chosen.delete(id);
+      if (data) {
+        held.set(id, data);
+      }
+    };
+    for (const id of tried) {
+      takeNewest(id);
+    }
+    let count = problemsNow().length;
+    for (const id of tried) {
+      leaveOut(id);
+      const without = problemsNow().length;
+      if (without > count) {
+        takeNewest(id);
+      } else {
+        count = without;
+      }
+    }
+    if (count >= before) {
+      for (const id of tried) {
+        leaveOut(id);
+      }
+    }
   }
 
   const asked = new Set(ids);
   const known = new Set(ids.length ? problemsNow().map(sayProblem) : []);
   if (ids.length) {
     for (const id of asked) {
-      takeNewest(id, isRight(id, current.get(id)) ? current.get(id) : undefined);
+      takeNewest(id, current.get(id));
     }
   } else {
     for (const id of new Set([...saved.keys(), ...current.keys()])) {
@@ -220,8 +247,14 @@ export function restoreList(
       cant.set(id, reasonsOf(id));
     }
   }
+  // A step with a wrong ID doesn't say whose it is.
+  const owners = new Map(
+    [...held].flatMap(([id, { steps }]) =>
+      Object.keys(isParts(steps) ? steps : {}).map((step) => [step, id] as const),
+    ),
+  );
   for (const each of problemsNow()) {
-    const id = todoOf(each.id);
+    const id = owners.get(each.id) ?? todoOf(each.id);
     if (asked.has(id) || !known.has(sayProblem(each))) {
       cant.set(id, [...(cant.get(id) ?? []), each.problem]);
     }

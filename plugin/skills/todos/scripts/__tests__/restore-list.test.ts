@@ -334,6 +334,177 @@ describe("a version is judged by itself", () => {
     expect(writes).toMatchObject([{ path: "todos/T-002" }]);
   });
 
+  test("a right list with an entry because of a to-do stays, and comes back when it is gone", () => {
+    const held = database();
+    actOn(held, {
+      "T-002": { category: "Yard" },
+      list: { categories: ["Home", "Garden", "Yard"] },
+    });
+    expect(restoreList(held, [], NOW)).toEqual({ restored: [], cant: [], writes: [] });
+    const right = structuredClone(dataOf(held, "list"));
+    held.documents = without(held.documents, "list");
+    expect(restoreList(held, [], NOW).writes).toEqual([
+      { op: "set", path: "meta/list", data: right },
+    ]);
+  });
+
+  test("a list and a to-do that were changed without an entry go back together", () => {
+    const held = database();
+    const right = structuredClone(held.documents);
+    dataOf(held, "list").categories = ["Home"];
+    dataOf(held, "T-003").category = "Work";
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    write(held, writes);
+    expect(held.documents).toEqual(right);
+  });
+
+  test("two circles through one to-do are both undone, and nothing else is touched", () => {
+    const held = database();
+    // T-001 waits for T-002, and T-003 does too.
+    dataOf(held, "T-001").blockedBy = [];
+    dataOf(held, "T-002").blockedBy = ["T-001", "T-003"];
+    dataOf(held, "T-001").details = "Changed without an entry too, and harmless.";
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toMatchObject([{ path: "todos/T-002" }]);
+  });
+
+  test("the list goes back rather than a to-do, when one of them is enough", () => {
+    const held = database();
+    actOn(held, { "T-003": { category: "Home" } });
+    dataOf(held, "list").categories = ["Home"];
+    dataOf(held, "T-002").category = "Garden";
+    expect(restoreList(held, [], NOW).writes).toMatchObject([{ path: "meta/list" }]);
+  });
+
+  test("a list comes back for a category that was taken out with an entry", () => {
+    const held = database();
+    const at = "2025-05-20T10:00:00Z";
+    const list = held.documents.find(({ id }) => id === "list")!;
+    const changed = { list: { categories: [["Home", "Garden"], ["Home"]] } };
+    list.data = merge(list.data, {
+      categories: ["Home"],
+      history: { [at]: { by: "Agent", changed } },
+    });
+    expect(restoreList(held, [], NOW)).toMatchObject({
+      cant: [],
+      restored: [{ id: "list", lost: [{ at, changed }] }],
+    });
+  });
+
+  test("a change without an entry that others rely on stays, and one that breaks the list goes", () => {
+    const held = database();
+    (dataOf(held, "T-001").steps as Parts)["T-001.4"] = { text: "Wait", done: false, order: 4 };
+    dataOf(held, "T-003").blockedBy = ["T-099"];
+    const todo = held.documents.find(({ id }) => id === "T-002")!;
+    const blockedBy = ["T-001.4"];
+    todo.data = merge(todo.data, {
+      blockedBy,
+      history: {
+        "2025-05-20T10:00:00Z": {
+          by: "person",
+          changed: { "T-002": { blockedBy: [[], blockedBy] } },
+        },
+      },
+    });
+    dataOf(held, "T-001").blockedBy = [];
+    (dataOf(held, "T-001").steps as Record<string, Parts>)["T-001.3"]!.blockedBy = ["T-001.2"];
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toMatchObject([{ path: "todos/T-003", data: { blockedBy: ["T-002"] } }]);
+  });
+
+  test("nothing is written when it would only trade one problem for another", () => {
+    const held = database();
+    actOn(held, { "T-002": { priority: "P3" } });
+    dataOf(held, "list").categories = ["Home", "Yard"];
+    const todo = held.documents.find(({ id }) => id === "T-002")!;
+    todo.data = merge(todo.data, {
+      category: "Yard",
+      history: {
+        "2025-06-01T10:30:00Z": {
+          by: "person",
+          changed: { "T-002": { category: ["Home", "Yard"] } },
+        },
+      },
+    });
+    dataOf(held, "T-003").category = "Work";
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(writes).toEqual([]);
+    expect(idsOf(cant)).toEqual(["T-003"]);
+  });
+
+  test("a step with a wrong ID is damage of its to-do", () => {
+    const held = database();
+    const { writes } = changeList(held, { "T-002": { priority: "P3" } }, NOW);
+    write(
+      held,
+      writes.filter(({ path }) => path.startsWith("todos")),
+    );
+    (dataOf(held, "T-002").steps as Parts).foo = { text: "Oops", done: false, order: 9 };
+    expect(restoreList(held, [], NOW).restored).toMatchObject([
+      { id: "T-002", lost: [{ by: "Claude" }] },
+    ]);
+    held.backups = without(held.backups, "T-002");
+    expect(idsOf(restoreList(held, [], NOW).cant)).toEqual(["T-002"]);
+  });
+
+  test("the list loses no action only because it names a to-do that is gone", () => {
+    const held = database();
+    const { writes } = changeList(
+      held,
+      { "T-003": { tags: ["#new"] }, list: { tags: ["#quick", "#this-week", "#new"] } },
+      NOW,
+    );
+    write(
+      held,
+      writes.filter(({ path }) => !path.startsWith("backups")),
+    );
+    held.documents = without(held.documents, "T-003");
+    held.backups = without(held.backups, "T-003");
+    const { cant, writes: none } = restoreList(held, [], NOW);
+    expect(none).toEqual([]);
+    expect(idsOf(cant)).toEqual(["list"]);
+  });
+
+  test.each([
+    [
+      "a circle inside it",
+      { steps: { "T-002.1": { blockedBy: ["T-002.2"] }, "T-002.2": { blockedBy: ["T-002.1"] } } },
+    ],
+    ["no category", { category: "" }],
+  ])("a to-do with %s is damaged by itself", (_, damage) => {
+    const held = database();
+    const right = structuredClone(dataOf(held, "T-002"));
+    const { writes } = changeList(held, { "T-002": { priority: "P3" } }, NOW);
+    write(
+      held,
+      writes.filter(({ path }) => path.startsWith("todos")),
+    );
+    const todo = held.documents.find(({ id }) => id === "T-002")!;
+    todo.data = merge(todo.data, damage);
+    expect(restoreList(held, [], NOW).writes).toMatchObject([{ data: right }]);
+  });
+
+  test("the backup has the version that came back, whatever the older ones are like", () => {
+    const held = database();
+    for (const priority of ["P3", "P0", "P1"]) {
+      actOn(held, { "T-002": { priority } });
+    }
+    const backup = held.backups.find(({ id }) => id === "T-002")!;
+    const versions = backup.data.versions as Record<string, [Parts]>;
+    // Without its History, the oldest one belongs in the place of the one that comes back.
+    const [place] = Object.entries(versions).find(([, [{ priority }]]) => priority === "P3")!;
+    versions[place] = [{ title: "Oops" }];
+    write(held, restoreList(held, ["T-002"], NOW).writes);
+    const { data } = held.backups.find(({ id }) => id === "T-002")!;
+    expect(dataOf(held, "T-002").priority).toBe("P0");
+    expect(Object.values(data.versions as Record<string, [Parts]>).flat()).toContainEqual(
+      dataOf(held, "T-002"),
+    );
+  });
+
   test("a change with an entry stays, also before it has a backup", () => {
     const held = database();
     const { writes } = changeList(held, { "T-002": { category: "Garden" } }, NOW);
@@ -355,6 +526,37 @@ describe("by name", () => {
     const { cant, writes } = restoreList(held, ["T-003"], NOW);
     expect(writes).toEqual([{ op: "set", path: "todos/T-003", data: right }]);
     expect(cant).toMatchObject([{ id: "T-003" }]);
+  });
+
+  test("a damaged to-do comes back in its newest version", () => {
+    const held = database();
+    write(held, changeList(held, { "T-002": { priority: "P3" } }, NOW).writes);
+    const right = structuredClone(dataOf(held, "T-002"));
+    dataOf(held, "T-002").title = 7;
+    expect(restoreList(held, ["T-002"], NOW).writes).toMatchObject([{ data: right }]);
+  });
+
+  test("what another to-do loses by it is named, and old problems of others are not", () => {
+    const held = database();
+    write(held, changeList(held, { "T-002.3": { text: "Wash it" } }, NOW).writes);
+    write(held, changeList(held, { "T-003": { blockedBy: ["T-002.3"] } }, NOW).writes);
+    dataOf(held, "T-001").priority = "High";
+    const { cant, restored } = restoreList(held, ["T-002"], NOW);
+    expect(restored).toMatchObject([{ id: "T-002" }]);
+    expect(cant).toMatchObject([
+      { id: "T-003", problems: ["blocked by T-002.3, which is not in the list"] },
+    ]);
+  });
+
+  test("a problem that it still has afterwards is named", () => {
+    const held = database();
+    write(held, changeList(held, { "T-003": { priority: "P1" } }, NOW).writes);
+    held.documents = held.documents.filter(({ id }) => id !== "T-002");
+    const { cant, restored } = restoreList(held, ["T-003"], NOW);
+    expect(restored).toMatchObject([{ id: "T-003" }]);
+    expect(cant).toMatchObject([
+      { id: "T-003", problems: ["blocked by T-002, which is not in the list"] },
+    ]);
   });
 
   test("the same to-do twice is one write", () => {
