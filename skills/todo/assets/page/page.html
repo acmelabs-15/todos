@@ -48,11 +48,11 @@ document.getElementById("toasts").store = createToastStore();
         <acme-button id="sync-now" size="small" hidden></acme-button>
       </acme-v-stack>
     </acme-toggle-tip>
-    <acme-tooltip content="Open the doc, where Claude keeps this list" side="bottom">
-      <acme-icon-button id="doc" variant="secondary" size="small" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon></acme-description-icon></acme-icon-button>
-    </acme-tooltip>
     <acme-tooltip content="Recent history" side="bottom">
       <acme-icon-button id="show-recent" variant="secondary" size="small" aria-label="Recent history"><acme-history-icon></acme-history-icon></acme-icon-button>
+    </acme-tooltip>
+    <acme-tooltip content="Open the doc, where Claude keeps this list" side="bottom">
+      <acme-icon-button id="doc" variant="secondary" size="small" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon></acme-description-icon></acme-icon-button>
     </acme-tooltip>
     <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
     <!-- The same choice with less room, for a phone. -->
