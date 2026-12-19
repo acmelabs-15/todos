@@ -6,11 +6,12 @@ type Message = { description: string };
 
 type ToastStore = {
   add: (message: Message & { action?: { id: string; label: string } }) => string;
+  dismiss: (id: string) => void;
 };
 
 const store = () => $<HTMLElement & { store?: ToastStore }>("toasts").store;
 
-/** What the button of each message does. A click on it also closes the message. */
+/** What the button of each message does. */
 const actions = new Map<string, () => void>();
 
 /** Shows a message. It answers false while the design system still loads, and then nothing shows. */
@@ -53,6 +54,8 @@ export function followToasts() {
     const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
     if (action === "toast-action") {
       actions.get(id)?.();
+      // It would stay for as long as its button has the focus.
+      store()?.dismiss(id);
     }
   });
 }

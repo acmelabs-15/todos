@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { CLOSE_DAYS } from "../../assets/page/arrange";
 import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
 import { buildPage } from "../build-page";
 import { picnicList } from "./fixtures/lists";
@@ -84,6 +85,10 @@ describe("the page's HTML", () => {
 
   test("shows placeholders until the list arrives", async () => {
     expect((await buildPage(linked())).match(/<acme-skeleton/gu)!.length).toBeGreaterThan(10);
+  });
+
+  test("says in its help from when on a due date counts as close", async () => {
+    expect(await buildPage(linked())).toContain(`Amber is due within ${CLOSE_DAYS} days`);
   });
 
   test("keeps a list's name as text", async () => {

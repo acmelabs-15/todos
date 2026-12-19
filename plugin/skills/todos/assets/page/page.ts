@@ -383,6 +383,13 @@ function followPerson() {
     $<Openable>("history").open = true;
     draw();
   });
+  const help = $<Openable>("help");
+  $("show-help").addEventListener("click", () => {
+    help.open = true;
+  });
+  part(help, ".close").addEventListener("click", () => {
+    help.open = false;
+  });
   addEventListener("claude:export", (event) =>
     (event as CustomEvent<{ setRows: (selector: string, rows: object[]) => void }>).detail.setRows(
       "#list",

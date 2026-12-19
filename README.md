@@ -16,7 +16,7 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - **Filters** narrows List and Status by status, priority and tag, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, mark it as done or copy its ID for Claude.
 - Open a to-do to see its steps, its details, its whole history as a timeline, what blocks it and what it blocks. You can open, change or remove each of those.
-- The clock in the header opens the history of the whole list.
+- The clock in the header opens the history of the whole list, and the question mark opens the help, with every key.
 - Revert an action from its place in the history. The page first says what goes back, what stays as it is and why, and what is blocked again.
 
 The page is private to you until you share it.

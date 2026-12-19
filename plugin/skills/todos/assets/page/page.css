@@ -619,7 +619,8 @@ acme-drawer::part(description) {
   margin: 0;
 }
 #detail-title:focus,
-#history-title:focus {
+#history-title:focus,
+#help-title:focus {
   outline: none;
 }
 acme-drawer [slot="heading"] {
@@ -857,6 +858,36 @@ acme-timeline-item acme-heading:focus {
   outline: none;
   border-radius: 4px;
   box-shadow: var(--ds-focus-ring);
+}
+/* The help: what a key does, with the key at the end of the line. */
+#help dl {
+  margin: 8px 0 0;
+}
+.keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+}
+.keys > div + div {
+  border-top: 1px solid var(--ds-gray-200);
+}
+.keys dd {
+  flex: none;
+  color: var(--text-2);
+}
+.tips > div + div {
+  margin-top: 12px;
+}
+.tips dt {
+  font-weight: 500;
+}
+.tips dd {
+  color: var(--text-2);
+}
+#help dd {
+  margin: 0;
 }
 #revert .what {
   overflow-wrap: anywhere;

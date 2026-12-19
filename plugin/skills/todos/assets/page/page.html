@@ -43,6 +43,9 @@ document.getElementById("toasts").store = createToastStore();
     <acme-tooltip content="See what changed" side="bottom">
       <acme-icon-button id="show-history" variant="secondary" size="small" aria-label="History"><acme-history-icon></acme-history-icon></acme-icon-button>
     </acme-tooltip>
+    <acme-tooltip content="Help and keyboard" side="bottom">
+      <acme-icon-button id="show-help" variant="secondary" size="small" aria-label="Help"><acme-help-icon></acme-help-icon></acme-icon-button>
+    </acme-tooltip>
     <acme-tooltip id="appearance-tip" content="Appearance" side="bottom" align="end">
       <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
     </acme-tooltip>
@@ -197,6 +200,38 @@ document.getElementById("toasts").store = createToastStore();
   </acme-v-stack>
   <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
   <acme-button slot="footer" class="go">Reopen</acme-button>
+</acme-dialog>
+
+<acme-dialog id="help" size="medium" initial-focus="#help-title">
+  <acme-heading slot="heading" id="help-title" class="text-heading-20" tabindex="-1">Help</acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <section>
+      <acme-heading as="h3" class="text-heading-14">Good to know</acme-heading>
+      <dl class="tips">
+        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do.</dd></div>
+        <div><dt>Finish a to-do</dt><dd>It is done when its last step is. One without steps has only its status.</dd></div>
+        <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside it reverts it.</dd></div>
+        <div><dt>Due dates</dt><dd>Amber is due within 3 days, and red is late.</dd></div>
+        <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>
+      </dl>
+    </section>
+    <section>
+      <acme-heading as="h3" class="text-heading-14">Keyboard</acme-heading>
+      <dl class="keys">
+        <div><dt>Go to the next button or link</dt><dd><acme-kbd size="small" keys='["Tab"]'></acme-kbd></dd></div>
+        <div><dt>Go back to the one before</dt><dd><acme-kbd size="small" keys='["Shift", "Tab"]'></acme-kbd></dd></div>
+        <div><dt>Press a button or follow a link</dt><dd><acme-kbd size="small" keys='["Enter"]'></acme-kbd></dd></div>
+        <div><dt>Close a menu, a dialog or the details</dt><dd><acme-kbd size="small" keys='["Escape"]'></acme-kbd></dd></div>
+        <div><dt>Move in a menu</dt><dd><acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd></dd></div>
+        <div><dt>Open the menu of a to-do, from its title</dt><dd><acme-kbd size="small" keys='["Shift", "F10"]'></acme-kbd></dd></div>
+        <div><dt>Switch the view, from its buttons</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
+        <div><dt>Move the map in Deps</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
+        <div><dt>Zoom the map</dt><dd><acme-kbd size="small" keys='["+"]'></acme-kbd> <acme-kbd size="small" keys='["-"]'></acme-kbd></dd></div>
+        <div><dt>Show all of the map</dt><dd><acme-kbd size="small" keys='["Home"]'></acme-kbd></dd></div>
+      </dl>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="close" variant="secondary">Close</acme-button>
 </acme-dialog>
 
 <acme-dialog id="revert" size="medium">

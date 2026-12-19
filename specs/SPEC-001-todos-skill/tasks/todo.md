@@ -570,6 +570,23 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 32: Explain the page in a help dialog
+
+**Description:** An icon button in the header, between History and the appearance, opens a dialog with the keys and what else is good to know.
+
+**Acceptance criteria:**
+- [ ] Every key that the page reacts to stands there as a key cap of the design system, and each one does what it says
+- [ ] The dialog opens and closes with the keyboard, and fits on a phone
+
+**Verification:**
+- [ ] Each key tried in the browser
+- [ ] Browser check at 360 and 1440 px, light and dark
+
+**Files likely touched:**
+- `page.html`, `page.css`, `page.ts`, `build-page.ts`
+
+**Scope:** S
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.
