@@ -253,7 +253,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
-- [x] The list sorts by priority, due date or title, and by due date it has a heading for late, today, the next 7 days, later and no date
+- [x] The list sorts by priority, due date or title, and shows every to-do each time
 - [x] Sort is only in List, and Filters is not in Deps, where the menu's filters do not count
 
 **Verification:**
@@ -297,7 +297,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Any chosen value of a section fits, every section has to fit, and one with nothing chosen limits nothing
 - [x] Done starts off, and the button says how many filters are on
-- [x] One menu shows every choice in sections, and the list's heading names the chosen category
+- [x] One menu shows every choice in sections, and a screen reader hears the chosen category in the list's heading
 - [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
 - [x] The filters apply to List and Status
 

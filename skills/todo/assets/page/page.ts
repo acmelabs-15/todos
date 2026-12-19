@@ -141,7 +141,7 @@ function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
     if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
     return drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
   }
-  drawCards(root, cardGroups(shown, look.sort, look.filter.category, context.today), context, { tick, show, draw });
+  drawCards(root, cardGroups(shown, look.sort, look.filter.category), context, { tick, show, draw });
 }
 
 type Drawer = HTMLElement & { open: boolean };
@@ -189,8 +189,8 @@ function draw() {
   else drawView(groups, context);
   drawOpenDetail(todos, context);
 
-  $("sort").toggleAttribute("data-off", look.view !== "list");
-  $("filters").toggleAttribute("data-off", look.view === "deps");
+  $("sort").hidden = look.view !== "list";
+  $("filters").hidden = look.view === "deps";
   drawSortMenu($("sort"), look.sort);
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);

@@ -1,8 +1,6 @@
 /** The Sort menu of the List view. */
-import type { Sort } from "./arrange";
+import { type Sort, sortName } from "./arrange";
 import { hideTooltipWhileOpen } from "./filters";
-
-const SORTS: Record<Sort, string> = { priority: "priority", due: "due date", title: "title" };
 
 export function followSortMenu(root: HTMLElement, choose: (sort: Sort) => void) {
   hideTooltipWhileOpen(root);
@@ -11,7 +9,7 @@ export function followSortMenu(root: HTMLElement, choose: (sort: Sort) => void) 
 }
 
 export function drawSortMenu(root: HTMLElement, sort: Sort) {
-  const says = `Sorted by ${SORTS[sort]}`;
+  const says = `Sorted by ${sortName(sort)}`;
   root.querySelector("acme-tooltip")!.setAttribute("content", says);
   root.querySelector("acme-menu-trigger")!.setAttribute("aria-label", `Sort. ${says}`);
   for (const item of root.querySelectorAll("acme-menu-item")) (item as HTMLElement & { checked: boolean }).checked = item.getAttribute("value") === sort;

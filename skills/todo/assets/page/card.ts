@@ -54,9 +54,10 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
 
 const headingId = ({ key }: CardGroup) => `group-${key.toLowerCase().replaceAll(" ", "-")}`;
 
+/** The first group needs no heading to look at: the toolbar says how it is sorted. A screen reader still gets one. */
 export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: TodoActions) {
   keyed(root, groups, (group) => group.key,
-    (group) => h("section", { class: "group", "aria-labelledby": headingId(group) }, h("acme-heading", { id: headingId(group), class: "text-heading-14" }), h("ol", { class: "todos" })),
+    (group) => h("section", { class: "group", "aria-labelledby": headingId(group) }, h("acme-heading", { id: headingId(group), class: group.key === "open" ? "sr" : "text-heading-14" }), h("ol", { class: "todos" })),
     (section, group) => {
       setText(section.querySelector("acme-heading")!, group.name);
       keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => createTodo(actions), (element, todo) =>

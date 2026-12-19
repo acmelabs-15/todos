@@ -100,21 +100,6 @@ export function dueFact({ due, status }: WorkedTodo, today: string): string {
   return text.replace(/^Due (.)/, (_, first: string) => first.toUpperCase());
 }
 
-/** Groups to-dos by when they are due, the earliest first. Groups with nothing in them are left out. */
-export function byDate(todos: WorkedTodo[], today: string): { name: string; todos: WorkedTodo[] }[] {
-  const groups: [name: string, belongs: (days: number) => boolean][] = [
-    ["Late", (days) => days < 0],
-    ["Today", (days) => days === 0],
-    ["Next 7 days", (days) => days > 0 && days <= 7],
-    ["Later", (days) => days > 7],
-  ];
-  const dated = todos.filter((todo) => todo.due).toSorted((a, b) => a.due.localeCompare(b.due));
-  return [
-    ...groups.map(([name, belongs]) => ({ name, todos: dated.filter((todo) => belongs(day(todo.due) - day(today))) })),
-    { name: "No date", todos: todos.filter((todo) => !todo.due) },
-  ].filter((group) => group.todos.length);
-}
-
 export interface Lane {
   name: string;
   /** One for each column, the same ones in every lane. */
@@ -140,16 +125,24 @@ export interface CardGroup {
   todos: WorkedTodo[];
 }
 
-/** Groups what `arrange` found for the List view. It comes sorted by priority, and only due dates need a heading each. */
-export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sort, category: string, today: string): CardGroup[] {
-  const sorted = (todos: WorkedTodo[]) =>
-    sort === "title" ? todos.toSorted((a, b) => a.title.localeCompare(b.title, "en", { numeric: true })) : todos;
+const SORTS: Record<Sort, { name: string; compare?: (a: WorkedTodo, b: WorkedTodo) => number }> = {
+  // What `arrange` gives is sorted by priority.
+  priority: { name: "priority" },
+  // The ones without a date come last.
+  due: { name: "due date", compare: (a, b) => (a.due || "9999").localeCompare(b.due || "9999") },
+  title: { name: "title", compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }) },
+};
+export const sortName = (sort: Sort) => SORTS[sort].name;
+
+/** Sorts what `arrange` found for the List view: first what there is to do, then what is done. */
+export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sort, category: string): CardGroup[] {
+  const { name, compare } = SORTS[sort];
+  const sorted = (todos: WorkedTodo[]) => (compare ? todos.toSorted(compare) : todos);
   const left = open.filter((todo) => todo.status !== "Done").length;
-  const groups =
-    sort === "due"
-      ? byDate(open, today).map((group) => ({ key: group.name, ...group }))
-      : [{ key: "open", name: `${left} to do${category && ` in ${category}`}, by ${sort}`, todos: sorted(open) }];
-  return [...groups, { key: "done", name: `${done.length} done`, todos: sorted(done) }].filter(({ todos }) => todos.length);
+  return [
+    { key: "open", name: `${left} to do${category && ` in ${category}`}, by ${name}`, todos: sorted(open) },
+    { key: "done", name: `${done.length} done`, todos: sorted(done) },
+  ].filter(({ todos }) => todos.length);
 }
 
 /** The dependencies show what is still in the way, so only the category and the search narrow them. */

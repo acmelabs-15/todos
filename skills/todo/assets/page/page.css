@@ -63,15 +63,13 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 #filters .clearing { position: sticky; inset-block-end: -4px; padding-block-end: 4px; background: var(--ds-background-100); }
 .toolbar {
   position: sticky; top: var(--bar-h); z-index: 2; display: block;
-  margin: -12px 0 8px; padding-block: 12px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
+  margin-block: -12px 4px; padding-block: 12px; background: var(--ds-background-100);
 }
 #search { flex: 1 1 12rem; max-width: 24rem; }
 .view-tools { flex: none; }
-/* A button that a view has no use for leaves its place empty, so that the views do not move under the pointer. */
-.view-tools [data-off] { visibility: hidden; }
 #notice:not(:empty) { margin-block: 16px; }
 
-.group > acme-heading, .group-bone, .map acme-heading { margin: 24px 0 12px; }
+.group > acme-heading, .map acme-heading { margin: 24px 0 12px; }
 .group > acme-heading, .map acme-heading { color: var(--text-2); }
 .todos { list-style: none; margin: 0; padding: 0; }
 .todos { display: grid; gap: 12px; }
@@ -122,7 +120,7 @@ acme-steps::part(root) { gap: 0; }
 
 /* The board takes the width it can get. When that is not enough, it scrolls by itself. */
 [data-view="status"] .layout, [data-view="status"] footer { max-width: 90rem; }
-.board { margin-top: 16px; overflow-x: auto; }
+.board { overflow-x: auto; }
 .board:focus-visible { outline: none; border-radius: 6px; box-shadow: var(--ds-focus-ring); }
 .board table { width: 100%; min-width: calc(var(--columns) * 12rem); table-layout: fixed; border-spacing: 8px 0; margin-inline: -8px; font-size: .875rem; }
 .board thead th { padding: 8px 12px; text-align: start; font-weight: 500; background: var(--ds-background-200); border-radius: 6px; }

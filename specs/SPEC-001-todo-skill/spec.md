@@ -45,7 +45,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
-  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, they stand under late, today, the next 7 days, later, and no date. By title, they stand from A to Z.
+  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z.
   - **Status**: a board with a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
 - A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.

@@ -16,7 +16,7 @@ The toolbar holds the search on one side, and on the other the views and an icon
 
 When filters are on, the button has a count on its corner and a firmer outline, and its tooltip names what was chosen. Blue is not the sign for that, because on this page blue means a to-do in progress or the next thing to press.
 
-One rule holds in every section: any of the chosen values fits, and a section with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are, and the list's heading names the chosen one, because a phone hides the sidebar. Tags stand in the menu, so that no filter stands in two places. The Deps view has no Filters button, and the menu's choices do not count there (DEC-020).
+One rule holds in every section: any of the chosen values fits, and a section with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are and where the chosen one is marked. Tags stand in the menu, so that no filter stands in two places. The Deps view has no Filters button, and the menu's choices do not count there (DEC-020).
 
 ## Considered options
 
