@@ -461,6 +461,10 @@ acme-steps::part(root) {
 /* When the board needs more width than it gets, it scrolls by itself. */
 /* The space around the table's columns goes into the margins, so that its edges line up with the toolbar. */
 .board {
+  /* The last line of a card needs this for "10 of 12 steps" and the widest priority. Four of them fit beside the sidebar. */
+  --column: 15.125rem;
+  /* Three of these fill the row. With fewer, a card keeps the size of a card. */
+  --widest-column: 20.5rem;
   margin-inline: -8px;
 }
 .board-scroller {
@@ -473,7 +477,8 @@ acme-steps::part(root) {
 }
 .board table {
   width: 100%;
-  min-width: calc(var(--columns) * 12rem);
+  min-width: calc(var(--columns) * (var(--column) + 8px) + 8px);
+  max-width: calc(var(--columns) * (var(--widest-column) + 8px) + 8px);
   table-layout: fixed;
   border-spacing: 8px 0;
   font-size: 0.875rem;
@@ -491,7 +496,8 @@ acme-steps::part(root) {
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 8px;
   box-sizing: border-box;
-  min-width: calc(var(--columns) * 12rem);
+  min-width: calc(var(--columns) * (var(--column) + 8px) + 8px);
+  max-width: calc(var(--columns) * (var(--widest-column) + 8px) + 8px);
   padding: 0 8px 4px;
 }
 .board-head > div > div {
@@ -575,6 +581,9 @@ acme-steps::part(root) {
   margin: 0;
   padding: 0;
 }
+.board acme-card {
+  --acme-card-padding: 16px;
+}
 .board acme-card::part(root) {
   position: relative;
 }
@@ -594,10 +603,9 @@ acme-steps::part(root) {
 }
 /* The due date has a line of its own over the steps, and the priority stands at the end of the last line. */
 .board-card-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   row-gap: 2px;
   margin-top: 8px;
   font-size: 0.8125rem;
@@ -608,11 +616,11 @@ acme-steps::part(root) {
   white-space: nowrap;
 }
 .due {
-  flex: 1 0 100%;
+  grid-column: 1 / -1;
 }
 /* Without steps it stands beside the priority, with the same middle. */
 .due:has(+ [hidden]) {
-  flex: none;
+  grid-column: auto;
   line-height: 24px;
 }
 /* As high as the menu and the button that come to it when the card is near. */
@@ -632,8 +640,9 @@ acme-steps::part(root) {
 }
 /* How many steps are done is a line like the due date, so its words line up with the others. */
 .board-steps acme-show-more {
+  justify-self: start;
   max-width: none;
-  margin-inline-start: -7px;
+  margin-inline: -7px;
 }
 .board-steps acme-show-more::part(root) {
   color: var(--text-2);
@@ -1072,8 +1081,8 @@ footer a {
     position: static;
     max-height: none;
   }
-  .board table,
-  .board-head > div {
-    min-width: calc(4 * 13rem);
+  /* One column has the whole screen. */
+  .board {
+    --widest-column: 100vw;
   }
 }
