@@ -124,7 +124,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
 | 41 | Say in the skill how to make a list from another tracker | task | resolved | 24, 39 | c39912f4b3e79cfae40ae84194523acf27964a2e; DEC-060, and evals 12 and 13 |
 | 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 85d0474d750539cf9cc45ca1cb372a1ae1ce1682; RES-013, with each example found by a script |
-| 43 | Audit the skill against that list | task | resolved | 24, 42 | 6469af3; RES-014 and DEC-053, with a result for each item |
+| 43 | Audit the skill against that list | task | in-progress | 24, 42 | — |
 | 44 | Fix what the audit found | task | in-progress | 24, 43 | — |
 | 45 | Audit the finished skill again, and run all evals | task | open | 24, 41, 44, 47, 48, 49, 50, 51, 52 | — |
 | 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
@@ -138,11 +138,12 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 44 |
-| 2 | 45 |
-| 3 | 46 |
+| 1 | 40, 43 |
+| 2 | 44 |
+| 3 | 45 |
+| 4 | 46 |
 
-Critical path, 3 rows: 44, 45, 46.
+Critical path, 4 rows: 43, 44, 45, 46.
 
 Files that more than one task in a wave touches: none.
 
