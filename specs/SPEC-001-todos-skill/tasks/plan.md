@@ -82,36 +82,28 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 17 | Act on a to-do from its context menu | task | resolved | 13, 15 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; Shift+F10 in Chrome, and copying on the sample page by Peter |
 | 18 | Prove one write from the page | task | resolved | — | a1a13ca94facc3f4d4a0b79f94fdd5778248f9b3; tried in a published page, RES-008 has the findings |
 | 19 | Rename the skill to todos | task | resolved | — | bcad4a5aa87571e19cef68916082a26b7014c928; `bun run check` and `bun run validate` pass |
-| 20 | Hold a list in the page's database | task | in-progress | 18, 19 | — |
-| 21 | Save what a person changes | task | in-progress | 20 | — |
-| 22 | Show the whole History and no sync | task | in-progress | 20, 21 | — |
-| 23 | Rewrite the skill for one live list | task | in-progress | 20 | — |
+| 20 | Hold a list in the page's database | task | resolved | 18, 19 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; a saved page database reads back |
+| 21 | Save what a person changes | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each kind of change made on the sample page and read back from its database |
+| 22 | Show the whole History and no sync | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome at 360 and 1440 px, with a change from Claude on an open detail view |
+| 23 | Rewrite the skill for one live list | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; `todos` ranks first for its prompts, an independent audit against agent-skills has no open finding |
 | 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33 | — |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
-| 26 | Turn outside blockers into to-dos | task | in-progress | 20, 21 | — |
-| 27 | Keep the old and the new values of each action | task | in-progress | 20, 21, 26 | — |
-| 28 | Show what an action blocked and unblocked | task | in-progress | 27 | — |
-| 29 | Revert an action from its History entry | task | in-progress | 27, 28 | — |
-| 30 | Teach the skill the new History | task | in-progress | 23, 27, 29 | — |
-| 31 | Tell Claude everything that happened between two messages | task | in-progress | 27, 30 | — |
-| 32 | Explain the page in a help dialog | task | in-progress | 20 | — |
-| 33 | Change the status by dragging | task | in-progress | 21 | — |
+| 26 | Turn outside blockers into to-dos | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome |
+| 27 | Keep the old and the new values of each action | task | resolved | 20, 21, 26 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 3,000 entries measured in Chrome |
+| 28 | Show what an action blocked and unblocked | task | resolved | 27 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome on both sides |
+| 29 | Revert an action from its History entry | task | resolved | 27, 28 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome, also with the keyboard |
+| 30 | Teach the skill the new History | task | resolved | 23, 27, 29 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; RES-009 has the test runs, and a change and its revert were written to a real page |
+| 31 | Tell Claude everything that happened between two messages | task | resolved | 27, 30 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 20 actions arrived with one message of Peter |
+| 32 | Explain the page in a help dialog | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each key tried in Chrome |
+| 33 | Change the status by dragging | task | resolved | 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each move tried in Chrome, two on the sample page |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 20 |
-| 2 | 21, 23, 32 |
-| 3 | 22, 26, 33 |
-| 4 | 27 |
-| 5 | 28 |
-| 6 | 29 |
-| 7 | 30 |
-| 8 | 31 |
-| 9 | 24 (checkpoint) |
-| 10 | 25 |
+| 1 | 24 (checkpoint) |
+| 2 | 25 |
 
-Critical path, 10 rows: 20, 21, 26, 27, 28, 29, 30, 31, 24, 25.
+Critical path, 2 rows: 24, 25.
 
 Files that more than one task in a wave touches: none.
 

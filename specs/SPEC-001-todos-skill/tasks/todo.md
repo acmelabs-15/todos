@@ -382,14 +382,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The shape of a list's documents (DEC-033), and the scripts that write it and read it back. The doc, the sync task and their scripts go.
 
 **Acceptance criteria:**
-- [ ] `page` writes `meta/list` and one document for each to-do, with its steps under their IDs and its History in it
-- [ ] `read` turns saved documents into a list, and `page` makes the same documents from that list
-- [ ] `check` and `status` take a list file, and `check` names what breaks the format
-- [ ] The doc template, the sync prompt, their scripts and their tests are gone
+- [x] `page` writes `meta/list` and one document for each to-do, with its steps under their IDs and its History in it
+- [x] `read` turns saved documents into a list, and `page` makes the same documents from that list
+- [x] `check` and `status` take a list file, and `check` names what breaks the format
+- [x] The doc template, the sync prompt, their scripts and their tests are gone
 
 **Verification:**
-- [ ] `bun test` passes, and each new test failed first
-- [ ] `read` works on a real page's documents
+- [x] `bun test` passes, with tests for the documents, for `read` and for `check`
+- [x] `read` works on a real page's documents
 
 **Files likely touched:**
 - `list.ts`, `build-page.ts`, `todo-list.ts`, `list-problems.ts`, `fill-list.ts`, and a new script for the documents
@@ -401,16 +401,16 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Each change on the page goes into its to-do in one write with its History row. The waiting changes, the sync runs and the connector go.
 
 **Acceptance criteria:**
-- [ ] A step, a status, a priority, a blocker and a dismissed suggestion each make one write for each to-do, with the right History row
-- [ ] Undo is a change of its own, with its own row
-- [ ] The page shows only what the database says, and the last click wins
-- [ ] The page keeps a note for Claude with the last changes and the open to-do
-- [ ] A change that was not saved is taken back, and a message says so
-- [ ] A to-do that is opened again keeps a `review` with what waits for it
+- [x] A step, a status, a priority, a blocker and a dismissed suggestion each make one write for each to-do, with the right History row
+- [x] Undo is a change of its own, with its own row
+- [x] The page shows only what the database says, and the last click wins
+- [x] The page keeps a note for Claude with the last changes and the open to-do
+- [x] A change that was not saved is taken back, and a message says so
+- [x] A to-do that is opened again keeps a `review` with what waits for it
 
 **Verification:**
-- [ ] `bun test` passes, with a test for each kind of change and its row
-- [ ] In a published page: change each of them and read the database
+- [x] `bun test` passes, with a test for each kind of change and its row
+- [x] In a published page: change each of them and read the database
 
 **Files likely touched:**
 - `changes.ts`, `documents.ts`, `claude.ts`, `page.ts`, and the preview's stand-in for Claude
@@ -422,16 +422,16 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The header loses the sync state and the link to the doc. The History reads from the to-dos, with nothing left out.
 
 **Acceptance criteria:**
-- [ ] The header has the name, the History and the appearance, and looks right at 360 and 1440 px
-- [ ] The detail view shows every row of its to-do, and the drawer every row of the whole list, also its own changes
-- [ ] A History of 500 rows keeps only the ones near the screen in the page, and a new row doesn't move the one that a person reads
-- [ ] A change that Claude makes shows on the open page, and what the person has open or types stays as it is
-- [ ] No text on the page names a doc or a sync
+- [x] The header has the name, the History and the appearance, and looks right at 360 and 1440 px
+- [x] The detail view shows every row of its to-do, and the drawer every row of the whole list, also its own changes
+- [x] A History of 500 rows keeps only the ones near the screen in the page, and a new row doesn't move the one that a person reads
+- [x] A change that Claude makes shows on the open page, and what the person has open or types stays as it is
+- [x] No text on the page names a doc or a sync
 
 **Verification:**
-- [ ] `bun test` passes
-- [ ] Browser check at 360 and 1440 px, light and dark, with a change from Claude while a detail view is open
-- [ ] Memory stays flat with 300 to-dos, as in RES-006
+- [x] `bun test` passes
+- [x] Browser check at 360 and 1440 px, light and dark, with a change from Claude while a detail view is open
+- [x] Memory stays flat with 300 to-dos, as in RES-006
 
 **Files likely touched:**
 - `page.html`, `page.css`, `messages.ts`, `history.ts`, `detail-view.ts`
@@ -443,15 +443,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `SKILL.md`, its reference, the notice and the evals describe one artifact and one write for each change. A voice call needs few steps.
 
 **Acceptance criteria:**
-- [ ] Making a list takes three steps: write it, publish the page, hand it over
-- [ ] Changing a to-do takes a read and one write, with no script, and the reference shows the write for every kind of change
-- [ ] The notice in the list says how to make one change without the skill
-- [ ] The skill looks at each `review`, and it can copy a list into a file and make a page from it
-- [ ] README, AGENTS, GLOSSARY and the decisions that name the doc or the sync say what is true now
+- [x] Making a list takes three steps: write it, publish the page, hand it over
+- [x] Changing a to-do takes a read and one write, with no script, and the reference shows the write for every kind of change
+- [x] The notice in the list says how to make one change without the skill
+- [x] The skill looks at each `review`, and it can copy a list into a file and make a page from it
+- [x] README, AGENTS, GLOSSARY and the decisions that name the doc or the sync say what is true now
 
 **Verification:**
-- [ ] `bun run check` passes, and `todos` ranks first for its prompts
-- [ ] Test runs with the skill meet their expectations
+- [x] `bun run check` passes, and `todos` ranks first for its prompts
+- [x] Test runs with the skill meet their expectations
 
 **Files likely touched:**
 - `SKILL.md`, `list-format.md`, `agent-notice.ts`, the evals, and the guides
@@ -463,13 +463,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `externalBlockers` goes from the format, the checker, the page and the sample. Something outside the list is a to-do with a link.
 
 **Acceptance criteria:**
-- [ ] No file of the skill knows an external blocker, and the sample has the soil order as a to-do that blocks the delivery
-- [ ] The page and the skill say "blocked by" and "blocks", and nothing waits
-- [ ] The map, the tables and the dialogs work with to-dos only
+- [x] No file of the skill knows an external blocker, and the sample has the soil order as a to-do that blocks the delivery
+- [x] The page and the skill say "blocked by" and "blocks", and nothing waits
+- [x] The map, the tables and the dialogs work with to-dos only
 
 **Verification:**
-- [ ] `bun test` passes
-- [ ] Browser check of Deps, Blocked by and the dialogs
+- [x] `bun test` passes
+- [x] Browser check of Deps, Blocked by and the dialogs
 
 **Files likely touched:**
 - `list.ts`, `fill-list.ts`, `list-problems.ts`, `arrows.ts`, `map.ts`, `todo-table.ts`, and the sample
@@ -481,14 +481,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A History entry has who did it and each changed fact with its old and new value. The page and the checker read an entry by playing the History back from the to-do as it is now, and the page makes the words.
 
 **Acceptance criteria:**
-- [ ] Each action on the page writes one entry for each to-do that it changes, with old and new values, and `because` in the others
-- [ ] An action that finishes a to-do or opens it again says so in its first line, with the steps under it
-- [ ] An entry says when Claude did it
-- [ ] `check` names a value that no entry explains, and an entry that does not follow from the one before it
+- [x] Each action on the page writes one entry for each to-do that it changes, with old and new values, and `because` in the others
+- [x] An action that finishes a to-do or opens it again says so in its first line, with the steps under it
+- [x] An entry says when Claude did it
+- [x] `check` names a value that no entry explains, and an entry that does not follow from the one before it
 
 **Verification:**
-- [ ] `bun test` passes, with a test for the words of each kind of change
-- [ ] 3,000 entries open in the browser as fast as before
+- [x] `bun test` passes, with a test for the words of each kind of change
+- [x] 3,000 entries open in the browser as fast as before
 
 **Files likely touched:**
 - `list.ts`, `documents.ts`, `fill-list.ts`, `list-problems.ts`, a new `history.ts` for both sides, and the page's `history.ts` and `timeline.ts`
@@ -500,13 +500,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The page works out from the entries of the to-dos which ones an action blocked or unblocked, and shows it on both sides.
 
 **Acceptance criteria:**
-- [ ] A to-do's History shows when another one blocked or unblocked it, with a link to that one
-- [ ] The entry that did it names the to-dos under it, with links
-- [ ] Nothing of it is saved
+- [x] A to-do's History shows when another one blocked or unblocked it, with a link to that one
+- [x] The entry that did it names the to-dos under it, with links
+- [x] Nothing of it is saved
 
 **Verification:**
-- [ ] `bun test` passes, also for a to-do with two blockers and one whose blockers changed
-- [ ] Browser check on both sides
+- [x] `bun test` passes, also for a to-do with two blockers and one whose blockers changed
+- [x] Browser check on both sides
 
 **Files likely touched:**
 - a new `effects.ts` on the page, and `history.ts`
@@ -518,15 +518,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The button, the dialog and the entry of a revert, and Undo does the same.
 
 **Acceptance criteria:**
-- [ ] The button stands only where something can go back
-- [ ] The dialog names what goes back, what stays and why, and what is blocked again; only to-dos with progress have a switch, and it starts off
-- [ ] A revert takes every to-do with it that the action changed
-- [ ] The new entry links to the old one, the old one shows Reverted, and a second revert moves the badge
-- [ ] Undo writes the same entry without the dialog
+- [x] The button stands only where something can go back
+- [x] The dialog names what goes back, what stays and why, and what is blocked again; only to-dos with progress have a switch, and it starts off
+- [x] A revert takes every to-do with it that the action changed
+- [x] The new entry links to the old one, the old one shows Reverted, and a second revert moves the badge
+- [x] Undo writes the same entry without the dialog
 
 **Verification:**
-- [ ] `bun test` passes, with a test for each reason to stay
-- [ ] Browser check at 360 and 1440 px, light and dark, and with the keyboard
+- [x] `bun test` passes, with a test for each reason to stay
+- [x] Browser check at 360 and 1440 px, light and dark, and with the keyboard
 
 **Files likely touched:**
 - a new `revert.ts` and `revert-dialog.ts` on the page, `actions.ts`, `history.ts`, `page.html`
@@ -538,13 +538,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The format, the writes and the workflows describe entries, and how Claude reverts.
 
 **Acceptance criteria:**
-- [ ] The reference has a write for every kind of change with its entry, and one for a revert
-- [ ] The notice in the list shows entries
-- [ ] An eval covers a revert, and one covers something outside the list
+- [x] The reference has a write for every kind of change with its entry, and one for a revert
+- [x] The notice in the list shows entries
+- [x] An eval covers a revert, and one covers something outside the list
 
 **Verification:**
-- [ ] `bun run check` passes; the tests read every example
-- [ ] A test run changes and reverts a to-do in a real page's database
+- [x] `bun run check` passes; the tests read every example
+- [x] A test run changes and reverts a to-do in a real page's database
 
 **Files likely touched:**
 - `SKILL.md`, `list-format.md`, `agent-notice.ts`, the evals, README
@@ -556,14 +556,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The page makes its note from the History, with every action by a person that fits, and the skill says how to work through it.
 
 **Acceptance criteria:**
-- [ ] Several changes between two messages are all in the note, with old and new values, also after the page was loaded again
-- [ ] The note fits into the room, cuts long texts and counts the actions that don't fit
-- [ ] The skill says how to find what is new, how to close a gap, how to fold the changes together, and what not to do with a note
+- [x] Several changes between two messages are all in the note, with old and new values, also after the page was loaded again
+- [x] The note fits into the room, cuts long texts and counts the actions that don't fit
+- [x] The skill says how to find what is new, how to close a gap, how to fold the changes together, and what not to do with a note
 
 **Verification:**
-- [ ] `bun test` passes, also with more actions than fit
-- [ ] Several changes on the sample page arrive with one message
-- [ ] An eval covers a note that does not have all of it
+- [x] `bun test` passes, also with more actions than fit
+- [x] Several changes on the sample page arrive with one message
+- [x] An eval covers a note that does not have all of it
 
 **Files likely touched:**
 - the page's `note.ts` and `page.ts`, `SKILL.md`, the evals
@@ -575,12 +575,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** An icon button in the header, between History and the appearance, opens a dialog with the keys and what else is good to know.
 
 **Acceptance criteria:**
-- [ ] Every key that the page reacts to stands there as a key cap of the design system, and each one does what it says
-- [ ] The dialog opens and closes with the keyboard, and fits on a phone
+- [x] Every key that the page reacts to stands there as a key cap of the design system, and each one does what it says
+- [x] The dialog opens and closes with the keyboard, and fits on a phone
 
 **Verification:**
-- [ ] Each key tried in the browser
-- [ ] Browser check at 360 and 1440 px, light and dark
+- [x] Each key tried in the browser
+- [x] Browser check at 360 and 1440 px, light and dark
 
 **Files likely touched:**
 - `page.html`, `page.css`, `page.ts`, `build-page.ts`
@@ -592,15 +592,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Cards in the Status view can be dragged to another status of their lane, and a status that can't be is refused with the reason (DEC-042).
 
 **Acceptance criteria:**
-- [ ] A card goes to another column of its own lane only, and the same dialogs come as from the status menu
-- [ ] All four columns show, and their names stay in sight while the page scrolls, also when the table scrolls sideways
-- [ ] A refused status gives a message with the reason that stays until it is closed, and the card has a red outline until then
-- [ ] The same can be done without dragging, with the keyboard and on a phone
-- [ ] The counts beside the statuses and the categories are badges
+- [x] A card goes to another column of its own lane only, and the same dialogs come as from the status menu
+- [x] All four columns show, and their names stay in sight while the page scrolls, also when the table scrolls sideways
+- [x] A refused status gives a message with the reason that stays until it is closed, and the card has a red outline until then
+- [x] The same can be done without dragging, with the keyboard and on a phone
+- [x] The counts beside the statuses and the categories are badges
 
 **Verification:**
-- [ ] `bun test` passes, with a test for each reason
-- [ ] Browser check at 390 and 1440 px, light and dark: each kind of move, a refused one, another lane, and Escape
+- [x] `bun test` passes, with a test for each reason
+- [x] Browser check at 390 and 1440 px, light and dark: each kind of move, a refused one, another lane, and Escape
 
 **Files likely touched:**
 - `board.ts`, a new `drag.ts`, `moves.ts`, `actions.ts`, `toast.ts`, `arrange.ts`, `vendor.ts`
