@@ -6,7 +6,7 @@
 import { keyOf, type WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./context";
 import { tellPointed } from "./choice-menu";
-import { fill, h, isPhone, setAttribute, setText } from "./dom";
+import { fill, h, isPhone, keyedParts, setAttribute, setText } from "./dom";
 import { inWords, linkToTodo } from "./marks";
 import { activeStep, jump, next, previous } from "./moves";
 
@@ -36,6 +36,8 @@ function createMovers(move: (which: typeof next) => void) {
   tellPointed(movers, (path) => path.find((each) => each.localName === "acme-icon-button")?.getAttribute("aria-label"));
   return movers;
 }
+
+const showIcon = (button: HTMLElement, icon: string) => keyedParts(button, [icon], () => icon, () => h(icon));
 
 /** Puts the buttons where they belong: over the heading, or on a phone at the end of the steps. */
 function placeMovers(root: HTMLElement, actions: TodoActions) {
@@ -82,11 +84,9 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
 }
 
 function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
-  const kept = new Set(todo.steps.map((step) => step.id));
-  for (const mark of stepper.querySelectorAll("acme-step")) if (!kept.has(mark.getAttribute("value")!)) mark.remove();
-  todo.steps.forEach((step, index) => {
-    const mark = (stepper.querySelector(`acme-step[value="${step.id}"]`) ??
-      stepper.appendChild(h("acme-step", { value: step.id }, h("acme-step-trigger")))) as HTMLElement & { completed: boolean; disabled: boolean };
+  keyedParts(stepper, [...todo.steps.entries()], ([index]) => String(index), () => h("acme-step", {}, h("acme-step-trigger")), (element, [index, step]) => {
+    const mark = element as HTMLElement & { completed: boolean; disabled: boolean };
+    setAttribute(mark, "value", step.id);
     mark.completed = step.done;
     mark.disabled = !jump(todo, index);
     setText(mark.firstElementChild!, step.text);
@@ -128,9 +128,9 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
     setText(buttons.previous, "Previous step");
     setText(buttons.next, isLast ? "Complete to-do" : "Next step");
   } else {
-    fill(buttons.previous, "back", h("acme-chevron-left-icon"));
+    showIcon(buttons.previous, "acme-chevron-left-icon");
     setAttribute(buttons.previous, "aria-label", "Go back a step");
-    fill(buttons.next, isLast, h(isLast ? "acme-check-icon" : "acme-chevron-right-icon"));
+    showIcon(buttons.next, isLast ? "acme-check-icon" : "acme-chevron-right-icon");
     setAttribute(buttons.next, "aria-label", isLast ? "Complete this step and the to-do" : "Complete this step");
   }
   // A button that turns off under the focus hands it on, but never to the one that takes the last click back.

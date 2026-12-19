@@ -28,6 +28,7 @@ Keeping only the near cards costs the same for 25 to-dos as for 1000, and less t
 - The design system (0.3.3) never lets go of some elements once they are removed: an icon, an icon button, a collapsible and steps each stay in memory, and keep the whole card that they stood in. Source: 100 of each added and removed in Chrome, with the garbage collected, checked 2026-12-18.
 - With 300 to-dos, 20 searches left 160 cards behind, which is 47 MB. Attaching the same card 200 times leaves one behind, and takes as long at the end as at the start. With cards that are used again, 20 searches add 3 MB and no listeners. Source: the page before and after, in the same browser, checked 2026-12-18.
 - A closed lane of the Status view still drew its cards. At 1000 to-dos a letter in the search took 129 to 402 ms with every lane closed, and 55 to 66 ms without those cards. Source: the performance review, checked 2026-12-18.
+- A badge and a tag stay in memory too, so a card that was used again still left its old badges behind: 200 searches took the page from 5,700 to 41,000 nodes. With parts that change their words instead of being replaced, it has 9,231 nodes after 40 searches and the same after 200. Source: 300 to-dos in the same browser, with the garbage collected, checked 2026-12-18.
 
 ## Follow-ups
 

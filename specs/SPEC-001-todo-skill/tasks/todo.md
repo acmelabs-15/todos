@@ -143,12 +143,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `SKILL.md` carries the workflow: create a list, change it, sync it, and build a lost page again.
 
 **Acceptance criteria:**
-- [ ] Follows every rule of the skill anatomy, read line by line: its sections, under 500 lines, and no file beside `SKILL.md` for less than 100 lines of reference
-- [ ] Has the shape the other skills of that repository share: the problem first in the Overview, both kinds of "when" as bullets, what it needs before it starts, and steps with their own headings
-- [ ] Each step ends in a condition that can be checked
+- [x] Follows every rule of the skill anatomy, read line by line: its sections, under 500 lines, and no file beside `SKILL.md` for less than 100 lines of reference
+- [x] Has the shape the other skills of that repository share: the problem first in the Overview, both kinds of "when" as bullets, what it needs before it starts, and steps with their own headings
+- [x] Each step ends in a condition that can be checked
 
 **Verification:**
-- [ ] `bun run check:skill` reports no structure error
+- [x] `bun run check:skill` reports no structure error
 
 **Files likely touched:**
 - `skills/todo/SKILL.md`
@@ -160,11 +160,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The case file and fixtures in the agent-skills format, and a script that runs its checks on this repository.
 
 **Acceptance criteria:**
-- [ ] At least 3 positive prompts, 2 negative prompts and 1 execution eval with a fixture
-- [ ] The skill ranks first for its signature prompts among the agent-skills catalog
+- [x] At least 3 positive prompts, 2 negative prompts and 1 execution eval with a fixture
+- [x] The skill ranks first for its signature prompts among the agent-skills catalog
 
 **Verification:**
-- [ ] `bun run check` passes, and runs `bun run check:skill` too
+- [x] `bun run check` passes, and runs `bun run check:skill` too
 
 **Files likely touched:**
 - `evals/cases/todo.json`
@@ -180,10 +180,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [ ] An agent given only the link finds the steps for its host
-- [ ] The skill runs from an installed copy, without this repository's tools
+- [x] The skill runs from an installed copy, without this repository's tools
 
 **Verification:**
-- [ ] Install in Claude Code from a clean copy, then list the skill
+- [x] Install in Claude Code from a clean copy, then list the skill
 
 **Files likely touched:**
 - `.claude-plugin/marketplace.json`

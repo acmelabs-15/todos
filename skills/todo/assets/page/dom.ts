@@ -36,17 +36,18 @@ export function setAttribute(element: Element, name: string, value: string) {
 export function keyed<T>(
   parent: Element,
   items: T[],
-  key: (item: T) => string,
-  create: (item: T) => HTMLElement,
+  key: (item: T, index: number) => string,
+  create: (item: T, name: string) => HTMLElement,
   update: (element: HTMLElement, item: T) => void,
   removed: (element: HTMLElement) => void = () => {},
 ) {
   const old = new Map([...parent.children].map((child) => [(child as HTMLElement).dataset.key, child as HTMLElement]));
   let place = parent.firstElementChild;
-  for (const item of items) {
-    const element = old.get(key(item)) ?? create(item);
-    element.dataset.key = key(item);
-    old.delete(key(item));
+  for (const [index, item] of items.entries()) {
+    const name = key(item, index);
+    const element = old.get(name) ?? create(item, name);
+    element.dataset.key = name;
+    old.delete(name);
     update(element, item);
     if (element === place) place = place.nextElementSibling;
     else parent.insertBefore(element, place);
@@ -55,6 +56,29 @@ export function keyed<T>(
     element.remove();
     removed(element);
   }
+}
+
+/**
+ * Elements that were taken out, for the next ones that are needed. The design
+ * system (0.3.3) never lets go of some of its elements, such as icons and badges,
+ * and each would keep everything around it in memory (RES-006).
+ */
+export function createSpares() {
+  const spares: HTMLElement[] = [];
+  return { take: (create: () => HTMLElement) => spares.pop() ?? create(), putAside: (element: HTMLElement) => void spares.push(element) };
+}
+
+const parts = new WeakMap<Element, Map<string, HTMLElement>>();
+
+/** Like `keyed`, for the parts inside an element: one that was taken out comes back when its key does. */
+export function keyedParts<T>(parent: Element, items: T[], key: (item: T, index: number) => string, create: (item: T) => HTMLElement, update: (element: HTMLElement, item: T) => void = () => {}) {
+  const known = parts.get(parent) ?? new Map<string, HTMLElement>();
+  parts.set(parent, known);
+  keyed(parent, items, key, (item, name) => {
+    const part = known.get(name) ?? create(item);
+    known.set(name, part);
+    return part;
+  }, update);
 }
 
 /** Whether an element has to be drawn again to show this. It remembers what it was asked last. */

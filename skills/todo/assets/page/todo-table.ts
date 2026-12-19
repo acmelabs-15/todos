@@ -3,7 +3,7 @@ import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createPriorityMenu, createStatusMenu, updatePriorityMenu, updateStatusMenu } from "./badge-menus";
 import type { TodoActions } from "./context";
-import { h, keyed, setAttribute, setText } from "./dom";
+import { h, keyedParts, setAttribute, setText } from "./dom";
 import { linkOut } from "./marks";
 
 type Row = WorkedTodo | Link;
@@ -20,9 +20,12 @@ export const createTodoTable = (name: string) =>
 /** A name stays on one line. The whole of it shows when a person points at it. */
 const oneLine = (text = "") => h("acme-text", { as: "span", truncate: true, title: text }, text);
 
-function createTodoRow(actions: TodoActions, remove: (id: string) => void, removeSays: string) {
+/** What the buttons of each table do now. A row stays when the table shows the blockers of another to-do. */
+const removers = new WeakMap<Element, (id: string) => void>();
+
+function createTodoRow(actions: TodoActions, removeSays: string) {
   const button = h("acme-icon-button", { class: "remove", variant: "tertiary", size: "small" }, h("acme-close-icon"));
-  button.addEventListener("click", () => remove(button.closest("tr")!.dataset.key!));
+  button.addEventListener("click", () => removers.get(button.closest("tbody")!)!(button.closest("tr")!.dataset.key!));
   return h("tr", {}, h("th", { scope: "row" }, h("a", {}, oneLine())), h("td", {}, createPriorityMenu(actions)), h("td", {}, createStatusMenu(actions)), h("td", {}, h("acme-tooltip", { content: removeSays, side: "bottom", align: "end" }, button)));
 }
 
@@ -31,8 +34,10 @@ const createLinkRow = (link: Link) =>
   h("tr", {}, h("th", { scope: "row" }, linkOut(link, oneLine(link.text))), h("td"), h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")), h("td"));
 
 export function updateTodoTable(root: HTMLElement, rows: Row[], actions: TodoActions, remove: (id: string) => void, removeSays = "Remove this blocker") {
-  keyed(root.querySelector("tbody")!, rows, (row) => (isTodo(row) ? row.id : `${row.text} ${row.url}`),
-    (row) => (isTodo(row) ? createTodoRow(actions, remove, removeSays) : createLinkRow(row)),
+  const body = root.querySelector("tbody")!;
+  removers.set(body, remove);
+  keyedParts(body, rows, (row) => (isTodo(row) ? row.id : `${row.text} ${row.url}`),
+    (row) => (isTodo(row) ? createTodoRow(actions, removeSays) : createLinkRow(row)),
     (element, row) => {
       if (!isTodo(row)) return;
       const link = element.querySelector("a")!;

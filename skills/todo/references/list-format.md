@@ -95,7 +95,7 @@ IDs that change the same way share one row, separated by commas.
 | --- | --- |
 | `meta/list` | The list's name, categories and tags, the doc's address, the sync task's ID, and `syncedAt`, when the page last matched the doc |
 | `todos/<ID>` | One to-do, as `Todo` in `scripts/list.ts` |
-| `meta/history` | The newest 500 History rows when the page was built |
-| `history/<time>` | Rows added since, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
+| `meta/history` | The newest 500 History rows: the ones from when the page was built, and the later ones up to the document that `until` names |
+| `history/<time>` | Rows added since, which the page takes into `meta/history` when there are more than 20 of these, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
 | `changes/<ID>.<fact>` | What the person changed and the doc does not have yet. Only the page adds these |
 | `meta/sync` | When a run started or failed |

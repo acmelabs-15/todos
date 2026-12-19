@@ -1,5 +1,6 @@
 // A stand-in for Claude's artifact runtime. The address sets what goes wrong:
-// ?load=3000 (ms until the data arrives), save=, run= (ms), fail=save|run, without=db|mcp
+// ?load=3000 (ms until the data arrives), save=, run= (ms), fail=save|run, without=db|mcp,
+// runs=25 (how many sync runs were there before)
 import type { Connectors, Database } from "../../skills/todo/assets/page/claude";
 import type { Change, HistoryDocument, ListDocument, Todo } from "../../skills/todo/scripts/list";
 
@@ -9,6 +10,7 @@ const wish = new URLSearchParams(location.search);
 const wait = (name: string, usual: number) => new Promise<void>((done) => setTimeout(done, Number(wish.get(name) ?? usual)));
 
 const documents = new Map(Object.entries(previewDocuments));
+for (let run = 0; run < Number(wish.get("runs")); run++) documents.set(`history/${20300601090000 + run}`, { rows: [{ date: "2030-06-01", id: "T-001", change: `Change ${run + 1}` }] });
 const read = <T>(path: string) => documents.get(path) as T;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());

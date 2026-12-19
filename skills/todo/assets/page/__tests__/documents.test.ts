@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { pageDocuments } from "../../../scripts/build-page";
-import { joinHistory, readList, readChanges, readTodos } from "../documents";
+import { HISTORY_ROWS } from "../../../scripts/list";
+import type { Database } from "../claude";
+import { foldHistory, joinHistory, readChanges, readList, readTodos, tidyHistory } from "../documents";
 
 describe("the to-dos of the page's database", () => {
   test("come back as they were written", () => {
@@ -89,4 +91,40 @@ test("the page holds no more than the newest 500 rows of History, however many r
   const added = Array.from({ length: 600 }, (_, index) => ({ id: String(20300601000000 + index), data: { rows: [{ date: "2030-06-01", id: "T-001", change: `Change ${index}` }] } }));
   const { rows, hasOlder } = joinHistory({ rows: [], hasOlder: false }, added);
   expect([rows.length, rows[0]!.change, hasOlder]).toEqual([500, "Change 599", true]);
+});
+
+describe("the rows of many later runs", () => {
+  const row = (number: number) => ({ date: "2030-06-01", id: "T-001", change: `Change ${number}` });
+  const added = (count: number) => Array.from({ length: count }, (_, index) => ({ id: String(20300601090000 + index), data: { rows: [row(index)] } }));
+  const built = { rows: [row(-1)], hasOlder: false };
+  const asParts = (folded: object | undefined) => folded as Record<string, unknown>;
+
+  test("stay where they are while there are only a few", () => {
+    expect(foldHistory(built, added(20))).toBeUndefined();
+  });
+
+  test("go into meta/history, and nothing shows twice before their own documents are gone", () => {
+    const later = added(21);
+    const folded = foldHistory(built, later)!;
+    expect(folded.rows).toHaveLength(22);
+    expect(folded.rows[0]).toEqual(row(20));
+    expect(joinHistory(asParts(folded), later)).toEqual(joinHistory(built, later));
+    const next = { id: "20300601100000", data: { rows: [row(99)] } };
+    expect(joinHistory(asParts(folded), [...later, next]).rows[0]).toEqual(row(99));
+  });
+
+  test("leave only the newest, and the page knows that there are older ones", () => {
+    const full = { rows: Array.from({ length: HISTORY_ROWS }, (_, index) => row(index)), hasOlder: false };
+    expect(foldHistory(full, added(21))).toMatchObject({ hasOlder: true, until: "20300601090020" });
+    expect(foldHistory(full, added(21))!.rows).toHaveLength(HISTORY_ROWS);
+  });
+
+  test("are written before their own documents are deleted, so that nothing is lost in between", async () => {
+    const log: string[] = [];
+    const db = { doc: (path: string) => ({ set: async () => void log.push(`set ${path}`), delete: async () => void log.push(`delete ${path}`) }) } as unknown as Database;
+    await tidyHistory(db, built, added(3));
+    expect(log).toEqual([]);
+    await tidyHistory(db, built, added(21));
+    expect(log).toEqual(["set meta/history", ...added(21).map(({ id }) => `delete history/${id}`)]);
+  });
 });

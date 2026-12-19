@@ -1,5 +1,5 @@
 /**
- * Reads the page's database. Agents and sync runs write it, so any part can be
+ * Reads the page's database, and keeps its History short. Agents and sync runs write it, so any part can be
  * missing or wrong. What comes back can always be drawn.
  */
 import { fillList } from "../../scripts/fill-list";
@@ -35,10 +35,28 @@ export function readList(document: Parts): ListDocument {
 
 const readRows = (rows: unknown) => fillList({ history: rows }).list.history.filter((row) => isDate(row.date));
 
-/** Puts the rows of later runs, each in a document named after its time, before the ones the page was built with. */
-export function joinHistory(built: Parts, added: { id: string; data: Parts }[]): HistoryDocument {
-  const rows = [...added.toSorted((a, b) => b.id.localeCompare(a.id)).flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)];
+type Added = { id: string; data: Parts };
+
+/** Puts the rows of later runs, each in a document named after its time, before the ones in `meta/history`. */
+export function joinHistory(built: Parts, added: Added[]): HistoryDocument {
+  const later = added.filter(({ id }) => id > String(built.until ?? "")).toSorted((a, b) => b.id.localeCompare(a.id));
+  const rows = [...later.flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)];
   return { rows: rows.slice(0, HISTORY_ROWS), hasOlder: built.hasOlder === true || rows.length > HISTORY_ROWS };
+}
+
+/** How many documents of later runs may wait. Each run adds one, and the page reads all of them when it opens. */
+const MOST_ADDED = 20;
+
+/** What `meta/history` is with every later row in it, or nothing while there are only a few. */
+export const foldHistory = (built: Parts, added: Added[]): HistoryDocument | undefined =>
+  added.length > MOST_ADDED ? { ...joinHistory(built, added), until: added.map(({ id }) => id).toSorted().at(-1)! } : undefined;
+
+/** Takes the rows of later runs into `meta/history`. The page does this, because a sync run would have to write every row out again. */
+export async function tidyHistory(db: Database, built: Parts, added: Added[]) {
+  const folded = foldHistory(built, added);
+  if (!folded) return;
+  await db.doc("meta/history").set(folded);
+  for (const { id } of added) await db.doc(`history/${id}`).delete();
 }
 
 interface Fit {
@@ -88,13 +106,24 @@ export function follow(db: Database, { list, todos, changes, run, history, faile
     run({ startedAt: String(startedAt), failedAt: String(failedAt) });
   }, failed);
   let built: Parts = {};
-  let added: Parameters<typeof joinHistory>[1] = [];
+  let added: Added[] = [];
+  /** What the database itself has answered. A copy from the cache can be older than what another page wrote. */
+  const answered = new Set<string>();
+  let isTidy = false;
+  const heard = (part: string, isCached = false) => {
+    history(joinHistory(built, added));
+    if (!isCached) answered.add(part);
+    if (isTidy || answered.size < 2) return;
+    isTidy = true;
+    // A viewer who may not write sees the same History, so nothing has to tell them.
+    tidyHistory(db, built, added).catch((error) => console.warn("The History could not be tidied:", error));
+  };
   db.doc("meta/history").onSnapshot((snapshot) => {
     if (snapshot.exists) built = snapshot.data();
-    history(joinHistory(built, added));
+    heard("built", snapshot.metadata?.fromCache || !snapshot.exists);
   }, failed);
-  db.collection("history").onSnapshot(({ docs }) => {
+  db.collection("history").onSnapshot(({ docs, metadata }) => {
     added = docs.map((doc) => ({ id: doc.id, data: doc.data() }));
-    history(joinHistory(built, added));
+    heard("added", metadata?.fromCache);
   }, failed);
 }

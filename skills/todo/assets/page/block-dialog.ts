@@ -20,6 +20,8 @@ export function askBlock(id: string, todos: () => WorkedTodo[], actions: TodoAct
   const { find, on, end, open } = askDialog("block", () => {
     redraw = undefined;
     search.clear();
+    // After Cancel the menu still has "Blocked…" chosen, and would not offer it again.
+    actions.draw();
   });
   const search = find<Combobox>("acme-combobox");
   const holder = find(".picked");

@@ -199,7 +199,8 @@ The page is one HTML file without any to-dos. They stand in the artifact's datab
    - `todos/<ID>` for each to-do that you changed or added, from the files;
    - one new `history/<time>` with only your new rows, newest first. Leave `meta/history` alone, or they show twice;
    - `meta/list` last, from its file.
-3. More than about 50 documents in `history`? Write `meta/history` from its file, and delete them all in the same call.
+
+The page itself takes the rows of many `history` documents into `meta/history`, so leave those to it.
 
 Publish the HTML again only when this skill has a newer page: over the same artifact, with the same capabilities.
 

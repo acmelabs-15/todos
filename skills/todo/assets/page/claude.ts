@@ -4,6 +4,7 @@ interface Snapshot {
   id: string;
   exists: boolean;
   data(): Record<string, unknown>;
+  metadata?: { fromCache?: boolean };
 }
 
 interface Snapshots {

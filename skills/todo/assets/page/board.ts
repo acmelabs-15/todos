@@ -2,11 +2,13 @@
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { dueOf, type Lane } from "./arrange";
 import type { DrawContext } from "./context";
-import { fill, h, keyed, setAttribute, setText } from "./dom";
+import { createSpares, fill, h, keyed, keyedParts, setAttribute, setText } from "./dom";
 import { createPriority, statusMark, updatePriority } from "./marks";
 
 const createBoardCard = () =>
   h("li", {}, h("acme-card", {}, h("acme-card-body", {}, h("a"), h("div", { class: "board-card-facts" }, h("span"), createPriority()))));
+
+const spares = createSpares();
 
 function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const link = element.querySelector("a")!;
@@ -50,9 +52,12 @@ function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawConte
   const row = body.querySelector(".lane-cells") as HTMLElement;
   row.hidden = isClosed;
   // A closed lane draws nothing, which keeps a long list fast.
-  if (isClosed) return row.replaceChildren();
+  if (isClosed) {
+    row.querySelectorAll("li").forEach(spares.putAside);
+    return row.replaceChildren();
+  }
   keyed(row, cells, (cell) => cell.status, () => h("td", {}, h("ul")), (cell, { todos }) =>
-    keyed(cell.querySelector("ul")!, todos, (todo) => todo.id, createBoardCard, (card, todo) => updateBoardCard(card, todo, context)));
+    keyed(cell.querySelector("ul")!, todos, (todo) => todo.id, () => spares.take(createBoardCard), (card, todo) => updateBoardCard(card, todo, context), spares.putAside));
 }
 
 export function drawBoard(root: HTMLElement, lanes: Lane[], context: DrawContext, about: Lanes) {
@@ -67,8 +72,9 @@ export function drawBoard(root: HTMLElement, lanes: Lane[], context: DrawContext
     status,
     count: lanes.flatMap((lane) => lane.cells).filter((cell) => cell.status === status).flatMap((cell) => cell.todos).length,
   }));
-  fill(table.querySelector("thead tr")!, columns,
-    ...columns.map(({ status, count }) => h("th", { scope: "col" }, statusMark(status), h("span", { class: "count" }, String(count)))));
+  keyedParts(table.querySelector("thead tr")!, columns, ({ status }) => status,
+    ({ status }) => h("th", { scope: "col" }, statusMark(status), h("span", { class: "count" })),
+    (column, { count }) => setText(column.querySelector(".count")!, String(count)));
   table.style.setProperty("--columns", String(columns.length));
   const head = table.tHead as HTMLElement;
   head.dataset.key = "head";

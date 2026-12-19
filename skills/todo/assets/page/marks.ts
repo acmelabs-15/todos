@@ -2,7 +2,7 @@
 import type { Link } from "../../scripts/list";
 import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 import type { Due } from "./arrange";
-import { fill, h, setAttribute } from "./dom";
+import { type Child, h, setAttribute, setText } from "./dom";
 
 export const PRIORITY_MARKS = {
   P0: { label: "Today", variant: "red" },
@@ -28,33 +28,58 @@ const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red"
 const arrow = () => h("acme-keyboard-arrow-down-icon", { slot: "end", size: "14" });
 const opensMenu = (mark: Element) => Boolean(mark.closest("acme-menu-trigger"));
 
-/** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
-export const statusMark = (status: Status, withArrow = false) =>
-  h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status, withArrow && arrow());
+const badge = (...children: Child[]) => h("acme-badge", { size: "small", contrast: "low" }, ...children, h("span", { class: "words" }));
 
-export const categoryMark = (category: string) => h("acme-badge", { class: "category-mark", size: "small", contrast: "low" }, category);
+/** Changes what a badge says. The badge itself stays, because the design system never lets go of one (RES-006). */
+function updateBadge(element: Element, text: string, variant: string) {
+  setText(element.querySelector(".words")!, text);
+  setAttribute(element, "variant", variant);
+}
+
+/** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
+export const statusMark = (status: Status) => {
+  const mark = badge(h("span", { slot: "start", class: "dot" }));
+  updateBadge(mark, status, STATUS_VARIANTS[status]);
+  return mark;
+};
+
+export const createCategory = () => badge();
+export const updateCategory = (mark: Element, category: string) => updateBadge(mark, category, "gray");
 
 /** When a to-do is due. Only an urgent date gets a color. */
-export const dueMark = ({ text, urgent }: Due) =>
-  h("acme-badge", { size: "small", contrast: "low", variant: urgent ? "red" : "gray" }, h("acme-event-icon", { slot: "start" }), text);
+export const createDue = () => badge(h("acme-event-icon", { slot: "start" }));
+export const updateDue = (mark: Element, { text, urgent }: Due) => updateBadge(mark, text, urgent ? "red" : "gray");
 
 /** A tag without the # that marks it in the doc, because its place on the page says that it is one. */
 export const tagName = (tag: string) => tag.replace(/^#/, "");
 
 /** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
 export const createStatus = () => h("span", { class: "status" });
-export const createPriority = () => h("acme-badge", { class: "priority", size: "small", contrast: "low" });
-
-/** Says how urgent a to-do is. A done one has nothing urgent left. */
-export function updatePriority(badge: HTMLElement, { status, priority }: WorkedTodo) {
-  const { label, variant } = PRIORITY_MARKS[priority] ?? PRIORITY_MARKS.P2;
-  badge.hidden = status === "Done";
-  setAttribute(badge, "variant", variant);
-  fill(badge, label, label, opensMenu(badge) && arrow());
-  badge.title = `Priority ${priority}`;
+export function createPriority() {
+  const mark = badge();
+  mark.classList.add("priority");
+  return mark;
 }
 
-export const updateStatus = (mark: Element, { status }: WorkedTodo) => fill(mark, status, statusMark(status, opensMenu(mark)));
+/** Only a mark in a menu gets the arrow, which is known once it stands there. */
+function addArrow(mark: Element) {
+  if (opensMenu(mark) && !mark.querySelector("[slot=end]")) mark.append(arrow());
+}
+
+/** Says how urgent a to-do is. A done one has nothing urgent left. */
+export function updatePriority(mark: HTMLElement, { status, priority }: WorkedTodo) {
+  const { label, variant } = PRIORITY_MARKS[priority] ?? PRIORITY_MARKS.P2;
+  mark.hidden = status === "Done";
+  updateBadge(mark, label, variant);
+  addArrow(mark);
+  mark.title = `Priority ${priority}`;
+}
+
+export function updateStatus(mark: Element, { status }: WorkedTodo) {
+  const inside = mark.firstElementChild ?? mark.appendChild(statusMark(status));
+  updateBadge(inside, status, STATUS_VARIANTS[status]);
+  addArrow(inside);
+}
 
 export function updateMarks(element: Element, todo: WorkedTodo) {
   updateStatus(element.querySelector(".status")!, todo);

@@ -3,7 +3,7 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import type { DrawContext, TodoActions } from "./context";
-import { h, keyed, setAttribute, setText } from "./dom";
+import { createSpares, h, keyed, setAttribute, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createSteps, updateSteps } from "./steps";
 
@@ -35,16 +35,11 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   updateSteps(find(".steps"), todo, context);
 }
 
-/**
- * Cards that were taken out, for the next to-dos that need one. The design system
- * (0.3.3) never lets go of some elements, such as icons, and each would keep its
- * whole card in memory (RES-006).
- */
-const spare: HTMLElement[] = [];
+const spares = createSpares();
 
 function putAside(card: HTMLElement) {
   delete card.dataset.todo;
-  spare.push(card);
+  spares.putAside(card);
 }
 
 /** The placeholders of the first moments look like cards, and stay out of this. */
@@ -67,7 +62,7 @@ export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawC
     (group) => h("section", { class: "group", "aria-labelledby": headingId(group.key) }, h("acme-heading", { id: headingId(group.key), "data-entry": headingId(group.key), class: group.key === "open" ? "sr" : "text-heading-14" }), h("ol", { class: "todos" })),
     (section, group) => {
       setText(section.querySelector("acme-heading")!, group.name);
-      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => spare.pop() ?? createTodo(actions), (element, todo) => {
+      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => spares.take(() => createTodo(actions)), (element, todo) => {
         if (!onlyNew || !element.dataset.todo) updateTodo(element, todo, context);
       }, putAside);
     }, putAllAside);

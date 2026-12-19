@@ -102,11 +102,13 @@ export interface ListDocument extends Pick<List, "title" | "timeZone" | "docUrl"
   syncedAt: string;
 }
 
-/** The page's `meta/history` document: the newest rows when the page was built. Later ones are in `history/<time>`. */
+/** The page's `meta/history` document. Later rows are in `history/<time>`, until the page takes them in here. */
 export interface HistoryDocument {
   rows: HistoryRow[];
   /** The doc holds more rows than these. */
   hasOlder: boolean;
+  /** The last `history/<time>` that these rows have, or nothing. One up to there is only waiting to be deleted. */
+  until?: string;
 }
 
 /** How many rows of History the page holds. */
