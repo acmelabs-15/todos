@@ -48,8 +48,7 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   link.href = `#${todo.id}`;
   setText(link, todo.title);
   element.dataset.todo = todo.id;
-  element.toggleAttribute("data-done", todo.status === "Done");
-  element.toggleAttribute("data-refused", todo.id === context.refused);
+  element.toggleAttribute("data-refused", todo.id === context.refused?.id);
   updatePriority(part(element, ".priority"), todo);
   const due = todo.status === "Done" ? undefined : dueOf(todo, context.today);
   // A to-do without steps has no progress to show.
@@ -148,12 +147,16 @@ function updateLane(
     }
     return row.replaceChildren();
   }
+  const hasRefused = cells.some((cell) => cell.todos.some(({ id }) => id === context.refused?.id));
   keyedParts(
     row,
     cells,
     (cell) => cell.status,
     ({ status }) => createCell(name, status, actions),
-    (cell, { todos }) => updateCell(cell, todos, context, actions.whole.has(name)),
+    (cell, { status, todos }) => {
+      cell.toggleAttribute("data-refused", hasRefused && status === context.refused?.status);
+      updateCell(cell, todos, context, actions.whole.has(name));
+    },
   );
 }
 

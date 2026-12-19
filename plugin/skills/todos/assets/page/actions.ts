@@ -1,7 +1,7 @@
 /** What a person can do with a to-do. Some of it needs an answer first, which a dialog asks for. */
 import type { Change, List } from "../../scripts/list";
 import { namesOf, todoOf } from "../../scripts/todo-rules";
-import type { WorkedTodo } from "../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { askBlock } from "./block-dialog";
 import { unblock } from "./blockers";
 import type { DetailActions } from "./context";
@@ -23,7 +23,7 @@ export type Host = {
   about: () => Pick<List, "categories" | "tags">;
   today: () => string;
   /** Says why a to-do can't have a status. */
-  refuse: (id: string, reason: string) => void;
+  refuse: (id: string, status: Status, reason: string) => void;
   draw: () => void;
 };
 
@@ -115,7 +115,7 @@ export function createActions({
       const move = todo && moveTo(todo, status, after);
       if (!move) {
         if (todo) {
-          refuse(id, whyNot(todo, status, after, namesOf(todos())));
+          refuse(id, status, whyNot(todo, status, after, namesOf(todos())));
         }
         return draw();
       }

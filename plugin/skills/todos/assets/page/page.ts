@@ -2,7 +2,7 @@
 import { asTodo, isTodoId } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
 import { namesOf, orderOf, todoOf, workOut } from "../../scripts/todo-rules";
-import type { WorkedTodo } from "../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { createActions } from "./actions";
 import { followAppearance } from "./appearance";
 import {
@@ -89,7 +89,7 @@ const look = {
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
   /** The to-do that was refused a status, while the message about it is open, and how to close that. */
-  refused: undefined as { id: string; close: () => void } | undefined,
+  refused: undefined as { id: string; status: Status; close: () => void } | undefined,
   /** Set once and kept while the person works, so that no card moves under the pointer. */
   order: [] as string[],
 };
@@ -119,14 +119,14 @@ const actions = createActions({
   },
   about: () => store.list ?? { categories: [], tags: [] },
   today: () => today(),
-  refuse(id, reason) {
+  refuse(id, status, reason) {
     look.refused?.close();
     const closed = () => {
       look.refused = undefined;
       draw();
     };
     const close = toast({ description: reason, variant: "error", duration: 0 }, { closed });
-    look.refused = close ? { id, close } : undefined;
+    look.refused = close ? { id, status, close } : undefined;
   },
   draw: () => draw(),
 });
@@ -307,7 +307,7 @@ function draw() {
     today: today(),
     timeZone: list.timeZone,
     saving: changes.saving,
-    refused: look.refused?.id ?? "",
+    refused: look.refused,
     effects: isHistoryOpen() ? effectsOf(store.todos) : [],
   };
   drawList(list, todos, context);

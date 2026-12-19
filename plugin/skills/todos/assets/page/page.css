@@ -541,6 +541,10 @@ acme-steps::part(root) {
 [data-dragging] td {
   outline: 1px dashed var(--ds-gray-500);
 }
+/* The column that would not take the to-do looks like that too, in red. */
+.board td[data-refused] {
+  outline: 1px dashed var(--ds-red-700);
+}
 [data-dragging] td[data-over] {
   outline: 2px solid var(--ds-blue-700);
 }
@@ -556,11 +560,9 @@ acme-steps::part(root) {
 .board td .more {
   margin-top: 8px;
 }
-/* A to-do that was just refused a status, as long as the message about it is open. */
-[data-refused] acme-card {
-  border-radius: var(--r-lg);
-  outline: 2px solid var(--ds-red-700);
-  outline-offset: 1px;
+/* A to-do that was just refused a status, as long as the message about it is open. A card draws its border as a shadow. */
+[data-todo][data-refused] acme-card::part(root) {
+  box-shadow: 0 0 0 1px var(--ds-red-700);
 }
 .board ul {
   display: grid;
@@ -586,11 +588,6 @@ acme-steps::part(root) {
   outline: none;
   border-radius: 2px;
   box-shadow: var(--ds-focus-ring);
-}
-.board [data-done] a {
-  color: var(--text-2);
-  font-weight: 400;
-  text-decoration: line-through;
 }
 .board-card-facts {
   display: flex;

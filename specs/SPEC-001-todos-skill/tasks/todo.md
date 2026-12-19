@@ -594,7 +594,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] A card goes to another column of its own lane only, and the same dialogs come as from the status menu
 - [x] All four columns show, and their names stay in sight while the page scrolls, also when the table scrolls sideways
-- [x] A refused status gives a message with the reason that stays until it is closed, and the card has a red outline until then
+- [x] A refused status gives a message with the reason that stays until it is closed, and until then the card has a red border and the column a dashed red one
 - [x] The same can be done without dragging, with the keyboard and on a phone
 - [x] The counts beside the statuses and the categories are badges
 
