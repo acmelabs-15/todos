@@ -3,6 +3,7 @@ import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 import { dueText } from "./arrange";
 import { fill, h, keyed, setText } from "./dom";
 import { createPriority, createStatus, linkOut, linksToTodos, updateMarks } from "./marks";
+import { createStepper, updateStepper } from "./stepper";
 
 /** What every view needs to draw a to-do. */
 export interface DrawContext {
@@ -19,6 +20,10 @@ export interface DrawContext {
 
 export interface TodoActions {
   tick(stepId: string, done: boolean): void;
+}
+
+interface CardActions extends TodoActions {
+  draw(): void;
 }
 
 function createStep(step: WorkedStep, actions: TodoActions) {
@@ -46,28 +51,30 @@ function updateStep(element: HTMLElement, step: WorkedStep, todo: WorkedTodo, co
 }
 
 /** The steps of a card. A to-do with more than one step gets a section that opens to show them all. */
-const createSteps = () => [
-  h("acme-collapsible", { class: "all-steps" },
+function createSteps(actions: CardActions) {
+  const all = h("acme-collapsible", { class: "all-steps" },
     h("acme-collapsible-trigger"),
-    h("acme-collapsible-content", {}, h("ul", { class: "steps" })),
-  ),
-  h("ul", { class: "steps now" }),
-];
+    h("acme-collapsible-content", {}, createStepper()),
+  );
+  // The stepper is drawn only while it is open, because most cards stay closed.
+  all.addEventListener("acme-expanded-change", actions.draw);
+  return [all, h("ul", { class: "steps now" })];
+}
 
-const createTodo = () =>
+const createTodo = (actions: CardActions) =>
   h("li", { class: "todo" },
     h("acme-card", { as: "article" },
       h("acme-card-body", {},
         h("div", { class: "title" }, h("h3", {}, h("a")), createPriority()),
         h("div", { class: "facts" }, createStatus(), h("span", { class: "more" })),
         h("acme-data-list", { size: "small", class: "relations" }, h("dl")),
-        ...createSteps(),
+        ...createSteps(actions),
         h("div", { class: "links" }),
       ),
     ),
   );
 
-function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext, actions: TodoActions) {
+function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext, actions: CardActions) {
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
   const isDone = todo.status === "Done";
   const isHeld = todo.status === "Waiting" || todo.status === "Blocked";
@@ -100,13 +107,11 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
     ...shown.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, ...value))));
 
   const inSight = todo.steps.filter((step) => step === todo.nextStep || context.touched.has(step.id));
-  const drawSteps = (list: HTMLElement, steps: WorkedStep[]) =>
-    keyed(list, steps, (step) => step.id, (step) => createStep(step, actions), (row, step) => updateStep(row, step, todo, context));
-  drawSteps(find(".now"), inSight);
-  const all = find(".all-steps");
+  keyed(find(".now"), inSight, (step) => step.id, (step) => createStep(step, actions), (row, step) => updateStep(row, step, todo, context));
+  const all = find(".all-steps") as HTMLElement & { expanded: boolean };
   all.hidden = todo.steps.length < 2;
   setText(find("acme-collapsible-trigger"), `${todo.steps.filter((step) => step.done).length} of ${todo.steps.length} steps done`);
-  if (!all.hidden) drawSteps(all.querySelector(".steps")!, todo.steps);
+  if (all.expanded) updateStepper(find("acme-steps"), todo, context, actions);
 
   fill(find(".links"), todo.links, ...todo.links.map(linkOut));
 }
@@ -120,12 +125,12 @@ export interface CardGroup {
 
 const headingId = ({ key }: CardGroup) => `group-${key.toLowerCase().replaceAll(" ", "-")}`;
 
-export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: TodoActions) {
+export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: CardActions) {
   keyed(root, groups, (group) => group.key,
     (group) => h("section", { class: "group", "aria-labelledby": headingId(group) }, h("h2", { id: headingId(group) }), h("ol", { class: "todos" })),
     (section, group) => {
       setText(section.querySelector("h2")!, group.name);
-      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, createTodo, (element, todo) =>
+      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => createTodo(actions), (element, todo) =>
         updateTodo(element, todo, context, actions));
     });
 }

@@ -70,7 +70,10 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 /* Open, the section shows the next step among the others. */
 .all-steps[expanded]:not([hidden]) + .now { display: none; }
 .all-steps { margin-top: 4px; }
-acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content) { padding-inline: 0; }
+/* The label lines up with the text around it, and its focus ring keeps clear of it. */
+acme-collapsible { margin-inline: -8px; }
+acme-collapsible-trigger::part(trigger) { padding-inline: 8px; }
+acme-collapsible-content > * { margin-inline: -8px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: .875rem; }
 .links:empty { display: none; }
 /* Held and done cards step back a little. */
@@ -119,8 +122,8 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 #detail acme-data-list > dl > div > dd { grid-column: 2; }
 .detail dd { overflow-wrap: anywhere; }
 .detail dd > * + * { margin-inline-start: 8px; }
-.detail .text { margin: 0 0 8px; }
-.detail .why { margin: 0 0 12px; font-size: .875rem; color: var(--text-2); }
+acme-step-content .text { margin: 0 0 8px; }
+acme-step-content .why { margin: 0 0 12px; font-size: .875rem; color: var(--text-2); }
 .related { list-style: none; margin: 0; padding: 0; }
 .related li { border-top: 1px solid var(--hair); font-size: .875rem; }
 .related acme-item::part(root) { padding-inline: 0; }

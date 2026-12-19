@@ -133,7 +133,7 @@ function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawConte
     if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
     return drawEmpty(root, "Nothing depends on anything else", "The map draws an arrow when one to-do blocks another.");
   }
-  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick });
+  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick, draw });
 }
 
 function cardGroups(open: WorkedTodo[], today: string): CardGroup[] {

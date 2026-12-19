@@ -29,7 +29,7 @@ describe("the page's HTML", () => {
   test("defines every design system element that it uses", async () => {
     const html = await buildPage(linked());
     const used = new Set([...html.matchAll(/(?:<|h\(\s*|")(acme-[a-z-]+)(?=[\s>"])/g)].map(([, tag]) => tag!));
-    for (const event of ["acme-change", "acme-input", "acme-open-change", "acme-request"]) used.delete(event);
+    for (const [, event] of html.matchAll(/addEventListener\(\s*"(acme-[a-z-]+)"/g)) used.delete(event!);
     const defined = new Set([...html.matchAll(/dist\/define\/([a-z-]+)\.js/g)].map(([, name]) => `acme-${name}`));
     expect([...used].filter((tag) => !defined.has(tag))).toEqual([]);
   });
