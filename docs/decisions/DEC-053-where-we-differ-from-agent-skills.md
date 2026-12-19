@@ -22,7 +22,7 @@ The skill follows the rules of addyosmani/agent-skills and reads like its skills
 | Files in a skill have names in lowercase with hyphens | Tests stand in `__tests__/` beside the code, and a vendored package keeps its license as `LICENSE-APACHE-2.0.txt` | DEC-009, and `check:skill` leaves the tests out. People look for a license under that name |
 | The name of a skill never changes once it is released | 0.1.0 was called `todo` | Peter renamed it after its first release (DEC-034). It stays `todos` from here on |
 | What a skill says stands in one place | `list-format.md` repeats what `SKILL.md` says about a write, what is data, and what a to-do is | An agent without the skill reads that file alone, sent by the notice of a list (DEC-002) |
-| A supporting file has more than 100 lines | `other-trackers.md` has 46 | Only a list that starts from a tracker needs it (DEC-060), so it stays out of `SKILL.md`, which every run reads |
+| A supporting file has more than 100 lines | `other-trackers.md` has 52 | Only a list that starts from a tracker needs it (DEC-060), so it stays out of `SKILL.md`, which every run reads |
 | A skill has 3 to 7 prompts that have to reach it | `todos.json` has 15 | People ask for a list in many ways, and each branch of the description has one of its own. They run in a second and cost nothing |
 | A change that the evals reject gets a row in their ledger `skill-impact.md` | It stands in the research record of the runs, such as RES-009 | That ledger is for a catalog with many authors. Here the research records do the same |
 

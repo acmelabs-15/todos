@@ -94,7 +94,7 @@ Is there a list already?
    ```
 
    The rules matter once the page is shared: contributors can change to-dos, and not the notice that agents follow.
-3. Write every entry of `files` to the database, at most 50 in one call.
+3. Write every entry of `files` to the database, at most 50 in one call. A later call can be refused, because an open page makes the missing backups by itself. Then leave out the `backups` that are there already, and send the rest.
 
 *Done when* the page's database holds `meta/list`, one `todos` document for each to-do, and a backup of each.
 
@@ -152,7 +152,9 @@ Take all four steps, also for a small change. In a voice call the person waits w
 ### Step 1: Save the list as it is now
 
 1. Use the person's link, or search their artifacts for a page that names this skill. When several fit, ask.
-2. Save the collections `meta`, `todos` and `backups` as files, all in one turn: `db_list` with `as_file` and a `limit` of 1000. When it names a `nextCursor`, get the next page too, because a list that was saved in part looks damaged. A collection with nothing in it gives no file. Do it also when you read the list a minute ago, because the person works on the open page while you talk.
+2. Save the collections `meta`, `todos` and `backups` as files, all in one turn: `db_list` with `as_file` and a `limit` of 1000. Do it also when you read the list a minute ago, because the person works on the open page while you talk.
+   - When the answer names a `nextCursor`, get the next page too, because a list that was saved in part looks damaged.
+   - A collection with nothing in it gives no file.
 3. Run `status` on the files, unless you know the ID already. It prints every to-do with its facts, without its History. When the list has more than about 50, search the file instead.
 4. [Restore](#restore-a-list) what is damaged first when `status` refuses the list. A change to a damaged to-do gets no backup, so `change` refuses it too.
 5. Match what they say to a title or a step. When two fit, ask.
@@ -169,11 +171,11 @@ bun <skill-dir>/scripts/todo-list.ts change - <folder> <meta> <todos> <backups> 
 JSON
 ```
 
-It adds the old values, the time, the History entry and the backup, and looks at the whole list as it would be afterwards. Never put an entry together yourself. What you can say:
+It adds the old values, the time, the History entry and the backup, and looks at the whole list as it would be afterwards. Only a [repair](references/list-format.md#repair-a-to-do) needs an entry that you put together yourself. What you can say:
 
 | To | Say |
 |---|---|
-| Change [any fact](references/list-format.md#facts) | `{"T-004": {"due": "2030-05-19", "tags": ["#outside", "#quick"]}}`, with `""` or `[]` to take it away. `tags`, `blockedBy` and `links` are replaced as a whole, so name the ones that stay too |
+| Change [any fact](references/list-format.md#facts) | `{"T-004": {"due": "2030-05-19", "tags": ["#outside", "#quick"]}}`, with `""` or `[]` to take it away |
 | Finish a whole to-do | `{"T-004": {"done": true}}`, which completes its open steps |
 | Finish a step, or open it again | `{"T-004.2": {"done": false}}` |
 | Drop a to-do | `{"T-004": {"dropped": "The garden center plants them for us."}}` |
@@ -183,20 +185,25 @@ It adds the old values, the time, the History entry and the backup, and looks at
 | Give a category or a tag another name | `{"list": {"categories": ["Garden", "Home"]}, "T-003": {"category": "Home"}}`, with the list first and then every to-do that has it |
 | Take an action back | `{"revert": "T-004", "at": "2030-04-03T08:10:00Z"}`, with the time of its entry, and nothing else in the same object |
 
+`tags`, `blockedBy` and `links` are replaced as a whole, so name the ones that stay too. A new name that more than 24 to-dos need takes several calls: add it to the list first, change the to-dos, and take the old name out last.
+
 What belongs to one change is one object, and starts with the to-do that it is about. To-dos that they name one by one, such as three that are all done, are three actions: `[{…}, {…}, {…}]`. A revert and another change are two actions too. Add `"by"` with your own name when you are not Claude.
 
 Change what was asked, and nothing more:
 
 - **A new to-do or step:** follow [Writing Good To-Dos](#writing-good-to-dos). Work out the category and priority from their words, and say what you guessed.
 - **`change` says that something is still open** that blocks what they call done. Name it, and ask whether that is done as well. If it is, put both into one call. If it isn't, ask whether it really has to come first, and take the blocker away when it doesn't.
-- **"Take that back"** is a revert, and not a guess at what it was before. `history 2000-01-01T00:00:00Z <list>` prints every action with its time, the newest last. When the entry has a `because`, revert the one that it names, and all of the action goes back. [`stays`](references/list-format.md#revert-an-action) lists what could not go back, with the reason: tell them. What the action added stays, because nothing is deleted. When it only added a to-do, `change` refuses, so offer to drop that to-do instead.
+- **"Take that back"** is a revert, and not a guess at what it was before. `history 2000-01-01T00:00:00Z <list>` prints every action with its time, the newest last.
+  - The entry has a `because`: revert the one that it names, and all of the action goes back.
+  - `change` prints `stays`: [some of it can't go back](references/list-format.md#revert-an-action), so tell them what, with the reason. What the action added stays too, because nothing is deleted.
+  - The action only added a to-do: `change` refuses, so offer to drop that to-do instead.
 - **Ask first** before you add a category, a tag or a blocker that the person didn't name, or split a to-do into more steps. It's their list, and each of these changes how all of it looks or what they can finish.
 
 *Done when* `change` printed `files`, and `changed` has each thing that they asked for and nothing else.
 
 ### Step 3: Write it
 
-Hand `files` as they are to `db_write_files`, in one call, so that everything is saved or nothing. One call takes 50 files. Each to-do has two, and so has the list, so change at most 24 to-dos at a time. When a new name for a category or a tag needs more than that, add it to the list first, change the to-dos, and take the old name out last. When your tool takes no files, give it what stands in them.
+Hand `files` as they are to `db_write_files`, in one call, so that everything is saved or nothing. One call takes 50 files. Each to-do has two, and so has the list, so change at most 24 to-dos at a time. When your tool takes no files, give it what stands in them.
 
 Refused because of a version? Somebody changed that to-do since, or the files of `backups` were missing from your command. Start again at step 1 with all three collections, and make your change on what the to-do says now.
 
@@ -234,7 +241,7 @@ Every to-do, and the list itself, has its last three versions in `backups`, each
 5. Make your own change again when it was you who did the damage, as in [Change a List](#change-a-list).
 6. Repair what `cant` lists [by hand](references/list-format.md#repair-a-to-do), with the person, because it has no version that is right.
 
-*Done when* `check` prints `"ok":true` on what the database holds now, and they know what came back, what is lost, and what you repaired.
+*Done when* `check` prints `"ok":true` on what the database holds now, or names only a to-do that waits for their answer, and they know what came back, what is lost, and what you repaired.
 
 ## Export a List or Renew Its Page
 
@@ -330,7 +337,7 @@ bun <skill-dir>/scripts/todo-list.ts page list.json <folder> [<name>]   # the pa
 - Something changed because it follows from a change on the page, before they said yes
 - A file from `files` that was left out, and not because its to-do waits for an answer
 - A restore that was written before the person heard what goes away with it
-- A History entry that you put together yourself while you had a shell
+- A History entry that you put together yourself while you had a shell, outside a repair
 - A `set` on a to-do that exists, outside a restore
 - A to-do, a step or a readable History entry that is gone, or an ID that was used again
 - A to-do with a single step
@@ -357,6 +364,6 @@ After a change, confirm as well:
 After a new list, a file or a restore, confirm as well:
 
 - [ ] Every entry of `files` was accepted, in calls of at most 50, but for a to-do that waits for an answer
-- [ ] `check` printed `"ok":true`
+- [ ] `check` printed `"ok":true`, or named only a to-do that waits for an answer
 - [ ] The reply has the link after a new list, the file after an export, and what came back or is lost after a restore
 - [ ] `git status` shows no file with real to-dos in a repository

@@ -22,7 +22,7 @@ Do you have no shell, or only this file? Before your first change, read from her
 |---|---|
 | `meta/list` | The list itself: `title`, `timeZone` such as `America/New_York`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
 | `todos/<ID>` | One to-do. Its ID is the document's name, and not a fact in it |
-| `backups/<ID>`, `backups/list` | The last three versions of that to-do, or of `meta/list`, as `{"versions": {"0": [{…}], "1": [{…}], "2": [{…}]}}`. The page and the skill's script write them. A version with n entries in its History stands under the remainder of n divided by 3: `0`, `1` or `2` |
+| `backups/<ID>`, `backups/list` | The last three versions of that to-do, or of `meta/list`, as `{"versions": {"0": [{…}], "1": [{…}], "2": [{…}]}}`. The page and the skill's script write them. |
 
 This to-do, `todos/T-004`, has everything that one with steps can have:
 
