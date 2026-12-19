@@ -74,7 +74,7 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   // The sections stay when another to-do takes the place of this one.
   const shown = () => drawer.dataset.todo!;
   updateTodoSection(find(".blocked-by"), [...view.blockedBy, ...(todo.status === "Done" ? [] : todo.externalBlockers)], actions, (blocker) => actions.unblock(shown(), blocker));
-  updateTodoSection(find(".blocks"), view.blocks, actions, (blocked) => actions.unblock(blocked, shown()));
+  updateTodoSection(find(".blocks"), view.blocks, actions, (blocked) => actions.unblock(blocked, shown()), "Stop blocking this one");
   updateLinks(find(".links"), todo.links);
   const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));
   updateCount(find(".history"), view.history.length);

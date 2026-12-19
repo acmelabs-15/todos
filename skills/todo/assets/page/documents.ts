@@ -36,7 +36,7 @@ export const joinHistory = (built: Parts, added: { id: string; data: Parts }[]):
 });
 
 /** What each fact can hold. A change with anything else is left out. */
-const FITS: Record<Change["fact"], (value: unknown) => boolean> = {
+export const FITS: Record<Change["fact"], (value: unknown) => boolean> = {
   done: (value) => typeof value === "boolean",
   started: (value) => typeof value === "boolean",
   priority: (value) => PRIORITIES.includes(value as Priority),

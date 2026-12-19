@@ -16,7 +16,7 @@ The status menu has "Blocked…". It opens a dialog that asks what blocks the to
 
 The search offers only what can block the to-do. One that is done holds up nothing, and one that waits for this to-do would close a circle.
 
-The dialog and the Blocked by and Blocks sections of the detail view show to-dos in the same table. Its columns are the name, which opens the detail view, the priority and the status, which are the same menus as on a card, and a button that removes the row. In the detail view that button asks first. There a click changes the list at once, and in the dialog nothing changes before Save.
+The dialog and the Blocked by and Blocks sections of the detail view show to-dos in the same table. Its columns are the name, which opens the detail view, the priority and the status, which are the same menus as on a card, and a button that removes the row. A long name is cut with an ellipsis, so that each row has one line. In the detail view that button asks first. There a click changes the list at once, and in the dialog nothing changes before Save.
 
 Removing a blocker takes it from the to-do and from its steps. The change is a `blockedBy` with the IDs that are left, and a sync run writes it into the doc.
 

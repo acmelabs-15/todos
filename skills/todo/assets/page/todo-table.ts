@@ -17,24 +17,28 @@ export const createTodoTable = (name: string) =>
         h("th", { scope: "col" }, h("span", { class: "sr" }, "Remove")))),
       h("tbody")));
 
-function createTodoRow(actions: TodoActions, remove: (id: string) => void) {
+/** A name stays on one line. The whole of it shows when a person points at it. */
+const oneLine = (text = "") => h("acme-text", { as: "span", truncate: true, title: text }, text);
+
+function createTodoRow(actions: TodoActions, remove: (id: string) => void, removeSays: string) {
   const button = h("acme-icon-button", { class: "remove", variant: "tertiary", size: "small" }, h("acme-close-icon"));
   button.addEventListener("click", () => remove(button.closest("tr")!.dataset.key!));
-  return h("tr", {}, h("th", { scope: "row" }, h("a")), h("td", {}, createPriorityMenu(actions)), h("td", {}, createStatusMenu(actions)), h("td", {}, button));
+  return h("tr", {}, h("th", { scope: "row" }, h("a", {}, oneLine())), h("td", {}, createPriorityMenu(actions)), h("td", {}, createStatusMenu(actions)), h("td", {}, h("acme-tooltip", { content: removeSays, side: "bottom", align: "end" }, button)));
 }
 
 /** Something outside the list has no priority or status here, and only Claude can take it away. */
 const createLinkRow = (link: Link) =>
-  h("tr", {}, h("th", { scope: "row" }, linkOut(link)), h("td"), h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")), h("td"));
+  h("tr", {}, h("th", { scope: "row" }, linkOut(link, oneLine(link.text))), h("td"), h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")), h("td"));
 
-export function updateTodoTable(root: HTMLElement, rows: Row[], actions: TodoActions, remove: (id: string) => void) {
+export function updateTodoTable(root: HTMLElement, rows: Row[], actions: TodoActions, remove: (id: string) => void, removeSays = "Remove this blocker") {
   keyed(root.querySelector("tbody")!, rows, (row) => (isTodo(row) ? row.id : `${row.text} ${row.url}`),
-    (row) => (isTodo(row) ? createTodoRow(actions, remove) : createLinkRow(row)),
+    (row) => (isTodo(row) ? createTodoRow(actions, remove, removeSays) : createLinkRow(row)),
     (element, row) => {
       if (!isTodo(row)) return;
       const link = element.querySelector("a")!;
       setAttribute(link, "href", `#${row.id}`);
-      setText(link, row.title);
+      setText(link.firstElementChild!, row.title);
+      setAttribute(link.firstElementChild!, "title", row.title);
       updatePriorityMenu(element.querySelector(".priority-menu")!, row);
       updateStatusMenu(element.querySelector(".status-menu")!, row);
       setAttribute(element.querySelector(".remove")!, "aria-label", `Remove ${row.title}`);

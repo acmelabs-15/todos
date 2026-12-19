@@ -21,7 +21,7 @@ A page cannot edit a doc that exists, so it starts a Claude session that can (DE
 
 1. Peter ticks a step, or changes a status, a priority or a blocker. The page saves the change in its own database, shows it at once, and says "Syncing".
 2. After 20 seconds with no more changes, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one change starts one run.
-3. The sync run makes the change in the doc and adds a History row.
+3. The sync run makes the change in the doc and adds a History row. Everything that can be changed on the page has one, and a test checks that for each new kind of change.
 4. When Peter opened a done to-do again, the run looks at the to-dos that wait for it and at their History, and writes what he should check as a suggestion (DEC-025). It changes nothing else.
 5. It then updates the page's copy, adds its History rows as one small document, and deletes the changes it brought in. The open page shows "Synced" by itself.
 
@@ -43,7 +43,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, as every icon button on the page has, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).

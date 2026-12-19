@@ -33,7 +33,9 @@ document.getElementById("toasts").store = createToastStore();
 <acme-theme id="theme">
 <acme-app-bar placement="sticky" id="header">
   <div slot="start" class="identity">
-    <acme-icon-button id="menu" variant="tertiary" size="small" aria-label="Show categories"><acme-thumbnail-bar-icon></acme-thumbnail-bar-icon></acme-icon-button>
+    <acme-tooltip content="Show the categories" side="bottom" align="start">
+      <acme-icon-button id="menu" variant="tertiary" size="small" aria-label="Show categories"><acme-thumbnail-bar-icon></acme-thumbnail-bar-icon></acme-icon-button>
+    </acme-tooltip>
     <acme-icon-tile class="logo" size="1.75rem"><acme-checklist-icon size="18"></acme-checklist-icon></acme-icon-tile>
     <acme-heading as="h1" class="text-heading-16" truncate>{{title}}</acme-heading>
   </div>
@@ -44,20 +46,24 @@ document.getElementById("toasts").store = createToastStore();
       <acme-v-stack class="sync-panel" gap="12px" align-items="stretch">
         <acme-flex align-items="center" justify-content="space-between">
           <acme-heading class="text-heading-14">Sync with the doc</acme-heading>
-          <acme-icon-button id="sync-close" variant="tertiary" size="small" aria-label="Close"><acme-close-icon></acme-close-icon></acme-icon-button>
+          <acme-tooltip content="Close" side="bottom" align="end">
+            <acme-icon-button id="sync-close" variant="tertiary" size="small" aria-label="Close"><acme-close-icon></acme-close-icon></acme-icon-button>
+          </acme-tooltip>
         </acme-flex>
         <acme-data-list size="small"><dl></dl></acme-data-list>
         <acme-text color="var(--text-2)"></acme-text>
         <acme-button id="sync-now" size="small" hidden></acme-button>
       </acme-v-stack>
     </acme-toggle-tip>
-    <acme-tooltip content="Recent history" side="bottom">
+    <acme-tooltip content="See what changed lately" side="bottom">
       <acme-icon-button id="show-recent" variant="secondary" size="small" aria-label="Recent history"><acme-history-icon></acme-history-icon></acme-icon-button>
     </acme-tooltip>
     <acme-tooltip content="Open the doc, where Claude keeps this list" side="bottom">
       <acme-icon-button id="doc" variant="secondary" size="small" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon></acme-description-icon></acme-icon-button>
     </acme-tooltip>
-    <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
+    <acme-tooltip id="appearance-tip" content="Appearance" side="bottom" align="end">
+      <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
+    </acme-tooltip>
     <!-- The same choice with less room, for a phone. -->
     <div id="appearance-menu">
       <acme-menu placement="bottom-end">
@@ -169,16 +175,20 @@ document.getElementById("toasts").store = createToastStore();
   </acme-text>
 </footer>
 
-<acme-drawer id="detail" size="30rem" initial-focus="#detail-close">
-  <acme-heading slot="heading" class="text-heading-20" tabindex="-1"></acme-heading>
+<acme-drawer id="detail" size="30rem" initial-focus="#detail-title">
+  <acme-heading slot="heading" id="detail-title" class="text-heading-20" tabindex="-1"></acme-heading>
   <acme-h-stack slot="description" class="status-line" gap="8px"></acme-h-stack>
-  <acme-drawer-close id="detail-close" slot="header" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  <acme-tooltip slot="header" content="Close the details" side="bottom" align="end">
+    <acme-drawer-close id="detail-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  </acme-tooltip>
   <acme-v-stack class="detail" gap="12px" align-items="stretch"></acme-v-stack>
 </acme-drawer>
 
-<acme-drawer id="recent" size="30rem" initial-focus="#recent-close">
-  <acme-heading slot="heading" class="text-heading-20">Recent history</acme-heading>
-  <acme-drawer-close id="recent-close" slot="header" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+<acme-drawer id="recent" size="30rem" initial-focus="#recent-title">
+  <acme-heading slot="heading" id="recent-title" class="text-heading-20" tabindex="-1">Recent history</acme-heading>
+  <acme-tooltip slot="header" content="Close the history" side="bottom" align="end">
+    <acme-drawer-close id="recent-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
+  </acme-tooltip>
   <div class="past"></div>
 </acme-drawer>
 

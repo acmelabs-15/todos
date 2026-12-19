@@ -58,7 +58,7 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
 }
 
 /** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
-export const linkOut = ({ text, url }: Link) =>
+export const linkOut = ({ text, url }: Link, name: Node | string = text) =>
   /^https?:\/\//.test(url)
-    ? h("a", { href: url, target: "_blank", rel: "noopener" }, `${text}\u00a0`, h("acme-open-in-new-icon", { size: "14" }))
-    : h("span", {}, text);
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00a0", h("acme-open-in-new-icon", { size: "14" }))
+    : h("span", {}, name);

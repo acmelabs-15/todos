@@ -5,6 +5,7 @@
  */
 import { keyOf, type WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./card";
+import { tellPointed } from "./choice-menu";
 import { fill, h, isPhone, setAttribute, setText } from "./dom";
 import { inWords, linkToTodo } from "./marks";
 import { activeStep, jump, next, previous } from "./moves";
@@ -32,12 +33,7 @@ function createMovers(move: (which: typeof next) => void) {
   // One tooltip serves both, and takes the words of the one that is meant.
   const movers = h("acme-tooltip", { class: "movers", side: "bottom" },
     h("div", { class: "joined" }, listen(arrow("previous"), previous), listen(arrow("next"), next)));
-  for (const kind of ["pointerover", "focusin"]) {
-    movers.addEventListener(kind, (event) => {
-      const label = (event.target as Element).closest("acme-icon-button")?.getAttribute("aria-label");
-      if (label) setAttribute(movers, "content", label);
-    }, { capture: true });
-  }
+  tellPointed(movers, (path) => path.find((each) => each.localName === "acme-icon-button")?.getAttribute("aria-label"));
   return movers;
 }
 

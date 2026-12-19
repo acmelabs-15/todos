@@ -12,6 +12,16 @@ export function hideTooltipWhileOpen(root: HTMLElement) {
   });
 }
 
+/** One tooltip for several buttons that stand together: it says what the one under the pointer or with the focus does. */
+export function tellPointed(tooltip: HTMLElement, says: (path: Element[]) => string | null | undefined) {
+  for (const kind of ["pointerover", "focusin"]) {
+    tooltip.addEventListener(kind, (event) => {
+      const words = says(event.composedPath().filter((node): node is Element => node instanceof Element));
+      if (words) setAttribute(tooltip, "content", words);
+    }, { capture: true });
+  }
+}
+
 /** The event of a choice does not travel up, so it is caught on its way down. */
 export const onChoice = (root: HTMLElement, choose: (value: string) => void) =>
   root.addEventListener("acme-change", (event) => choose((event as CustomEvent<{ value: string }>).detail.value), { capture: true });

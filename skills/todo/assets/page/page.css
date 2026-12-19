@@ -171,7 +171,7 @@ acme-drawer::part(header) {
   padding-block: 16px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
 }
 #detail::part(description) { grid-row: 2; grid-column: 1 / -1; margin: 0; }
-#detail acme-heading:focus { outline: none; }
+#detail-title:focus, #recent-title:focus { outline: none; }
 acme-drawer [slot="heading"] { text-wrap: balance; overflow-wrap: anywhere; }
 .detail { display: block; }
 .details acme-heading { margin-bottom: 8px; }
@@ -205,7 +205,10 @@ acme-data-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4p
 .todo-table :is(th, td):nth-child(2) { width: 5.75rem; }
 .todo-table :is(th, td):nth-child(3) { width: 7.5rem; }
 .todo-table :is(th, td):nth-child(4) { width: 2rem; padding-inline: 0; }
-.todo-table tbody th { font-weight: 500; overflow-wrap: anywhere; }
+.todo-table tbody th { font-weight: 500; }
+.todo-table tbody th > * { display: flex; align-items: center; max-width: 100%; }
+.todo-table acme-text { min-width: 0; font-weight: inherit; }
+.todo-table acme-open-in-new-icon { flex: none; }
 .todo-table a { color: var(--text); text-decoration: none; }
 .todo-table a:hover { text-decoration: underline; }
 .todo-table a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
@@ -239,7 +242,7 @@ footer a { color: inherit; text-decoration: underline; }
 /* The sidebar is a drawer below this width, which is the design system's own threshold. */
 @media (max-width: 37.4375rem) {
   #menu { display: inline-flex; }
-  #appearance { display: none; }
+  #appearance-tip { display: none; }
   #appearance-menu { display: block; flex: none; }
   .filters { padding: 20px 8px 0; }
   .identity, .tools { gap: 8px; }

@@ -1,6 +1,6 @@
 /** Light or dark: the person's choice, or else what Claude and the system say. */
 import { fill, h } from "./dom";
-import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
+import { drawChoiceMenu, followChoiceMenu, tellPointed } from "./choice-menu";
 
 const KEY = "todo:appearance";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -15,10 +15,10 @@ let appearance = readAppearance();
 /** The header has a switcher, and a menu in its place on a phone. */
 const switcher = document.getElementById("appearance") as HTMLElement & { value: string };
 const menu = document.getElementById("appearance-menu")!;
-const CHOICES: Record<string, { name: string; icon: string }> = {
-  auto: { name: "System", icon: "acme-desktop-windows-icon" },
-  light: { name: "Light", icon: "acme-light-mode-icon" },
-  dark: { name: "Dark", icon: "acme-dark-mode-icon" },
+const CHOICES: Record<string, { name: string; icon: string; says: string }> = {
+  auto: { name: "System", icon: "acme-desktop-windows-icon", says: "Light or dark, like your system" },
+  light: { name: "Light", icon: "acme-light-mode-icon", says: "Always light" },
+  dark: { name: "Dark", icon: "acme-dark-mode-icon", says: "Always dark" },
 };
 
 function applyAppearance() {
@@ -48,6 +48,7 @@ export function followAppearance() {
     const { action, value } = (event as CustomEvent<{ action: string; value: string }>).detail;
     if (action === "appearance") chooseAppearance(value);
   });
+  tellPointed(switcher.parentElement!, (path) => CHOICES[path.find((each) => each.localName === "acme-segmented-control-item")?.getAttribute("value") ?? ""]?.says);
   followChoiceMenu(menu, chooseAppearance);
   systemDark.addEventListener("change", applyAppearance);
   new MutationObserver(applyAppearance).observe(document.documentElement, { attributeFilter: ["data-theme"] });
