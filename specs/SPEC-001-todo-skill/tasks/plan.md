@@ -14,6 +14,11 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-003: The skill has its own public repository, installable from its link
 - DEC-004: Everything is written for Bun
 - DEC-005: The doc holds facts only, one section for each to-do
+- DEC-006: The page shows when it loads, saves and syncs
+- DEC-007: To-dos are cards, ordered by priority and what blocks them
+- DEC-008: Each to-do has a detail view, and the list has three views
+
+Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -21,8 +26,8 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | # | Task | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
 | 01 | Prove the sync with a throwaway pair | task | resolved | — | ff46fe24181bfb7b0aec65f51e85f95f1c2d538d; read back the test doc and page database: tick applied and cleared |
-| 02 | Check a list and work out its state | task | resolved | 01 | 31c34cd344dc2099ad575769911134392d6ee47a; `bun test`: 63 pass |
-| 03 | Create a list's doc | task | resolved | 02 | 31c34cd344dc2099ad575769911134392d6ee47a; `bun test`: 63 pass, and a real doc read back equal |
+| 02 | Check a list and work out its state | task | in-progress | 01 | — |
+| 03 | Create a list's doc | task | in-progress | 02 | — |
 | 04 | Show a list on the page | task | open | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
 | 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14 | — |
@@ -38,17 +43,18 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 04 |
-| 2 | 05, 13 |
-| 3 | 14 |
-| 4 | 06 (checkpoint) |
-| 5 | 07 |
-| 6 | 08, 09 |
-| 7 | 10 (checkpoint) |
-| 8 | 11 |
-| 9 | 12 |
+| 1 | 02 |
+| 2 | 03, 04 |
+| 3 | 05, 13 |
+| 4 | 14 |
+| 5 | 06 (checkpoint) |
+| 6 | 07 |
+| 7 | 08, 09 |
+| 8 | 10 (checkpoint) |
+| 9 | 11 |
+| 10 | 12 |
 
-Critical path, 9 rows: 04, 13, 14, 06, 07, 08, 10, 11, 12.
+Critical path, 10 rows: 02, 04, 13, 14, 06, 07, 08, 10, 11, 12.
 
 Files that more than one task in a wave touches: none.
 

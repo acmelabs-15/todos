@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, RES-001]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, RES-001]
 ---
 # SPEC-001: The todo skill
 
@@ -41,7 +41,7 @@ It is made for agents (DEC-005):
 - A sticky app header: the list's name, the sync state, a link to the doc, a theme switcher.
 - Categories with open counts in a sidebar, which is a drawer on a phone.
 - Three views of the same to-dos:
-  - **List**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
+  - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, this week, later.
 - A card shows what matters at a glance: due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links.
@@ -119,7 +119,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18:
 5. As Peter, I want to undo a wrong tick, so that a slip costs nothing.
 6. As Peter, I want to see what is due and what is blocked, so that I know what to do next.
 7. As Peter, I want to open a to-do and follow its blockers from one to the next, so that I find what really holds it up.
-8. As Peter, I want to see my to-dos as a list, as a map and by date, so that I can look at them the way the question needs.
+8. As Peter, I want to see my to-dos in order, as a map and by date, so that I can look at them the way the question needs.
 9. As Peter, I want to filter by category and tag, so that I see only what matters now.
 10. As Peter, I want to search my to-dos, so that I find one without scrolling.
 11. As Peter, I want the header to stay in view, so that the sync state is always visible.

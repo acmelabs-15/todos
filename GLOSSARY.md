@@ -16,6 +16,18 @@ _Avoid_: Sheet, database, AI artifact
 The interactive artifact where a person reads and ticks a list. It shows a copy of the doc.
 _Avoid_: App, dashboard, human artifact
 
+**View**:
+One way the page shows the same to-dos: Order, Map or Dates.
+_Avoid_: Tab, mode, list view
+
+**Card**:
+The short form of a to-do on the page: what matters at a glance, and its next step.
+_Avoid_: Row, tile
+
+**Detail**:
+The full form of a to-do on the page, with its steps, its history, what blocks it and what it blocks.
+_Avoid_: Modal, to-do page
+
 **To-do**:
 One thing to get done, with an ID such as T-001.
 _Avoid_: Task, item, ticket
