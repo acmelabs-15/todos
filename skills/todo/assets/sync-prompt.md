@@ -27,7 +27,7 @@ A change is a document in the page's `changes` collection: `{id, fact, value, at
 4. For each `review` with IDs, a to-do is open again that was done, and the to-dos in `value` wait for it. Work done on them may no longer fit.
    - Read the to-do with the review's ID, the ones in `value`, and every History row about any of them or their steps.
    - For each one in `value`, think about what a person should check, redo or change now. Use only what the doc says. You don't know why the to-do was opened again, so suggest and don't decide.
-   - When there is something worth saying, write it as the to-do's last fact, `- **Suggestion**: …`, in one or two plain sentences, in place of an older one. Add a History row in the same edit: `Suggestion added`. When there is nothing, write nothing.
+   - When there is something worth saying, write it as the to-do's last fact, `- **Suggestion**: …`, in one or two plain sentences, in place of an older one. A person reads it on the page, so call to-dos and steps by their names instead of their IDs, and write dates as words, such as June 1. Add a History row in the same edit: `Suggestion added`. When there is nothing, write nothing.
    - Change nothing else. The person decides what happens. Read the doc again, and see that your lines stand there.
 5. Bring the page's copy up to date with database writes, each with the version you read:
    - `todos/<to-do ID>`: each `done`, `started`, `priority` and `suggestion` that you changed in the doc. `done` belongs to the step, or to the to-do itself when it has no steps. A line that is gone is `false` for `started` and blank for `suggestion`. Keep the rest.

@@ -126,9 +126,10 @@ acme-collapsible-content > * { margin: 0 -8px -12px; }
 acme-steps::part(root) { gap: 0; }
 
 /* When the board needs more width than it gets, it scrolls by itself. */
-.board { overflow-x: auto; }
+/* The space around the table's columns goes into the margins, so that its edges line up with the toolbar. */
+.board { overflow-x: auto; margin-inline: -8px; }
 .board:focus-visible { outline: none; border-radius: 6px; box-shadow: var(--ds-focus-ring); }
-.board table { width: 100%; min-width: calc(var(--columns) * 12rem); table-layout: fixed; border-spacing: 8px 0; margin-inline: -8px; font-size: .875rem; }
+.board table { width: 100%; min-width: calc(var(--columns) * 12rem); table-layout: fixed; border-spacing: 8px 0; font-size: .875rem; }
 .board thead th { padding: 8px 12px; text-align: start; font-weight: 500; background: var(--ds-background-200); border-radius: 6px; }
 .board thead acme-badge { margin-inline-end: 6px; }
 .board .count { color: var(--text-2); font-weight: 400; font-variant-numeric: tabular-nums; }

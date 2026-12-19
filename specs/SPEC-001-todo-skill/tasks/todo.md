@@ -111,8 +111,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] A change shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
 - [x] Opening a to-do again asks for the step and for what else starts over, and leaves a review for the run
-- [ ] The run suggests what to check, and the page shows it until it is dismissed
-- [ ] A change made during a run is kept and synced by the next run
+- [x] The run suggests what to check, and the page shows it until it is dismissed
+- [x] A change made during a run is kept and synced by the next run
 - [x] A failed or missing sync task leaves the changes saved and says so
 - [x] The header's button opens a panel with the status, the last sync and what is left to sync, and offers a sync only when there is something to do
 - [x] Two open pages start one run for one change, and an undo after a failed run still reaches the doc
