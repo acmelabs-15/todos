@@ -198,15 +198,20 @@ export function restoreList(
       takeNewest(id);
     }
     let count = problemsNow().length;
-    for (const id of tried) {
-      leaveOut(id);
-      const without = problemsNow().length;
-      if (without > count) {
-        takeNewest(id);
-      } else {
-        count = without;
+    // One can be needed only by another one that is left out later, so go round until all of them help.
+    let back: string[];
+    do {
+      back = tried.filter((id) => chosen.has(id));
+      for (const id of back) {
+        leaveOut(id);
+        const without = problemsNow().length;
+        if (without > count) {
+          takeNewest(id);
+        } else {
+          count = without;
+        }
       }
-    }
+    } while (back.some((id) => !chosen.has(id)));
     if (count >= before) {
       for (const id of tried) {
         leaveOut(id);

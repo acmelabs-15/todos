@@ -415,6 +415,68 @@ describe("a version is judged by itself", () => {
     expect(writes).toMatchObject([{ path: "todos/T-003", data: { blockedBy: ["T-002"] } }]);
   });
 
+  test("one that only another one needed stays, when that other one stays", () => {
+    const held = database();
+    actOn(held, { "T-001.4": { text: "Wait" } });
+    actOn(held, { "T-002": { blockedBy: ["T-001.4"] } });
+    // Somebody put back how both were before, and that fits together.
+    for (const id of ["T-001", "T-002"]) {
+      held.documents.find((each) => each.id === id)!.data = dataOf(database(), id);
+    }
+    dataOf(held, "T-003").blockedBy = ["T-099"];
+    expect(restoreList(held, [], NOW).writes).toMatchObject([{ path: "todos/T-003" }]);
+  });
+
+  test("two that fit each other stay as they are, when the problem is another one", () => {
+    const held = database();
+    // Each backup waits for a step that only the other backup has.
+    const addTo = (id: string, steps: Record<string, unknown>) => {
+      const data = merge(dataOf(held, id), { steps });
+      held.backups.find((each) => each.id === id)!.data = versionOf(data);
+    };
+    addTo("T-001", {
+      "T-001.2": { blockedBy: ["T-002.3"] },
+      "T-001.4": { text: "Wait", done: false, order: 4 },
+    });
+    addTo("T-002", {
+      "T-002.1": { blockedBy: ["T-001.4"] },
+      "T-002.3": { text: "Wash it", done: false, order: 3 },
+    });
+    dataOf(held, "T-003").blockedBy = ["T-099"];
+    held.backups = without(held.backups, "T-003");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(writes).toEqual([]);
+    expect(idsOf(cant)).toEqual(["T-003"]);
+  });
+
+  test("a to-do loses no action to get a tag back", () => {
+    const held = database();
+    const { writes } = changeList(held, { "T-001": { tags: [], blockedBy: ["T-003"] } }, NOW);
+    write(
+      held,
+      writes.filter(({ path }) => path.startsWith("todos")),
+    );
+    held.documents = without(held.documents, "T-003");
+    held.backups = without(held.backups, "T-003");
+    const { cant, writes: none } = restoreList(held, [], NOW);
+    expect(none).toEqual([]);
+    expect(idsOf(cant)).toEqual(["T-001"]);
+  });
+
+  test("a list comes back for a tag too, and when it has no tags at all", () => {
+    for (const tags of [["#quick"], undefined]) {
+      const held = database();
+      const at = "2025-05-20T10:00:00Z";
+      const changed = { list: { tags: [["#quick", "#this-week"], tags ?? []] } };
+      const list = held.documents.find(({ id }) => id === "list")!;
+      const { tags: _, ...others } = merge(list.data, {
+        history: { [at]: { by: "Agent", changed } },
+      });
+      list.data = tags ? { ...others, tags } : others;
+      expect(restoreList(held, [], NOW)).toMatchObject({ cant: [], restored: [{ id: "list" }] });
+    }
+  });
+
   test("nothing is written when it would only trade one problem for another", () => {
     const held = database();
     actOn(held, { "T-002": { priority: "P3" } });
