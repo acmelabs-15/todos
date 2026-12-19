@@ -39,7 +39,9 @@ document.getElementById("toasts").store = createToastStore();
   <div slot="end" class="tools">
     <output id="sync" aria-live="polite"><acme-skeleton width="6rem" height="1rem"></acme-skeleton></output>
     <acme-button id="retry" variant="secondary" size="small" hidden>Try again</acme-button>
-    <acme-link id="doc" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon slot="start"></acme-description-icon><span class="wide">Doc</span></acme-link>
+    <acme-tooltip content="Open the doc, where Claude keeps this list" side="bottom">
+      <acme-icon-button id="doc" variant="secondary" size="small" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon></acme-description-icon></acme-icon-button>
+    </acme-tooltip>
     <acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher>
   </div>
 </acme-app-bar>

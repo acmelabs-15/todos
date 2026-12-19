@@ -153,7 +153,10 @@ footer .agents { display: block; }
   #menu { display: inline-flex; }
   .wide, #header .theme { display: none; }
   .filters { padding: 20px 8px 0; }
-  .appearance { display: block; padding: 24px 20px; }
+  /* The drawer's content fills it, so that the appearance stays at its bottom. */
+  acme-sidebar-content { min-height: 100dvh; }
+  acme-sidebar-content, acme-sidebar-content::part(root), acme-sidebar-content::part(content) { display: flex; flex: 1; flex-direction: column; }
+  .appearance { display: block; position: sticky; bottom: 0; margin-top: auto; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--ds-background-100); border-top: 1px solid var(--hair); }
   .identity, .tools { gap: 8px; }
   /* The button says enough next to the dot. The words are still there for a screen reader. */
   #sync:has(+ #retry:not([hidden])) acme-status::part(label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

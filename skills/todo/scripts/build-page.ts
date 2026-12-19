@@ -14,7 +14,7 @@ const COMPONENTS = [
   "item", "item-content", "item-metadata", "link", "menu", "menu-content", "menu-item", "menu-separator",
   "menu-trigger", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
   "sidebar-content", "skeleton", "spinner", "status", "step", "step-content", "step-trigger", "steps", "tag",
-  "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport",
+  "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "tooltip",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts and its next step. */
