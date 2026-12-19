@@ -43,6 +43,9 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-032: The page's database holds the list
 - DEC-033: A change and its History row are one write
 - DEC-034: The skill is called todos
+- DEC-035: The page shows what its database says, and nothing else
+- DEC-036: The page tells Claude what the person did
+- DEC-037: A due date that is close has the warning color
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
 
