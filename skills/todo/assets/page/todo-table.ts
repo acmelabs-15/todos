@@ -1,0 +1,42 @@
+/** To-dos as a table: the name, which opens the detail view, then the priority and the status, which can be changed, and a button that takes one out. */
+import type { Link } from "../../scripts/list";
+import type { WorkedTodo } from "../../scripts/todo-rules";
+import { createPriorityMenu, createStatusMenu, updatePriorityMenu, updateStatusMenu } from "./badge-menus";
+import type { TodoActions } from "./card";
+import { h, keyed, setAttribute, setText } from "./dom";
+import { linkOut } from "./marks";
+
+type Row = WorkedTodo | Link;
+const isTodo = (row: Row): row is WorkedTodo => "id" in row;
+
+export const createTodoTable = (name: string) =>
+  h("acme-table", { class: "todo-table", size: "small" },
+    h("table", { "aria-label": name },
+      h("thead", {}, h("tr", {},
+        h("th", { scope: "col" }, "Name"), h("th", { scope: "col" }, "Priority"), h("th", { scope: "col" }, "Status"),
+        h("th", { scope: "col" }, h("span", { class: "sr" }, "Remove")))),
+      h("tbody")));
+
+function createTodoRow(actions: TodoActions, remove: (id: string) => void) {
+  const button = h("acme-icon-button", { class: "remove", variant: "tertiary", size: "small" }, h("acme-close-icon"));
+  button.addEventListener("click", () => remove(button.closest("tr")!.dataset.key!));
+  return h("tr", {}, h("th", { scope: "row" }, h("a")), h("td", {}, createPriorityMenu(actions)), h("td", {}, createStatusMenu(actions)), h("td", {}, button));
+}
+
+/** Something outside the list has no priority or status here, and only Claude can take it away. */
+const createLinkRow = (link: Link) =>
+  h("tr", {}, h("th", { scope: "row" }, linkOut(link)), h("td"), h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")), h("td"));
+
+export function updateTodoTable(root: HTMLElement, rows: Row[], actions: TodoActions, remove: (id: string) => void) {
+  keyed(root.querySelector("tbody")!, rows, (row) => (isTodo(row) ? row.id : `${row.text} ${row.url}`),
+    (row) => (isTodo(row) ? createTodoRow(actions, remove) : createLinkRow(row)),
+    (element, row) => {
+      if (!isTodo(row)) return;
+      const link = element.querySelector("a")!;
+      setAttribute(link, "href", `#${row.id}`);
+      setText(link, row.title);
+      updatePriorityMenu(element.querySelector(".priority-menu")!, row);
+      updateStatusMenu(element.querySelector(".status-menu")!, row);
+      setAttribute(element.querySelector(".remove")!, "aria-label", `Remove ${row.title}`);
+    });
+}

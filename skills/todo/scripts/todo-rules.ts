@@ -29,6 +29,7 @@ export const keyOf = ({ id, fact }: Pick<Change, "id" | "fact">) => `${id}.${fac
 export function factOf(todos: Todo[], { id, fact }: Pick<Change, "id" | "fact">): Change["value"] | undefined {
   const todo = todos.find((each) => each.id === todoOf(id));
   if (!todo || fact === "review") return todo && "";
+  if (fact === "blockedBy") return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
   if (fact !== "done") return todo[fact];
   // With steps, only they can be done.
   return todo.steps.length ? todo.steps.find((step) => step.id === id)?.done : todo.done;
@@ -37,13 +38,15 @@ export function factOf(todos: Todo[], { id, fact }: Pick<Change, "id" | "fact">)
 function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   const changed = new Map(changes.map((change) => [keyOf(change), change.value]));
   const now = <T>(id: string, fact: Change["fact"], value: T) => (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
+  const blockers = ({ id, blockedBy }: { id: string; blockedBy: string[] }) => now(id, "blockedBy", blockedBy.join(", ")).split(", ").filter(Boolean);
   return todos.map((todo) => ({
     ...todo,
+    blockedBy: blockers(todo),
     done: now(todo.id, "done", todo.done),
     started: now(todo.id, "started", todo.started),
     priority: now(todo.id, "priority", todo.priority),
     suggestion: now(todo.id, "suggestion", todo.suggestion),
-    steps: todo.steps.map((step) => ({ ...step, done: now(step.id, "done", step.done) })),
+    steps: todo.steps.map((step) => ({ ...step, blockedBy: blockers(step), done: now(step.id, "done", step.done) })),
   }));
 }
 

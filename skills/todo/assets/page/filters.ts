@@ -8,23 +8,37 @@ import { PRIORITY_MARKS, tagName } from "./marks";
 
 type Change = (filter: Partial<Filter>) => void;
 
-export function drawCategories(root: HTMLElement, categories: { name: string; open: number }[], chosen: string, change: Change) {
-  if (!root.querySelector(".categories")) {
-    root.replaceChildren(h("acme-heading", { class: "text-heading-14" }, "Categories"), h("ul", { class: "categories" }));
-  }
+type Toc = HTMLElement & { items: { id: string; href: string; label: string; level: number }[] };
+
+/** What the address calls a category. Blank is every category. */
+export const categoryId = (name: string) => (name ? `category-${name.trim().replace(/\s+/g, "-")}` : "all");
+
+/**
+ * The categories, as the design system's table of contents. It marks the heading
+ * that is on the page, so each category has a heading and only the chosen one shows.
+ */
+export function drawCategories(root: HTMLElement, headings: HTMLElement, categories: { name: string; open: number }[], chosen: string, go: (id: string) => void) {
   const total = categories.reduce((sum, category) => sum + category.open, 0);
-  keyed(root.querySelector(".categories")!, [{ name: "", open: total }, ...categories], (category) => category.name || "everything",
-    ({ name }) => {
-      const button = h("button", { type: "button", class: "category" }, h("span", {}, name || "Everything"), h("span"));
-      button.addEventListener("click", () => change({ category: name }));
-      return h("li", {}, button);
-    },
-    (element, { name, open }) => {
-      const button = element.firstElementChild!;
-      setAttribute(button, "aria-pressed", String(name === chosen));
-      setAttribute(button, "aria-label", `${name || "Everything"}, ${open} open`);
-      setText(button.lastElementChild!, String(open));
-    });
+  const all = [{ name: "", open: total }, ...categories];
+  keyed(headings, all, ({ name }) => name || "all", ({ name }) => h("h2", { id: categoryId(name) }, name || "Everything"),
+    (heading, { name }) => void (heading.hidden = name !== chosen));
+
+  if (!root.querySelector("acme-toc")) {
+    const toc = h("acme-toc", { "aria-label": "Categories", source: `#${headings.id}` });
+    // It would only scroll to the heading, and the list has to change first.
+    toc.addEventListener("click", (event) => {
+      const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement) as HTMLAnchorElement | undefined;
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      go(decodeURIComponent(link.hash.slice(1)));
+    }, { capture: true });
+    root.replaceChildren(h("acme-heading", { class: "text-heading-14" }, "Categories"), toc);
+  }
+  const items = all.map(({ name, open }) => ({ id: categoryId(name), href: `#${encodeURIComponent(categoryId(name))}`, label: `${name || "Everything"} (${open})`, level: 1 }));
+  const toc = root.querySelector("acme-toc") as Toc;
+  if (toc.dataset.shows === JSON.stringify(items)) return;
+  toc.dataset.shows = JSON.stringify(items);
+  toc.items = items;
 }
 
 /** One filter of the menu: a section of checked choices. */

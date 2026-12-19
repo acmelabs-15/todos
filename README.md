@@ -14,10 +14,10 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - **Status** shows where everything stands: a column for each status, a lane for each category.
 - **Deps** draws what blocks what.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
-- Click a to-do's status or priority to change it. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
+- Click a to-do's status or priority to change it. Blocked asks what has to be done first. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
 - **Filters** narrows List and Status by status, priority and tag, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, mark it as done or copy its ID for Claude.
-- Open a to-do to see its steps, its details, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
+- Open a to-do to see its steps, its details, its history as a timeline, what blocks it and what it blocks. You can open, change or remove each of those.
 - The clock in the header opens the recent history of the whole list.
 - The header always shows whether the page and the doc are the same. Press it to see when they last synced.
 

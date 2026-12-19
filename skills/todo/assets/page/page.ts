@@ -13,12 +13,14 @@ import { fill, h, isPhone, PHONE, setText } from "./dom";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readChanges, readTodos } from "./documents";
-import { drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
+import { categoryId, drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
 import { affectedBy, everyone, finish, openedBy, start as startAt, startOver } from "./moves";
 import { askReopen, review } from "./reopen";
+import { askBlock, redrawBlock } from "./block";
+import { unblock } from "./blockers";
 import { isSeen, nextChange, type SavedChange, type SyncState, syncState } from "./sync";
 import { closeToast, followToasts, toast } from "./toast";
 
@@ -180,7 +182,7 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
     const { blockedBy, blocks } = related(todos, todo.id);
     const cameFrom = context.names.get(history.state?.from) ?? "";
     const rows = store.history.filter((row) => ids(row.id).some((id) => todoOf(id) === todo.id));
-    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { ...actions, back: () => history.back() });
+    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { ...actions, back: () => history.back(), unblock: askUnblock });
   }
   if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
 }
@@ -216,6 +218,7 @@ function draw() {
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
   else drawView(groups, context);
   drawOpenDetail(todos, context);
+  redrawBlock();
 
   $("sort").hidden = look.view !== "list";
   $("filters").hidden = look.view === "deps";
@@ -224,7 +227,10 @@ function draw() {
   fill($("view-menu").querySelector(".now")!, icon, h(icon));
   drawChoiceMenu($("view-menu"), look.view, `View: ${name}`);
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
-  drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
+  drawCategories($("categories"), $("chosen-category"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, (id) => {
+    closeSidebar();
+    location.hash = id;
+  });
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
   if (($("recent") as Drawer).open) updateHistory($("recent"), store.history.slice(0, 50), (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("sync-said"), syncLook(state));
@@ -246,9 +252,12 @@ function change(filter: Partial<Filter>) {
   look.filter = { ...look.filter, ...filter, keep: new Set() };
   look.order = [];
   toTop();
-  ($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false;
+  closeSidebar();
+  if (!look.detail) history.replaceState(history.state, "", listAddress());
   draw();
 }
+
+const closeSidebar = () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false);
 
 function clearFilters() {
   ($("search") as HTMLElement & { value: string }).value = "";
@@ -258,8 +267,11 @@ function clearFilters() {
 /** Another order or other filters start at the top again. */
 const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instant" });
 
+/** The address of the list, with the category that it shows. */
+const listAddress = () => `#${encodeURIComponent(categoryId(look.filter.category))}`;
+
 /**
- * The address names the open detail, so that links, Back and bookmarks work. The browser's own history keeps which to-do a link was
+ * The address names the open detail or the category, so that links, Back and bookmarks work. The browser's own history keeps which to-do a link was
  * followed from.
  */
 function followAddress() {
@@ -267,12 +279,14 @@ function followAddress() {
   const isTodo = /^T-\d+$/.test(address);
   if (isTodo && history.state === null) history.replaceState({ from: look.detail }, "");
   look.detail = isTodo ? address : "";
-  draw();
+  const category = ["", ...(store.list?.categories ?? [])].find((name) => categoryId(name) === decodeURIComponent(address));
+  if (category === undefined || category === look.filter.category) return draw();
+  change({ category });
 }
 addEventListener("hashchange", followAddress);
 matchMedia(PHONE).addEventListener("change", () => draw());
 $("detail").addEventListener("acme-open-change", (event) => {
-  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = "all";
+  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = listAddress();
 });
 
 /** Writes for one step go one after another, so that the last click wins. */
@@ -353,7 +367,8 @@ const actions: TodoActions = {
   },
   setStatus(id, status: Status) {
     const todo = find(id);
-    if (!todo || status === todo.status || status === "Blocked") return draw();
+    if (todo && status === "Blocked") return askBlock($("block") as Drawer, id, worked, actions, (changes) => make(changes, `Blockers changed: ${todo.title}`));
+    if (!todo || status === todo.status) return draw();
     const message = `${status}: ${todo.title}`;
     if (status === "Done") return make(finish(todo) ?? [], message);
     if (status === "To do") return changeTodo(todo, startOver(todo), message);
@@ -364,6 +379,22 @@ const actions: TodoActions = {
   setPriority: (id, value) => make([{ id, fact: "priority", value }]),
   dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
 };
+
+/** The blocker that the open dialog asks about. */
+let unblocking: { id: string; blocker: string } | undefined;
+
+function askUnblock(id: string, blocker: string) {
+  unblocking = { id, blocker };
+  const dialog = $("unblock") as Drawer;
+  setText(dialog.querySelector('[slot="description"]')!, `“${find(id)!.title}” will no longer wait for “${find(blocker)!.title}”. Both to-dos stay in the list.`);
+  dialog.open = true;
+}
+$("unblock").querySelector(".go")!.addEventListener("click", () => {
+  ($("unblock") as Drawer).open = false;
+  const { id, blocker } = unblocking!;
+  const todo = find(id);
+  if (todo) make(unblock(todo, blocker), `Blocker removed: ${todo.title}`);
+});
 
 const cards = createCardList($("list"), actions);
 
@@ -472,7 +503,10 @@ async function start() {
     draw();
   };
   db.doc("meta/list").onSnapshot((snapshot) => {
+    const isFirst = !store.list;
     if (snapshot.exists) store.list = readList(snapshot.data());
+    // Only now is it known which category the address means.
+    if (isFirst) followAddress();
     arrived();
   }, failed);
   db.collection("todos").onSnapshot((snapshot) => {

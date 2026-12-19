@@ -8,7 +8,7 @@ import { h, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { createDetails, updateDetails } from "./details";
-import { createListSection, createSection, updateBlockers, updateCount, updateLinks, updateTodoList } from "./sections";
+import { createLinks, createSection, createTodoSection, updateCount, updateLinks, updateTodoSection } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 export interface DetailView extends DrawContext {
@@ -24,6 +24,8 @@ export interface DetailView extends DrawContext {
 
 export interface DetailActions extends TodoActions {
   back(): void;
+  /** Asks whether a to-do should no longer block another one. */
+  unblock(id: string, blocker: string): void;
 }
 
 function createDetail(actions: DetailActions) {
@@ -38,9 +40,9 @@ function createDetail(actions: DetailActions) {
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
     createSteps(actions, true),
-    createListSection("Blocked by", true),
-    createListSection("Blocks", true),
-    createListSection("Links", true),
+    createTodoSection("Blocked by"),
+    createTodoSection("Blocks"),
+    createLinks(),
     createSection("History", false, ...createHistory()),
   ];
 }
@@ -69,8 +71,10 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   updateFacts(find("acme-data-list"), todo, view.today);
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);
-  updateBlockers(find(".blocked-by"), view.blockedBy, todo.status === "Done" ? [] : todo.externalBlockers);
-  updateTodoList(find(".blocks"), view.blocks);
+  // The sections stay when another to-do takes the place of this one.
+  const shown = () => drawer.dataset.todo!;
+  updateTodoSection(find(".blocked-by"), [...view.blockedBy, ...(todo.status === "Done" ? [] : todo.externalBlockers)], actions, (blocker) => actions.unblock(shown(), blocker));
+  updateTodoSection(find(".blocks"), view.blocks, actions, (blocked) => actions.unblock(blocked, shown()));
   updateLinks(find(".links"), todo.links);
   const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));
   updateCount(find(".history"), view.history.length);

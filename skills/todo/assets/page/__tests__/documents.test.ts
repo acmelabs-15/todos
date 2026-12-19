@@ -41,6 +41,8 @@ test("a change that names no step or to-do, or holds something else than its fac
     { id: "T-004", fact: "priority", value: "P0", at },
     { id: "T-004", fact: "suggestion", value: "", at },
     { id: "T-004", fact: "review", value: "T-001, T-002", at },
+    { id: "T-004", fact: "blockedBy", value: "T-001, T-002.1", at },
+    { id: "T-004.2", fact: "blockedBy", value: "", at },
   ];
   const wrong = [
     { id: "T-4", fact: "done", value: true, at },
@@ -49,6 +51,7 @@ test("a change that names no step or to-do, or holds something else than its fac
     { id: "T-001", fact: "priority", value: "High", at },
     { id: "T-001", fact: "suggestion", value: "Send mail", at },
     { id: "T-001", fact: "review", value: "all of them", at },
+    { id: "T-001", fact: "blockedBy", value: "the soil", at },
     { id: "T-001", fact: "title", value: "New", at },
     { id: "T-001", fact: "toString", value: "", at },
   ];

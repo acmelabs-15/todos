@@ -62,6 +62,11 @@ function applyChanges(paths: string[]) {
       says = `Priority: ${todo.priority} → ${value}`;
       todo.priority = value;
     }
+    if (fact === "blockedBy") {
+      const item = todo.steps.find((step) => step.id === id) ?? todo;
+      says = `Blocked by: ${item.blockedBy.join(", ") || "blank"} → ${value || "blank"}`;
+      item.blockedBy = value.split(", ").filter(Boolean);
+    }
     if (fact === "suggestion") {
       says = "Suggestion dismissed";
       todo.suggestion = "";

@@ -18,6 +18,7 @@ A change is a document in the page's `changes` collection: `{id, fact, value, at
 | `done` | true or false | Check or uncheck the checkbox line that starts with the ID. | `Checked` or `Unchecked` |
 | `started` | true or false | Add the line `- **Started**: yes` as the to-do's last fact, but before a Suggestion, or take it away. | `Started` or `Not started` |
 | `priority` | P0, P1, P2 or P3 | Write the value into the to-do's Priority line. | `Priority: P2 → P0`, with the old and the new value |
+| `blockedBy` | IDs, or blank | For a to-do, write them into its line `- **Blocked by**: T-001, T-002`, which stands after Tags and before External blocker. For a step, write them at the end of its line, as ` (blocked by T-001, T-002)`. When blank, take that line or that end away. | `Blocked by: T-001 → T-001, T-002`, with the old and the new value, and `blank` for none |
 | `suggestion` | blank | Take the to-do's Suggestion line away. | `Suggestion dismissed` |
 | `review` | IDs, or blank | Nothing yet. This is for step 4. | Nothing |
 
@@ -32,7 +33,7 @@ When you can't do a step, the run failed. Delete no change that is not in the do
    - When there is something worth saying, write it as the to-do's last fact, `- **Suggestion**: …`, in one or two plain sentences, in place of an older one. A person reads it on the page, so call to-dos and steps by their names instead of their IDs, and write dates as words, such as June 1. Add a History row in the same edit: `Suggestion added`. When there is nothing, write nothing.
    - Change nothing else. The person decides what happens. Read the doc again, and see that your lines stand there.
 5. Bring the page's copy up to date with database writes, each with the version you read:
-   - `todos/<to-do ID>`: each `done`, `started`, `priority` and `suggestion` that you changed in the doc. `done` belongs to the step, or to the to-do itself when it has no steps. A line that is gone is `false` for `started` and blank for `suggestion`. Keep the rest.
+   - `todos/<to-do ID>`: each `done`, `started`, `priority`, `blockedBy` and `suggestion` that you changed in the doc. `done` belongs to the step, or to the to-do itself when it has no steps. `blockedBy` belongs to the to-do or the step with that ID, and is an array of IDs. A line that is gone is `false` for `started` and blank for `suggestion`. Keep the rest.
    - `history/<time>`: one new document with only your new rows, as `{rows: [{date, id, change}]}`, the newest first. `<time>` is the time now in UTC as digits, such as 20300601093000. Leave `meta/history` as it is.
 6. Delete each change you handled, at the version you read in 1. When its version has changed, the person changed it again: leave it for the next run.
 7. Set `syncedAt` in `meta/list` to the time now in UTC, such as 2030-06-01T09:30:00.000Z. Do this last, and also when there was no change, because the page waits for it.

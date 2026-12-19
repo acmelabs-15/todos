@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006]
 ---
 # SPEC-001: The todo skill
 
@@ -9,7 +9,7 @@ sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008
 Build one agent skill, `todo`, that creates and maintains a list as two claude.ai artifacts:
 
 - **The doc**: a Claude Doc written for agents. It is the source of truth.
-- **The page**: an interactive artifact built with ACMElabs design system web components. A person reads it, ticks steps off, and changes a to-do's status and priority.
+- **The page**: an interactive artifact built with ACMElabs design system web components. A person reads it, ticks steps off, and changes a to-do's status, priority and blockers.
 
 Each one links to the other. Each one tells an agent to stop until the `todo` skill is loaded, and where to install it from (DEC-002).
 
@@ -19,7 +19,7 @@ The user is Peter, with Claude in claude.ai and in Claude Code. It succeeds when
 
 A page cannot edit a doc that exists, so it starts a Claude session that can (DEC-001):
 
-1. Peter ticks a step, or changes a status or a priority. The page saves the change in its own database, shows it at once, and says "Syncing".
+1. Peter ticks a step, or changes a status, a priority or a blocker. The page saves the change in its own database, shows it at once, and says "Syncing".
 2. After 20 seconds with no more changes, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one change starts one run.
 3. The sync run makes the change in the doc and adds a History row.
 4. When Peter opened a done to-do again, the run looks at the to-dos that wait for it and at their History, and writes what he should check as a suggestion (DEC-025). It changes nothing else.
@@ -44,7 +44,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 ### The page template
 
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
-- Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
+- Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
@@ -55,7 +55,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 - Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
 - Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
 - What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
-- Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
+- Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
 - A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
 - A context menu on a to-do: open it, mark it as done or open it again, copy its ID and title. A short message confirms the last two, with an Undo for the status.
@@ -167,7 +167,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 
 ## Out of scope
 
-- Adding to-dos on the page, or changing anything else than steps, status and priority. Ask Claude for those.
+- Adding to-dos on the page, or changing anything else than steps, status, priority and blockers. Ask Claude for those.
 - Sharing a list with other people.
 - Reminders and notifications.
 - Peter's current To-dos doc. He decides later how to move it over.

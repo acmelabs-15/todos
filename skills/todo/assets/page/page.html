@@ -90,6 +90,7 @@ document.getElementById("toasts").store = createToastStore();
 
   <main id="main" aria-busy="true">
     <p class="sr" id="loading" role="status">Loading to-dos</p>
+    <div id="chosen-category" class="sr"></div>
     <acme-flex class="toolbar" justify-content="space-between" align-items="center" gap="16px">
       <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
       <acme-h-stack class="view-tools" gap="12px" align-items="center" justify-content="space-between">
@@ -197,6 +198,27 @@ document.getElementById("toasts").store = createToastStore();
   <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
   <acme-button slot="footer" class="go">Reopen</acme-button>
 </acme-dialog>
+
+<acme-dialog id="block" size="medium">
+  <acme-heading slot="heading" class="text-heading-20"></acme-heading>
+  <acme-v-stack gap="16px" align-items="stretch">
+    <acme-combobox aria-label="Search to-dos" placeholder="Search to-dos">
+      <acme-search-icon slot="start" size="16"></acme-search-icon>
+      <acme-text slot="empty">No to-do fits. One that is done, or that waits for this one, can’t block it.</acme-text>
+    </acme-combobox>
+    <div class="picked" hidden></div>
+    <acme-text class="none" color="var(--text-2)">Pick each to-do that has to be done before this one.</acme-text>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="save">Save</acme-button>
+</acme-dialog>
+
+<acme-alert-dialog id="unblock" size="small">
+  <acme-heading slot="heading" class="text-heading-20">Remove this blocker?</acme-heading>
+  <acme-text slot="description"></acme-text>
+  <acme-alert-dialog-cancel slot="footer">Cancel</acme-alert-dialog-cancel>
+  <acme-button slot="footer" class="go" variant="error">Remove</acme-button>
+</acme-alert-dialog>
 
 <acme-toast-viewport id="toasts"></acme-toast-viewport>
 </acme-theme>

@@ -65,7 +65,7 @@ One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one 
 _Avoid_: Subtask, checklist item
 
 **Change**:
-What a person did on the page that is not in the doc yet: a step or a to-do that is done or not, a new status or priority, or a dismissed suggestion.
+What a person did on the page that is not in the doc yet: a step or a to-do that is done or not, a new status or priority, other blockers, or a dismissed suggestion.
 _Avoid_: Tick, update, event
 
 **Suggestion**:

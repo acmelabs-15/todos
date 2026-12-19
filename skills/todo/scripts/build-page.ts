@@ -11,13 +11,13 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
-  "account-tree-icon", "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
-  "collapsible", "collapsible-content", "collapsible-trigger", "context-menu", "dark-mode-icon", "data-list",
+  "account-tree-icon", "alert", "alert-dialog", "alert-dialog-cancel", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
+  "collapsible", "collapsible-content", "collapsible-trigger", "combobox", "context-menu", "dark-mode-icon", "data-list",
   "description-icon", "desktop-windows-icon", "dialog", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flex", "flow-diagram", "flow-node", "h-stack", "heading", "history-icon",
   "icon-button", "icon-tile", "item", "item-content", "item-metadata", "keyboard-arrow-down-icon", "light-mode-icon", "markdown", "menu", "menu-content", "menu-item",
-  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "radio", "radio-group", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
-  "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "switch", "tag", "text",
-  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
+  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "option", "radio", "radio-group", "schedule-icon", "search", "search-icon", "segmented-control", "segmented-control-item", "sidebar",
+  "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "switch", "table", "tag", "text",
+  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toc", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts, its step and the button of that step. */

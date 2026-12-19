@@ -41,10 +41,11 @@ const FITS: Record<Change["fact"], (value: unknown) => boolean> = {
   started: (value) => typeof value === "boolean",
   priority: (value) => PRIORITIES.includes(value as Priority),
   suggestion: (value) => value === "",
+  blockedBy: (value) => typeof value === "string" && (!value || value.split(", ").every((id) => /^T-\d{3,}(\.\d+)?$/.test(id))),
   review: (value) => typeof value === "string" && ids(value).every((id) => /^T-\d{3,}$/.test(id)),
 };
 
 export const readChanges = (documents: Parts[]): SavedChange[] =>
   documents
-    .filter(({ id, fact, value }) => (fact === "done" ? /^T-\d{3,}(\.\d+)?$/ : /^T-\d{3,}$/).test(String(id)) && Object.hasOwn(FITS, String(fact)) && FITS[fact as Change["fact"]](value))
+    .filter(({ id, fact, value }) => (fact === "done" || fact === "blockedBy" ? /^T-\d{3,}(\.\d+)?$/ : /^T-\d{3,}$/).test(String(id)) && Object.hasOwn(FITS, String(fact)) && FITS[fact as Change["fact"]](value))
     .map(({ id, fact, value, at }) => ({ id, fact, value, at: String(at) }) as SavedChange);

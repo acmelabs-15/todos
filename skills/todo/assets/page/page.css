@@ -44,13 +44,9 @@ acme-toggle-tip:not(:defined) > :not([slot]) { display: none; }
 /* Until their components arrive, closed sections and panels stay closed. */
 acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-drawer:not(:defined) { display: none; }
 #context { display: block; min-width: 0; }
+/* The table of contents has a line of its own. */
+#sidebar::part(content) { border: 0; }
 .filters acme-heading { margin: 0 0 8px 12px; color: var(--text-2); }
-.filters ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.filters .category { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); font: inherit; font-size: .875rem; text-align: start; cursor: pointer; }
-.category:hover { background: var(--comp); color: var(--text); }
-.category[aria-pressed="true"] { background: var(--comp); color: var(--text); font-weight: 600; }
-.category:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
-.category span:last-child { font-variant-numeric: tabular-nums; font-weight: 400; color: var(--text-2); }
 .bones { display: grid; gap: 18px; padding: 8px 12px; }
 
 /* The search and the views stay in reach, under the header, while the list scrolls. */
@@ -91,11 +87,11 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .title > acme-h-stack { min-height: 24px; }
 /* A badge that opens a menu looks like any other, with an arrow at its end. */
 .badge-menus { display: block; }
-.badge-menus acme-menu, .badge-menus acme-menu-trigger, .badge-menus .status { display: flex; }
-.badge-menus acme-menu-trigger { height: 24px; align-items: center; border-radius: 999px; }
-.badge-menus acme-menu-trigger::part(root) { display: flex; border-radius: 999px; }
-.badge-menus acme-menu-trigger:hover acme-badge { filter: brightness(.96); }
-[data-acme-appearance="dark"] .badge-menus acme-menu-trigger:hover acme-badge { filter: brightness(1.25); }
+.badge-menus acme-menu, :is(.status-menu, .priority-menu) :is(acme-menu-trigger, .status) { display: flex; }
+:is(.status-menu, .priority-menu) acme-menu-trigger { height: 24px; align-items: center; border-radius: 999px; }
+:is(.status-menu, .priority-menu) acme-menu-trigger::part(root) { display: flex; border-radius: 999px; }
+:is(.status-menu, .priority-menu) acme-menu-trigger:hover acme-badge { filter: brightness(.96); }
+[data-acme-appearance="dark"] :is(.status-menu, .priority-menu) acme-menu-trigger:hover acme-badge { filter: brightness(1.25); }
 .title a { color: inherit; text-decoration: none; }
 .title a:hover { text-decoration: underline; }
 .title a:focus-visible, .rows a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
@@ -122,7 +118,8 @@ acme-badge[variant="blue"]::part(root)::before { background-color: var(--ds-blue
 .joined > acme-icon-button:last-child { margin-inline-start: -1px; }
 .joined > acme-icon-button:last-child::part(root) { border-start-start-radius: 0; border-end-start-radius: 0; }
 .steps > .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 8px; }
-.steps .step-line { max-width: calc(100% - 76px); }
+/* As a block it has no space for a line under it, so it stands in the middle like the arrows. */
+.steps .step-line { display: block; max-width: calc(100% - 76px); }
 .steps .text { color: var(--text-2); }
 .steps .why a { color: inherit; font-weight: 500; text-decoration: underline; }
 .steps .why { padding: 0 8px 4px; }
@@ -202,6 +199,19 @@ acme-data-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4p
 .details[data-cut] .details-text { mask-image: linear-gradient(#000 60%, transparent); }
 .details[data-open] .details-text { max-height: none; }
 .details acme-show-more { margin-top: 8px; }
+/* The columns stand at the same place in every table, and their edges line up with the headings of the sections. */
+.todo-table table { width: 100%; table-layout: fixed; }
+.todo-table :is(th, td) { padding-inline: 0 8px; vertical-align: middle; text-align: start; }
+.todo-table :is(th, td):nth-child(2) { width: 5.75rem; }
+.todo-table :is(th, td):nth-child(3) { width: 7.5rem; }
+.todo-table :is(th, td):nth-child(4) { width: 2rem; padding-inline: 0; }
+.todo-table tbody th { font-weight: 500; overflow-wrap: anywhere; }
+.todo-table a { color: var(--text); text-decoration: none; }
+.todo-table a:hover { text-decoration: underline; }
+.todo-table a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
+.todo-table :is(.status-menu, .priority-menu) { display: inline-flex; }
+/* This dialog already asks what blocks a to-do, so it can't open a second time from inside. */
+#block acme-menu-item[value="Blocked"] { display: none; }
 .rows { list-style: none; padding: 0; }
 .steps acme-steps { margin-top: 4px; }
 .rows li { border-top: 1px solid var(--hair); font-size: .875rem; }

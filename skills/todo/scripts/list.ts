@@ -73,6 +73,8 @@ export interface List {
 export type Change =
   | { id: string; fact: "done" | "started"; value: boolean }
   | { id: string; fact: "priority"; value: Priority }
+  /** The IDs that a to-do or a step waits for, separated by commas, or blank. */
+  | { id: string; fact: "blockedBy"; value: string }
   /** A person can only take a suggestion away. */
   | { id: string; fact: "suggestion"; value: "" }
   /** No fact, but a question for the sync run: do the to-dos with these IDs still fit, now that this one is open again? */
