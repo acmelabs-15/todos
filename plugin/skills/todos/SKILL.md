@@ -122,7 +122,7 @@ When the page is open beside the chat, the person's message can come with a note
 
 People never check their own changes: that is your part. Do this before you answer, also when the message seems to be about something else.
 
-**In a new chat** you have nothing to compare the note with, so take all of it as known. [Save the list](#step-1-save-the-list-as-it-is-now), and do only step 4, for what `status` lists as `toCheck`. In any other chat, do all four:
+**In a new chat** you have nothing to compare the note with, so take all of it as known. [Save the list](#step-1-save-the-list-as-it-is-now), and start at step 4 with only what `status` lists as `toCheck`. In any other chat, take all five steps:
 
 1. **Find what is new to you:** every action later than the newest one that you know, from the note before or from the History you read last.
 2. **Close the gap.** Some actions are missing when `older` isn't 0 and even the oldest one in `did` is new to you. Then [save the list](#step-1-save-the-list-as-it-is-now), and run `history` with the time of the newest action that you know. A value that ends in `…` was cut, and the to-do has all of it.
