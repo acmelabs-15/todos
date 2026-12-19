@@ -73,6 +73,8 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .title acme-badge { flex: none; }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .facts .more { display: contents; }
+/* A category is a person's own word, so it keeps its own capitals. */
+.category-mark::part(root) { text-transform: none; }
 /* The dot takes the color of its badge. */
 .dot::before { content: ""; display: block; width: 6px; height: 6px; margin: 3px; border-radius: 50%; background: currentColor; }
 /* The design system (0.3.3) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */

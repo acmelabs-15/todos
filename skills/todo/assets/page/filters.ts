@@ -52,6 +52,11 @@ function updateSection(section: HTMLElement, { name, chosen, choices, choose }: 
 export function followFilterMenu(root: HTMLElement) {
   const menu = root.querySelector("acme-menu") as HTMLElement & { closeOnSelect: boolean };
   menu.closeOnSelect = false;
+  // The tooltip would stand behind the open menu. It sends the same event, so only the menu's own counts.
+  menu.addEventListener("acme-open-change", (event) => {
+    if (event.target !== menu) return;
+    (root.querySelector("acme-tooltip") as HTMLElement & { disabled: boolean }).disabled = (event as CustomEvent<{ open: boolean }>).detail.open;
+  });
   menu.addEventListener("acme-change", (event) => {
     const { value, checked } = (event as CustomEvent<{ value: string; checked: boolean }>).detail;
     choosers.get((event.target as Element).closest("acme-menu-section")!)?.(value, checked);

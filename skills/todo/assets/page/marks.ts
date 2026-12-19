@@ -24,7 +24,7 @@ const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Waiting: "ambe
 export const statusMark = (status: Status) =>
   h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status);
 
-export const categoryMark = (category: string) => h("acme-badge", { size: "small", contrast: "low" }, category);
+export const categoryMark = (category: string) => h("acme-badge", { class: "category-mark", size: "small", contrast: "low" }, category);
 
 /** When a to-do is due. Only an urgent date gets a color. */
 export const dueMark = ({ text, urgent }: { text: string; urgent: boolean }) =>
