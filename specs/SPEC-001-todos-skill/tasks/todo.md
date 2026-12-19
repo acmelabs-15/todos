@@ -701,6 +701,24 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
+## Task 39: Make one open blocker enough, and no step stand alone
+
+**Description:** A to-do is Blocked as long as any to-do that blocks it, or one of its steps, is open (DEC-028). A to-do has no steps or at least two (DEC-024).
+
+**Acceptance criteria:**
+- [x] A to-do with one blocked step stands under Blocked, and can't be dragged or set to In progress
+- [x] Its steps that nothing blocks can still be completed
+- [x] `check` names a to-do with a single step, and the skill says how to add the first steps
+
+**Verification:**
+- [x] `bun test` passes, with a test for each rule
+- [x] Browser check: the drag is refused with the reason, and a free step completes
+
+**Files likely touched:**
+- `todo-rules.ts`, `list-problems.ts`, `moves.ts`, `SKILL.md`, `list-format.md`
+
+**Scope:** S
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

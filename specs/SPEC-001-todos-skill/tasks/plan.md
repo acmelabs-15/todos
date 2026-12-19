@@ -59,7 +59,7 @@ Peter approved this plan's task sizes, order and split on 2026-12-18. He then as
 
 On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
 
-On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release. The same day he asked that the note from the page has everything between two messages, and that the skill says how to use it (task 31), for a help dialog with the keys (task 32), and for dragging in the Status view (task 33). After he had used that, he asked for the steps and the menus in the other two views (task 34), for columns that collapse and cards that open with a click anywhere (task 35), for a label over each group in the List view (task 36), for other lanes in the Status view (task 37), and for a way to say what a to-do blocks from that to-do (task 38).
+On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release. The same day he asked that the note from the page has everything between two messages, and that the skill says how to use it (task 31), for a help dialog with the keys (task 32), and for dragging in the Status view (task 33). After he had used that, he asked for the steps and the menus in the other two views (task 34), for columns that collapse and cards that open with a click anywhere (task 35), for a label over each group in the List view (task 36), for other lanes in the Status view (task 37), and for a way to say what a to-do blocks from that to-do (task 38). During the review he found that a to-do with a blocked step could be started, and said that a to-do never has a single step (task 39).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -89,7 +89,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 21 | Save what a person changes | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each kind of change made on the sample page and read back from its database |
 | 22 | Show the whole History and no sync | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome at 360 and 1440 px, with a change from Claude on an open detail view |
 | 23 | Rewrite the skill for one live list | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; `todos` ranks first for its prompts, an independent audit against agent-skills has no open finding |
-| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | resolved | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; Peter used the sample page and said yes to the review and the release on 2026-12-19 |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
 | 26 | Turn outside blockers into to-dos | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome |
 | 27 | Keep the old and the new values of each action | task | resolved | 20, 21, 26 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 3,000 entries measured in Chrome |
@@ -104,14 +104,14 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 36 | Sort by status, and label each group | task | resolved | 34 | f9b623d4d82268460e468258a1d1982831c34d68; `bun run check`: 388 pass; each sort seen in Chrome at 390 and 1440 px, 300 to-dos open as fast as before |
 | 37 | Group the Status view | task | resolved | 35 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; each grouping and each kind of drag tried in Chrome |
 | 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
+| 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 24 (checkpoint) |
-| 2 | 25 |
+| 1 | 25 |
 
-Critical path, 2 rows: 24, 25.
+Critical path, 1 row: 25.
 
 Files that more than one task in a wave touches: none.
 

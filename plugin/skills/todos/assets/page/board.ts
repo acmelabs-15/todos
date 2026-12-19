@@ -151,6 +151,7 @@ function createLane({ key, gives }: Lane, { draw }: BoardActions) {
     { class: "lane-toggle", variant: "tertiary", size: "small" },
     h("acme-keyboard-arrow-down-icon", { slot: "start" }),
     h("span"),
+    " ",
     createCount(),
   );
   toggle.addEventListener("click", () => {
