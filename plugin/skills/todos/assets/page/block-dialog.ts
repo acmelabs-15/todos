@@ -38,7 +38,7 @@ export function askBlock(
   });
   const holder = find(".picked");
   if (!holder.firstElementChild) {
-    holder.append(createTodoTable("What blocks it"));
+    holder.append(createTodoTable("What blocks it", true));
   }
 
   const draw = () => {

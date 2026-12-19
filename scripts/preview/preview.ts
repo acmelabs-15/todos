@@ -1,7 +1,8 @@
-/** Serves the page with a stand-in for Claude, to look at it while you work: bun run preview */
+/** Serves the page with a stand-in for Claude, to look at it while you work: bun run preview, or bun run preview <list.json> */
 import { buildPage, DESIGN_SYSTEM } from "../../plugin/skills/todos/scripts/build-page";
 import { listDocuments } from "../../plugin/skills/todos/scripts/documents";
 import type { List } from "../../plugin/skills/todos/scripts/list";
+import { checkList } from "../../plugin/skills/todos/scripts/list-problems";
 
 const root = `${import.meta.dir}/../..`;
 const installed = `${root}/node_modules/@acmelabs/design-system-browser`;
@@ -64,6 +65,7 @@ export function servePage(list: List, port = 0) {
 }
 
 if (import.meta.main) {
-  const list = await Bun.file(`${root}/evals/fixtures/todos/spring-projects.json`).json();
+  const path = Bun.argv[2] ?? `${root}/evals/fixtures/todos/spring-projects.json`;
+  const { list } = checkList(await Bun.file(path).json());
   console.log(`The page is at ${servePage(list, 4173).url}`);
 }

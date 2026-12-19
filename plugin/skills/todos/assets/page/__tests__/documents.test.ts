@@ -87,3 +87,19 @@ test("an empty answer from the cache is not an empty list", () => {
   tell({ docs: [], metadata: { fromCache: false } });
   expect(heard).toEqual([0]);
 });
+
+test("a to-do that waits for something that can never be done is named", () => {
+  const damagedBy = (...blockers: string[]) => {
+    const list = picnicList();
+    list.todos[1]!.blockedBy = blockers;
+    return readTodos(
+      Object.entries(listDocuments(list))
+        .filter(([path]) => path.startsWith("todos/"))
+        .map(([path, data]) => ({ id: path.slice("todos/".length), data })),
+    ).damaged;
+  };
+  expect(damagedBy()).toEqual([]);
+  expect(damagedBy("T-999")).toEqual(["T-002"]);
+  // The tomatoes wait for the blanket already.
+  expect(damagedBy("T-003")).toHaveLength(1);
+});

@@ -1,4 +1,4 @@
-/** To-dos as a table: the name, which opens the detail view, then the priority and the status, which can be changed, and a button that takes one out. */
+/** To-dos as a table: its title, which opens the detail view, then the priority and the status, which can be changed, and in some tables a button that takes one out. */
 import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import {
@@ -14,7 +14,8 @@ import { linkOut } from "./marks";
 type Row = WorkedTodo | Link;
 const isTodo = (row: Row): row is WorkedTodo => "id" in row;
 
-export const createTodoTable = (name: string) =>
+/** `canRemove` adds the column for the button. */
+export const createTodoTable = (name: string, canRemove = false) =>
   h(
     "acme-table",
     { class: "todo-table", size: "small" },
@@ -27,10 +28,10 @@ export const createTodoTable = (name: string) =>
         h(
           "tr",
           {},
-          h("th", { scope: "col" }, "Name"),
+          h("th", { scope: "col" }, "To-do"),
           h("th", { scope: "col" }, "Priority"),
           h("th", { scope: "col" }, "Status"),
-          h("th", { scope: "col" }, h("span", { class: "sr" }, "Remove")),
+          canRemove && h("th", { scope: "col" }, h("span", { class: "sr" }, "Remove")),
         ),
       ),
       h("tbody"),
@@ -43,7 +44,7 @@ const oneLine = (text = "") => h("acme-text", { as: "span", truncate: true, titl
 /** What the buttons of each table do now. A row stays when the table shows the blockers of another to-do. */
 const removers = new WeakMap<HTMLElement, (id: string) => void>();
 
-function createTodoRow(actions: TodoActions, removeSays: string) {
+function createRemove(removeSays: string) {
   const button = h(
     "acme-icon-button",
     { class: "remove", variant: "tertiary", size: "small" },
@@ -53,15 +54,18 @@ function createTodoRow(actions: TodoActions, removeSays: string) {
     const remove = noted(removers, around(button, "tbody"));
     remove(markOf(around(button, "tr"), "key"));
   });
-  return h(
+  return h("acme-tooltip", { content: removeSays, side: "bottom", align: "end" }, button);
+}
+
+const createTodoRow = (actions: TodoActions, removeSays?: string) =>
+  h(
     "tr",
     {},
     h("th", { scope: "row" }, h("a", {}, oneLine())),
     h("td", {}, createPriorityMenu(actions)),
     h("td", {}, createStatusMenu(actions)),
-    h("td", {}, h("acme-tooltip", { content: removeSays, side: "bottom", align: "end" }, button)),
+    removeSays !== undefined && h("td", {}, createRemove(removeSays)),
   );
-}
 
 /** Something outside the list has no priority or status here, and only Claude can take it away. */
 const createLinkRow = (link: Link) =>
@@ -78,16 +82,18 @@ export function updateTodoTable(
   root: HTMLElement,
   rows: Row[],
   actions: TodoActions,
-  remove: (id: string) => void,
+  remove?: (id: string) => void,
   removeSays = "Remove this blocker",
 ) {
   const body = part(root, "tbody");
-  removers.set(body, remove);
+  if (remove) {
+    removers.set(body, remove);
+  }
   keyedParts(
     body,
     rows,
     (row, index) => (isTodo(row) ? row.id : `${index} ${row.text} ${row.url}`),
-    (row) => (isTodo(row) ? createTodoRow(actions, removeSays) : createLinkRow(row)),
+    (row) => (isTodo(row) ? createTodoRow(actions, remove && removeSays) : createLinkRow(row)),
     (element, row) => {
       if (!isTodo(row)) {
         return;
@@ -98,7 +104,9 @@ export function updateTodoTable(
       setAttribute(name, "title", row.title);
       updatePriorityMenu(part(element, ".priority-menu"), row);
       updateStatusMenu(part(element, ".status-menu"), row);
-      setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
+      if (remove) {
+        setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
+      }
     },
   );
 }

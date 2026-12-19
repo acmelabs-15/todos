@@ -16,6 +16,7 @@ import {
   withoutMenu,
 } from "./arrange";
 import type { Filter, Sort } from "./arrange";
+import { arrowsOf } from "./arrows";
 import { redrawBlockDialog } from "./block-dialog";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
@@ -38,7 +39,7 @@ import {
   followFilterMenu,
 } from "./filters";
 import { createHistory, updateHistory, wholeHistory } from "./history";
-import { arrows, createMap } from "./map";
+import { createMap } from "./map";
 import {
   ALL_DONE,
   drawEmpty,
@@ -111,7 +112,7 @@ const actions = createActions({
 });
 const cards = createCardList($("list"), actions);
 const board = createBoard($("list"), { closed: look.closed, draw: () => draw() });
-const map = createMap($("list"), open);
+const map = createMap($("list"), actions, open);
 
 /** Hands the place of the list over to another view or a message. */
 function leaveView() {
@@ -135,9 +136,9 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
   if (look.view === "status") {
     return board.draw(byLane(all, categories, look.filter.statuses), context);
   }
-  const found = arrows(all);
-  if (found.edges.length) {
-    return map.draw(found, all.length);
+  const found = arrowsOf(worked(), all);
+  if (found.arrows.length) {
+    return map.draw(found, look.filter.category);
   }
   leaveView();
   drawEmpty($("list"), NO_ARROWS);

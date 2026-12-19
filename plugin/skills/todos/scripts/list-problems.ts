@@ -205,7 +205,8 @@ function findCircles(needs: Map<string, string[]>) {
   return circles;
 }
 
-function blockerProblems(todos: Todo[]) {
+/** What is wrong between to-dos. Each can look right by itself. */
+export function blockerProblems(todos: Todo[]) {
   const needs = needsById(todos);
   const reviews = todos.flatMap(({ id, review }) =>
     review

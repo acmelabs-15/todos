@@ -30,7 +30,7 @@ export function updateCount(section: HTMLElement, count: number) {
 
 /** A section with to-dos in it. They stand in a table, where a person can change them and take one out. */
 export const createTodoSection = (name: "Blocked by" | "Blocks") =>
-  createSection(name, createTodoTable(name));
+  createSection(name, createTodoTable(name, true));
 
 export function updateTodoSection(
   section: HTMLElement,

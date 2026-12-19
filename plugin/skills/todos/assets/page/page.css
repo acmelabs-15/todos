@@ -549,10 +549,17 @@ acme-steps::part(root) {
 }
 
 .map acme-flow-diagram {
-  --acme-flow-height: min(34rem, 70dvh);
+  --acme-flow-node-gap: 24;
+  --acme-flow-layer-gap: 40;
 }
-.map acme-text {
-  margin-block: 14px;
+.map .no-dependencies {
+  margin-top: 16px;
+}
+.map .no-dependencies acme-text {
+  margin-bottom: 8px;
+}
+.map .more {
+  margin-top: 12px;
 }
 .node {
   display: flex;

@@ -7,7 +7,8 @@ import type { Stored } from "../../scripts/documents";
 import { fillList } from "../../scripts/fill-list";
 import { isStepId, isTodoId } from "../../scripts/list";
 import type { List, Todo } from "../../scripts/list";
-import { isDate, isTime, isTimeZone } from "../../scripts/list-problems";
+import { blockerProblems, isDate, isTime, isTimeZone } from "../../scripts/list-problems";
+import { todoOf } from "../../scripts/todo-rules";
 import type { Database, Snapshot } from "./claude";
 
 /** What the page knows about the list itself. */
@@ -22,8 +23,8 @@ const isWhole = (todo: Todo) =>
 const withTime = (rows: List["history"]) => rows.filter(({ at }) => isTime(at));
 
 /**
- * `damaged` names the to-dos that lost something on the way. They are drawn with
- * what is left. One whose ID is wrong is left out, because everything about a
+ * `damaged` names the to-dos that lost something on the way, or that wait for
+ * something that can never be done. They are drawn with what is left. One whose ID is wrong is left out, because everything about a
  * to-do goes by its ID.
  */
 export function readTodos(documents: Stored[]): { todos: Todo[]; damaged: string[] } {
@@ -31,7 +32,7 @@ export function readTodos(documents: Stored[]): { todos: Todo[]; damaged: string
     todos: documents.map(({ id, data }) => readTodoDocument(id, data)),
   });
   const damaged = new Set([
-    ...problems.map(({ id }) => id),
+    ...[...problems, ...blockerProblems(list.todos)].map(({ id }) => todoOf(id)),
     ...list.todos.filter((todo) => !isWhole(todo)).map(({ id }) => id),
   ]);
   const todos = list.todos
