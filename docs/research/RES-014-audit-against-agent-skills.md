@@ -1,6 +1,7 @@
 ---
 id: RES-014
-status: in-progress
+status: resolved
+outcome: answered
 kind: research
 from: SPEC-001#43
 date: 2026-12-19
@@ -13,7 +14,9 @@ Which items of RES-013 does each file of the skill pass, and which does it fail?
 
 ## Answer
 
-The first audit, of commit 74c54aa, has 9 fails: P05, P07, P09, P13, P17, P21, P24, P51 and P53. All are about patterns, and no rule is broken. Three facts were missing, and six passages read worse than the examples. The second audit comes after the fixes.
+Since commit 9fee710 every file passes every item, or differs on purpose as DEC-053 says. An agent that made none of the edits went through all 122 items from scratch: 198 passes, 10 deviations, 18 that don't apply and no fail.
+
+It took four audits. The first one found 9 fails in commit 74c54aa: P05, P07, P09, P13, P17, P21, P24, P51 and P53. The next two found one each, P24 and P27. All were about patterns, and no rule was ever broken. Each audit also tried the commands, and that is how faults in the skill and its script came to light.
 
 ## Findings
 
@@ -167,10 +170,151 @@ Each was tried on copies of the fixtures. Source: the output of the script, chec
 | S 246 | "At most seven" is a limit that nothing rests on. What counts is whether a category helps to choose |
 | S 294 | One sentence has five meanings of exit code 2 |
 
+### The audits after the first
+
+A new agent did each one from scratch, on a copy, without reading the earlier ones. Source: their result files, checked 2026-12-19.
+
+| Commit | Fails | What else it found |
+|---|---|---|
+| e7285be | P24: steps in the cells of the repair table in L | A step that only a damaged to-do has lost its blocker in a restore, and nothing said so |
+| 3b90df6 | P27: O had no line before its lists and its table | An open page makes backups, so the second call for a long new list can be refused. Two sentences forbade by hand what a repair needs. Two checks didn't allow for a to-do that waits for an answer |
+| 9fee710 | None | `restore` left out a to-do that is gone and waits for another one that is gone. The first steps of a finished to-do, and a Blocked one without steps, were not explained |
+
+All of it is fixed. While the second one ran, a behavior run showed that the skill held back more in a restore than DEC-058 wants, and that is fixed too (RES-009).
+
+### Last audit
+
+The numbers are lines of the files at commit 9fee710. Source: that audit, checked 2026-12-19.
+
+| Item | S | list-format | other-trackers | Scripts | Page | Evals | Fixtures | Line or reason |
+|---|---|---|---|---|---|---|---|---|
+| R01 | pass |  |  |  |  |  |  | `plugin/skills/todos/SKILL.md`. That it stands under `plugin/` is in DEC-053, see R32 |
+| R02 | pass | pass | pass | pass | pass | pass | pass | All folders are used, and no folder is empty |
+| R03 | deviation |  |  |  |  |  |  | `todos` is right and matches its folder. 0.1.0 was called `todo`, DEC-053 |
+| R04 | pass |  |  |  |  |  |  | Line 3: "Keeps a person's to-do list as …" |
+| R05 | pass |  |  |  |  |  |  | Line 3: four sentences with "Use when", "Use before" |
+| R06 | pass |  |  |  |  |  |  | 583 characters |
+| R07 | pass |  |  |  |  |  |  | Lines 2 to 5: `name`, `description`, `license`, `compatibility` |
+| R08 | pass |  |  |  |  |  |  | Line 3 names cases only |
+| R09 | pass |  |  |  |  |  |  | Line 12: 2 sentences, what it does and what happens otherwise |
+| R10 | pass |  |  |  |  |  |  | Lines 18 to 31 |
+| R11 | pass |  |  |  |  |  |  | Lines 67 to 253: numbered steps, each with something to do |
+| R12 | pass | pass | not applicable |  |  |  |  | S 52, 84, 111, 169, 268, 292. list-format 30, 118, 172. other-trackers: no code would help there |
+| R13 | pass | pass | pass |  |  |  |  | S 229, 246, 255. list-format 267, 292. other-trackers 46 |
+| R14 | pass |  |  |  |  |  |  | Lines 318 to 330 |
+| R15 | pass |  |  |  |  |  |  | 11 rows, for saving, the note, `change`, the order to ask first, and restoring |
+| R16 | pass |  |  |  |  |  |  | Lines 334 to 347 |
+| R17 | pass |  |  |  |  |  |  | Lines 351 to 369 |
+| R18 | pass |  |  |  |  |  |  | Proofs are the reply, `changed`, `files`, `check` and `git status` |
+| R19 | pass |  |  |  |  |  |  | Lines 8, 14, 67, 255, 316, 332, 349: in this order |
+| R20 |  | pass | deviation | pass |  |  |  | list-format has 320 lines. other-trackers has 52, DEC-053. The script is run |
+| R21 | pass | pass | pass |  |  |  |  | No part under 50 lines stands in a file of its own |
+| R22 | not applicable | not applicable | not applicable | not applicable | not applicable | not applicable | not applicable | There is one skill, so nothing is shared |
+| R23 | pass |  |  |  |  |  |  | 369 lines |
+| R24 | pass | pass | pass |  |  |  |  | S 37, 71, 174, 198, 242 send the agent there only in that case |
+| R25 | pass |  |  | pass |  |  |  | S 169, 287. The script makes writes, page, restore and export |
+| R26 | pass | pass | pass |  |  |  |  | S 37 and 71 link both, S 73 and 289 link the scripts. The references link only themselves and `SKILL.md` |
+| R27 |  |  |  | deviation |  |  |  | `#!/usr/bin/env bun`, DEC-053 |
+| R28 |  |  |  | deviation |  |  |  | Exit code 2 at the first failure, DEC-053. Tried with 9 wrong calls |
+| R29 |  |  |  | pass |  |  |  | todo-list.ts 97 in saved.ts, 226 and 269: `console.error` |
+| R30 |  |  |  | pass |  |  |  | todo-list.ts 36. Tried with every command |
+| R31 |  |  |  | pass |  |  |  | It makes no temporary files. What it writes goes into the folder that the call names |
+| R32 | deviation |  |  |  |  |  |  | Line 289: `<skill-dir>` is `plugin/skills/todos`, DEC-053 |
+| R33 | pass |  |  |  |  |  |  | Steps in 67 to 253. The facts stand in list-format |
+| R34 | pass | pass | pass |  |  |  |  | S 79, 155, 168. list-format 118, 300. other-trackers 24, 28, 41 |
+| R35 | pass |  |  |  |  |  |  | Lines 76, 99, 202, 244: `check`, the database, `changed` |
+| R36 | pass | pass | pass |  |  |  |  | Every section has something that an agent does otherwise without it |
+| R37 | pass | pass | pass |  |  |  |  | S 35 names the capability first, and 206 says what to do when the tool differs. No model is named |
+| R38 | pass | pass | pass |  |  |  |  | S 155 and 206: `limit` 1000 and one call each have their reason beside them |
+| R39 | pass |  |  |  |  |  |  | `check` stands once in each workflow |
+| R40 | pass | pass | pass | deviation | deviation | pass | pass | `__tests__/` in scripts and page, and `LICENSE-APACHE-2.0.txt`, DEC-053 |
+| R41 |  | pass | pass |  |  |  |  | Both stand in `references/` |
+| R42 | not applicable | pass | not applicable |  |  |  |  | list-format 3 names `todos` in backticks. The two others name no skill |
+| R43 | pass | pass | pass |  |  |  |  | Each rule says what to do |
+| R44 | pass |  |  |  |  |  |  | Peter decided DEC-054 to DEC-059 for his own lists, and DEC-053 names runs of the evals |
+| R45 | pass | pass | pass |  |  |  |  | Read line by line, nothing else found |
+| R46 |  |  |  |  |  | pass |  | 15 positive, 3 negative, 15 behavioral |
+| R47 | pass | pass | pass | pass | pass | pass | pass | All English |
+| R48 | pass | pass | pass | not applicable | not applicable | not applicable | not applicable | 9fee710 changes the skill's text and DEC-053 only, and the frontmatter is valid. It leaves scripts, page and evals alone |
+| R49 |  |  |  |  |  | deviation |  | The research records take the place of the ledger, DEC-053 |
+| R50 | pass |  |  |  |  |  |  | Markdown with steps and "Done when" |
+| R51 | pass | pass | pass | pass | pass | pass | pass | No zip found |
+| R52 |  |  |  |  |  | pass |  | Lines 2, 3, 81. `id` 1 to 15 |
+| R53 |  |  |  |  |  | pass | pass | All `execution`. Every named file is there |
+| R54 |  |  |  |  |  | pass |  | About ops, commands, files and what the reply says |
+| R55 |  |  |  |  |  | pass |  | Lines 6 to 62 |
+| R56 |  |  |  |  |  | pass |  | All 1, and each is what the skill is there for |
+| R57 |  |  |  |  |  | pass |  | Lines 69, 73, 77 |
+| R58 |  |  |  |  |  | pass |  | Evals 12, 13 and 14, first expectation |
+| R59 |  |  |  |  |  | pass |  | Time in 6, effort in 8, authority in 15 |
+| R60 | pass |  |  |  |  | pass |  | `run-evals.js --min-rank1 95` passes: 126 of 127 first in the whole catalog, and none of ours behind |
+| R61 |  |  |  |  |  | pass |  | No results are committed, and `evals/` reports no numbers |
+| R62 | pass |  |  |  |  | pass |  | Every prompt reaches the skill |
+| R63 | pass |  |  |  |  |  |  | Cases and things are named. The 3 negative prompts go elsewhere |
+| P01 | pass |  |  |  |  |  |  | Lines 8, 14, 316, 332, 349 |
+| P02 | pass |  |  |  |  |  |  | "Create a List", "Change a List", "Restore a List" |
+| P03 | pass |  |  |  |  |  |  | Line 33, right after When to Use |
+| P04 | pass | pass | pass |  |  |  |  | Title case in all three. `SKILL.md` has 369 lines |
+| P05 | pass |  |  |  |  |  |  | "Keeps a person's to-do list", 583 characters |
+| P06 | pass |  |  |  |  |  |  | Make, change, copy or restore, and the notice are four |
+| P07 | pass |  |  |  |  |  |  | None named. They stand in 26 to 31 |
+| P08 | pass |  |  |  |  |  |  | "Keep a person's to-do list as one page", 60 words |
+| P09 | pass |  |  |  |  |  |  | Line 12: "or you overwrite what the person just did" |
+| P10 | pass |  |  |  |  |  |  | 7 phrases, 18 to 24 |
+| P11 | pass |  |  |  |  |  |  | Lines 26 to 31, 4 cases |
+| P12 | pass |  |  |  |  |  |  | Lines 69, 78, 101, 152, 164, 204, 212 |
+| P13 | pass |  |  |  |  |  |  | Such as 80, 154, 166, 206, 214 |
+| P14 | pass |  |  |  |  |  |  | "Done when" in 76, 99, 105, 146, 162, 202, 210, 219, 227, 244, 253 |
+| P15 | pass |  |  |  |  |  |  | Lines 52 to 65 |
+| P16 | pass |  |  |  |  |  |  | Lines 35, 71, 155 |
+| P17 | pass | pass | pass |  |  |  |  | S 41, 46, 155, 200. list-format 100, 131. other-trackers 9, 34 |
+| P18 | pass | pass | pass |  |  |  |  | S 35 to 46, 257 to 263. list-format 126 to 131. other-trackers 33 to 42 |
+| P19 | pass |  |  |  |  |  |  | 50 in a call, 24 to-dos, 1000 documents, 3 versions |
+| P20 | pass | pass | pass |  |  |  |  | S 257. list-format 99, 300. other-trackers 41 |
+| P21 | pass | pass | pass |  |  |  |  | S 72, 103, 230. list-format 111, 300. other-trackers 35, 36, 40 |
+| P22 | pass | pass | pass |  |  |  |  | S 42, 224, 236. list-format 89, 97, 100. other-trackers 40 |
+| P23 | pass |  |  |  |  |  |  | Lines 97, 144, 200: what is there stays, and a new category needs a yes |
+| P24 | pass | pass | pass |  |  |  |  | S 132, 176, 310. list-format 56, 137, 159. other-trackers 17. No steps in them |
+| P25 | pass |  |  |  |  |  |  | Lines 52 to 65. Each branch ends in a section or an order |
+| P26 | pass | pass | not applicable |  |  |  |  | S 84, 140, 169, 268. list-format 118 to 276. other-trackers: the template of the list is S 268 |
+| P27 | pass | pass | pass |  |  |  |  | Nearly every block has one. The ones without are in the passages |
+| P28 | pass | not applicable | not applicable |  |  |  |  | S 52 and 292. list-format has only JSON, which takes no comments, and other-trackers has no block |
+| P29 | pass |  |  |  |  |  |  | Lines 36, 159, 195, 208 |
+| P30 | pass |  |  |  |  |  |  | Lines 36, 43, 140, 200, 237 |
+| P31 | pass |  |  |  |  |  |  | Lines 64, 154, 160, 237 |
+| P32 | pass | pass | pass |  |  |  |  | S 45, 144, 217. list-format 5. other-trackers 44 |
+| P33 | pass |  |  |  |  |  |  | Lines 35, 57, 105, 198, 244 |
+| P34 | pass | pass | pass |  |  |  |  | 12 to 14 words on average (13.3, 12.3, 13.6). 80 contractions in all. One hedge, "maybe" in S 135 |
+| P35 | pass | pass | pass |  |  |  |  | Only "NOT" in S 26 |
+| P36 | pass | pass | pass |  |  |  |  | S 45, 144, 263. list-format 290, 303. other-trackers 39 |
+| P37 | pass | pass | pass |  |  |  |  | S and list-format have one garden and house. other-trackers 37 and 41 have small ones of their own |
+| P38 | pass |  |  |  |  |  |  | All 11 in quotes |
+| P39 | pass |  |  |  |  |  |  | 1 to 3 sentences, 82 to 147 characters, 108 on average |
+| P40 | pass |  |  |  |  |  |  | Their rules stand in 35, 123, 155, 41, 130, 140, 195, 42, 231, 237, 45 |
+| P41 | pass |  |  |  |  |  |  | Lines 334 to 347 |
+| P42 | pass |  |  |  |  |  |  | 11 excuses, 14 red flags, 11 checkboxes |
+| P43 | pass |  |  |  |  |  |  | Using `change`: 323, 340, 360 |
+| P44 | pass |  |  |  |  |  |  | Lines 351, 357, 364 |
+| P45 | pass |  |  |  |  |  |  | Lines 353 to 369 |
+| P46 | pass | pass | pass |  |  |  |  | S 37, 71, 174 have the rule. The full tables stand in the references |
+| P47 | pass | pass | pass |  |  |  |  | S 37, 71, 198. list-format 3. other-trackers 3, 52 |
+| P48 |  | pass | pass |  |  |  |  | Line 3 of both |
+| P49 |  | pass | not applicable |  |  |  |  | list-format 7, with all 9 sections. other-trackers has 52 lines |
+| P50 |  | deviation | pass |  |  |  |  | list-format repeats for an agent that has it alone, DEC-053. other-trackers links to the rule (44) |
+| P51 |  |  |  |  |  | deviation |  | Short and real. 15 positive ones, DEC-053 |
+| P52 |  |  |  |  |  | pass |  | One phrase in each of the 15 |
+| P53 |  |  |  |  |  | pass |  | 4 to 7 in each, with exact values |
+| P54 |  |  |  |  |  | pass |  | At least one in each of the 15 |
+| P55 |  |  |  |  |  | pass |  | Evals 12, 13 and 14: "is read before" |
+| P56 |  |  |  |  |  | pass |  | Evals 6, 8 and 15 |
+| P57 |  |  |  |  |  |  | pass | Small lists. The traps stand in T-003, gate-done.json, issue 13 and WEB-9, and no file names them |
+| P58 |  |  |  | pass |  |  |  | todo-list.ts 2 to 5 and 20 to 34. An unfinished `restore` gives 1, a list that can't be read gives 2 |
+| P59 | pass |  |  |  |  |  |  | Lines 289 to 314 |
+
 ## Follow-ups
 
 - None.
 
 ## Next action
 
-Fix the fails, the facts and the passages (task 44), then have an agent that made none of the edits audit the finished files from scratch (task 45).
+None.
