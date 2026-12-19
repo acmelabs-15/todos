@@ -3,7 +3,7 @@ import { ids } from "../../scripts/doc-format";
 import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
 import { neededFor, orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
-import { arrange, byDate, byLane, countFilters, everything, type Filter, related } from "./arrange";
+import { activeFilters, arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
 import { drawBoard } from "./board";
 import { type CardGroup, drawCards, type DrawContext } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
@@ -198,7 +198,7 @@ function draw() {
 
 // What the person does
 
-const isFiltered = () => Boolean(look.filter.category || countFilters(look.filter) || look.filter.query.trim());
+const isFiltered = () => Boolean(look.filter.category || activeFilters(look.filter).length || look.filter.query.trim());
 
 function change(filter: Partial<Filter>) {
   // Finished to-dos stay in place only while the person looks at the same list.

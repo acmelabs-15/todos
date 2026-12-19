@@ -19,10 +19,10 @@ const NOT_DONE = STATUSES.filter((status) => status !== "Done");
 /** How the page starts: everything that is not done. */
 export const everything: Filter = { category: "", statuses: NOT_DONE, priorities: [], tags: [], query: "", keep: new Set() };
 
-/** How many of the menu's filters are on. The category and the search show by themselves that they are. */
-export function countFilters({ statuses, priorities, tags }: Filter): number {
+/** The names of the menu's filters that are on. The category and the search show by themselves that they are. */
+export function activeFilters({ statuses, priorities, tags }: Filter): string[] {
   const startsSo = statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
-  return [!startsSo, priorities.length > 0, tags.length > 0].filter(Boolean).length;
+  return [...(startsSo ? [] : ["Status"]), ...(priorities.length ? ["Priority"] : []), ...(tags.length ? ["Tags"] : [])];
 }
 
 /**

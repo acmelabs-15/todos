@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byDate, byLane, countFilters, dueFact, dueText, everything, type Filter, related } from "../arrange";
+import { arrange, byDate, byLane, activeFilters, dueFact, dueText, everything, type Filter, related } from "../arrange";
 import type { List } from "../../../scripts/list";
 import { type Status, workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
@@ -132,9 +132,9 @@ test("a detail says only the date of a to-do that is done", () => {
   expect(dueFact({ ...worked(finishBlanket)[1]!, due: "2030-05-30" }, "2030-06-01")).toBe("2030-05-30");
 });
 
-test("the Filters button counts the filters that are on", () => {
-  expect(countFilters(everything)).toBe(0);
-  expect(countFilters({ ...everything, statuses: [...everything.statuses].reverse() })).toBe(0);
-  expect(countFilters({ ...everything, statuses: [], priorities: ["P0", "P1"], tags: ["#quick"] })).toBe(3);
-  expect(countFilters({ ...everything, category: "Home", query: "soil" })).toBe(0);
+test("the Filters button names the filters that are on", () => {
+  expect(activeFilters(everything)).toEqual([]);
+  expect(activeFilters({ ...everything, statuses: [...everything.statuses].reverse() })).toEqual([]);
+  expect(activeFilters({ ...everything, statuses: [], priorities: ["P0", "P1"], tags: ["#quick"] })).toEqual(["Status", "Priority", "Tags"]);
+  expect(activeFilters({ ...everything, category: "Home", query: "soil" })).toEqual([]);
 });

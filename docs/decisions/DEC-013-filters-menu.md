@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-013: A menu of filters replaces Show done
 
-The toolbar holds the search, the views and a Filters button that says how many filters are on. It opens the design system's menu, with a submenu of checked choices each for Status, Priority and Tags. Peter asked for filters instead of the Show done switch, and for submenus. Done is one of the statuses, and starts off.
+The toolbar holds the search, the views and an icon button for the filters. When filters are on, the button has a count on its corner and a firmer outline, and its tooltip names them. Blue is not the sign for that, because on this page blue means a to-do in progress or the next thing to press. It opens the design system's menu, with a submenu of checked choices each for Status, Priority and Tags. Peter asked for filters instead of the Show done switch, and for submenus. Done is one of the statuses, and starts off.
 
 One rule holds in every submenu: any of the chosen values fits, and a submenu with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are. Tags moved from the sidebar into the menu, so that no filter stands in two places.
 

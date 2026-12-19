@@ -1,7 +1,7 @@
 /** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
-import { countFilters, type Filter } from "./arrange";
+import { activeFilters, type Filter } from "./arrange";
 import { h, keyed, setText } from "./dom";
 import { PRIORITY_MARKS } from "./marks";
 
@@ -61,15 +61,20 @@ function updateSubmenu(item: HTMLElement, { name, chosen, choices, choose }: Sub
   choosers.set(item, (value, checked) => choose(checked ? [...chosen, value] : chosen.filter((each) => each !== value)));
 }
 
-export function drawFilterMenu(menu: HTMLElement, filter: Filter, tags: string[], change: Change) {
-  const count = countFilters(filter);
-  menu.querySelector(".count")!.toggleAttribute("hidden", !count);
-  setText(menu.querySelector(".count")!, String(count));
+export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], change: Change) {
+  const active = activeFilters(filter);
+  const trigger = root.querySelector("acme-menu-trigger")!;
+  trigger.toggleAttribute("data-on", active.length > 0);
+  trigger.setAttribute("aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
+  root.querySelector("acme-tooltip")!.setAttribute("content", active.length ? `Filters on: ${active.join(", ")}` : "Filter by status, priority or tag");
+  const count = root.querySelector(".count") as HTMLElement;
+  count.hidden = !active.length;
+  setText(count, String(active.length));
   const submenus = [
     { name: "Status", chosen: filter.statuses, choices: STATUSES.map((value) => ({ value, label: value })), choose: (statuses) => change({ statuses: statuses as Filter["statuses"] }) },
     { name: "Priority", chosen: filter.priorities, choices: PRIORITIES.map((value) => ({ value, label: PRIORITY_MARKS[value].label })), choose: (priorities) => change({ priorities: priorities as Filter["priorities"] }) },
     { name: "Tags", chosen: filter.tags, choices: tags.map((value) => ({ value, label: value })), choose: (chosen) => change({ tags: chosen }) },
   ] satisfies Submenu[];
-  keyed(menu.querySelector(".submenus")!, submenus, ({ name }) => name, createSubmenu, updateSubmenu);
-  (menu.querySelector(".clear") as HTMLElement & { disabled: boolean }).disabled = !count;
+  keyed(root.querySelector(".submenus")!, submenus, ({ name }) => name, createSubmenu, updateSubmenu);
+  (root.querySelector(".clear") as HTMLElement & { disabled: boolean }).disabled = !active.length;
 }

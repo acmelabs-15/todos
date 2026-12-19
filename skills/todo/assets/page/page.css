@@ -37,7 +37,13 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .bones { display: grid; gap: 18px; padding: 8px 12px; }
 
 /* The search and the views stay in reach, under the header, while the list scrolls. */
-#filters .count { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; margin-inline-start: 4px; padding-inline: 4px; border-radius: 999px; background: var(--ds-gray-1000); color: var(--ds-background-100); font-size: .75rem; font-variant-numeric: tabular-nums; }
+/* A count on the corner says that filters are on, and the outline gets firmer. */
+#filters { position: relative; flex: none; }
+#filters acme-menu-trigger[data-on]::part(root) { border-color: var(--ds-gray-1000); }
+#filters .count {
+  position: absolute; pointer-events: none; inset-block-start: -7px; inset-inline-end: -7px; display: grid; place-items: center; min-width: 1.125rem; height: 1.125rem; padding-inline: 4px;
+  border: 2px solid var(--ds-background-100); border-radius: 999px; background: var(--ds-gray-1000); color: var(--ds-background-100); font-size: .6875rem; font-weight: 600; line-height: 1;
+}
 #filters .count[hidden] { display: none; }
 .chosen { color: var(--text-2); }
 .toolbar {

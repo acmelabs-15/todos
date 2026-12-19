@@ -51,7 +51,7 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
 - A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all, as the same stepper that the detail has. What it waits on, what blocks it and what it is needed for stand in a small data list. Its title opens the detail.
 - A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search, the views and a Filters menu, which has submenus for status, priority and tags. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has submenus for status, priority and tags. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
 - A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail offers the same.
 - Recent History, at the end.
 - An export of the page holds every to-do, also the ones that a filter hides.
