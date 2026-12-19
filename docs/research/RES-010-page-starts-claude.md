@@ -25,10 +25,14 @@ Not settled. Nothing that claude.ai offers a page does it. What may do it is a t
 - A comment to Claude can wake the session that made the page in Claude Code. This chat can't be woken that way: `watch` answers `no_address`. Source: https://code.claude.com/docs/en/artifacts.md and the `watch` tool, checked 2026-12-19.
 - A page can start a scheduled task after the person allows the connector once. Whether a task that belongs to a chat wakes that chat then was not tried. Source: RES-001, checked 2026-12-19.
 - A server can push events into Claude Code, and a mod can start a turn there. Both work only in Claude Code, and events only in a terminal session. Source: https://code.claude.com/docs/en/mcp.md and https://code.claude.com/docs/en/plugins/mods/api.md, checked 2026-12-19.
+- A hook can run in the background and wake an idle session at once, with nothing to approve (`asyncRewake`, exit code 2). Only a hook that runs a shell command can do that. Source: https://code.claude.com/docs/en/hooks.md, not tried, checked 2026-12-19.
+- A claude.ai chat runs Claude Code 2.1.353 and the hooks of installed plugins. Its shell can't reach claude.ai (403), so a script there can't read the list. Source: `claude --version`, the session start hook of brain, and a request from the shell, checked 2026-12-19.
+- What runs in the background of a claude.ai chat is usually stopped a few minutes after the last answer, so a hook can't wait there for long. Source: the instructions of the chat's workspace, checked 2026-12-19.
 - In a voice call, Claude tells the results of work that was asked for in the call. Source: https://support.claude.com/en/articles/11101966-use-voice-mode, checked 2026-12-19.
 
 ## Follow-ups
 
+- Does a call speak when something other than a message wakes the chat? A reminder that Peter asks for in the call shows that without building anything. Without it, no hook or task helps in a call.
 - Does a call speak the answer of a turn that watched the list and was started by voice?
 - What does watching for half an hour cost?
 - Peter wants to set it up once instead of asking each time. An instruction in the skill can do that. Does a call still speak an answer when Claude goes on watching after it in the same turn?
