@@ -2,7 +2,7 @@
 
 An agent skill that keeps a to-do list you and Claude share.
 
-You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: tick a step on the page or change a status, and it is in the doc a moment later, without asking Claude.
+You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: complete a step on the page or change a status, and it is in the doc a moment later, without asking Claude.
 
 > **In progress.** The doc, the page and the sync between them work, with a sample list. The skill's instructions, its evals and the install steps come next. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
 
@@ -27,7 +27,7 @@ Both are private to you until you share them.
 
 ## How a change reaches the doc
 
-1. You tick a step or pick a status. The page saves it at once.
+1. You complete a step or pick a status. The page saves it at once.
 2. After 20 quiet seconds, the page starts the list's sync task, a Claude session that runs in the background.
 3. That session makes the change in the doc, adds a History row, and updates the page.
 

@@ -61,13 +61,13 @@ describe("a to-do without steps", () => {
     expect(neededFor(todos).get("T-002")).toContain("T-003");
     expect(orderOf(todos).indexOf("T-002")).toBeLessThan(orderOf(todos).indexOf("T-003"));
   });
-  test("is finished by a tick of its own, and then holds nothing up", () => {
+  test("is finished by a checkbox of its own, and then holds nothing up", () => {
     const list = picnicList();
     single()(list);
     list.todos[1]!.blockedBy = ["T-003"];
     expect(workOut(list.todos)[1]!.status).toBe("Blocked");
-    const ticked = workOut(list.todos, [{ id: "T-003", fact: "done", value: true }]);
-    expect(ticked.map(({ status }) => status)).toEqual(["In progress", "To do", "Done"]);
+    const finished = workOut(list.todos, [{ id: "T-003", fact: "done", value: true }]);
+    expect(finished.map(({ status }) => status)).toEqual(["In progress", "To do", "Done"]);
   });
 });
 

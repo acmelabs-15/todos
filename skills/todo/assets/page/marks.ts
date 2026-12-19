@@ -17,7 +17,10 @@ export const linkToTodo = (id: string, names: Map<string, string>) =>
 
 /** Puts words between links: "Pick a park, Buy a blanket and Sweep". */
 export const inWords = (links: Node[]) =>
-  links.flatMap((link, index) => [index === 0 ? "" : index === links.length - 1 ? " and " : ", ", link]);
+  links.flatMap((link, index) => {
+    if (!index) return [link];
+    return [index === links.length - 1 ? " and " : ", ", link];
+  });
 
 const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red", Done: "green" } as const;
 
