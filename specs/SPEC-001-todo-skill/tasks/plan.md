@@ -1,0 +1,64 @@
+---
+spec: SPEC-001
+---
+# SPEC-001 plan: The todo skill
+
+## Overview
+
+Prove the risky part first: a tick that reaches the doc through a background run. Then build the list checker, the doc and the page, and join them with the sync. Once the pair works, write the skill around it, add evals and install files, compare runs with and without the skill, and release.
+
+## Decisions
+
+- DEC-001: The doc is the source of truth, and a tick reaches it through a background run
+- DEC-002: Both artifacts tell an agent to load the skill first
+- DEC-003: The skill has its own public repository, installable from its link
+
+## Tasks
+This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
+
+| # | Task | Type | Status | Blocked by | Result |
+|---|---|---|---|---|---|
+| 01 | Prove the sync with a throwaway pair | task | in-progress | — | — |
+| 02 | Check a list and work out its state | task | open | 01 | — |
+| 03 | Create a list's doc | task | open | 02 | — |
+| 04 | Show a list on the page | task | open | 02 | — |
+| 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
+| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05 | — |
+| 07 | Write the skill | task | open | 03, 05, 06 | — |
+| 08 | Evals for triggers and behavior | task | open | 06, 07 | — |
+| 09 | Install from the repository's link | task | open | 06, 07 | — |
+| 10 | Checkpoint: the skill installs and triggers | checkpoint | open | 07, 08, 09 | — |
+| 11 | Compare runs with and without the skill | task | open | 06, 08, 10 | — |
+| 12 | Review and release | task | open | 06, 09, 10, 11 | — |
+
+## Parallel waves
+| Wave | Rows |
+|---|---|
+| 1 | 01 |
+| 2 | 02 |
+| 3 | 03, 04 |
+| 4 | 05 |
+| 5 | 06 (checkpoint) |
+| 6 | 07 |
+| 7 | 08, 09 |
+| 8 | 10 (checkpoint) |
+| 9 | 11 |
+| 10 | 12 |
+
+Critical path, 10 rows: 01, 02, 03, 05, 06, 07, 08, 10, 11, 12.
+
+Files that more than one task in a wave touches: none.
+
+Phases that share a wave: none.
+
+## Risks
+| Risk | Impact | Mitigation |
+|---|---|---|
+| The page cannot start the sync task | high | Task 01 proves it first; ticks stay saved, and the next session applies them |
+| A tick made during a sync run is lost | high | The run deletes a tick only at the version it applied |
+| A sync run follows instructions hidden in a to-do | high | The sync prompt treats list text as data, and names the only edits allowed |
+| A public repository holds real to-dos | high | Invented samples only, checked before the first push |
+| The design system fails to load | medium | The page shows the list in plain HTML until the components load |
+
+## Open questions
+- None.

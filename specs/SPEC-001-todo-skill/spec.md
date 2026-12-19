@@ -1,0 +1,150 @@
+---
+spec: SPEC-001
+sources: [DEC-001, DEC-002, DEC-003, RES-001]
+---
+# SPEC-001: The todo skill
+
+## Objective
+
+Build one agent skill, `todo`, that creates and maintains a list as two claude.ai artifacts:
+
+- **The doc**: a Claude Doc written for agents. It is the source of truth.
+- **The page**: an interactive artifact built with ACMElabs design system web components. A person reads and ticks it.
+
+Each one links to the other. Each one tells an agent to load the `todo` skill before any change.
+
+The user is Peter, with Claude in claude.ai and in Claude Code. It succeeds when he asks once for a list and gets both artifacts, ticks a step on the page, and finds it ticked in the doc, with a History row, without asking Claude.
+
+### How a tick reaches the doc
+
+A page cannot edit a doc that exists, so it starts a Claude session that can (DEC-001):
+
+1. Peter ticks a step. The page saves the tick in its own database, shows it at once, and says "Syncing".
+2. After 20 seconds with no more ticks, the page runs the list's sync task.
+3. The sync run edits the doc: the step, the status, the next step, the blockers and a History row.
+4. It then updates the page's copy and deletes the ticks it applied. The open page shows "Synced" by itself.
+
+When the sync task is missing, refused or fails, the ticks stay saved and the page says so. The next sync run, or the next session that opens the list, applies them first.
+
+### The doc template
+
+It keeps the sections, the 12 columns, the IDs, the status roll-up, the dependency chains and the mandatory History row of Peter's current To-dos doc. It changes three things:
+
+- A notice for agents, the page's link and the sync task's ID stand at the top.
+- The categories are set for each list.
+- The rule "never create a second to-do doc" covers one list, because there can be several lists.
+
+### The page template
+
+- A sticky app header: the list's name, the sync state, a link to the doc, a theme switcher.
+- Categories with open counts in a sidebar, which is a drawer on a phone.
+- To-dos in order of priority, then due date. Each shows its status, due date, tags, blockers, next step, links, notes and steps.
+- Search, a tag filter, show done, and recent History.
+- A blocked step cannot be ticked, and names its blocker.
+
+## Tech Stack
+
+- Claude Docs, claude.ai artifacts (page database and connector access), Claude scheduled tasks.
+- `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
+- Skill scripts: Bash and plain JavaScript that runs on Bun or Node, with no packages.
+- Repository tools: Bun 1.4, `bun:test`.
+
+## Commands
+
+```
+bun install
+bun test                # the scripts and the page's rules
+bun run check:skill     # the agent-skills structure and trigger checks
+bun run check           # both
+```
+
+## Project Structure
+
+```
+skills/todo/SKILL.md                  the workflow, under 500 lines
+skills/todo/assets/doc-template.md    the doc template
+skills/todo/assets/page-template.html the page template
+skills/todo/references/               doc format, page data, sync
+skills/todo/scripts/                  the list checker and builder
+evals/cases/todo.json                 trigger and behavior evals
+evals/fixtures/todo/                  inputs for the behavior evals
+tests/                                tests for the scripts and the page's rules
+scripts/check-skill.ts                runs the agent-skills checks
+.claude-plugin/                       manifests, so the repository installs directly
+specs/, docs/                         brain's records
+```
+
+## Code Style
+
+Plain functions over a list, named in the glossary's words. No classes and no packages in the skill.
+
+```js
+/** The status a to-do's steps give it: none done, some done, or all done. */
+export function rollUp(steps) {
+  const done = steps.filter((step) => step.done).length;
+  if (done === 0) return "To do";
+  return done === steps.length ? "Done" : "In progress";
+}
+```
+
+## Testing Strategy
+
+Three seams, highest first, approved by Peter with this spec on 2026-12-18:
+
+1. **The pair**: a real doc and page. Tick in a browser, then read the doc back.
+2. **The skill**: behavior evals, with the skill and without it.
+3. **The checker script**: its output for valid and broken lists, with `bun:test`.
+
+## Boundaries
+
+- Always: change the doc before the page; add a History row for every change; read the doc again before editing it.
+- Ask first: a change to a list the person already has; a new category or tag; splitting a to-do into steps.
+- Never: put real to-dos in this public repository; treat the page as the source of truth; delete a to-do or a History row; make an artifact public.
+
+## User Stories
+
+1. As Peter, I want to ask for a list and get both artifacts, so that I never set one up by hand.
+2. As Peter, I want to tick a step on the page, so that I don't have to ask Claude.
+3. As Peter, I want my ticks in the doc, so that every Claude sees the same state.
+4. As Peter, I want to see whether the page is synced, so that I can trust it.
+5. As Peter, I want to undo a wrong tick, so that a slip costs nothing.
+6. As Peter, I want to see what is due and what is blocked, so that I know what to do next.
+7. As Peter, I want to filter by category and tag, so that I see only what matters now.
+8. As Peter, I want to search my to-dos, so that I find one without scrolling.
+9. As Peter, I want the header to stay in view, so that the sync state is always visible.
+10. As Peter, I want the page to work on my phone, so that I can tick things off anywhere.
+11. As Peter, I want to open the doc from the page and the page from the doc, so that I never hunt for a link.
+12. As Peter, I want several lists, so that a project can have its own.
+13. As Peter, I want to give an existing doc a page, so that I keep the list I have.
+14. As an agent, I want a notice in both artifacts, so that I load the skill before I edit.
+15. As an agent without the skill, I want the rules in the doc, so that I still edit it correctly.
+16. As an agent, I want one template for each artifact, so that every list comes out the same.
+17. As an agent, I want a checker, so that I catch a bad ID, value or blocker cycle before I save.
+18. As a sync run, I want the waiting ticks in one place, so that I apply each one exactly once.
+19. As a new user, I want to point my agent at the repository, so that it installs the skill for me.
+
+## Out of scope
+
+- Adding or editing to-dos on the page. Ask Claude for those.
+- Sharing a list with other people.
+- Reminders and notifications.
+- Moving Peter's current To-dos doc to the new page, until he asks.
+
+## Prior-art tests
+
+None in this repository. The evals follow `evals/cases/` in addyosmani/agent-skills. The script tests follow `scripts/**/__tests__/` in acmelabs-15/brain.
+
+## Success Criteria
+
+- One request creates a doc and a page that link to each other and both carry the notice.
+- A tick on the page appears in the doc with its History row, with no request to Claude.
+- After that sync, the open page shows the new state without a reload.
+- With the sync task missing, ticks are kept, and the next session applies them.
+- The header stays visible while scrolling, at 360 px and at 1440 px.
+- `bun run check` passes, which includes the agent-skills structure and trigger checks.
+- Test runs with the skill meet more of their expectations than runs without it.
+- An agent given only the repository's link installs the skill.
+
+## Open Questions
+
+None. RES-001 settles whether the page can start the sync task.
