@@ -1,5 +1,7 @@
+import type { List } from "../skills/todo/scripts/list";
+
 /** An invented list. Every test copies it, then changes what it needs. */
-export function picnicList() {
+export function picnicList(): List {
   return {
     title: "Summer plans",
     timeZone: "America/New_York",
@@ -36,4 +38,4 @@ export function picnicList() {
   };
 }
 
-export const byId = (todos: any[], id: string) => todos.find((todo) => todo.id === id);
+export const byId = <T extends { id: string }>(items: T[], id: string) => items.find((item) => item.id === id)!;

@@ -20,12 +20,14 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 bun install
 bun test             # the scripts and the page's rules
 bun run check:skill  # the agent-skills structure and trigger checks
-bun run check        # both
+bun run typecheck    # TypeScript
+bun run check        # all three
 ```
 
 ## Rules
 
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills.
+- Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
-- `skills/todo/` runs without this repository's tools: its scripts need Bun or Node and nothing else.
+- `skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
 - The page uses `@acmelabs/design-system-browser` at one exact version. Read a component's contract through the design system MCP before using it.

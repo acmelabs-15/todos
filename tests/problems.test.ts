@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { findProblems } from "../skills/todo/scripts/list-problems.mjs";
+import { findProblems } from "../skills/todo/scripts/list-problems";
 import { picnicList } from "./lists";
 
 /** Breaks one thing in the invented list, and returns what the checker says. */
 function problemsAfter(change: (list: any) => void) {
   const list = picnicList();
   change(list);
-  return findProblems(list).map(({ id, problem }: any) => `${id}: ${problem}`);
+  return findProblems(list).map(({ id, problem }) => `${id}: ${problem}`);
 }
 
 test("a list that follows the format has no problem", () => {
