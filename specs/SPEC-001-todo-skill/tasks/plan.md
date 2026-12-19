@@ -49,7 +49,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 03 | Create a list's doc | task | resolved | 02 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; a real export reads back |
 | 04 | Show a list on the page | task | resolved | 02 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 05 | Tick on the page and sync to the doc | task | resolved | 03, 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; a real run brought changes into the doc |
-| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | — |
+| 06 | Checkpoint: the doc and page work as a pair | checkpoint | resolved | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; approved by Peter on 2026-12-18, after the review |
 | 07 | Write the skill | task | in-progress | 03, 05, 06 | — |
 | 08 | Evals for triggers and behavior | task | in-progress | 06, 07 | — |
 | 09 | Install from the repository's link | task | in-progress | 06, 07 | — |
@@ -60,20 +60,18 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 14 | See the list as a map and sorted | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 16 | Filter the list from one menu | task | resolved | 04, 15 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
-| 17 | Act on a to-do from its context menu | task | in-progress | 13, 15 | — |
+| 17 | Act on a to-do from its context menu | task | resolved | 13, 15 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; Shift+F10 in Chrome, and copying on the sample page by Peter |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 17 |
-| 2 | 06 (checkpoint) |
-| 3 | 07 |
-| 4 | 08, 09 |
-| 5 | 10 (checkpoint) |
-| 6 | 11 |
-| 7 | 12 |
+| 1 | 07 |
+| 2 | 08, 09 |
+| 3 | 10 (checkpoint) |
+| 4 | 11 |
+| 5 | 12 |
 
-Critical path, 7 rows: 17, 06, 07, 08, 10, 11, 12.
+Critical path, 5 rows: 07, 08, 10, 11, 12.
 
 Files that more than one task in a wave touches: none.
 
