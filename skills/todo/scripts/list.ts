@@ -6,6 +6,20 @@
 export const PRIORITIES = ["P0", "P1", "P2", "P3"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
+/** How an ID looks, as part of a pattern. */
+const TODO_ID = String.raw`T-\d{3,}`;
+const matcher = (pattern: string) => {
+  const whole = new RegExp(`^(?:${pattern})$`);
+  return (text: unknown): text is string => typeof text === "string" && whole.test(text);
+};
+/** Such as T-001. */
+export const isTodoId = matcher(TODO_ID);
+/** Such as T-001.2. */
+export const isStepId = matcher(String.raw`${TODO_ID}\.[1-9]\d*`);
+export const isId = (text: unknown): text is string => isTodoId(text) || isStepId(text);
+/** The ID of a scheduled task. */
+export const isSyncTaskId = matcher(String.raw`trig_\w+`);
+
 export interface Step {
   /** Its to-do's ID and a number, such as T-001.2. */
   id: string;

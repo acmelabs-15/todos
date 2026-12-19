@@ -26,6 +26,20 @@ describe("the to-dos of the page's database", () => {
   });
 });
 
+test("a to-do or a step with an ID that can't be one is left out, and it is named", () => {
+  const [first, second] = picnicList().todos;
+  const [step, ...steps] = first!.steps;
+  const { todos, damaged } = readTodos([{ ...first, steps: [{ ...step, id: 'T-001.1"]' }, ...steps] }, { ...second, id: 'T-0"02' }]);
+  expect(todos.map(({ id }) => id)).toEqual(["T-001"]);
+  expect(todos[0]!.steps).toEqual(steps);
+  expect(damaged).toEqual(["T-001", 'T-0"02']);
+});
+
+test.each(["trig_1 OR trig_2", "another task", 7])("a sync task called %s is none, so that the page never starts something else", (syncTaskId) => {
+  expect(readList({ syncTaskId }).syncTaskId).toBe("");
+  expect(readList({ syncTaskId: "trig_123" }).syncTaskId).toBe("trig_123");
+});
+
 test("what the page knows about the list survives an unknown time zone", () => {
   const about = pageDocuments(picnicList(), "2030-05-02T12:00:00.000Z")["meta/list"] as Record<string, unknown>;
   expect(readList(about)).toMatchObject({ timeZone: "America/New_York", categories: ["Home", "Garden"], syncedAt: "2030-05-02T12:00:00.000Z" });

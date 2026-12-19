@@ -13,11 +13,24 @@ type Toc = HTMLElement & { items: { id: string; href: string; label: string; lev
 /** What the address calls a category. Blank is every category. */
 export const categoryId = (name: string) => (name ? `category-${name.trim().replace(/\s+/g, "-")}` : "all");
 
+/** The category that an address names, blank for every category. Nothing when it names none, or can't be read. */
+export function categoryIn(address: string, names: string[]): string | undefined {
+  try {
+    const id = decodeURIComponent(address);
+    return ["", ...names].find((name) => categoryId(name) === id);
+  } catch {
+    return undefined;
+  }
+}
+
+/** The address of a category, with its #. */
+export const categoryAddress = (name: string) => `#${encodeURIComponent(categoryId(name))}`;
+
 /**
  * The categories, as the design system's table of contents. It marks the heading
  * that is on the page, so each category has a heading and only the chosen one shows.
  */
-export function drawCategories(root: HTMLElement, headings: HTMLElement, categories: { name: string; open: number }[], chosen: string, go: (id: string) => void) {
+export function drawCategories(root: HTMLElement, headings: HTMLElement, categories: { name: string; open: number }[], chosen: string, go: (address: string) => void) {
   const total = categories.reduce((sum, category) => sum + category.open, 0);
   const all = [{ name: "", open: total }, ...categories];
   keyed(headings, all, ({ name }) => name || "all", ({ name }) => h("h2", { id: categoryId(name) }, name || "Everything"),
@@ -30,11 +43,11 @@ export function drawCategories(root: HTMLElement, headings: HTMLElement, categor
       const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement) as HTMLAnchorElement | undefined;
       if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      go(decodeURIComponent(link.hash.slice(1)));
+      go(link.hash);
     }, { capture: true });
     root.replaceChildren(h("acme-heading", { class: "text-heading-14" }, "Categories"), toc);
   }
-  const items = all.map(({ name, open }) => ({ id: categoryId(name), href: `#${encodeURIComponent(categoryId(name))}`, label: `${name || "Everything"} (${open})`, level: 1 }));
+  const items = all.map(({ name, open }) => ({ id: categoryId(name), href: categoryAddress(name), label: `${name || "Everything"} (${open})`, level: 1 }));
   const toc = root.querySelector("acme-toc") as Toc;
   if (toc.dataset.shows === JSON.stringify(items)) return;
   toc.dataset.shows = JSON.stringify(items);

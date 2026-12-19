@@ -1,7 +1,7 @@
-import { plain, STEP_BLOCKERS } from "./doc-format";
+import { ids, plain, STEP_BLOCKERS } from "./doc-format";
 import { fillList } from "./fill-list";
-import { type HistoryRow, type List, PRIORITIES, type Todo } from "./list";
-import { stepBlockers } from "./todo-rules";
+import { type HistoryRow, isId, isStepId, isSyncTaskId, isTodoId, type List, PRIORITIES, type Todo } from "./list";
+import { stepBlockers, todoOf } from "./todo-rules";
 
 export interface Problem {
   id: string;
@@ -38,7 +38,7 @@ function partProblems(list: List) {
   for (const part of ["docUrl", "pageUrl"] as const) {
     if (list[part] && !isArtifactAddress(list[part])) add(`${part} is not the address of a claude.ai artifact`);
   }
-  if (list.syncTaskId && !/^trig_\w+$/.test(list.syncTaskId)) add("syncTaskId looks like trig_ and letters");
+  if (list.syncTaskId && !isSyncTaskId(list.syncTaskId)) add("syncTaskId looks like trig_ and letters");
   for (const category of list.categories) {
     if (!category.trim()) add("a category is blank");
     if (/[,\r\n]/.test(category)) add(`category ${category} has a comma or a line break`);
@@ -51,12 +51,11 @@ function idProblems(todos: Todo[]) {
   const problems: Problem[] = [];
   const seen = new Set<string>();
   for (const todo of todos) {
-    if (!/^T-\d{3,}$/.test(todo.id)) problems.push({ id: todo.id, problem: "a to-do's ID looks like T-001" });
+    if (!isTodoId(todo.id)) problems.push({ id: todo.id, problem: "a to-do's ID looks like T-001" });
     if (seen.has(todo.id)) problems.push({ id: todo.id, problem: "two to-dos use this ID" });
     seen.add(todo.id);
     for (const step of todo.steps) {
-      const number = step.id.startsWith(`${todo.id}.`) ? step.id.slice(todo.id.length + 1) : "";
-      if (!/^[1-9]\d*$/.test(number)) {
+      if (!isStepId(step.id) || todoOf(step.id) !== todo.id) {
         problems.push({ id: step.id, problem: `a step of ${todo.id} has an ID like ${todo.id}.1` });
       }
       if (seen.has(step.id)) problems.push({ id: step.id, problem: "two steps use this ID" });
@@ -151,9 +150,9 @@ function blockerProblems(todos: Todo[]) {
 function historyProblems(todos: Todo[], history: HistoryRow[]) {
   const problems: Problem[] = [];
   const known = new Set(todos.flatMap((todo) => [todo.id, ...todo.steps.map((step) => step.id)]));
-  const named = new Set(history.flatMap((row) => row.id.match(/T-\d{3,}(?:\.\d+)?/g) ?? []));
+  const named = new Set(history.flatMap((row) => ids(row.id)).filter(isId));
   for (const { id } of history) {
-    if (!/^T-\d{3,}(\.\d+)?(, ?T-\d{3,}(\.\d+)?)*$/.test(id)) {
+    if (!id || !id.split(/, ?/).every(isId)) {
       problems.push({ id: "History", problem: `${id || "a blank"} is not an ID, or IDs with commas` });
     }
   }

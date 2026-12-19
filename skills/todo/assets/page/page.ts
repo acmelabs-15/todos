@@ -1,6 +1,6 @@
 /** The page: it reads its copy of the list, shows it, and saves changes for a sync run to pick up. */
 import { ids } from "../../scripts/doc-format";
-import type { Change, HistoryRow, ListDocument, Todo } from "../../scripts/list";
+import { type Change, type HistoryRow, isTodoId, type ListDocument, type Todo } from "../../scripts/list";
 import { factOf, keyOf, orderOf, type Status, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
 import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, sortName, withoutMenu } from "./arrange";
@@ -13,7 +13,7 @@ import { fill, h, isPhone, PHONE, setText } from "./dom";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readChanges, readTodos } from "./documents";
-import { categoryId, drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
+import { categoryAddress, categoryIn, drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
@@ -227,9 +227,9 @@ function draw() {
   fill($("view-menu").querySelector(".now")!, icon, h(icon));
   drawChoiceMenu($("view-menu"), look.view, `View: ${name}`);
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
-  drawCategories($("categories"), $("chosen-category"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, (id) => {
+  drawCategories($("categories"), $("chosen-category"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, (address) => {
     closeSidebar();
-    location.hash = id;
+    location.hash = address;
   });
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
   if (($("recent") as Drawer).open) updateHistory($("recent"), store.history.slice(0, 50), (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
@@ -278,7 +278,7 @@ function clearFilters() {
 const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instant" });
 
 /** The address of the list, with the category that it shows. */
-const listAddress = () => `#${encodeURIComponent(categoryId(look.filter.category))}`;
+const listAddress = () => categoryAddress(look.filter.category);
 
 /**
  * The address names the open detail or the category, so that links, Back and bookmarks work. The browser's own history keeps which to-do a link was
@@ -286,10 +286,10 @@ const listAddress = () => `#${encodeURIComponent(categoryId(look.filter.category
  */
 function followAddress() {
   const address = location.hash.slice(1);
-  const isTodo = /^T-\d+$/.test(address);
+  const isTodo = isTodoId(address);
   if (isTodo && history.state === null) history.replaceState({ from: look.detail }, "");
   look.detail = isTodo ? address : "";
-  const category = ["", ...(store.list?.categories ?? [])].find((name) => categoryId(name) === decodeURIComponent(address));
+  const category = categoryIn(address, store.list?.categories ?? []);
   if (category === undefined || category === look.filter.category) return draw();
   change({ category });
 }
