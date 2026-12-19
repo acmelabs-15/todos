@@ -173,9 +173,16 @@ export function fill(element: Element, shows: unknown, ...children: Child[]) {
 /** Where the link of a to-do in the list is, which has its focus. */
 export const linkOf = (id: string) => `#list [data-todo="${CSS.escape(id)}"] a`;
 
+/** In the map the title of a to-do is a button of the design system's, inside its node. */
+export const mapTitleOf = (id: string) =>
+  document
+    .querySelector(`acme-flow-node[data-todo="${CSS.escape(id)}"]`)
+    ?.shadowRoot?.querySelector<HTMLElement>('[part="label"]') ?? undefined;
+
 /** Puts the focus on a to-do of the list, unless something else has it. */
 export function focusTodo(id: string) {
   if (document.activeElement === document.body) {
-    document.querySelector<HTMLElement>(linkOf(id))?.focus({ preventScroll: true });
+    const title = document.querySelector<HTMLElement>(linkOf(id)) ?? mapTitleOf(id);
+    title?.focus({ preventScroll: true });
   }
 }

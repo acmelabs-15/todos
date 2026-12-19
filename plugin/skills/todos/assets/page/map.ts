@@ -65,7 +65,11 @@ function updateMenus(node: HTMLElement) {
 }
 
 const createNode = ({ id }: WorkedTodo) =>
-  h("acme-flow-node", { "node-id": id }, h("div", { class: "node" }, createCategory()));
+  h(
+    "acme-flow-node",
+    { "node-id": id, "data-todo": id },
+    h("div", { class: "node" }, createCategory()),
+  );
 
 /** Gives the nodes their menus as they come into sight. Before the layout is done, all of them stand at the same place. */
 function equipNodes(diagram: Diagram, actions: TodoActions) {

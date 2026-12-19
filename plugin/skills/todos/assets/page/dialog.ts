@@ -1,4 +1,4 @@
-import { $, linkOf } from "./dom";
+import { $, linkOf, mapTitleOf } from "./dom";
 import type { Openable } from "./dom";
 /** A dialog that asks one question. */
 import { hushTooltip } from "./tooltips";
@@ -10,9 +10,12 @@ import { hushTooltip } from "./tooltips";
  */
 function cameFrom(): HTMLElement | string | undefined {
   const item = document.activeElement;
-  const meant = item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant;
+  // The context menu stands around the list, so a badge in a card asks for that card first.
+  const meant =
+    item?.closest<HTMLElement>("#list [data-todo]")?.dataset.todo ??
+    item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant;
   return (
-    (meant && linkOf(meant)) ||
+    (meant && (mapTitleOf(meant) ?? linkOf(meant))) ||
     item?.closest("acme-menu")?.querySelector<HTMLElement>("acme-menu-trigger") ||
     undefined
   );

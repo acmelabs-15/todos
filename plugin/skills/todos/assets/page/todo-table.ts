@@ -82,6 +82,7 @@ export function updateTodoTable(
         setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
         setAttribute(part(element, "td:last-child > acme-tooltip"), "content", remove.says);
       }
+      setAttribute(element, "data-todo", row.id);
       setAttribute(part(element, "a"), "href", `#${row.id}`);
       const name = part(element, "a > acme-text");
       setText(name, row.title);
