@@ -13,10 +13,10 @@ export const isDate = (text: string) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(text);
 };
 
-const isWebAddress = (text: string) => /^https?:\/\/[^\s<>"\\|]+$/.test(text) && URL.canParse(text);
+export const isWebAddress = (text: string) => /^https?:\/\/[^\s<>"\\|]+$/.test(text) && URL.canParse(text);
 
 /** The sync prompt holds these addresses, so nothing may stand in them but an artifact's ID. */
-const isArtifactAddress = (text: string) => /^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(text);
+export const isArtifactAddress = (text: string) => /^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(text);
 
 const hasLineBreak = (text: string) => /[\r\n]/.test(text);
 

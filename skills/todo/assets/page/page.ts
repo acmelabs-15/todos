@@ -214,6 +214,7 @@ const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instan
 function chooseView(view: View) {
   look.view = view;
   $<HTMLElement & { value: string }>("view").value = view;
+  cards.leave();
   $("list").replaceChildren();
   document.body.dataset.view = look.view;
   draw();

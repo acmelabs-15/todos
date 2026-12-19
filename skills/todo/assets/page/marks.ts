@@ -59,7 +59,10 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
 }
 
 /** Whether an address leads out of the list. Only such a link gets the icon, and opens in a new tab. */
-export const isExternal = (url: string) => /^https?:\/\//.test(url);
+export function isExternal(url: string) {
+  const to = URL.parse(url, location.href);
+  return /^https?:$/.test(to?.protocol ?? "") && to!.origin !== location.origin;
+}
 
 const externalIcon = () => h("acme-open-in-new-icon", { size: "14" });
 

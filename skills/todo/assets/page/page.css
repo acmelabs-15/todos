@@ -20,10 +20,13 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
 .identity acme-heading { min-width: 0; overflow: hidden; white-space: nowrap; }
+.panel-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 #menu-tip, #appearance-menu, #view-menu, .drawer-header { display: none; }
 .now { display: contents; }
 /* The dot has the color of the sync state. */
 #sync { flex: none; }
+/* As tall as the small buttons beside them. */
+#view > acme-segmented-control-item, #appearance::part(control) { block-size: 22px; min-block-size: 0; }
 .sync-state { display: inline-flex; align-items: center; gap: 6px; }
 .dot.success { color: var(--ds-green-700); }
 .dot.info { color: var(--ds-blue-700); }

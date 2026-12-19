@@ -4,7 +4,7 @@
  */
 import { fillList } from "../../scripts/fill-list";
 import { ids } from "../../scripts/doc-format";
-import { type Change, type HistoryDocument, isId, isStepId, isSyncTaskId, isTodoId, type ListDocument, PRIORITIES, type Priority, type Todo } from "../../scripts/list";
+import { type Change, HISTORY_ROWS, type HistoryDocument, isId, isStepId, isSyncTaskId, isTodoId, type ListDocument, PRIORITIES, type Priority, type Todo } from "../../scripts/list";
 import { isDate, isTimeZone } from "../../scripts/list-problems";
 import type { Database } from "./claude";
 import type { SavedChange } from "./sync";
@@ -36,10 +36,10 @@ export function readList(document: Parts): ListDocument {
 const readRows = (rows: unknown) => fillList({ history: rows }).list.history.filter((row) => isDate(row.date));
 
 /** Puts the rows of later runs, each in a document named after its time, before the ones the page was built with. */
-export const joinHistory = (built: Parts, added: { id: string; data: Parts }[]): HistoryDocument => ({
-  rows: [...added.toSorted((a, b) => b.id.localeCompare(a.id)).flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)],
-  hasOlder: built.hasOlder === true,
-});
+export function joinHistory(built: Parts, added: { id: string; data: Parts }[]): HistoryDocument {
+  const rows = [...added.toSorted((a, b) => b.id.localeCompare(a.id)).flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)];
+  return { rows: rows.slice(0, HISTORY_ROWS), hasOlder: built.hasOlder === true || rows.length > HISTORY_ROWS };
+}
 
 interface Fit {
   /** What can have the fact: only a to-do, or also a step. */

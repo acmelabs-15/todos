@@ -8,6 +8,15 @@ const STEP = /^\s*[-*] \[([ xX])\] (T-\S+) (.*)$/;
 const namedLines = (markdown: string) =>
   new Map([...markdown.matchAll(new RegExp(FACT, "gm"))].map(([, name, value]) => [name!, value!]));
 
+const SECTIONS = ["Format", "Rules", "To-dos", "History"];
+
+/** Nobody reads another section, so what stands in it would get lost. */
+function checkSections(markdown: string) {
+  const names = [...markdown.matchAll(/^## (.*)$/gm)].map(([, name]) => name!);
+  const extra = names.find((name, index) => !SECTIONS.includes(name) || names.indexOf(name) < index);
+  if (extra) throw new Error(`the doc has a section too many: ${extra}. It has ${SECTIONS.join(", ")}`);
+}
+
 function section(markdown: string, heading: string) {
   const [, after] = `\n${markdown}`.split(`\n## ${heading}\n`);
   if (after === undefined) throw new Error(`the doc has no ${heading} section`);
@@ -69,6 +78,8 @@ function readHistory(markdown: string): HistoryRow[] {
   const lines = markdown.split("\n").filter((line) => line.trim());
   const head = lines.findIndex((line) => /^\|\s*Date\s*\|\s*ID\s*\|\s*Change\s*\|$/.test(line.trim()));
   if (head < 0) throw new Error("History has no table with Date, ID and Change");
+  const stray = lines.slice(0, head).find((line) => !line.startsWith("One row for each change"));
+  if (stray) throw new Error(`History has a line before its table: ${stray}`);
   // The line under the head is the table's rule.
   return lines.slice(head + 2).map(readHistoryRow);
 }
@@ -93,7 +104,7 @@ function allowed(format: Map<string, string>, name: string) {
 export function readDoc(markdown: string): List {
   const top = namedLines(markdown.split("\n## ")[0]!);
   const format = namedLines(section(markdown, "Format"));
-  return {
+  const list: List = {
     title: words(markdown.match(/^# (.*)$/m)?.[1]),
     timeZone: words(top.get("Time zone")),
     docUrl: "",
@@ -104,4 +115,6 @@ export function readDoc(markdown: string): List {
     todos: readTodos(section(markdown, "To-dos")),
     history: readHistory(section(markdown, "History")),
   };
+  checkSections(markdown);
+  return list;
 }

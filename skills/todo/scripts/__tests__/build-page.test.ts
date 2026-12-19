@@ -54,6 +54,9 @@ describe("the page's HTML", () => {
     expect((await buildPage(linked())).match(/<acme-skeleton/g)!.length).toBeGreaterThan(10);
   });
 
+  test("is not made with a doc that has no web address", () =>
+    expect(buildPage({ ...linked(), docUrl: "javascript:alert(1)" })).rejects.toThrow("docUrl is not a web address"));
+
   test("keeps a list's name as text", async () => {
     const html = await buildPage({ ...linked(), title: 'A </script><img src=x onerror=alert(1)> "list" $& {{title}}' });
     expect(html).not.toContain("<img src=x");

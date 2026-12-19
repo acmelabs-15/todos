@@ -84,3 +84,9 @@ test("History rows that were added later stand before the ones the page was buil
     hasOlder: true,
   });
 });
+
+test("the page holds no more than the newest 500 rows of History, however many runs added some", () => {
+  const added = Array.from({ length: 600 }, (_, index) => ({ id: String(20300601000000 + index), data: { rows: [{ date: "2030-06-01", id: "T-001", change: `Change ${index}` }] } }));
+  const { rows, hasOlder } = joinHistory({ rows: [], hasOlder: false }, added);
+  expect([rows.length, rows[0]!.change, hasOlder]).toEqual([500, "Change 599", true]);
+});

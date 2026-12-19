@@ -5,7 +5,7 @@
 import { defaultRangeExtractor, observeWindowOffset, observeWindowRect, Virtualizer, type VirtualizerOptions, windowScroll } from "@tanstack/virtual-core";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
-import { drawCards, headingId } from "./card";
+import { clearCards, drawCards, headingId } from "./card";
 import type { DrawContext, TodoActions } from "./context";
 import { isPhone } from "./dom";
 
@@ -61,6 +61,8 @@ export function createCardList(root: HTMLElement, actions: TodoActions) {
       element.setAttribute("aria-setsize", String(entry.of));
       element.setAttribute("aria-posinset", String(entry.place));
     });
+    // It holds on to every card that it measured. This lets go of the ones that are gone.
+    virtualizer.measureElement(null);
     placing = false;
     // The components draw themselves right after this, and have their height only then.
     requestAnimationFrame(() => {
@@ -101,8 +103,10 @@ export function createCardList(root: HTMLElement, actions: TodoActions) {
     /** Hands the place over to another view or a message. */
     leave() {
       // It gives back what stops it from following the window.
-      virtualizer?._didMount()();
+      if (!virtualizer) return;
+      virtualizer._didMount()();
       virtualizer = undefined;
+      clearCards(root);
       root.style.height = "";
       root.removeAttribute("data-virtual");
     },

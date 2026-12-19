@@ -49,7 +49,9 @@ function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawConte
   setText(toggle.querySelector(".count")!, String(count));
   const row = body.querySelector(".lane-cells") as HTMLElement;
   row.hidden = isClosed;
-  keyed(body.querySelector(".lane-cells")!, cells, (cell) => cell.status, () => h("td", {}, h("ul")), (cell, { todos }) =>
+  // A closed lane draws nothing, which keeps a long list fast.
+  if (isClosed) return row.replaceChildren();
+  keyed(row, cells, (cell) => cell.status, () => h("td", {}, h("ul")), (cell, { todos }) =>
     keyed(cell.querySelector("ul")!, todos, (todo) => todo.id, createBoardCard, (card, todo) => updateBoardCard(card, todo, context)));
 }
 

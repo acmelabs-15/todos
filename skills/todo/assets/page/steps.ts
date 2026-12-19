@@ -14,7 +14,7 @@ type Button = HTMLElement & { disabled: boolean; loading: boolean };
 
 /** The to-do that each section shows now. Its buttons stay while it changes. */
 const shows = new WeakMap<HTMLElement, WorkedTodo>();
-/** The cards whose steps are open. A card that scrolls away and comes back is a new one. */
+/** The to-dos whose steps are open on their cards. A card shows another to-do once its own scrolls away. */
 const opened = new Set<string>();
 const placers = new WeakMap<HTMLElement, () => void>();
 
@@ -71,7 +71,10 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
   );
   // Most cards stay closed, so the stepper is drawn only while it is open.
   root.addEventListener("acme-expanded-change", () => {
-    if (!inDetail) opened[(root as HTMLElement & { expanded: boolean }).expanded ? "add" : "delete"](now().id);
+    if (!inDetail) {
+      if ((root as HTMLElement & { expanded: boolean }).expanded) opened.add(now().id);
+      else opened.delete(now().id);
+    }
     actions.draw();
   });
   placers.set(root, () => placeMovers(root, actions));
@@ -93,7 +96,8 @@ function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
 
 export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => root.querySelector(selector) as Button;
-  if (!shows.has(root) && opened.has(todo.id)) root.toggleAttribute("expanded", true);
+  const why = root.querySelector(".why") as HTMLElement | null;
+  if (!why && shows.get(root)?.id !== todo.id) (root as HTMLElement & { expanded: boolean }).expanded = opened.has(todo.id);
   shows.set(root, todo);
   const step = activeStep(todo);
   root.hidden = !step;
@@ -104,7 +108,6 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   setText(find(".section-name"), `Step ${active + 1} of ${count}${step.done ? ", done" : ""}`);
   setText(find(".text"), step.text);
 
-  const why = root.querySelector(".why") as HTMLElement | null;
   if (why) {
     const { openBlockers } = step;
     why.hidden = !openBlockers.length;

@@ -139,6 +139,14 @@ describe("reading the doc back", () => {
     expect(() => readDoc(markdown)).toThrow("History has a line that is not a row: 2030-05-02: checked T-001.1");
   });
 
+  test.each([
+    ["## History", "## Notes\n\nCall the school.\n\n## History", "a section too many: Notes"],
+    ["## History", "## History\n\nCall the school.", "History has a line before its table: Call the school."],
+  ])("names what somebody added to the doc outside its parts (%#)", async (before, after, says) => {
+    const markdown = (await markdownOf()).replace(before, after);
+    expect(() => readDoc(markdown)).toThrow(says);
+  });
+
   test.each(["Category", "Tags"])("says so when the format's %s line is written another way", async (name) => {
     const markdown = (await markdownOf()).replace(new RegExp(`(\\*\\*${name}\\*\\*: .*)\\.\n`), "$1\n");
     expect(() => readDoc(markdown)).toThrow(`the Format section has no ${name} line that ends in a full stop`);

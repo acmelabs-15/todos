@@ -1,6 +1,7 @@
 import { AGENT_NOTICE, INSTALL_URL } from "./agent-notice";
 import { fillTemplate } from "./fill-template";
 import { HISTORY_ROWS, type HistoryDocument, type List, type ListDocument } from "./list";
+import { isWebAddress } from "./list-problems";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
@@ -15,7 +16,7 @@ const COMPONENTS = [
   "icon-button", "icon-tile", "item", "item-content", "item-metadata", "keyboard-arrow-down-icon", "light-mode-icon", "markdown", "menu", "menu-content", "menu-item",
   "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "option", "radio", "radio-group", "schedule-icon", "search", "search-icon", "segmented-control", "segmented-control-item", "sidebar",
   "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "switch", "table", "tag", "text",
-  "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toc", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
+  "theme", "theme-switcher", "timeline", "timeline-item", "toast", "toast-viewport", "toc", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts, its step and the button of that step. */
@@ -47,6 +48,7 @@ async function buildScript() {
 
 /** Builds the page as one HTML document. It holds no to-dos: those are in its database. */
 export async function buildPage(list: List) {
+  if (list.docUrl && !isWebAddress(list.docUrl)) throw new Error(`the list's docUrl is not a web address: ${list.docUrl}`);
   const [template, styles, script] = await Promise.all([
     Bun.file(`${PAGE}/page.html`).text(),
     Bun.file(`${PAGE}/page.css`).text(),

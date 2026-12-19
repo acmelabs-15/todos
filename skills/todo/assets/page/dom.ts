@@ -32,13 +32,14 @@ export function setAttribute(element: Element, name: string, value: string) {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
-/** Makes a parent hold one child for each item, in order, and keeps the ones it already has. */
+/** Makes a parent hold one child for each item, in order, and keeps the ones it already has. `removed` gets the ones it takes out. */
 export function keyed<T>(
   parent: Element,
   items: T[],
   key: (item: T) => string,
   create: (item: T) => HTMLElement,
   update: (element: HTMLElement, item: T) => void,
+  removed: (element: HTMLElement) => void = () => {},
 ) {
   const old = new Map([...parent.children].map((child) => [(child as HTMLElement).dataset.key, child as HTMLElement]));
   let place = parent.firstElementChild;
@@ -50,7 +51,10 @@ export function keyed<T>(
     if (element === place) place = place.nextElementSibling;
     else parent.insertBefore(element, place);
   }
-  for (const element of old.values()) element.remove();
+  for (const element of old.values()) {
+    element.remove();
+    removed(element);
+  }
 }
 
 /** Whether an element has to be drawn again to show this. It remembers what it was asked last. */

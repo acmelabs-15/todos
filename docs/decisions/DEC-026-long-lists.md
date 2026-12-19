@@ -28,6 +28,6 @@ Peter chose this. He would rather use a package than code of our own that does t
 ## Consequences
 
 - The browser's own search finds only the cards near the screen. The search field of the page finds every to-do.
-- A card that scrolls away is taken out. The page remembers which steps were open, and a card with the focus stays.
+- A card that scrolls away is taken out, and the next to-do that comes near gets it. The design system keeps parts of every card in memory, so new ones would add up (RES-006). The page remembers which steps were open, and a card with the focus stays.
 - A screen reader hears the place of a card and how many there are, such as 12 of 300.
 - The two arrows of a card are joined by the page's styles and not by the design system's group, which is too slow for a list (RES-006).

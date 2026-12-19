@@ -1,7 +1,7 @@
 /** What the page says about itself: the sync state, a message over the list, and an empty list. */
 import type { ListDocument } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { fill, h, setText } from "./dom";
+import { fill, h, isPhone, setText } from "./dom";
 import type { SyncState } from "./sync";
 import { closeToast, toast } from "./toast";
 
@@ -71,6 +71,9 @@ const indicator = (kind: SyncLook["kind"]) => (kind === "busy" ? h("acme-spinner
 /** The button in the header shows the state, and opens a panel that says more. */
 export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
   const { kind, text, facts, note, action } = look;
+  // The component (0.3.3) has no size of its own. Its button is as small as the others here, and square without its word.
+  const button = tip.shadowRoot?.querySelector('[part="trigger"]');
+  if (button) Object.assign(button, { size: "small", shape: isPhone() ? "square" : undefined });
   const state = tip.querySelector(".sync-state") as HTMLElement;
   state.dataset.kind = kind;
   fill(state, [kind, text], indicator(kind), h("span", { class: "word" }, text));
@@ -82,9 +85,9 @@ export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
   const words = tip.querySelector("acme-text") as HTMLElement;
   words.hidden = !note;
   setText(words, note);
-  const button = tip.querySelector("#sync-now") as HTMLElement;
-  button.hidden = !action;
-  setText(button, action ?? "");
+  const run = tip.querySelector("#sync-now") as HTMLElement;
+  run.hidden = !action;
+  setText(run, action ?? "");
 }
 
 export interface Notice {
