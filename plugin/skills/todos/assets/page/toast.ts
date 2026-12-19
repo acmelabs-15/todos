@@ -18,6 +18,7 @@ type Doing = {
 type ToastStore = {
   add: (message: Message & { action?: { id: string; label: string } }) => string;
   dismiss: (id: string) => void;
+  clear: () => void;
 };
 
 const store = () => $<HTMLElement & { store?: ToastStore }>("toasts").store;
@@ -59,6 +60,9 @@ export function toast(message: Message, { action, closed }: Doing = {}) {
   }
   return id && (() => store()?.dismiss(id));
 }
+
+/** Takes every message away. */
+export const clearToasts = () => store()?.clear();
 
 /**
  * Puts the messages into the drawer that is open. A drawer blocks every click on

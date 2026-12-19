@@ -10,13 +10,14 @@ import {
   arrange,
   byLane,
   cardGroups,
+  cleared,
+  columnsOf,
   everything,
   related,
+  shownIn,
   sortName,
-  withoutMenu,
-  withoutStatuses,
 } from "./arrange";
-import type { Filter, Sort } from "./arrange";
+import type { Filter, Sort, View } from "./arrange";
 import { arrowsOf } from "./arrows";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
@@ -54,13 +55,12 @@ import {
 import { moveTo } from "./moves";
 import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
-import { followToasts, toast } from "./toast";
+import { clearToasts, followToasts, toast } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
 const COMPONENTS_LIMIT_MS = 4000;
 
-type View = "list" | "status" | "deps";
 const VIEWS: Record<View, { name: string; icon: string }> = {
   list: { name: "List", icon: "acme-view-list-icon" },
   status: { name: "Status", icon: "acme-view-kanban-icon" },
@@ -139,7 +139,7 @@ const board = createBoard($("list"), {
     return todo !== undefined && moveTo(todo, status, worked) !== undefined;
   },
   drop: actions.setStatus,
-  draw: () => draw(),
+  ...actions,
 });
 const map = createMap($("list"), actions, open);
 
@@ -163,7 +163,9 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
   }
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") {
-    return board.draw(byLane(all, categories), context);
+    const columns = columnsOf(look.filter);
+    const lanes = byLane(all, categories, columns);
+    return lanes.length ? board.draw(lanes, columns, context) : drawNoMatches();
   }
   const found = arrowsOf(worked(), all);
   if (found.arrows.length) {
@@ -180,14 +182,18 @@ function drawList({ categories }: About, todos: WorkedTodo[], context: DrawConte
     return drawView(shown, categories, context);
   }
   leaveView();
-  const root = $("list");
   if (!todos.length) {
-    return drawEmpty(root, NO_TODOS);
+    return drawEmpty($("list"), NO_TODOS);
   }
+  drawNoMatches();
+}
+
+/** Says why the view shows no to-do, and offers to change that. */
+function drawNoMatches() {
+  leaveView();
+  const root = $("list");
   const hasSearch = Boolean(look.filter.query.trim());
-  const hasFilters = Boolean(
-    look.filter.category || activeFilters(look.filter, look.view === "list").length,
-  );
+  const hasFilters = Boolean(look.filter.category || activeFilters(look.filter, look.view).length);
   if (hasSearch || hasFilters) {
     return drawEmpty(root, noMatches(hasSearch, hasFilters), clearFilters);
   }
@@ -213,12 +219,14 @@ function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   fill(part($("view-menu"), ".now"), icon, h(icon));
   drawChoiceMenu($("view-menu"), look.view, `View: ${name}`);
   const used = new Set(todos.flatMap((todo) => todo.tags));
-  drawFilterMenu(
-    $("filters"),
-    look.filter,
-    { tags: tags.filter((tag) => used.has(tag)), hasStatuses: look.view !== "status" },
-    narrow,
-  );
+  if (look.view !== "deps") {
+    drawFilterMenu(
+      $("filters"),
+      look.filter,
+      { tags: tags.filter((tag) => used.has(tag)), view: look.view },
+      narrow,
+    );
+  }
 }
 
 function drawSidebar({ categories }: About, todos: WorkedTodo[]) {
@@ -320,13 +328,7 @@ function draw() {
 
 // What the person looks at
 
-/** A filter counts only in a view that has the button to change it. */
-function shownFilter() {
-  if (look.view === "deps") {
-    return withoutMenu(look.filter);
-  }
-  return look.view === "status" ? withoutStatuses(look.filter) : look.filter;
-}
+const shownFilter = () => shownIn(look.view, look.filter);
 
 function narrow(filter: Partial<Filter>) {
   // Changed to-dos stay in place only while the person looks at the same list.
@@ -340,19 +342,17 @@ function narrow(filter: Partial<Filter>) {
   draw();
 }
 
-/** No filters, and the one that the view doesn't have as the person left it. */
-const cleared = () =>
-  look.view === "list" ? everything : { ...everything, statuses: look.filter.statuses };
-
 function clearFilters() {
   $<HTMLElement & { value: string }>("search").value = "";
-  narrow(look.view === "deps" ? { category: "", query: "" } : cleared());
+  narrow(cleared(look.filter, look.view));
 }
 
 /** Another order or other filters start at the top again. */
 const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instant" });
 
 function chooseView(view: View) {
+  // A message is about what the person did in the view that they leave.
+  clearToasts();
   look.view = view;
   $<HTMLElement & { value: string }>("view").value = view;
   leaveView();
@@ -400,7 +400,11 @@ function followPerson() {
   $("filters").addEventListener("acme-request", (event) => {
     const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;
     if (action === "select" && value === "clear") {
-      narrow({ ...cleared(), category: look.filter.category, query: look.filter.query });
+      narrow({
+        ...cleared(look.filter, look.view),
+        category: look.filter.category,
+        query: look.filter.query,
+      });
     }
   });
   $("detail").addEventListener("acme-open-change", (event) => {

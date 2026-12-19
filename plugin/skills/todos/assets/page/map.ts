@@ -2,9 +2,16 @@
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { fitMap, READABLE, shapeOf } from "./arrows";
 import type { arrowsOf } from "./arrows";
+import {
+  createPriorityMenu,
+  createStatusMenu,
+  updatePriorityMenu,
+  updateStatusMenu,
+} from "./badge-menus";
 import type { TodoActions } from "./context";
-import { h, isNew, keyedParts, part, setText } from "./dom";
-import { createCategory, createPriority, createStatus, updateCategory, updateMarks } from "./marks";
+import { h, isNew, keyedParts, noted, part, setText } from "./dom";
+import { createCategory, updateCategory } from "./marks";
+import { whenNear } from "./near";
 import { createSection, updateCount } from "./sections";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
@@ -24,7 +31,8 @@ type Shown = ReturnType<typeof arrowsOf>;
 
 /** Enough to choose from. The others show on a click, because each row has two menus (RES-005). */
 const FIRST_ROWS = 10;
-const NODE_WIDTH = 200;
+/** Room for the widest status beside the widest priority. */
+const NODE_WIDTH = 240;
 
 /**
  * Shows all of the map, or its beginning when all of it would be too small to
@@ -45,16 +53,36 @@ async function showStart(diagram: Diagram) {
   }
 }
 
+/** The to-do that each node shows now. */
+const shows = new WeakMap<HTMLElement, WorkedTodo>();
+
+function updateMenus(node: HTMLElement) {
+  const status = node.querySelector<HTMLElement>(".status-menu");
+  if (status) {
+    updateStatusMenu(status, noted(shows, node));
+    updatePriorityMenu(part(node, ".priority-menu"), noted(shows, node));
+  }
+}
+
 const createNode = ({ id }: WorkedTodo) =>
-  h(
-    "acme-flow-node",
-    { "node-id": id },
-    h("div", { class: "node" }, createStatus(), createPriority(), createCategory()),
-  );
+  h("acme-flow-node", { "node-id": id }, h("div", { class: "node" }, createCategory()));
+
+/** Gives the nodes their menus as they come into sight. Before the layout is done, all of them stand at the same place. */
+function equipNodes(diagram: Diagram, actions: TodoActions) {
+  for (const node of diagram.querySelectorAll<HTMLElement>("acme-flow-node")) {
+    if (!node.querySelector(".status-menu")) {
+      whenNear(node, () => {
+        part(node, ".node").prepend(createStatusMenu(actions), createPriorityMenu(actions));
+        updateMenus(node);
+      });
+    }
+  }
+}
 
 /** `category` is the one that the view shows. A to-do from another one says which. */
 function updateNode(node: HTMLElement, todo: WorkedTodo, category: string) {
-  updateMarks(node, todo);
+  shows.set(node, todo);
+  updateMenus(node);
   const mark = part(node, ".category-mark");
   updateCategory(mark, todo.category);
   mark.hidden = !category || todo.category === category;
@@ -87,7 +115,17 @@ function createFrame() {
   );
 }
 
-function updateDiagram(diagram: Diagram, { linked, arrows }: Shown, category: string) {
+async function start(diagram: Diagram, actions: TodoActions) {
+  await showStart(diagram);
+  equipNodes(diagram, actions);
+}
+
+function updateDiagram(
+  diagram: Diagram,
+  { linked, arrows }: Shown,
+  category: string,
+  actions: TodoActions,
+) {
   keyedParts(
     diagram,
     linked,
@@ -104,7 +142,7 @@ function updateDiagram(diagram: Diagram, { linked, arrows }: Shown, category: st
   if (isNew(diagram, [nodes, arrows, direction, height])) {
     diagram.style.setProperty("--acme-flow-height", `${height}px`);
     Object.assign(diagram, { direction, nodes, edges: arrows });
-    void showStart(diagram);
+    void start(diagram, actions);
   }
 }
 
@@ -119,7 +157,7 @@ export function createMap(root: HTMLElement, actions: TodoActions, open: (id: st
       return;
     }
     const { shown, category } = last;
-    updateDiagram(part<Diagram>(map, "acme-flow-diagram"), shown, category);
+    updateDiagram(part<Diagram>(map, "acme-flow-diagram"), shown, category, actions);
     const section = part(map, ".no-dependencies");
     const { apart } = shown;
     updateCount(section, apart.length);

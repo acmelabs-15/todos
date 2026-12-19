@@ -1,27 +1,59 @@
 /** The Status view, a board: a table with a column for each status and a lane for each category. */
-import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { dueOf, latest } from "./arrange";
 import type { Lane } from "./arrange";
-import type { DrawContext } from "./context";
+import { createPriorityMenu, updatePriorityMenu } from "./badge-menus";
+import type { DrawContext, TodoActions } from "./context";
 import {
   createSpares,
-  fill,
   focusTodo,
   h,
   keyed,
   keyedParts,
+  noted,
   part,
   setAttribute,
   setText,
 } from "./dom";
 import { letDrag, letDrop } from "./drag";
 import type { Dropping } from "./drag";
-import { createPriority, statusMark, updatePriority } from "./marks";
+import { statusMark } from "./marks";
+import { whenNear } from "./near";
+import { createBoardSteps, progressOf, updateBoardSteps } from "./steps";
 
 const createCount = () => h("acme-badge", { class: "count", size: "small", contrast: "low" });
 
-function createBoardCard() {
+/** The facts of a card as text only, which is all that a card far away needs. */
+const createText = () =>
+  h(
+    "div",
+    { class: "board-card-facts" },
+    h("div", {}, h("span", { class: "due" }), h("span", { class: "progress" })),
+  );
+
+/** What each card shows now. */
+const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; context: DrawContext }>();
+
+function updateFacts(card: HTMLElement) {
+  const { todo, context } = noted(shows, card);
+  const due = todo.status === "Done" ? undefined : dueOf(todo, context.today);
+  const line = part(card, ".due");
+  line.hidden = !due;
+  setText(line, due?.short ?? "");
+  setAttribute(line, "data-level", due?.level ?? "");
+  const steps = card.querySelector<HTMLElement>(".board-steps");
+  if (steps) {
+    updatePriorityMenu(part(card, ".priority-menu"), todo);
+    updateBoardSteps(steps, todo, context);
+  } else {
+    const progress = part(card, ".progress");
+    progress.hidden = !todo.steps.length;
+    setText(progress, progressOf(todo));
+  }
+}
+
+function createBoardCard(actions: TodoActions) {
+  const facts = h("div", {}, createText());
   const card = h(
     "li",
     {},
@@ -33,11 +65,17 @@ function createBoardCard() {
         {},
         // The browser would drag the link by itself, and not the card.
         h("a", { draggable: "false" }),
-        h("div", { class: "board-card-facts" }, h("span"), createPriority()),
+        facts,
       ),
     ),
   );
   letDrag(card);
+  whenNear(card, () => {
+    facts.replaceChildren(
+      createBoardSteps(actions, h("span", { class: "due" }), createPriorityMenu(actions)),
+    );
+    updateFacts(card);
+  });
   return card;
 }
 
@@ -49,18 +87,8 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   setText(link, todo.title);
   element.dataset.todo = todo.id;
   element.toggleAttribute("data-refused", todo.id === context.refused?.id);
-  updatePriority(part(element, ".priority"), todo);
-  const due = todo.status === "Done" ? undefined : dueOf(todo, context.today);
-  // A to-do without steps has no progress to show.
-  const steps =
-    todo.steps.length > 0 &&
-    `${todo.steps.filter((step) => step.done).length} of ${todo.steps.length} steps`;
-  fill(
-    part(element, ".board-card-facts > span"),
-    [due, steps],
-    due && h("span", { class: due.level }, due.short),
-    steps && h("span", {}, steps),
-  );
+  shows.set(element, { todo, context });
+  updateFacts(element);
 }
 
 type BoardActions = {
@@ -68,8 +96,8 @@ type BoardActions = {
   closed: Set<string>;
   /** In which lanes a person wants to see all that is done. */
   whole: Set<string>;
-  draw: () => void;
-} & Dropping;
+} & Dropping &
+  TodoActions;
 
 /** What is done piles up, so a lane shows only this many of it at first. */
 const MOST_DONE = 10;
@@ -107,7 +135,13 @@ function createCell(lane: string, status: Status, actions: BoardActions) {
   return cell;
 }
 
-function updateCell(cell: HTMLElement, all: WorkedTodo[], context: DrawContext, isWhole: boolean) {
+function updateCell(
+  cell: HTMLElement,
+  { lane, todos: all }: { lane: string; todos: WorkedTodo[] },
+  context: DrawContext,
+  actions: BoardActions,
+) {
+  const isWhole = actions.whole.has(lane);
   const more = cell.querySelector<HTMLElement>(".more");
   const todos = more ? latest(all, isWhole ? all.length : MOST_DONE) : all;
   if (more) {
@@ -118,7 +152,7 @@ function updateCell(cell: HTMLElement, all: WorkedTodo[], context: DrawContext, 
     part(cell, "ul"),
     todos,
     (todo) => todo.id,
-    () => spares.take(createBoardCard),
+    () => spares.take(() => createBoardCard(actions)),
     (card, todo) => updateBoardCard(card, todo, context),
     spares.putAside,
   );
@@ -155,7 +189,7 @@ function updateLane(
     ({ status }) => createCell(name, status, actions),
     (cell, { status, todos }) => {
       cell.toggleAttribute("data-refused", hasRefused && status === context.refused?.status);
-      updateCell(cell, todos, context, actions.whole.has(name));
+      updateCell(cell, { lane: name, todos }, context, actions);
     },
   );
 }
@@ -170,15 +204,7 @@ function createFrame() {
   const scroller = h(
     "div",
     { class: "board-scroller", role: "region", "aria-label": "To-dos by status", tabindex: "0" },
-    h(
-      "table",
-      {},
-      h(
-        "thead",
-        { class: "sr" },
-        h("tr", {}, ...STATUSES.map((status) => h("th", { scope: "col" }, status))),
-      ),
-    ),
+    h("table", {}, h("thead", { class: "sr" }, h("tr"))),
   );
   scroller.addEventListener("scroll", () => {
     bar.scrollLeft = scroller.scrollLeft;
@@ -188,14 +214,15 @@ function createFrame() {
 
 function updateBoard(
   board: HTMLElement,
-  lanes: Lane[],
+  { lanes, columns }: { lanes: Lane[]; columns: Status[] },
   context: DrawContext,
   actions: BoardActions,
 ) {
+  board.style.setProperty("--columns", String(columns.length));
   const table = part<HTMLTableElement>(board, "table");
   keyedParts(
     part(board, ".board-head > div"),
-    STATUSES.map((status) => ({
+    columns.map((status) => ({
       status,
       count: lanes.flatMap(({ cells }) => cells.find((cell) => cell.status === status)?.todos ?? [])
         .length,
@@ -205,6 +232,12 @@ function updateBoard(
     (column, { count }) => setText(part(column, ".count"), String(count)),
   );
   const head = table.tHead as HTMLElement;
+  keyedParts(
+    part(head, "tr"),
+    columns,
+    (status) => status,
+    (status) => h("th", { scope: "col" }, status),
+  );
   head.dataset.key = "head";
   keyedParts<Lane | undefined>(
     table,
@@ -223,13 +256,13 @@ function updateBoard(
 export function createBoard(root: HTMLElement, actions: BoardActions) {
   let board: HTMLElement | undefined;
   return {
-    draw(lanes: Lane[], context: DrawContext) {
+    draw(lanes: Lane[], columns: Status[], context: DrawContext) {
       board ??= createFrame();
       if (!board.isConnected) {
         root.replaceChildren(board);
       }
       const held = document.activeElement?.closest<HTMLElement>(".board li")?.dataset.todo;
-      updateBoard(board, lanes, context, actions);
+      updateBoard(board, { lanes, columns }, context, actions);
       // In another column, a to-do gets another card, and the focus goes with it.
       if (held) {
         focusTodo(held);

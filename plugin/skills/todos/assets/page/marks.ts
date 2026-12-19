@@ -61,7 +61,6 @@ export const updateDue = (mark: Element, { text, level }: Due) =>
 /** A tag without the # that marks it in the list, because its place on the page says that it is one. */
 export const tagName = (tag: string) => tag.replace(/^#/u, "");
 
-/** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
 export const createStatus = () => h("span", { class: "status" });
 export function createPriority() {
   const mark = badge();
@@ -92,11 +91,6 @@ export function updateStatus(mark: Element, { status }: WorkedTodo) {
   const inside = part(mark, "acme-badge");
   updateStatusMark(inside, status);
   addArrow(inside);
-}
-
-export function updateMarks(element: Element, todo: WorkedTodo) {
-  updateStatus(part(element, ".status"), todo);
-  updatePriority(part(element, ".priority"), todo);
 }
 
 /** Whether an address leads out of the list. Only such a link gets the icon, and opens in a new tab. */

@@ -92,13 +92,13 @@ document.getElementById("toasts").store = createToastStore();
     <div id="chosen-category" class="sr"></div>
     <acme-flex class="toolbar" justify-content="space-between" align-items="center" gap="16px">
       <acme-search id="search" size="small" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
-      <acme-h-stack class="view-tools" gap="12px" align-items="center" justify-content="space-between">
+      <acme-h-stack class="view-tools" gap="6px" align-items="center" justify-content="space-between">
         <acme-segmented-control id="view" size="small" value="list" aria-label="View">
           <acme-segmented-control-item value="list">List</acme-segmented-control-item>
           <acme-segmented-control-item value="status">Status</acme-segmented-control-item>
           <acme-segmented-control-item value="deps">Deps</acme-segmented-control-item>
         </acme-segmented-control>
-        <acme-h-stack gap="8px" align-items="center">
+        <acme-h-stack gap="6px" align-items="center">
           <div id="view-menu">
             <acme-menu placement="bottom-end">
               <acme-tooltip slot="trigger" side="bottom" align="end">

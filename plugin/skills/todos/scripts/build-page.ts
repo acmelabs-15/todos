@@ -85,6 +85,7 @@ const COMPONENTS = [
   "segmented-control",
   "segmented-control-item",
   "sell-icon",
+  "show",
   "show-more",
   "sidebar",
   "sidebar-content",

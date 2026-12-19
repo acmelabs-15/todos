@@ -66,6 +66,9 @@ body footer {
   gap: 12px;
   min-width: 0;
 }
+.tools {
+  gap: 6px;
+}
 /* The blue of the solid buttons, on every screen. The blues of the palette turn brighter on one with more colors. */
 .logo {
   flex: none;
@@ -470,7 +473,7 @@ acme-steps::part(root) {
 }
 .board table {
   width: 100%;
-  min-width: calc(4 * 12rem);
+  min-width: calc(var(--columns) * 12rem);
   table-layout: fixed;
   border-spacing: 8px 0;
   font-size: 0.875rem;
@@ -485,10 +488,10 @@ acme-steps::part(root) {
 }
 .board-head > div {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 8px;
   box-sizing: border-box;
-  min-width: calc(4 * 12rem);
+  min-width: calc(var(--columns) * 12rem);
   padding: 0 8px 4px;
 }
 .board-head > div > div {
@@ -589,30 +592,61 @@ acme-steps::part(root) {
   border-radius: 2px;
   box-shadow: var(--ds-focus-ring);
 }
+/* The due date has a line of its own over the steps, and the priority stands at the end of the last line. */
 .board-card-facts {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 8px;
+  row-gap: 2px;
   margin-top: 8px;
   font-size: 0.8125rem;
   color: var(--text-2);
 }
-.board-card-facts > span {
-  display: grid;
+.board-card-facts > div {
+  display: contents;
   white-space: nowrap;
 }
-.board-card-facts .urgent {
+.due {
+  flex: 1 0 100%;
+}
+/* Without steps it stands beside the priority, with the same middle. */
+.due:has(+ [hidden]) {
+  flex: none;
+  line-height: 24px;
+}
+/* As high as the menu and the button that come to it when the card is near. */
+.board-card-facts .progress {
+  line-height: 24px;
+}
+.due[data-level="urgent"] {
   color: var(--ds-red-900);
   font-weight: 500;
 }
-.board-card-facts .close {
+.due[data-level="close"] {
   color: var(--ds-amber-900);
   font-weight: 500;
 }
 .board-card-facts acme-badge {
   flex: none;
+}
+/* How many steps are done is a line like the due date, so its words line up with the others. */
+.board-steps acme-show-more {
+  max-width: none;
+  margin-inline-start: -7px;
+}
+.board-steps acme-show-more::part(root) {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.board-steps acme-steps {
+  margin-top: 8px;
+}
+.board-steps .movers {
+  display: grid;
+  justify-content: end;
+  margin-top: 8px;
 }
 
 .map acme-flow-diagram {
@@ -631,7 +665,8 @@ acme-steps::part(root) {
 .node {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-height: 24px;
   font-size: 0.8125rem;
   color: var(--text-2);
 }
@@ -1003,8 +1038,7 @@ footer a {
   .filters {
     padding: 20px 8px 0;
   }
-  .identity,
-  .tools {
+  .identity {
     gap: 8px;
   }
   .drawer-header {

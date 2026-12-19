@@ -1,8 +1,9 @@
 /** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
-import { activeFilters } from "./arrange";
-import type { Filter } from "./arrange";
+import type { Status } from "../../scripts/todo-rules";
+import { activeFilters, STATUS_FILTER } from "./arrange";
+import type { Filter, View } from "./arrange";
 import { hideTooltipWhileOpen } from "./choice-menu";
 import { h, isNew, keyed, part, setAttribute, setText } from "./dom";
 import { PRIORITY_MARKS, tagName } from "./marks";
@@ -45,7 +46,7 @@ export function drawCategories(
     headings,
     all,
     ({ name }) => name || "all",
-    ({ name }) => h("h2", { id: categoryId(name) }, name || "Everything"),
+    ({ name }) => h("h2", { id: categoryId(name) }, name || "All"),
     (heading, { name }) => {
       heading.hidden = name !== chosen;
     },
@@ -80,7 +81,7 @@ export function drawCategories(
   const items = all.map(({ name, open }) => ({
     id: categoryId(name),
     href: categoryAddress(name),
-    label: `${name || "Everything"} (${open})`,
+    label: `${name || "All"} (${open})`,
     level: 1,
   }));
   const toc = root.querySelector("acme-toc") as Toc;
@@ -95,17 +96,13 @@ type Section = {
   chosen: string[];
   choices: { value: string; label: string }[];
   choose: (chosen: string[]) => void;
-  isHidden?: boolean;
 };
 
 /** What a choice in each section does now. */
 const choosers = new WeakMap<Element, (value: string, checked: boolean) => void>();
 
-function updateSection(
-  section: HTMLElement,
-  { name, chosen, choices, choose, isHidden = !choices.length }: Section,
-) {
-  section.hidden = isHidden;
+function updateSection(section: HTMLElement, { name, chosen, choices, choose }: Section) {
+  section.hidden = !choices.length;
   keyed(
     section,
     choices,
@@ -142,25 +139,21 @@ export function followFilterMenu(root: HTMLElement) {
 const labelOf = (value: string) =>
   PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
 
-/** The menu of filters. Without statuses, the view has a column for each. */
+/** The menu of filters. In the Status view the statuses are its columns. */
 export function drawFilterMenu(
   root: HTMLElement,
   filter: Filter,
-  { tags, hasStatuses }: { tags: string[]; hasStatuses: boolean },
+  { tags, view }: { tags: string[]; view: Exclude<View, "deps"> },
   narrow: Narrow,
 ) {
-  const active = activeFilters(filter, hasStatuses);
+  const active = activeFilters(filter, view);
   const trigger = part(root, "acme-menu-trigger");
   trigger.toggleAttribute("data-on", active.length > 0);
   setAttribute(trigger, "aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
   const says = active
     .map(({ name, chosen }) => `${name}: ${chosen.map(labelOf).join(", ") || "Any"}`)
     .join(" · ");
-  setAttribute(
-    part(root, "acme-tooltip"),
-    "content",
-    says || `Filter by ${hasStatuses ? "status, " : ""}priority or tag`,
-  );
+  setAttribute(part(root, "acme-tooltip"), "content", says || "Filter by status, priority or tag");
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
@@ -169,11 +162,9 @@ export function drawFilterMenu(
   const sections = [
     {
       name: "Status",
-      chosen: filter.statuses,
-      // Its choices stay in the menu, because the design system would keep the old ones in memory (RES-006).
-      isHidden: !hasStatuses,
+      chosen: filter[STATUS_FILTER[view]],
       choices: choices(STATUSES),
-      choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }),
+      choose: (statuses) => narrow({ [STATUS_FILTER[view]]: statuses as Status[] }),
     },
     {
       name: "Priority",

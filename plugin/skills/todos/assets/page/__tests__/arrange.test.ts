@@ -8,15 +8,16 @@ import {
   arrange,
   byLane,
   cardGroups,
+  cleared,
+  columnsOf,
   activeFilters,
   dueOf,
   everything,
   latest,
   related,
-  withoutMenu,
-  withoutStatuses,
+  shownIn,
 } from "../arrange";
-import type { Due, Filter } from "../arrange";
+import type { Due, Filter, View } from "../arrange";
 
 const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
 type Change = (todos: List["todos"]) => void;
@@ -97,7 +98,7 @@ describe("the list", () => {
   });
 });
 
-test("the view without the menus keeps only the category and the search", () => {
+test("the Deps view has no menu, so only the category and the search count there", () => {
   const filter: Filter = {
     ...everything,
     category: "Home",
@@ -106,12 +107,16 @@ test("the view without the menus keeps only the category and the search", () => 
     priorities: ["P0"],
     tags: ["#quick"],
   };
-  expect(withoutMenu(filter)).toEqual({ ...everything, category: "Home", query: "tent" });
+  expect(shownIn("deps", filter)).toEqual({ ...everything, category: "Home", query: "tent" });
 });
 
 describe("the board", () => {
-  const lanes = (change?: Change) =>
-    byLane(worked(change), ["Garden", "Home", "Errands"]).map(({ name, cells }) => [
+  const lanes = (change?: Change, columns?: Status[]) =>
+    byLane(
+      worked(change),
+      ["Garden", "Home", "Errands"],
+      columnsOf({ ...everything, ...(columns && { columns }) }),
+    ).map(({ name, cells }) => [
       name,
       ...cells
         .filter(({ todos }) => todos.length)
@@ -125,7 +130,7 @@ describe("the board", () => {
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
   test("has a column for every status in every lane, because a card can go there", () => {
-    for (const { cells } of byLane(worked(), ["Garden", "Home"])) {
+    for (const { cells } of byLane(worked(), ["Garden", "Home"], columnsOf(everything))) {
       expect(cells.map(({ status }) => status)).toEqual([
         "To do",
         "In progress",
@@ -134,8 +139,20 @@ describe("the board", () => {
       ]);
     }
   });
-  test("leaves the choice of statuses to the other views", () => {
-    expect(shown(withoutStatuses(everything), finishBlanket).done).toEqual(["T-002"]);
+  test("hides the columns of the other statuses, and a lane with nothing in the ones that are left", () => {
+    expect(lanes(finishBlanket, ["Done", "In progress"])).toEqual([
+      ["Home", "In progress: T-001", "Done: T-002"],
+    ]);
+    expect(lanes(finishBlanket, ["Done"])).toEqual([["Home", "Done: T-002"]]);
+  });
+  test("has its columns in the order of the statuses, and all of them when none is chosen", () => {
+    expect(columnsOf({ ...everything, columns: ["Done", "To do"] })).toEqual(["To do", "Done"]);
+    expect(columnsOf({ ...everything, columns: [] })).toEqual(columnsOf(everything));
+  });
+  test("leaves what the List view filters by status to that view", () => {
+    const filter: Filter = { ...everything, statuses: ["Blocked"], priorities: ["P1"] };
+    expect(shownIn("status", filter)).toEqual({ ...filter, statuses: [] });
+    expect(shownIn("list", filter)).toEqual(filter);
   });
   test("shows what changed last, when there is too much of it", () => {
     const todos = worked();
@@ -213,12 +230,33 @@ describe("a due date in words", () => {
 });
 
 describe("the filters that are on", () => {
-  const on = (filter: Partial<Filter>) => activeFilters({ ...everything, ...filter });
+  const on = (filter: Partial<Filter>, view: View = "list") =>
+    activeFilters({ ...everything, ...filter }, view);
+
+  test("are the view's own: List starts without Done, and Status with a column for each", () => {
+    expect(on({ columns: ["To do"] })).toEqual([]);
+    expect(on({ statuses: ["To do"] }, "status")).toEqual([]);
+    expect(on({ columns: ["Blocked", "To do"] }, "status")).toEqual([
+      { name: "Status", chosen: ["To do", "Blocked"] },
+    ]);
+    expect(on({ priorities: ["P1"], statuses: ["Done"] }, "deps")).toEqual([]);
+  });
+
+  test("are gone in one view after it was cleared, and stay in the other", () => {
+    const filter: Filter = {
+      ...everything,
+      statuses: ["Done"],
+      columns: ["Done"],
+      tags: ["#quick"],
+    };
+    expect(cleared(filter, "list")).toEqual({ ...everything, columns: ["Done"] });
+    expect(cleared(filter, "status")).toEqual({ ...everything, statuses: ["Done"] });
+    expect(cleared({ ...filter, category: "Home", query: "tent" }, "deps")).toEqual(filter);
+  });
 
   test("are none when the page starts, and for a category or a search", () => {
     expect(on({})).toEqual([]);
     expect(on({ statuses: everything.statuses.toReversed() })).toEqual([]);
-    expect(activeFilters({ ...everything, statuses: ["Done"] }, false)).toEqual([]);
     expect(on({ category: "Home", query: "soil" })).toEqual([]);
   });
 

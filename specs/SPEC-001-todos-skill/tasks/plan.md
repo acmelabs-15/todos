@@ -86,7 +86,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 21 | Save what a person changes | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each kind of change made on the sample page and read back from its database |
 | 22 | Show the whole History and no sync | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome at 360 and 1440 px, with a change from Claude on an open detail view |
 | 23 | Rewrite the skill for one live list | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; `todos` ranks first for its prompts, an independent audit against agent-skills has no open finding |
-| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34 | — |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
 | 26 | Turn outside blockers into to-dos | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome |
 | 27 | Keep the old and the new values of each action | task | resolved | 20, 21, 26 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 3,000 entries measured in Chrome |
@@ -96,6 +96,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 31 | Tell Claude everything that happened between two messages | task | resolved | 27, 30 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 20 actions arrived with one message of Peter |
 | 32 | Explain the page in a help dialog | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each key tried in Chrome |
 | 33 | Change the status by dragging | task | resolved | 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; each move tried in Chrome, two on the sample page |
+| 34 | Work on a to-do in the Status and the Deps view | task | in-progress | 21, 33 | — |
 
 ## Parallel waves
 | Wave | Rows |

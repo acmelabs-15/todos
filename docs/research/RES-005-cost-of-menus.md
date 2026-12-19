@@ -22,6 +22,9 @@ Every menu of the design system watches everything around it, and reads the whol
 - The time goes into `refresh` of the overlay theme, which copies each theme value by itself whenever an ancestor's children or attributes change. Source: a profile of the same run, and `dist/chunks/all-nhjy3qx3.js` in `@acmelabs/design-system-browser` 0.3.3, checked 2026-12-18.
 - A group measures its buttons again after any attribute below it is written, also with the same value. The page now writes an attribute only when it is new. Source: the group's `MutationObserver` in the same package, checked 2026-12-18.
 
+- In the Status view with 300 to-dos, a priority menu and a button for the steps on every card took the view from 226 to 1,674 ms, and a search that ends from 148 to 719. In Deps, two menus in each node took it from 328 to 1,091 ms. With both made only when a card comes near what is in sight, it is 189, 179 and 315 ms. Source: the same list before and after in headless Chrome, checked 2026-12-19.
+- 235 menus take 489 ms to make, 235 buttons that show more 464, and 235 badges 74. Source: each drawn alone in the same page, checked 2026-12-19.
+
 ## Follow-ups
 
 - The design system can wait with reading the theme until a menu opens, and can gather a group's measuring into one pass. Then the menus can be made with their cards again.

@@ -1,14 +1,17 @@
 /** Which to-dos the page shows, and how a view groups them. */
 
 import type { Priority } from "../../scripts/list";
-import { blockersOf, STATUSES } from "../../scripts/todo-rules";
+import { blockersOf, same, STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 
 /** A list of values fits a to-do with any of them. An empty list fits every to-do. */
 export type Filter = {
   /** Blank shows every category. */
   category: string;
+  /** The ones that the List view shows. */
   statuses: Status[];
+  /** The ones that have a column in the Status view. */
+  columns: Status[];
   priorities: Priority[];
   tags: string[];
   query: string;
@@ -18,15 +21,22 @@ export type Filter = {
 
 const NOT_DONE = STATUSES.filter((status) => status !== "Done");
 
-/** How the page starts: everything that is not done. */
+/** How the page starts: everything that is not done, and in the Status view a column for each status. */
 export const everything: Filter = {
   category: "",
   statuses: NOT_DONE,
+  columns: [...STATUSES],
   priorities: [],
   tags: [],
   query: "",
   keep: new Set(),
 };
+
+/** What the page shows the to-dos as. */
+export type View = "list" | "status" | "deps";
+
+/** Each view with a menu has a choice of statuses of its own. */
+export const STATUS_FILTER = { list: "statuses", status: "columns" } as const;
 
 export type ActiveFilter = {
   name: "Status" | "Priority" | "Tags";
@@ -34,23 +44,18 @@ export type ActiveFilter = {
   chosen: string[];
 };
 
-/** The menu's filters that are on. The category and the search show by themselves that they are. Only the List view filters by status. */
-export function activeFilters(
-  { statuses, priorities, tags }: Filter,
-  hasStatuses = true,
-): ActiveFilter[] {
-  const startsSo =
-    statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
+/** The menu's filters that are on in a view. The category and the search show by themselves that they are. */
+export function activeFilters(filter: Filter, view: View): ActiveFilter[] {
+  if (view === "deps") {
+    return [];
+  }
+  const { priorities, tags } = filter;
+  const key = STATUS_FILTER[view];
+  const statuses = STATUSES.filter((status) => filter[key].includes(status));
+  const startsSo = same(statuses, everything[key]);
   const isAny = statuses.length === STATUSES.length;
   return [
-    ...(startsSo || !hasStatuses
-      ? []
-      : [
-          {
-            name: "Status" as const,
-            chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)),
-          },
-        ]),
+    ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : statuses }]),
     ...(priorities.length ? [{ name: "Priority" as const, chosen: priorities.toSorted() }] : []),
     ...(tags.length ? [{ name: "Tags" as const, chosen: tags }] : []),
   ];
@@ -169,18 +174,21 @@ export type Lane = {
   cells: { status: Status; todos: WorkedTodo[] }[];
 };
 
-/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. A column is where a card can go, so it is there also when it is empty. */
-export const byLane = (todos: WorkedTodo[], categories: string[]): Lane[] =>
+/** The columns of the Status view, all of them when none is chosen. */
+export const columnsOf = ({ columns }: Filter): Status[] =>
+  STATUSES.filter((status) => fits(columns, [status]));
+
+/** Puts to-dos on a board: a lane for each category that has any in these columns. A column is where a card can go, so it is there also when it is empty. */
+export const byLane = (todos: WorkedTodo[], categories: string[], columns: Status[]): Lane[] =>
   categories
-    .map((name) => ({ name, own: todos.filter((todo) => todo.category === name) }))
-    .filter(({ own }) => own.length)
-    .map(({ name, own }) => ({
+    .map((name) => ({
       name,
-      cells: STATUSES.map((status) => ({
+      cells: columns.map((status) => ({
         status,
-        todos: own.filter((todo) => todo.status === status),
+        todos: todos.filter((todo) => todo.category === name && todo.status === status),
       })),
-    }));
+    }))
+    .filter(({ cells }) => cells.some((cell) => cell.todos.length));
 
 const changedAt = ({ history: [newest] }: WorkedTodo) => Date.parse(newest?.at ?? "") || 0;
 
@@ -229,13 +237,20 @@ export function cardGroups(
   ].filter(({ todos }) => todos.length);
 }
 
-/** The Deps view shows what is still in the way, so only the category and the search narrow them. */
-export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({
-  ...everything,
-  category,
-  query,
-  keep,
-});
+/** A filter counts only in a view that has the button to change it. In the Status view it hides a column and no cards. */
+export function shownIn(view: View, filter: Filter): Filter {
+  const { category, query, keep } = filter;
+  if (view === "deps") {
+    return { ...everything, category, query, keep };
+  }
+  return view === "status" ? { ...filter, statuses: [] } : filter;
+}
 
-/** The Status view has a column for every status, so there is none to choose. */
-export const withoutStatuses = (filter: Filter): Filter => ({ ...filter, statuses: [] });
+/** Nothing that narrows a view any more. What it doesn't show stays as the person left it in the other one. */
+export function cleared(filter: Filter, view: View): Filter {
+  if (view === "deps") {
+    return { ...filter, category: "", query: "" };
+  }
+  const other = STATUS_FILTER[view === "list" ? "status" : "list"];
+  return { ...everything, [other]: filter[other] };
+}

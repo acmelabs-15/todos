@@ -48,7 +48,8 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
       h("acme-menu-item", { type: "radio", name: "Status", value }, label),
     ),
   );
-  followStatuses(menu, () => actions.todo(meant()), actions);
+  // The region around it holds the list, whose badges have menus of their own.
+  followStatuses(part(menu, "acme-menu-section"), () => actions.todo(meant()), actions);
 
   /** Where a page can't copy, the detail shows the ID and the title. */
   async function copyName(todo: WorkedTodo) {

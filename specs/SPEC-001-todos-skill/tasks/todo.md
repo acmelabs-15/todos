@@ -607,6 +607,26 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
+## Task 34: Work on a to-do in the Status and the Deps view
+
+**Description:** What a person can do on a card of the List view, they can also do in the other two, and the Status view hides the columns that they don't want to see (DEC-042).
+
+**Acceptance criteria:**
+- [x] "1 of 3 steps" opens the steps on a card, with the buttons to go back and on under them, and nothing of it shows while it is closed
+- [x] The priority on a Status card, and the status and the priority in Deps, are menus, and a choice changes that to-do and nothing else
+- [x] The Filters menu of the Status view has the statuses, all on at first, and one that is turned off hides its column
+- [x] Going to another view closes the messages and takes the red marks away
+- [x] 300 to-dos open in both views as fast as before
+
+**Verification:**
+- [x] `bun test` passes, with tests for the columns and for what each view clears
+- [x] Browser check at 390 and 1440 px: each menu, the steps to the end and back, each combination of columns, and every drag again
+
+**Files likely touched:**
+- `board.ts`, `steps.ts`, `map.ts`, `filters.ts`, `arrange.ts`, a new `near.ts`, `context-menu.ts`
+
+**Scope:** M
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.
