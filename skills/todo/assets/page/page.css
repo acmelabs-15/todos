@@ -72,15 +72,16 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 .node { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); }
 
 #detail::part(header) {
-  position: sticky; top: 0; z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 16px;
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 16px;
   padding-block: 16px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
 }
+#detail::part(description) { grid-row: 2; grid-column: 1 / -1; margin: 0; }
 #detail h2:focus { outline: none; }
 #detail h2 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
 .detail { display: grid; gap: 24px; }
 .detail h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
 .detail .back { justify-self: start; margin-inline-start: -12px; }
-.detail .state { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+.state { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
 /* Names stay beside their facts on a phone too, where the component would stack them. */
 #detail acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 #detail acme-data-list > dl > div > dd { grid-column: 2; }
@@ -91,7 +92,7 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 .related { list-style: none; margin: 0; padding: 0; }
 .related li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--hair); font-size: .875rem; }
 .related a { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
-.related .status { color: var(--text-2); }
+.state .id { font-family: var(--acme-font-mono, monospace); font-size: .8125rem; }
 
 .skeleton-list .bone { display: grid; gap: 10px; min-height: 8rem; align-content: start; }
 .skeleton-list .bone-step { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; gap: 8px; min-height: 36px; }

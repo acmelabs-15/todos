@@ -66,6 +66,21 @@ test("doc builds a list that leaves out parts with no value", async () => {
   expect(exitCode).toBe(0);
 });
 
+test("page writes the page and its data, and prints the database calls", async () => {
+  const { exitCode, out } = await run(["page", await saved("right.json", picnicList()), "built"]);
+  const { html, files } = JSON.parse(out);
+  expect(await Bun.file(html).text()).toContain("<title>Summer plans</title>");
+  expect(files.map(({ op, path }: { op: string; path: string }) => `${op} ${path}`)).toContain("set todos/T-003");
+  expect(await Bun.file(files.at(-1).file_path).json()).toEqual(picnicList().todos[2]);
+  expect(exitCode).toBe(0);
+});
+
+test("sync prints the sync task once both artifacts exist", async () => {
+  expect((await run(["sync", await saved("right.json", picnicList())])).err).toContain("right.json needs a docUrl and a pageUrl");
+  const list = { ...picnicList(), docUrl: "https://claude.ai/artifact/doc", pageUrl: "https://claude.ai/artifact/page" };
+  expect(JSON.parse((await run(["sync", await saved("paired.json", list)])).out).name).toBe("To-do sync: Summer plans");
+});
+
 test("doc refuses a list with problems", async () => {
   const { exitCode, out, err } = await run(["doc", await saved("wrong.json", { ...picnicList(), categories: ["Home"] })]);
   expect(err).toContain("wrong.json has 1 problem(s); run check first");
@@ -76,8 +91,9 @@ test("doc refuses a list with problems", async () => {
 test.each([
   [["check", "missing.json"], "cannot read missing.json"],
   [["check", await saved("broken.json", "{ not json")], "cannot read broken.json as a list"],
-  [["check", "right.json", "other.json"], "usage: bun todo-list.ts <command> <list>"],
-  [["tidy"], "usage: bun todo-list.ts <command> <list>"],
+  [["check", "right.json", "other.json"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
+  [["page", "right.json"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
+  [["tidy"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
 ])("says what went wrong for %p", async (args, message) => {
   const { exitCode, out, err } = await run(args);
   expect(err).toContain(message);

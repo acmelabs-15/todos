@@ -35,13 +35,19 @@ export const linkToTodo = (id: string, names: Map<string, string>) =>
 export const linksToTodos = (ids: string[], names: Map<string, string>) =>
   ids.flatMap((id, index) => [index === 0 ? "" : index === ids.length - 1 ? " and " : ", ", linkToTodo(id, names)]);
 
+/** Says how urgent a to-do is. A done one has nothing urgent left. */
 export function updateBadge(badge: HTMLElement, todo: WorkedTodo) {
   const { label, variant } = PRIORITIES[todo.priority] ?? PRIORITIES.P2;
-  const isDone = todo.status === "Done";
-  badge.setAttribute("variant", isDone ? "green" : variant);
-  badge.textContent = isDone ? "Done" : label;
-  badge.title = isDone ? "Every step is done" : `Priority ${todo.priority}`;
+  badge.hidden = todo.status === "Done";
+  badge.setAttribute("variant", variant);
+  badge.textContent = label;
+  badge.title = `Priority ${todo.priority}`;
 }
+
+const STATUSES = { "To do": "neutral", "In progress": "info", Waiting: "warning", Blocked: "error", Done: "success" } as const;
+
+/** Where a to-do stands, as a dot with its word. Priority is a pill, so the two never look alike. */
+export const statusMark = ({ status }: WorkedTodo) => h("acme-status", { class: "status", value: status, label: status, variant: STATUSES[status] });
 
 export const createBadge = () => h("acme-badge", { size: "small", contrast: "low" });
 
@@ -104,7 +110,8 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, view: TodoView, acti
   updateBadge(find("acme-badge"), todo);
 
   const due = todo.due && !isDone ? dueText(todo.due, view.today) : undefined;
-  fill(find(".facts"), [todo.category, todo.tags, due],
+  fill(find(".facts"), [todo.status, todo.category, todo.tags, due],
+    statusMark(todo),
     due && h("span", { class: due.urgent ? "urgent" : "" }, due.text),
     h("span", {}, todo.category),
     ...todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag)),

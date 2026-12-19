@@ -32,7 +32,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 02 | Check a list and work out its state | task | in-progress | 01 | — |
 | 03 | Create a list's doc | task | in-progress | 02 | — |
 | 04 | Show a list on the page | task | in-progress | 02 | — |
-| 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
+| 05 | Tick on the page and sync to the doc | task | in-progress | 03, 04 | — |
 | 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14 | — |
 | 07 | Write the skill | task | open | 03, 05, 06 | — |
 | 08 | Evals for triggers and behavior | task | open | 06, 07 | — |

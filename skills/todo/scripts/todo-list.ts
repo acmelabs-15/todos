@@ -2,16 +2,21 @@
 // The commands an agent runs on a list. Results go to stdout as JSON, messages to stderr.
 import type { List } from "./list";
 import { buildDoc } from "./build-doc";
+import { buildPage, pageDocuments } from "./build-page";
+import { buildSyncTask } from "./build-sync-task";
 import { checkList } from "./list-problems";
 import { readDoc } from "./read-doc";
 import { orderOf, workOut } from "./todo-rules";
 
-const USAGE = `usage: bun todo-list.ts <command> <list>
+const USAGE = `usage: bun todo-list.ts <command> <list> [<folder>]
   check  names everything that breaks the format
   state  prints each to-do's status, next step and open blockers, in the order to do them
   read   prints the list as JSON
   doc    prints the doc, ready for the Claude Docs batch call
-<list> is a list in JSON, or a doc that Claude Docs exported in markdown (.md)`;
+  page   writes the page and its data into <folder>, and prints where they are
+  sync   prints the name and the prompt of the list's sync task
+<list> is a list in JSON, or a doc that Claude Docs exported in markdown (.md).
+An exported doc does not hold its own address: page and sync need it as docUrl in a list in JSON.`;
 
 /** Something the agent can fix in its own call, so it gets a message and no stack. */
 class CallError extends Error {}
@@ -65,12 +70,31 @@ async function doc(path?: string) {
   return 0;
 }
 
-const commands: Record<string, (path?: string) => Promise<number>> = { check, state, read, doc };
+async function page(path?: string, folder?: string) {
+  if (!folder) throw new CallError(USAGE);
+  const list = await readRightList(path);
+  const root = folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`;
+  const html = `${root}/index.html`;
+  await Bun.write(html, await buildPage(list));
+  const documents = Object.entries(pageDocuments(list)).map(([path, data]) => ({ path, data, file_path: `${root}/data/${path}.json` }));
+  await Promise.all(documents.map(({ data, file_path }) => Bun.write(file_path, JSON.stringify(data))));
+  print({ html, files: documents.map(({ path, file_path }) => ({ op: "set", path, file_path })) });
+  return 0;
+}
+
+async function sync(path?: string) {
+  const list = await readRightList(path);
+  if (!list.docUrl || !list.pageUrl) throw new CallError(`${path} needs a docUrl and a pageUrl; the sync task names both`);
+  print(buildSyncTask(list));
+  return 0;
+}
+
+const commands: Record<string, (path?: string, folder?: string) => Promise<number>> = { check, state, read, doc, page, sync };
 
 try {
-  const [name = "", path, ...more] = Bun.argv.slice(2);
-  if (!Object.hasOwn(commands, name) || more.length) throw new CallError(USAGE);
-  process.exitCode = await commands[name]!(path);
+  const [name = "", path, folder, ...more] = Bun.argv.slice(2);
+  if (!Object.hasOwn(commands, name) || more.length || (folder && name !== "page")) throw new CallError(USAGE);
+  process.exitCode = await commands[name]!(path, folder);
 } catch (error) {
   if (!(error instanceof CallError)) throw error;
   console.error(error.message);

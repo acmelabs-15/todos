@@ -46,8 +46,8 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all. Its title opens the detail.
-- A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title and an icon to close it.
+- A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all. Its title opens the detail.
+- A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - Search, a tag filter, show done, and recent History.
 - A blocked step cannot be ticked, and names its blocker.
 - Skeletons in the shape of the list while it loads. A spinner on a step while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
@@ -74,6 +74,7 @@ bun run check           # the tests, the skill checks and the types
 ```
 skills/todo/SKILL.md                  the workflow, under 500 lines
 skills/todo/assets/doc-template.md    the doc template
+skills/todo/assets/sync-prompt.md     what a sync run is told
 skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
 skills/todo/references/               doc format, page data, sync
 skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page

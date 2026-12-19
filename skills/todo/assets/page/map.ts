@@ -1,8 +1,8 @@
 /** The Map view: an arrow from each blocker to what it blocks. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { related } from "./arrange";
-import { createBadge, updateBadge } from "./card";
-import { h, keyed } from "./dom";
+import { createBadge, statusMark, updateBadge } from "./card";
+import { fill, h, keyed } from "./dom";
 
 type Diagram = HTMLElement & {
   nodes: { id: string; label: string; width: number }[];
@@ -36,10 +36,10 @@ export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: strin
   map.querySelector("h2")!.textContent = "Arrows go from what comes first to what waits for it";
   map.querySelector("p")!.textContent = apart === 0 ? "" : `${apart === 1 ? "1 to-do has" : `${apart} to-dos have`} no arrow: nothing blocks ${apart === 1 ? "it, and it blocks" : "them, and they block"} nothing.`;
   keyed(diagram, linked, (todo) => todo.id,
-    (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, createBadge(), h("span"))),
+    (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, h("span"), createBadge())),
     (node, todo) => {
       updateBadge(node.querySelector("acme-badge")!, todo);
-      node.querySelector("span")!.textContent = todo.status === "Done" ? "" : todo.status;
+      fill(node.querySelector("span")!, todo.status, statusMark(todo));
     });
   const shows = JSON.stringify([linked.map((todo) => [todo.id, todo.title]), edges]);
   if (diagram.dataset.shows === shows) return;

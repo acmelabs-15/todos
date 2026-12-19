@@ -2,7 +2,7 @@
 import type { HistoryRow } from "../../scripts/list";
 import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 import { dueText } from "./arrange";
-import { createBadge, linkOut, linksToTodos, type TodoActions, type TodoView, updateBadge } from "./card";
+import { createBadge, linkOut, linksToTodos, statusMark, type TodoActions, type TodoView, updateBadge } from "./card";
 import { fill, h, keyed } from "./dom";
 import { drawHistory, nameIds } from "./view";
 
@@ -33,7 +33,6 @@ function createDetail(actions: DetailActions) {
   back.addEventListener("click", actions.back);
   return [
     back,
-    h("div", { class: "state" }, createBadge(), h("span")),
     h("acme-data-list", {}, h("dl")),
     section("steps-section", "Steps", h("acme-steps", { orientation: "vertical", "aria-label": "Steps" }, h("p", { slot: "completed" }, "Every step is done."))),
     section("blocked-by", "Blocked by", h("ul", { class: "related" })),
@@ -95,12 +94,12 @@ function updateSteps(steps: Steps, view: DetailView, actions: DetailActions) {
 const updateRelated = (element: HTMLElement, todos: WorkedTodo[]) => {
   element.hidden = !todos.length;
   keyed(element.querySelector("ul")!, todos, (todo) => todo.id,
-    () => h("li", {}, h("a"), h("span", { class: "status" }), createBadge()),
+    () => h("li", {}, h("a"), h("span"), createBadge()),
     (row, todo) => {
       const link = row.querySelector("a")!;
       link.href = `#${todo.id}`;
       link.textContent = todo.title;
-      row.querySelector(".status")!.textContent = todo.status === "Done" ? "" : todo.status;
+      fill(row.querySelector("a + span")!, todo.status, statusMark(todo));
       updateBadge(row.querySelector("acme-badge")!, todo);
     });
 };
@@ -119,8 +118,11 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   const back = find(".back");
   back.hidden = !view.cameFrom;
   back.textContent = `Back to ${view.cameFrom}`;
-  updateBadge(find(".state acme-badge"), todo);
-  find(".state span").textContent = `${todo.id}, ${todo.status.toLowerCase()}`;
+  const state = drawer.querySelector(".state")!;
+  if (!state.firstElementChild) state.append(h("span"), createBadge(), h("span", { class: "id" }));
+  fill(state.querySelector("span")!, todo.status, statusMark(todo));
+  updateBadge(state.querySelector("acme-badge")!, todo);
+  state.querySelector(".id")!.textContent = todo.id;
 
   const due = todo.due && dueText(todo.due, view.today);
   const facts: [string, (Node | string)[]][] = [

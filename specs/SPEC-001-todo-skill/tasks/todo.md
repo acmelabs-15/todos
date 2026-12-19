@@ -103,7 +103,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/page/sync.ts`
 - `skills/todo/assets/page/page.ts`
-- `skills/todo/references/sync.md`
+- `skills/todo/assets/sync-prompt.md`
 - `skills/todo/scripts/build-sync-task.ts`
 - `skills/todo/scripts/todo-list.ts`
 
@@ -216,7 +216,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] Each detail has an address, and going back returns to the one before
 - [ ] A step can be ticked from the stepper
 - [ ] Its history opens as a timeline, newest first
-- [ ] Its header stays in view while the detail scrolls
+- [ ] Its header, with the status and the priority, stays in view while the detail scrolls
 
 **Verification:**
 - [ ] `bun test arrange map` passes
