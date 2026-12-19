@@ -19,7 +19,7 @@ function open(root: HTMLElement, isOpen: boolean) {
 
 export function createDetails() {
   const text = h("acme-markdown");
-  const more = h("acme-show-more", { size: "small", variant: "tertiary" });
+  const more = h("acme-show-more");
   const view = h("div", { class: "details-text" }, text);
   const root = h("section", { class: "details" }, h("h3", {}, "Details"), view, more);
   more.addEventListener("acme-expanded-change", (event) => open(root, (event as CustomEvent<{ expanded: boolean }>).detail.expanded));

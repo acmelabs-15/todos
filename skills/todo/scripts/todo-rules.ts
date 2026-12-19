@@ -4,7 +4,7 @@
  */
 import type { Step, Tick, Todo } from "./list";
 
-export const STATUSES = ["To do", "In progress", "Waiting", "Blocked", "Done"] as const;
+export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface WorkedStep extends Step {
@@ -32,8 +32,7 @@ function applyTicks(todos: Todo[], ticks: Tick[]): Todo[] {
 
 function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
   if (isDone(todo)) return "Done";
-  if (todo.waitingOn) return "Waiting";
-  if (nextStep?.openBlockers.length) return "Blocked";
+  if (todo.externalBlockers.length || nextStep?.openBlockers.length) return "Blocked";
   return todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 

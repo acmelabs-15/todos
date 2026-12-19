@@ -52,6 +52,10 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
   };
   const todo = (parts: Parts): Todo => {
     const id = nameOf(parts, "a to-do");
+    const link = (parts: Parts): Link => {
+      const read = reader(parts, id, problems);
+      return { text: read.text("text"), url: read.text("url") };
+    };
     const read = reader(parts, id, problems);
     return {
       id: read.text("id"),
@@ -60,12 +64,9 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       priority: read.text("priority") as Todo["priority"],
       due: read.text("due"),
       tags: read.texts("tags"),
-      waitingOn: read.text("waitingOn"),
       blockedBy: read.texts("blockedBy"),
-      links: read.each("links", "link", (parts): Link => {
-        const link = reader(parts, id, problems);
-        return { text: link.text("text"), url: link.text("url") };
-      }),
+      externalBlockers: read.each("externalBlockers", "link", link),
+      links: read.each("links", "link", link),
       details: read.text("details"),
       steps: read.each("steps", "step", step),
     };

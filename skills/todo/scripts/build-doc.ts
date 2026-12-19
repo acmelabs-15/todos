@@ -11,7 +11,7 @@ function todoSection(todo: Todo) {
   return [
     `### ${todo.id}: ${plain(todo.title)}`,
     "",
-    ...FACTS.map(({ name, write }) => [name, write(todo)]).filter(([, value]) => value).map(([name, value]) => `- **${name}**: ${value}`),
+    ...FACTS.flatMap(({ name, write }) => [write(todo)].flat().filter(Boolean).map((value) => `- **${name}**: ${value}`)),
     "",
     ...(todo.details.trim() ? [quote(todo.details), ""] : []),
     ...todo.steps.map(stepLine),

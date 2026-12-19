@@ -50,7 +50,7 @@ test("the dates view groups to-dos by when they are due, the earliest first", ()
 });
 
 describe("the board", () => {
-  const open: Status[] = ["To do", "In progress", "Waiting", "Blocked"];
+  const open: Status[] = ["To do", "In progress", "Blocked"];
   const lanes = (change?: Change) =>
     byLane(worked(change), ["Garden", "Home", "Errands"], open).map(({ name, cells }) => [
       name,
@@ -100,9 +100,9 @@ describe("which to-dos show", () => {
   test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])("by the words %p, wherever they stand", (query) => {
     expect(shown({ query }).open).toEqual(["T-002"]);
   });
-  test("by words in its details and in what it waits on", () => {
+  test("by words in its details and in its external blockers", () => {
     expect(shown({ query: "shade" }).open).toEqual(["T-001"]);
-    expect(shown({ query: "permit" }, (todos) => (todos[0]!.waitingOn = "The permit")).open).toEqual(["T-001"]);
+    expect(shown({ query: "permit" }, (todos) => (todos[0]!.externalBlockers = [{ text: "The permit", url: "" }])).open).toEqual(["T-001"]);
   });
 });
 
@@ -142,14 +142,14 @@ describe("the filters that are on", () => {
   });
 
   test("say what they hold, in the order of the menu", () => {
-    expect(on({ statuses: ["Waiting", "To do"], priorities: ["P1", "P0"], tags: ["#quick"] })).toEqual([
-      { name: "Status", chosen: ["To do", "Waiting"] },
+    expect(on({ statuses: ["Blocked", "To do"], priorities: ["P1", "P0"], tags: ["#quick"] })).toEqual([
+      { name: "Status", chosen: ["To do", "Blocked"] },
       { name: "Priority", chosen: ["P0", "P1"] },
       { name: "Tags", chosen: ["#quick"] },
     ]);
   });
 
-  test.each([[[]], [["To do", "In progress", "Waiting", "Blocked", "Done"]]])("statuses %p mean any status", (statuses) => {
+  test.each([[[]], [["To do", "In progress", "Blocked", "Done"]]])("statuses %p mean any status", (statuses) => {
     expect(on({ statuses: statuses as Status[] })).toMatchObject([{ name: "Status", chosen: [] }]);
   });
 });

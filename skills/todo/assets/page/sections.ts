@@ -22,33 +22,41 @@ export const createListSection = (name: "Blocked by" | "Blocks" | "Links", expan
 const createRow = (...metadata: Node[]) =>
   h("li", {}, h("acme-item", { size: "small" }, h("acme-item-content"), h("acme-item-metadata", {}, h("div", { class: "marks" }, ...metadata))));
 
-/** The to-dos that block one, or that it blocks. */
-export function updateTodoList(section: HTMLElement, todos: WorkedTodo[]) {
-  updateCount(section, todos.length);
-  keyed(section.querySelector("ul")!, todos, (todo) => todo.id,
-    () => {
-      const row = createRow(createStatus(), createPriority());
-      row.querySelector("acme-item-content")!.append(h("a"));
-      return row;
-    },
-    (row, todo) => {
-      const link = row.querySelector("a")!;
-      link.href = `#${todo.id}`;
-      setText(link, todo.title);
-      updateMarks(row, todo);
-    });
+/** A row of a list: a to-do, or something outside the list. */
+type Row = { todo: WorkedTodo } | { link: Link; badge?: string };
+
+const keyOf = (row: Row) => ("todo" in row ? row.todo.id : `${row.link.text} ${row.link.url}`);
+
+function createTodoRow() {
+  const row = createRow(createStatus(), createPriority());
+  row.querySelector("acme-item-content")!.append(h("a"));
+  return row;
 }
+
+function createLinkRow({ link, badge }: { link: Link; badge?: string }) {
+  const row = createRow(badge ? h("acme-badge", { size: "small", contrast: "low" }, badge) : h("span", { class: "site" }, siteOf(link.url)));
+  row.querySelector("acme-item-content")!.append(linkOut(link));
+  return row;
+}
+
+function updateRows(section: HTMLElement, rows: Row[]) {
+  updateCount(section, rows.length);
+  keyed(section.querySelector("ul")!, rows, keyOf, (row) => ("todo" in row ? createTodoRow() : createLinkRow(row)), (element, row) => {
+    if (!("todo" in row)) return;
+    const link = element.querySelector("a")!;
+    link.href = `#${row.todo.id}`;
+    setText(link, row.todo.title);
+    updateMarks(element, row.todo);
+  });
+}
+
+export const updateTodoList = (section: HTMLElement, todos: WorkedTodo[]) => updateRows(section, todos.map((todo) => ({ todo })));
+
+/** What holds a to-do up: other to-dos, which open their detail view, and things outside the list, which open in a new window. */
+export const updateBlockers = (section: HTMLElement, todos: WorkedTodo[], external: Link[]) =>
+  updateRows(section, [...todos.map((todo) => ({ todo })), ...external.map((link) => ({ link, badge: "External" }))]);
+
+export const updateLinks = (section: HTMLElement, links: Link[]) => updateRows(section, links.map((link) => ({ link })));
 
 /** The site that a link leads to, which says what to expect before a click. */
 export const siteOf = (url: string) => (URL.parse(url)?.hostname ?? "").replace(/^www\./, "");
-
-export function updateLinks(section: HTMLElement, links: Link[]) {
-  updateCount(section, links.length);
-  keyed(section.querySelector("ul")!, links, ({ text, url }) => `${text} ${url}`,
-    (link) => {
-      const row = createRow(h("span", { class: "site" }, siteOf(link.url)));
-      row.querySelector("acme-item-content")!.append(linkOut(link));
-      return row;
-    },
-    () => {});
-}

@@ -18,8 +18,8 @@ Each to-do is one `### T-001: Title` heading under To-dos, then its facts, its d
 - **Priority**: P0 (today, drop everything), P1 (now), P2 (soon) or P3 (someday).
 - **Due**: a date, YYYY-MM-DD.
 - **Tags**: any of {{tags}}.
-- **Waiting on**: what it waits for outside this list, such as a reply.
 - **Blocked by**: the IDs of the to-dos or steps that have to be done first, separated by commas.
+- **External blocker**: something outside this list that holds it up, such as an order or a reply. It is a markdown link to it, or only its name when there is no page for it. Each one has a line of its own, and the line goes once it no longer holds the to-do up.
 - **Links**: markdown links, separated by spaces.
 
 Details are anything else worth knowing. They stand under the facts as a quote, each line behind a `>`, and may hold paragraphs, lists, bold words and links. A to-do without details has no quote.
@@ -29,8 +29,7 @@ Each step is one checkbox line that starts with its ID, such as `T-001.1`. Every
 Status and next step are never written here, because they follow from the facts. Status is the first of these that fits:
 
 - **Done**: every step is checked.
-- **Waiting**: it has a Waiting on line.
-- **Blocked**: a blocker that is not done holds up every open step.
+- **Blocked**: it has an external blocker, or a blocker that is not done holds up every open step.
 - **In progress**: some steps are checked.
 - **To do**: none of these.
 

@@ -82,7 +82,11 @@ function valueProblems(todo: Todo, { categories, tags }: List) {
     if (hasLineBreak(link.text)) add("a link has a line break");
   }
   if (hasLineBreak(todo.title)) add("the title has a line break");
-  if (hasLineBreak(todo.waitingOn)) add("waiting on has a line break");
+  for (const { text, url } of todo.externalBlockers) {
+    if (!text.trim()) add("an external blocker has no name");
+    if (hasLineBreak(text)) add("an external blocker has a line break");
+    if (url && !isWebAddress(url)) add(`external blocker ${text} needs a web address, or none`);
+  }
   if (!todo.steps.length) add("has no step; every to-do has at least one");
   for (const step of todo.steps) {
     if (!step.text.trim()) add("the step is blank", step.id);

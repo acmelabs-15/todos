@@ -12,7 +12,7 @@ const COMPONENTS = [
   "collapsible", "collapsible-content", "collapsible-trigger", "context-menu", "copy-button", "data-list",
   "description-icon", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flow-diagram", "flow-node",
   "icon-button", "icon-tile", "item", "item-content", "item-metadata", "link", "markdown", "menu", "menu-content", "menu-item",
-  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
+  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "schedule-icon", "search", "segmented-control", "segmented-control-item", "separator", "sidebar",
   "sidebar-content", "show-more", "skeleton", "spinner", "status", "step", "step-trigger", "steps", "tag",
   "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "tooltip", "undo-icon",
 ];

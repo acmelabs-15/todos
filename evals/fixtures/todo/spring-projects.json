@@ -27,8 +27,8 @@
         "#outside",
         "#this-week"
       ],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [
         {
           "text": "How to build a raised bed",
@@ -73,8 +73,13 @@
       "priority": "P1",
       "due": "2026-12-23",
       "tags": [],
-      "waitingOn": "The garden center, for a delivery window",
       "blockedBy": [],
+      "externalBlockers": [
+        {
+          "text": "Soil order at the garden center",
+          "url": "https://example.com/soil-order"
+        }
+      ],
       "links": [],
       "details": "Two cubic yards.",
       "steps": [
@@ -109,8 +114,8 @@
       "tags": [
         "#claude-can-do"
       ],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -159,8 +164,8 @@
       "tags": [
         "#quick"
       ],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [
         {
           "text": "How-to",
@@ -191,8 +196,8 @@
         "#quick",
         "#this-week"
       ],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -213,10 +218,10 @@
       "tags": [
         "#outside"
       ],
-      "waitingOn": "",
       "blockedBy": [
         "T-001"
       ],
+      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -241,8 +246,8 @@
       "priority": "P3",
       "due": "",
       "tags": [],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -279,8 +284,8 @@
       "tags": [
         "#quick"
       ],
-      "waitingOn": "",
       "blockedBy": [],
+      "externalBlockers": [],
       "links": [],
       "details": "",
       "steps": [
@@ -302,7 +307,7 @@
     {
       "date": "2026-12-16",
       "id": "T-002",
-      "change": "Waiting on: blank → The garden center, for a delivery window"
+      "change": "External blocker: none → Soil order at the garden center"
     },
     {
       "date": "2026-12-15",

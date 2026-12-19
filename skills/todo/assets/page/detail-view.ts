@@ -2,14 +2,14 @@
 import type { HistoryRow } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { ids } from "../../scripts/doc-format";
-import { dueFact, dueText } from "./arrange";
 import type { DrawContext, TodoActions } from "./card";
 import { nameFor } from "./context-menu";
-import { fill, h, setText } from "./dom";
+import { h, setText } from "./dom";
+import { createFacts, updateFacts } from "./facts";
 import { drawHistory, nameIds } from "./history";
-import { createPriority, createStatus, categoryMark, dueMark, updateMarks } from "./marks";
+import { createPriority, createStatus, updateMarks } from "./marks";
 import { createDetails, updateDetails } from "./details";
-import { createListSection, updateLinks, updateTodoList } from "./sections";
+import { createListSection, updateBlockers, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 export interface DetailView extends DrawContext {
@@ -32,12 +32,13 @@ function createDetail(actions: DetailActions) {
   back.addEventListener("click", actions.back);
   return [
     back,
-    h("acme-data-list", {}, h("dl")),
-    createSteps(actions, true),
+    createFacts(),
+    // First what it is, then what is in the way, then what to do, and last what was done.
     createDetails(),
+    createListSection("Links", true),
     createListSection("Blocked by", true),
     createListSection("Blocks", true),
-    createListSection("Links", true),
+    createSteps(actions, true),
     h("section", { class: "past", "aria-label": "History" }),
   ];
 }
@@ -63,19 +64,10 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
 
   (line.querySelector("acme-copy-button") as HTMLElement & { value: string }).value = nameFor(todo);
 
-  const due = dueFact(todo, view.today);
-  const facts: [string, (Node | string)[]][] = [
-    ["Category", [categoryMark(todo.category)]],
-    ["Due", due ? [dueMark({ text: due, urgent: todo.status !== "Done" && dueText(todo.due, view.today).urgent })] : []],
-    ["Tags", todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag))],
-    ["Waiting on", todo.waitingOn ? [todo.waitingOn] : []],
-  ];
-  fill(find("dl"), [todo.category, todo.due, view.today, todo.status, todo.tags, todo.waitingOn],
-    ...facts.filter(([, value]) => value.length).map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, ...value))));
-
+  updateFacts(find("acme-data-list"), todo, view.today);
   updateSteps(find(".steps"), todo, view);
   updateDetails(find(".details"), todo.id, todo.details);
-  updateTodoList(find(".blocked-by"), view.blockedBy);
+  updateBlockers(find(".blocked-by"), view.blockedBy, todo.status === "Done" ? [] : todo.externalBlockers);
   updateTodoList(find(".blocks"), view.blocks);
   updateLinks(find(".links"), todo.links);
   const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));

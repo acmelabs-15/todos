@@ -10,11 +10,10 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 acme-theme { display: block; }
 #header { z-index: 10; display: block; position: sticky; top: 0; }
 .identity, .tools { display: flex; align-items: center; gap: 12px; min-width: 0; }
-/* A white icon on blue, and in the dark a blue icon on white. */
-.logo { --mark: white; --tile: var(--ds-blue-700); flex: none; }
-[data-acme-appearance="dark"] .logo { --mark: var(--ds-blue-700); --tile: white; }
-.logo::part(root) { border: 0; border-radius: var(--r-sm, 6px); background: var(--tile); box-shadow: none; }
-.logo > acme-checklist-icon { color: var(--mark); }
+/* The blue of the solid buttons, which is the same in the light and in the dark. */
+.logo { flex: none; }
+.logo::part(root) { border: 0; border-radius: var(--r-sm, 6px); background: var(--ds-blue-800); box-shadow: none; }
+.logo > acme-checklist-icon { color: white; }
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
 .identity h1 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -71,8 +70,6 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .title h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
 .todo[data-done] .title h3 { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
 .title acme-badge { flex: none; }
-.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
-.facts .more { display: contents; }
 /* A category is a person's own word, so it keeps its own capitals. */
 .category-mark::part(root) { text-transform: none; }
 /* The dot takes the color of its badge. */
@@ -80,11 +77,14 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 /* The design system (0.3.3) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */
 acme-badge[variant="blue"]::part(root)::before { background-color: var(--ds-blue-200); }
 .count { color: var(--text-2); font-weight: 400; font-variant-numeric: tabular-nums; }
-.todo acme-data-list { margin-top: 8px; }
+/* Every part of a card keeps the same distance from the next. A section's heading brings 6px of its own above and below. */
+.todo acme-card-body > .status { display: block; margin-top: 4px; }
+.todo acme-separator { display: block; margin-block: 16px 12px; }
+.todo acme-card-body > acme-collapsible { margin-top: 4px; }
+.todo acme-data-list { display: block; margin-bottom: 11px; }
 .todo acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 .todo acme-data-list > dl > div > dd { grid-column: 2; }
 /* The steps stand the same on a card and in a detail: the shown step, its buttons, and all steps when opened. */
-.steps { margin-top: 8px; }
 .steps .step-line { overflow-wrap: anywhere; }
 .steps .text { color: var(--text-2); }
 .steps .only { margin: 0; padding: 6px 8px; font-size: .875rem; line-height: 1.5rem; }
@@ -148,13 +148,15 @@ acme-steps::part(root) { gap: 0; }
 #detail acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 #detail acme-data-list > dl > div > dd { grid-column: 2; }
 .detail dd { overflow-wrap: anywhere; }
-.detail dd > * + * { margin-inline-start: 8px; }
+/* Badges and tags differ in height, and every fact keeps the same one. */
+acme-data-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 20px; }
+.detail .details { margin-top: 8px; }
 /* Long details show their start, and fade out where they are cut. */
 .details-text { max-height: 9rem; overflow: hidden; font-size: .875rem; overflow-wrap: anywhere; }
 .details [data-acme-markdown-prose] { font-size: .875rem; line-height: 1.5rem; }
 .details[data-cut] .details-text { mask-image: linear-gradient(#000 60%, transparent); }
 .details[data-open] .details-text { max-height: none; }
-.details acme-show-more { margin: 4px 0 0 -8px; }
+.details acme-show-more { margin-top: 8px; }
 .rows { list-style: none; padding: 0; }
 .steps acme-steps { margin-top: 4px; }
 .rows li { border-top: 1px solid var(--hair); font-size: .875rem; }

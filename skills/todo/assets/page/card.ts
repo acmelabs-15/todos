@@ -1,9 +1,9 @@
 /** A to-do as a card, and the groups of cards in the Order and Dates views. */
 import { otherBlockers, type WorkedTodo } from "../../scripts/todo-rules";
-import { dueText } from "./arrange";
-import { fill, h, keyed, setText } from "./dom";
-import { createPriority, createStatus, categoryMark, dueMark, updateMarks } from "./marks";
-import { createListSection, updateLinks, updateTodoList } from "./sections";
+import { h, keyed, setText } from "./dom";
+import { createFacts, updateFacts } from "./facts";
+import { createPriority, createStatus, updateMarks } from "./marks";
+import { createListSection, updateBlockers, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 /** What every view needs to draw a to-do. */
@@ -32,11 +32,13 @@ const createTodo = (actions: TodoActions) =>
     h("acme-card", { as: "article" },
       h("acme-card-body", {},
         h("div", { class: "title" }, h("h3", {}, h("a")), createPriority()),
-        h("div", { class: "facts" }, createStatus(), h("span", { class: "more" })),
-        h("acme-data-list", { size: "small" }, h("dl", {}, h("div", {}, h("dt", {}, "Waiting on"), h("dd")))),
+        createStatus(),
+        h("acme-separator"),
+        createFacts(),
+        // The same order as in the detail view. The steps come last, because their button is what a card leads to.
+        createListSection("Links", false),
         createListSection("Blocked by", false),
         createListSection("Blocks", false),
-        createListSection("Links", false),
         createSteps(actions, false),
       ),
     ),
@@ -45,28 +47,18 @@ const createTodo = (actions: TodoActions) =>
 function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
   const isDone = todo.status === "Done";
-  const isHeld = todo.status === "Waiting" || todo.status === "Blocked";
   element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", isDone);
-  find("acme-card").setAttribute("variant", isDone || isHeld ? "subtle" : "default");
+  find("acme-card").setAttribute("variant", isDone || todo.status === "Blocked" ? "subtle" : "default");
   const title = find("h3 a");
   setText(title, todo.title);
   title.setAttribute("href", `#${todo.id}`);
   updateMarks(element, todo);
 
-  const due = todo.due && !isDone ? dueText(todo.due, context.today) : undefined;
-  fill(find(".facts .more"), [todo.category, todo.tags, due],
-    due && dueMark(due),
-    categoryMark(todo.category),
-    ...todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag)),
-  );
-
-  find("acme-data-list").hidden = isDone || !todo.waitingOn;
-  setText(find("dd"), todo.waitingOn);
-
+  updateFacts(find("acme-data-list"), todo, context.today);
   updateSteps(find(".steps"), todo, context);
   const known = (ids: Iterable<string>) => [...ids].flatMap((id) => context.todos.get(id) ?? []);
-  updateTodoList(find(".blocked-by"), known(otherBlockers(todo)));
+  updateBlockers(find(".blocked-by"), known(otherBlockers(todo)), isDone ? [] : todo.externalBlockers);
   updateLinks(find(".links"), todo.links);
   updateTodoList(find(".blocks"), known(context.neededFor.get(todo.id) ?? []));
 }

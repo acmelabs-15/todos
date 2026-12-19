@@ -29,9 +29,9 @@ export interface Todo {
   /** YYYY-MM-DD, or blank. */
   due: string;
   tags: string[];
-  /** What it waits for outside the list, such as a reply. Blank when it waits for nothing. */
-  waitingOn: string;
   blockedBy: string[];
+  /** What holds it up outside the list, such as an order or a reply. The address is blank when there is no page for it. */
+  externalBlockers: Link[];
   links: Link[];
   details: string;
   /** At least one. */

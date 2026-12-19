@@ -17,14 +17,14 @@ describe("reading the doc back", () => {
 
   test("gives every part of a list back", async () => {
     const list = linked();
-    list.todos[0]!.waitingOn = "The park permit";
+    list.todos[0]!.externalBlockers = [{ text: "The park permit", url: "https://example.com/permit" }, { text: "Good weather", url: "" }];
     expect(readDoc(await markdownOf(list))).toEqual(list);
   });
 
   test("gives a person's own words back, whatever characters they hold", async () => {
     const odd = "Choose *red* | blue <b> \\ [x](y) snake_case {{title}} $& `code`";
     const list = linked();
-    Object.assign(list.todos[1]!, { title: odd, details: odd, waitingOn: odd });
+    Object.assign(list.todos[1]!, { title: odd, details: odd, externalBlockers: [{ text: odd, url: "" }, { text: odd, url: "https://example.com/a" }] });
     list.todos[1]!.steps[0]!.text = `${odd} (and a dog)`;
     list.history[0]!.change = odd;
     expect(readDoc(await markdownOf(list))).toEqual(list);
@@ -82,6 +82,13 @@ describe("reading the doc back", () => {
     list.todos[0]!.links = [{ text: "Map", url: "https://example.com/map" }];
     const markdown = (await markdownOf(list)).replace(right, wrong);
     expect(() => readDoc(markdown)).toThrow(message);
+  });
+
+  test("names words beside the link of an external blocker", async () => {
+    const list = linked();
+    list.todos[0]!.externalBlockers = [{ text: "The permit", url: "https://example.com/permit" }];
+    const markdown = (await markdownOf(list)).replace("[The permit]", "Maybe [The permit]");
+    expect(() => readDoc(markdown)).toThrow("T-001 has an External blocker with something beside its link: Maybe [The permit](https://example.com/permit)");
   });
 
   test("names a line that stands before the first to-do", async () => {

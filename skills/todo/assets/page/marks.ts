@@ -18,7 +18,7 @@ export const linkToTodo = (id: string, names: Map<string, string>) =>
 export const linksToTodos = (ids: string[], names: Map<string, string>) =>
   ids.flatMap((id, index) => [index === 0 ? "" : index === ids.length - 1 ? " and " : ", ", linkToTodo(id, names)]);
 
-const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Waiting: "amber", Blocked: "red", Done: "green" } as const;
+const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red", Done: "green" } as const;
 
 /** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
 export const statusMark = (status: Status) =>
@@ -48,6 +48,8 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
   updatePriority(element.querySelector(".priority")!, todo);
 }
 
-/** A link to somewhere else, with the icon that says so. An address that is not a web address gets no link. */
+/** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
 export const linkOut = ({ text, url }: Link) =>
-  h("a", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { size: "14" }));
+  /^https?:\/\//.test(url)
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { size: "14" }))
+    : h("span", {}, text);

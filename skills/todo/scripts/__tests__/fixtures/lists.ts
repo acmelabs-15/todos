@@ -3,7 +3,7 @@ import type { List, Step, Todo } from "../../list";
 const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({ id, text, done, blockedBy });
 
 const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
-  id, title, category: "Home", priority: "P2", due: "", tags: [], waitingOn: "", blockedBy: [], links: [], details: "", steps: [], ...parts,
+  id, title, category: "Home", priority: "P2", due: "", tags: [], blockedBy: [], externalBlockers: [], links: [], details: "", steps: [], ...parts,
 });
 
 /** An invented list. It is new on every call, so a test can change what it needs. */

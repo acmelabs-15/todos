@@ -24,6 +24,16 @@ function onlyLinks(markdown: string): Link[] {
   return links(markdown);
 }
 
+/** An external blocker is a link, or only its name when there is no page for it. */
+const external = ({ text, url }: Link) => (url ? link({ text, url }) : plain(text));
+
+function readExternal(markdown: string): Link {
+  const [found] = links(markdown);
+  if (!found) return { text: words(markdown), url: "" };
+  if (markdown.replace(LINK, "").trim()) throw new Error(`an External blocker with something beside its link: ${markdown}`);
+  return found;
+}
+
 export const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
 
 /**
@@ -44,7 +54,8 @@ export const STEP_BLOCKERS = /\s*\(blocked by ([^)]*)\)$/;
 
 export interface Fact {
   name: string;
-  write(todo: Todo): string;
+  /** One line for each value. A blank one has no line. */
+  write(todo: Todo): string | string[];
   /** A wrong value stays as it is, so that the checker can name it. Words that would get lost are an error. */
   read(value: string): Partial<Todo>;
 }
@@ -55,7 +66,7 @@ export const FACTS: Fact[] = [
   { name: "Priority", write: (todo) => todo.priority, read: (value) => ({ priority: words(value) as Priority }) },
   { name: "Due", write: (todo) => todo.due, read: (value) => ({ due: words(value) }) },
   { name: "Tags", write: (todo) => todo.tags.map(plain).join(" "), read: (value) => ({ tags: words(value).split(/\s+/) }) },
-  { name: "Waiting on", write: (todo) => plain(todo.waitingOn), read: (value) => ({ waitingOn: words(value) }) },
   { name: "Blocked by", write: (todo) => todo.blockedBy.join(", "), read: (value) => ({ blockedBy: ids(value) }) },
+  { name: "External blocker", write: (todo) => todo.externalBlockers.map(external), read: (value) => ({ externalBlockers: [readExternal(value)] }) },
   { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: onlyLinks(value) }) },
 ];

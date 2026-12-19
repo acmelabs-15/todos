@@ -54,7 +54,7 @@ export function related(todos: WorkedTodo[], id: string) {
 const fits = <T>(chosen: T[], values: T[]) => !chosen.length || values.some((value) => chosen.includes(value));
 
 function matches(todo: WorkedTodo, filter: Filter) {
-  const text = [todo.id, todo.title, todo.waitingOn, words(todo.details), ...todo.tags, ...todo.steps.map((step) => step.text)];
+  const text = [todo.id, todo.title, ...todo.externalBlockers.map(({ text }) => text), words(todo.details), ...todo.tags, ...todo.steps.map((step) => step.text)];
   return (
     (!filter.category || todo.category === filter.category) &&
     (fits(filter.statuses, [todo.status]) || filter.keep.has(todo.id)) &&

@@ -32,7 +32,7 @@ function readTodo(markdown: string): Todo {
   const [heading = "", ...lines] = markdown.split("\n");
   const [, id = "", title = heading] = heading.match(/^(\S+): (.*)$/) ?? [];
   const todo: Todo = {
-    id, title: words(title), category: "", priority: "" as Todo["priority"], due: "", tags: [], waitingOn: "", blockedBy: [],
+    id, title: words(title), category: "", priority: "" as Todo["priority"], due: "", tags: [], blockedBy: [], externalBlockers: [],
     links: [], details: "", steps: [],
   };
   const seen = new Set<string>();
@@ -45,6 +45,7 @@ function readTodo(markdown: string): Todo {
     if (step) todo.steps.push(readStep(step));
     else if (quoted) details.push(quoted[1]!);
     else if (!fact) throw new Error(`${id || heading} has a line that is not a fact, a detail or a step: ${line}`);
+    else if (fact.name === "External blocker") todo.externalBlockers.push(...readFact(id, fact, value).externalBlockers!);
     else if (seen.has(fact.name)) throw new Error(`${id} has ${fact.name} twice`);
     else Object.assign(todo, readFact(id, fact, value));
     if (fact) seen.add(fact.name);

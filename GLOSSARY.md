@@ -49,7 +49,7 @@ Everything else worth knowing about a to-do, in as many words as it needs. They 
 _Avoid_: Notes, description
 
 **Status**:
-Where a to-do stands: To do, In progress, Waiting, Blocked or Done. It follows from the facts, so nobody writes it.
+Where a to-do stands: To do, In progress, Blocked or Done. It follows from the facts, so nobody writes it.
 _Avoid_: State, stage
 
 **Next step**:
@@ -69,8 +69,12 @@ A person's change to one step on the page, done or not done, that is not in the 
 _Avoid_: Check, update, event
 
 **Blocker**:
-A to-do or step that has to be done before another one can start. What a to-do waits for outside the list is not a blocker; the doc says that under Waiting on.
+Whatever has to be out of the way before a to-do or step can go on: another to-do or step, or an external blocker.
 _Avoid_: Dependency, prerequisite
+
+**External blocker**:
+A blocker outside the list, such as an order or a reply. It has a name, and a link when there is a page for it.
+_Avoid_: Waiting on, outside dependency
 
 **History**:
 The doc's table of every change, newest first. A row is never edited or deleted.
