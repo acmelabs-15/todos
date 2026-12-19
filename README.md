@@ -2,7 +2,7 @@
 
 An agent skill that keeps a to-do list you and Claude share.
 
-It is one page. You click on it, Claude changes it when you ask, in any chat or in a voice call, and both show at once. There is nothing to sync, and no permission to give.
+It is one page. You click on it, Claude changes it when you ask, in any chat or in a voice call, and both show at once.
 
 ## What you get
 
@@ -13,8 +13,8 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - **Deps** draws everything that is still in the way, and lists what you can do at any time.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
 - Click a to-do's status or priority to change it. Blocked asks what has to be done first. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
-- **Filters** narrows List and Status by status, priority and tag, from one menu that shows every choice.
-- Right-click a to-do, or hold it on a phone, to open it, mark it as done or copy its ID for Claude.
+- **Filters** narrows List and Status by priority and tag, and List also by status, from one menu that shows every choice.
+- Right-click a to-do, or hold it on a phone, to open it, give it another status or copy its ID for Claude.
 - Drag a to-do to another status in the Status view.
 - Open a to-do to see its steps, its details, its whole history as a timeline, what blocks it and what it blocks. You can open, change or remove each of those.
 - The clock in the header opens the history of the whole list, and the question mark opens the help, with every key.

@@ -42,7 +42,7 @@ Peter asked for the old and the new value, and for the whole cascade of an actio
 
 ## Consequences
 
-- An action has a later time than every other entry in its to-do, also when that is a moment after the real time. Claude has no clock in a voice call and can guess a time that is ahead, and a revert goes by the order. A time more than a day ahead is not read, and its to-do is named as damaged.
+- An action has a later time than every other entry in its to-do, also when that is a moment after the real time. Claude has no clock in a voice call and can guess a time that is ahead, and a revert goes by the order. A time more than a day ahead is not read, and its to-do is named as damaged. A new entry doesn’t go behind such a time, because then it would not be read either.
 - An entry has only facts that exist, with values of their kind. Anything else is named and left out, so that a revert can never write it.
 - `check` and the page compare the entries with each other and with the to-do. A value that no entry explains is named, and can't be reverted.
 - A change of long details holds them twice. A document has room for 256 KiB, which is still more than a hundred rewrites of a long text.

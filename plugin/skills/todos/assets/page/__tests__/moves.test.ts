@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change, Todo } from "../../../scripts/list";
 import { namesOf, workOut } from "../../../scripts/todo-rules";
-import type { Status } from "../../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../../scripts/todo-rules";
 import {
   activeStep,
   affectedBy,
@@ -158,29 +158,49 @@ describe("what waits for a to-do that is open again", () => {
   });
 });
 
+/** What a move takes in the picnic's list, where the blanket can be open again. */
+const move = (todo: WorkedTodo, status: Status, blanket = true) => {
+  const { todos } = picnicList();
+  todos[1]!.steps[0]!.done = blanket;
+  return moveTo(todo, status, (changes) =>
+    workOut([todo, ...todos.filter(({ id }) => id !== todo.id)], changes),
+  );
+};
+
 describe("a move to another status", () => {
   const changes = (...expected: Change[]) => ({ changes: expected });
   test("is the changes it takes, or none for the status it has", () => {
-    expect(moveTo(picnic(), "Done")).toEqual(changes(...done("T-001.2", "T-001.3")));
-    expect(moveTo(picnic(), "To do")).toEqual(changes(...open("T-001.1")));
-    expect(moveTo(picnic([]), "In progress")).toEqual(changes(started(true)));
-    expect(moveTo(picnic(), "In progress")).toEqual(changes());
+    expect(move(picnic(), "Done")).toEqual(changes(...done("T-001.2", "T-001.3")));
+    expect(move(picnic(), "To do")).toEqual(changes(...open("T-001.1")));
+    expect(move(picnic([]), "In progress")).toEqual(changes(started(true)));
+    expect(move(picnic(), "In progress")).toEqual(changes());
+    expect(move(picnic(all), "Done")).toEqual(changes());
   });
   test("asks what blocks it, also again, but not a done one", () => {
-    expect(moveTo(picnic(), "Blocked")).toEqual({ asks: "blockers" });
-    expect(moveTo(picnic([], blocked), "Blocked")).toEqual({ asks: "blockers" });
-    expect(moveTo(picnic(all), "Blocked")).toBeUndefined();
+    expect(move(picnic(), "Blocked")).toEqual({ asks: "blockers" });
+    expect(move(picnic([], blocked), "Blocked")).toEqual({ asks: "blockers" });
+    expect(move(picnic(all), "Blocked")).toBeUndefined();
   });
   test("asks for the step when a done one with several goes back to work", () => {
-    expect(moveTo(picnic(all), "In progress")).toEqual({ asks: "step" });
-    expect(moveTo(picnic([], { steps: [], done: true }), "In progress")).toEqual(
+    expect(move(picnic(all), "In progress")).toEqual({ asks: "step" });
+    expect(move(picnic([], { steps: [], done: true }), "In progress")).toEqual(
       changes(...open("T-001"), started(true)),
     );
   });
   test("is off while something blocks it", () => {
     for (const status of ["To do", "In progress", "Done"] as const) {
-      expect(moveTo(picnic([], blocked), status)).toBeUndefined();
+      expect(move(picnic([], blocked), status)).toBeUndefined();
     }
+  });
+  test("takes a done one whose blocker is open again to Blocked, and nowhere else", () => {
+    const waits = { blockedBy: ["T-002"] };
+    for (const status of ["To do", "In progress"] as const) {
+      expect(move(picnic(all, waits), status, false)).toBeUndefined();
+    }
+    expect(move(picnic(all, waits), "Blocked", false)).toEqual({ asks: "step" });
+    expect(move(picnic([], { ...waits, steps: [], done: true }), "Blocked", false)).toEqual(
+      changes(...open("T-001")),
+    );
   });
 });
 
@@ -207,10 +227,11 @@ describe("the reason why a to-do can't have a status", () => {
   const refused = (id: string, status: Status, change: (todos: Todo[]) => void = () => {}) => {
     const { todos } = picnicList();
     change(todos);
-    const list = workOut(todos);
+    const after = (changes: Change[]) => workOut(todos, changes);
+    const list = after([]);
     const todo = list.find((each) => each.id === id)!;
-    expect(moveTo(todo, status)).toBeUndefined();
-    return whyNot(todo, status, namesOf(list));
+    expect(moveTo(todo, status, after)).toBeUndefined();
+    return whyNot(todo, status, after, namesOf(list));
   };
   test("names what blocks it, and what to do about it", () => {
     expect(refused("T-003", "Done")).toBe(
@@ -226,10 +247,36 @@ describe("the reason why a to-do can't have a status", () => {
         todos[0]!.blockedBy = ["T-003"];
       }),
     ).toContain("It is blocked by “Water the tomatoes” and “Buy a blanket”."));
+  test("stays short with many blockers and a long title", () => {
+    const says = refused("T-003", "Done", (todos) => {
+      todos[2]!.title = "Water ".repeat(1000);
+      todos[2]!.blockedBy = ["T-901", "T-902", "T-903", "T-904", "T-905"];
+    });
+    expect(says).toEndWith("It is blocked by “T-901”, “T-902”, “T-903”, and 2 more.");
+    expect(says.length).toBeLessThan(300);
+  });
+  test("says so when only a step of its own blocks it", () =>
+    expect(
+      refused("T-003", "In progress", (todos) => {
+        todos[2]!.blockedBy = ["T-003.1"];
+      }),
+    ).toStartWith("“Water the tomatoes” stays blocked by one of its own steps."));
   test("says that a done one has to be opened first", () =>
     expect(
       refused("T-002", "Blocked", (todos) => {
         todos[1]!.steps[0]!.done = true;
       }),
-    ).toBe("“Buy a blanket” is done, so nothing can block it. Give it another status first."));
+    ).toBe(
+      "“Buy a blanket” is done, and nothing that is open blocks it. Give it another status first.",
+    ));
+  test("names what would block a done one, and where it can go", () =>
+    expect(
+      refused("T-002", "To do", (todos) => {
+        todos[1]!.steps[0]!.done = true;
+        todos[1]!.blockedBy = ["T-001"];
+        todos[2]!.blockedBy = [];
+      }),
+    ).toBe(
+      "“Buy a blanket” would be blocked by “Plan the picnic”. Finish that first, or move this one to Blocked.",
+    ));
 });

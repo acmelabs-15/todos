@@ -5,14 +5,12 @@ import { dueOf, latest } from "./arrange";
 import type { Lane } from "./arrange";
 import type { DrawContext } from "./context";
 import {
-  around,
   createSpares,
   fill,
   focusTodo,
   h,
   keyed,
   keyedParts,
-  markOf,
   part,
   setAttribute,
   setText,
@@ -66,7 +64,7 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   );
 }
 
-type Lanes = {
+type BoardActions = {
   /** Which lanes a person closed. */
   closed: Set<string>;
   /** In which lanes a person wants to see all that is done. */
@@ -79,7 +77,7 @@ const MOST_DONE = 10;
 
 const turn = (names: Set<string>, name: string) => names.delete(name) || names.add(name);
 
-function createLane({ closed, draw }: Lanes) {
+function createLane(name: string, { closed, draw }: BoardActions) {
   const toggle = h(
     "acme-button",
     { class: "lane-toggle", variant: "tertiary", size: "small" },
@@ -88,7 +86,7 @@ function createLane({ closed, draw }: Lanes) {
     createCount(),
   );
   toggle.addEventListener("click", () => {
-    turn(closed, markOf(toggle, "lane"));
+    turn(closed, name);
     draw();
   });
   return h(
@@ -99,17 +97,14 @@ function createLane({ closed, draw }: Lanes) {
   );
 }
 
-function createCell(status: Status, about: Lanes) {
+function createCell(lane: string, status: Status, actions: BoardActions) {
   const more = h("acme-button", { class: "more", variant: "tertiary", size: "small" });
   more.addEventListener("click", () => {
-    turn(
-      about.whole,
-      markOf(around(more, "tbody").querySelector(".lane-toggle") as HTMLElement, "lane"),
-    );
-    about.draw();
+    turn(actions.whole, lane);
+    actions.draw();
   });
   const cell = h("td", { "data-status": status }, h("ul"), status === "Done" && more);
-  letDrop(cell, about);
+  letDrop(cell, actions);
   return cell;
 }
 
@@ -130,12 +125,16 @@ function updateCell(cell: HTMLElement, all: WorkedTodo[], context: DrawContext, 
   );
 }
 
-function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawContext, about: Lanes) {
-  const isClosed = about.closed.has(name);
+function updateLane(
+  body: HTMLElement,
+  { name, cells }: Lane,
+  context: DrawContext,
+  actions: BoardActions,
+) {
+  const isClosed = actions.closed.has(name);
   const toggle = body.querySelector(".lane-toggle") as HTMLElement;
   const count = cells.flatMap((cell) => cell.todos).length;
   part<HTMLTableCellElement>(body, "th").colSpan = cells.length;
-  toggle.dataset.lane = name;
   setAttribute(toggle, "aria-expanded", String(!isClosed));
   setAttribute(toggle, "aria-label", `${name}, ${count}`);
   setText(part(toggle, "span"), name);
@@ -153,8 +152,8 @@ function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawConte
     row,
     cells,
     (cell) => cell.status,
-    ({ status }) => createCell(status, about),
-    (cell, { todos }) => updateCell(cell, todos, context, about.whole.has(name)),
+    ({ status }) => createCell(name, status, actions),
+    (cell, { todos }) => updateCell(cell, todos, context, actions.whole.has(name)),
   );
 }
 
@@ -184,7 +183,12 @@ function createFrame() {
   return h("section", { class: "board" }, bar, scroller);
 }
 
-function updateBoard(board: HTMLElement, lanes: Lane[], context: DrawContext, about: Lanes) {
+function updateBoard(
+  board: HTMLElement,
+  lanes: Lane[],
+  context: DrawContext,
+  actions: BoardActions,
+) {
   const table = part<HTMLTableElement>(board, "table");
   keyedParts(
     part(board, ".board-head > div"),
@@ -203,17 +207,17 @@ function updateBoard(board: HTMLElement, lanes: Lane[], context: DrawContext, ab
     table,
     [undefined, ...lanes],
     (lane) => (lane ? `lane ${lane.name}` : "head"),
-    () => createLane(about),
+    (lane) => (lane ? createLane(lane.name, actions) : head),
     (body, lane) => {
       if (lane) {
-        updateLane(body, lane, context, about);
+        updateLane(body, lane, context, actions);
       }
     },
   );
 }
 
 /** The board is made once and comes back, because the design system would keep every one that is thrown away in memory (RES-006). */
-export function createBoard(root: HTMLElement, about: Lanes) {
+export function createBoard(root: HTMLElement, actions: BoardActions) {
   let board: HTMLElement | undefined;
   return {
     draw(lanes: Lane[], context: DrawContext) {
@@ -222,7 +226,7 @@ export function createBoard(root: HTMLElement, about: Lanes) {
         root.replaceChildren(board);
       }
       const held = document.activeElement?.closest<HTMLElement>(".board li")?.dataset.todo;
-      updateBoard(board, lanes, context, about);
+      updateBoard(board, lanes, context, actions);
       // In another column, a to-do gets another card, and the focus goes with it.
       if (held) {
         focusTodo(held);

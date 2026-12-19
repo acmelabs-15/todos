@@ -97,6 +97,27 @@ describe("what an entry says", () => {
     ],
   ])("names both values: %p", (change, words) => expect(told("T-001", [change])).toEqual(words));
 
+  test("says so when an entry names nothing that it can read", () => {
+    const [todo] = picnicList().todos;
+    const [moment] = playBack({ ...todo!, history: [entry(AT, { "T-001": {} })] });
+    expect(linesOf(moment!, { names, today: "2030-05-03" })).toEqual([
+      { icon: "gap", pieces: ["This entry doesn’t say what changed"] },
+    ]);
+  });
+
+  test("keeps links apart when only their order changed", () => {
+    const [todo] = picnicList().todos;
+    const [bus, map] = ["Bus times", "Park map"].map((text) => ({
+      text,
+      url: "https://a.example",
+    }));
+    const links = [map, bus];
+    const changed = { "T-001": { links: [[bus, map], links] } } as Entry["changed"];
+    const [moment] = playBack({ ...todo!, links, history: [entry(AT, changed)] } as Todo);
+    const [line] = linesOf(moment!, { names, today: "2030-05-03" });
+    expect(textOf(line!)).toBe("Moved the links: Bus times, Park map → Park map, Bus times");
+  });
+
   test("leads to another to-do, and shows a value as it looks on a card", () => {
     const [todo] = picnicList().todos;
     const pieces = (changed: Entry["changed"]) =>

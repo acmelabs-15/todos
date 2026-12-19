@@ -133,17 +133,19 @@ const SKELETONS = [
   skeleton("34%", "36%", "44%"),
 ].join("\n        ");
 
-/** An installed skill has no packages, so it brings the ones that the page uses (`bun run vendor`). */
-const VENDORED: Record<string, string> = {
-  "@tanstack/virtual-core": "virtual-core",
-  "@atlaskit/pragmatic-drag-and-drop/element/adapter": "pragmatic-drag-and-drop",
+/** An installed skill has no packages, so it brings the ones that the page uses (`bun run vendor`), each as a file in `vendor`. */
+export const VENDORED = {
+  "@tanstack/virtual-core": "virtual-core.js",
+  "@atlaskit/pragmatic-drag-and-drop/element/adapter": "pragmatic-drag-and-drop.js",
 };
 const vendored: Bun.BunPlugin = {
   name: "vendored",
   setup: (build) => {
-    build.onResolve({ filter: /^@(?:tanstack|atlaskit)\//u }, ({ path }) => ({
-      path: Bun.resolveSync(`./vendor/${VENDORED[path]}.js`, PAGE),
-    }));
+    for (const [name, file] of Object.entries(VENDORED)) {
+      build.onResolve({ filter: new RegExp(`^${name}$`, "u") }, () => ({
+        path: Bun.resolveSync(`./vendor/${file}`, PAGE),
+      }));
+    }
   },
 };
 

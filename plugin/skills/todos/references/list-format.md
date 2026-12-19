@@ -4,19 +4,19 @@ How the `todos` skill writes a list in its page's database. The skill has the st
 
 ## Table of Contents
 
-- [The database](#the-database)
+- [The Database](#the-database)
 - [Facts](#facts)
 - [Steps](#steps)
 - [IDs](#ids)
-- [Status and next step](#status-and-next-step)
+- [Status and Next Step](#status-and-next-step)
 - [History](#history)
 - [Writes](#writes): [one fact](#one-fact-of-a-to-do), [steps](#its-steps), [a whole to-do](#a-whole-to-do), [several to-dos](#several-to-dos-in-one-action), [the list itself](#the-list-itself)
-- [Revert an action](#revert-an-action)
+- [Revert an Action](#revert-an-action)
 
-## The database
+## The Database
 
 | Document | Holds |
-| --- | --- |
+|---|---|
 | `meta/list` | The list itself: `title`, `timeZone`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
 | `todos/<ID>` | One to-do. Its ID is the document's name and stands nowhere inside |
 
@@ -51,7 +51,7 @@ This to-do, `todos/T-004`, has everything that one can have:
 A fact with no value can be left out. To take a value away, write it blank: `""`, `[]` or `false`.
 
 | Fact | Value |
-| --- | --- |
+|---|---|
 | `title` | A few words, in one line |
 | `category` | One of the list's categories |
 | `priority` | `P0`, `P1`, `P2` or `P3` |
@@ -73,7 +73,7 @@ Steps stand under their IDs. Each has its `text`, whether it is `done`, its plac
 
 A to-do's ID is `T-` and three digits or more, and a step's is the same with its number: `T-004.2`. An ID never changes and is never used again. A new to-do gets the next unused number. A new step gets the next unused number of its to-do, and any `order`, such as 1.5 to stand between two others.
 
-## Status and next step
+## Status and Next Step
 
 Neither is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
@@ -86,10 +86,10 @@ The next step is the first open step that nothing blocks, or the first open one 
 
 ## History
 
-`history` has one entry for each action, under its time in UTC, such as `2030-04-02T16:05:00Z`. An action is everything that one request changes in this to-do. No entry is ever edited or deleted. A new one has a later time than all others in its to-do, also when that puts it a moment after the real time.
+`history` has one entry for each action, under its time in UTC, such as `2030-04-02T16:05:00Z`. An action is everything that one request changes in this to-do. No entry is ever edited or deleted. A new one has a later time than all others in its to-do, also when that puts it a moment after the real time. Only a time more than a day ahead doesn't count: the page doesn't read it.
 
 | In an entry | Holds |
-| --- | --- |
+|---|---|
 | `by` | `Claude`, or `person` for what somebody did on the page. Another agent writes its own name |
 | `changed` | Each fact that the action changed, under the ID of its to-do or step, as `[old, new]` |
 | `because` | The ID of the to-do where the action started, only when that is another one. It is `list` when a change of the list itself brought it along |
@@ -119,7 +119,7 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 ### One fact of a to-do
 
 | To | Write |
-| --- | --- |
+|---|---|
 | Rename it | `{"title": "Plant both beds"}` |
 | Move it to another category | `{"category": "House"}` |
 | Change the priority | `{"priority": "P0"}` |
@@ -142,7 +142,7 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 ### Its steps
 
 | To | Write |
-| --- | --- |
+|---|---|
 | Finish a step | `{"steps": {"T-004.2": {"done": true}}}` |
 | Open a step again | `{"steps": {"T-004.1": {"done": false}}}` |
 | Change its words | `{"steps": {"T-004.2": {"text": "Plant the beans"}}}` |
@@ -214,7 +214,7 @@ To-dos that the person named one by one, such as three that are all done, are th
 These go to `meta/list`, and its ID in an entry is `list`: `{"list": {"tags": [["#outside"], ["#outside", "#quick"]]}}`. The examples start from the title "Spring projects", the categories `Garden` and `House`, and the tag `#outside`.
 
 | To | Write |
-| --- | --- |
+|---|---|
 | Rename the list | `{"title": "Summer projects"}` |
 | Change the time zone | `{"timeZone": "Europe/Paris"}` |
 | Add a category | `{"categories": ["Garden", "House", "Errands"]}` |
@@ -223,7 +223,7 @@ These go to `meta/list`, and its ID in an entry is `list`: `{"list": {"tags": [[
 
 **Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. Each gets its own entry with the same time, and the ones in the to-dos have `"because": "list"`. Taking one out of the list works the same: give its to-dos another first.
 
-## Revert an action
+## Revert an Action
 
 The person can revert an action on the page, and ask you to do it. You do the same: write the old values of its entry back as one new action, with `reverts`. When T-004 went from P2 to P0 at 08:10, this takes it back:
 
@@ -238,6 +238,6 @@ The person can revert an action on the page, and ask you to do it. You do the sa
 
 1. **Find all of it.** An entry with the same time in another to-do, with this ID as its `because`, belongs to it. For a change of the list itself that is `list`. Each of them gets its old values back, and `reverts` too.
 2. **Leave out what can't go back**, and say why: a fact that changed again later, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
-3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of "Change a list" in the skill says.
+3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of "Change a List" in the skill says.
 
 The old entry stays as it is. A revert can be reverted in the same way.

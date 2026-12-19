@@ -60,16 +60,13 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
   }
 
   /**
-   * The menu opens by itself after a long press or Shift+F10, and no `contextmenu`
-   * event comes then. So each of these says which to-do is meant, before the menu
-   * sees it, and the menu opens for the right one or not at all.
+   * The menu opens by itself after a long press, and no `contextmenu` event comes
+   * then. So both say which to-do is meant, before the menu sees them, and it opens
+   * for the right one or not at all.
    */
   function notice(event: Event) {
     const target = event.target as Element;
-    if (
-      target.closest('[slot="content"]') ||
-      (event instanceof KeyboardEvent && !asksForMenu(event))
-    ) {
+    if (target.closest('[slot="content"]')) {
       return;
     }
     const id = target.closest<HTMLElement>("[data-todo]")?.dataset.todo ?? "";
@@ -80,9 +77,24 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
       markChoice(menu, todo.status);
     }
   }
-  for (const kind of ["contextmenu", "pointerdown", "keydown"]) {
+  for (const kind of ["contextmenu", "pointerdown"]) {
     addEventListener(kind, notice, { capture: true });
   }
+
+  // From the keyboard, the menu would open below the whole list, which can be out of sight.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      const target = event.target as Element;
+      if (asksForMenu(event) && target.closest("#list [data-todo]")) {
+        event.preventDefault();
+        const { left: clientX, bottom: clientY } = target.getBoundingClientRect();
+        const shared = { bubbles: true, composed: true, cancelable: true };
+        target.dispatchEvent(new MouseEvent("contextmenu", { ...shared, clientX, clientY }));
+      }
+    },
+    { capture: true },
+  );
 
   // The menu gives the focus back to its region, which is no stop for the Tab key.
   menu.addEventListener("acme-after-close", () => focusTodo(meant()));

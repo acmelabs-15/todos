@@ -17,7 +17,7 @@ function group(match: RegExpMatchArray, name: string): string {
 }
 
 describe("the page's HTML", () => {
-  test("is one document with the list's name, and it needs no connector and no doc", async () => {
+  test("is one document with the list's name, and it needs no connector", async () => {
     const html = await buildPage(linked());
     expect(html).toStartWith("<!DOCTYPE html>");
     expect(html).toContain("<title>Summer plans</title>");

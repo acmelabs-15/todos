@@ -6,6 +6,7 @@
 import type { Change, List } from "../../scripts/list";
 import {
   blockersOf,
+  factOf,
   namesOf,
   openAmong,
   stepBlockers,
@@ -21,7 +22,7 @@ import type { Affected } from "./moves";
 import { drawAffected, followResets } from "./reopen-dialog";
 import { reversalOf } from "./revert";
 import type { Stay } from "./revert";
-import { factName, linesOf } from "./words";
+import { blockersSay, factName, linesOf } from "./words";
 import type { Line, Naming } from "./words";
 
 export type Reverting = {
@@ -48,9 +49,7 @@ export function backLines(todos: WorkedTodo[], changes: Change[], today: string)
     }
     const changed: Record<string, Record<string, [unknown, unknown]>> = {};
     for (const { id: about, fact, value } of changesOf(changes, id)) {
-      const item = about === id ? before : before.steps.find((step) => step.id === about);
-      const old = (item as Record<string, unknown> | undefined)?.[fact];
-      changed[about] = { ...changed[about], [fact]: [old, value] };
+      changed[about] = { ...changed[about], [fact]: [factOf(todos, { id: about, fact }), value] };
     }
     const entry = { at: "", by: "", changed, because: "", reverts: "" };
     const lines = linesOf({ entry, before, after: then, unexplained: [] }, naming);
@@ -90,14 +89,10 @@ export function staySays(todos: WorkedTodo[], { id, fact, why }: Stay): string {
   }
   const name = factName(todo, id, fact);
   if (why === "blocked") {
-    const names = namesOf(todos);
     const open = openAmong(todos)(step ? stepBlockers(todo, step) : [...blockersOf(todo)])
-      .filter((blocker) => todoOf(blocker) !== todo.id)
-      .map((blocker) => names.get(todoOf(blocker)) ?? blocker);
-    const by = open.length
-      ? new Intl.ListFormat("en-US").format(new Set(open))
-      : "a step before it";
-    return `${name} stays open, because it is blocked by ${by}`;
+      .map(todoOf)
+      .filter((blocker) => blocker !== todo.id);
+    return `${name} stays open, because it is blocked by ${blockersSay(open, namesOf(todos))}`;
   }
   const reasons = {
     "changed later": "because it changed again later",

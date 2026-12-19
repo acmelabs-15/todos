@@ -124,7 +124,18 @@ function both(
   const one = (value: unknown) => (value ? show(String(value)) : "none");
   return [{ icon, pieces: [`${name}: `, one(from), " → ", one(to)] }];
 }
-const quote = (value: string) => `“${short(value)}”`;
+export const quote = (value: string) => `“${short(value)}”`;
+
+/** A few names in a sentence. A list that others can change can have any number of them, and of any length. */
+const MOST_NAMES = 3;
+
+/** What blocks something, in words. Without another to-do, it is a step of its own. */
+export function blockersSay(ids: Iterable<string>, names: Naming["names"]) {
+  const all = [...new Set([...ids].map((id) => names.get(id) ?? id))];
+  const more = all.length - MOST_NAMES;
+  const parts = [...all.slice(0, MOST_NAMES).map(quote), ...(more > 0 ? [`${more} more`] : [])];
+  return new Intl.ListFormat("en-US").format(parts) || "one of its own steps";
+}
 
 /** Puts the same thing between some pieces. */
 const between = (pieces: Piece[], what: string) =>
@@ -138,6 +149,7 @@ function difference<T>(
   show: (value: T) => Piece,
 ): Line[] {
   const [from, to] = [telling.from as T[], telling.to as T[]];
+  const all = (values: T[]) => between(values.map(show), name === "link" ? ", " : " ");
   const line = (action: "add" | "remove", values: T[]): Line[] =>
     values.length
       ? [
@@ -145,20 +157,19 @@ function difference<T>(
             icon,
             pieces: [
               `${verb(action, telling)} the ${values.length > 1 ? names : name} `,
-              ...between(values.map(show), name === "link" ? ", " : " "),
+              ...all(values),
             ],
           },
         ]
       : [];
-  const all = [...line("add", without(to, from)), ...line("remove", without(from, to))];
-  if (all.length) {
-    return all;
+  const lines = [...line("add", without(to, from)), ...line("remove", without(from, to))];
+  if (lines.length) {
+    return lines;
   }
-  const whole = (values: T[]) => between(values.map(show), " ");
   return [
     {
       icon,
-      pieces: [`${verb("move", telling)} the ${names}: `, ...whole(from), " → ", ...whole(to)],
+      pieces: [`${verb("move", telling)} the ${names}: `, ...all(from), " → ", ...all(to)],
     },
   ];
 }
@@ -296,15 +307,10 @@ export function linesOf(moment: Moment, naming: Naming): Line[] {
     return lines;
   }
   // The status says nothing when the to-do around it is not as its History has it.
-  const turnedOn = (done ?? started)?.[1];
-  return [
-    {
-      icon: "status",
-      pieces: [
-        done
-          ? verb(turnedOn ? "complete" : "reopen", naming)
-          : verb(turnedOn ? "start" : "stop", naming),
-      ],
-    },
-  ];
+  if (done) {
+    return [{ icon: "status", pieces: [verb(done[1] ? "complete" : "reopen", naming)] }];
+  }
+  return started
+    ? [{ icon: "status", pieces: [verb(started[1] ? "start" : "stop", naming)] }]
+    : [{ icon: "gap", pieces: ["This entry doesn’t say what changed"] }];
 }

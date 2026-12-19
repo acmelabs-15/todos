@@ -25,7 +25,7 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 bun install
 bun test             # the scripts and the page's rules
 bun run preview      # the page with sample to-dos, at http://localhost:4173
-bun run vendor       # puts a new version of TanStack Virtual into the skill
+bun run vendor       # puts the packages that the page uses into the skill
 bun run check:records  # finds records that have fallen behind the code
 bun run check:skill  # the structure and trigger checks of addyosmani/agent-skills
 bun run typecheck    # TypeScript
@@ -42,7 +42,7 @@ bun run changeset    # notes a change for the next release
 - What you found out by trying it, such as how a page's database or the design system behaves, goes into a research record (`brain new-doc RES`), and the decision that rests on it names it under `evidence`.
 - A test stands in `__tests__/` beside the file it tests, under the same name: `fill-list.ts` has `__tests__/fill-list.test.ts` (DEC-009).
 - Record each decision when it is made, with `brain new-doc DEC`. A task is resolved only after its review (`brain:code-review-and-quality`).
-- The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills.
+- The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills. It is also written like the 26 skills there: `skill-style.test.ts` holds what they have in common and their checks don't look at.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
 - A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
 - People install `plugin/` and nothing else. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).

@@ -32,7 +32,7 @@ describe("the message over the list", () => {
     expect(heading({ isSlow: true, damaged: ["T-001"] })).toBe("Part of this list is damaged");
     expect(heading({ isSlow: true })).toBe("This is taking longer than usual");
   });
-  test("names what Claude has a suggestion for, and opens the first", () => {
+  test("names the to-dos that have a suggestion, and opens the first", () => {
     const suggested = todos.map((todo, index) => ({
       ...todo,
       suggestion: index < 2 ? "Look again." : "",
@@ -42,12 +42,12 @@ describe("the message over the list", () => {
       opened.push(id);
     });
     expect(both).toMatchObject({
-      heading: "Claude has 2 suggestions",
+      heading: "There are 2 suggestions",
       text: `For ${todos[0]!.title}, ${todos[1]!.title}.`,
     });
     both!.action!.run();
     expect(opened).toEqual(["T-001"]);
-    expect(notice({ todos: suggested.slice(1) })?.heading).toBe("Claude has a suggestion");
+    expect(notice({ todos: suggested.slice(1) })?.heading).toBe("There is a suggestion");
   });
 });
 

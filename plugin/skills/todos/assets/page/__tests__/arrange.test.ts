@@ -218,6 +218,7 @@ describe("the filters that are on", () => {
   test("are none when the page starts, and for a category or a search", () => {
     expect(on({})).toEqual([]);
     expect(on({ statuses: everything.statuses.toReversed() })).toEqual([]);
+    expect(activeFilters({ ...everything, statuses: ["Done"] }, false)).toEqual([]);
     expect(on({ category: "Home", query: "soil" })).toEqual([]);
   });
 

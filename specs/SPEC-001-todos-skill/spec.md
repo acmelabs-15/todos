@@ -55,7 +55,7 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 - A History entry is one action: its day and time, a badge when Claude did it, the to-do, and a list of what it did. Each type of change has its own icon there, and values look as they do on a card, such as a tag or a status. It also shows what the action blocked or unblocked, with a link, and those to-dos show it in their own History. The page works that out and saves none of it (DEC-040).
 - An entry that can be reverted has a button for it at the end of its first line. A dialog says what goes back, what stays and why, and which to-dos are blocked again. One of those with progress can start over, with a switch that starts off. The revert is an entry of its own with a link to the one it reverted, and that one shows Reverted (DEC-041).
 - The History of the list and of a to-do holds every action, however many. Only the rows near the screen are in the page (DEC-026). A long one has a search, and in the detail view the name of a section stays in sight, so that it can be closed from anywhere (DEC-018).
-- A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
+- A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for priority and tags, and in List one for status, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
 - A context menu on a to-do: open it, give it another status, copy its ID and title. A short message confirms the last two, with an Undo for the status.
 - In the Status view, a card can be dragged with a mouse or a pen to another column of its lane, with the same result and the same dialogs as the status menu (DEC-042). All four columns show, and their names stay in sight. Beside each status and each category stands how many to-dos it has, as a badge.
 - A status that a to-do can't have now is refused with the reason. The message stays until the person closes it, and the card has a red outline until then.
@@ -82,7 +82,7 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 bun install
 bun test                # the scripts and the page's rules
 bun run preview         # the page with sample to-dos and a stand-in for Claude
-bun run vendor          # puts a new version of TanStack Virtual into the skill
+bun run vendor          # puts the packages that the page uses into the skill
 bun run check:records   # finds records that have fallen behind the code
 bun run check:skill     # the agent-skills structure and trigger checks
 bun run typecheck       # TypeScript

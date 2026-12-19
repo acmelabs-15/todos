@@ -1675,6 +1675,5 @@ function draggable(args) {
 }
 export {
   draggable,
-  dropTargetForElements,
-  monitorForElements
+  dropTargetForElements
 };

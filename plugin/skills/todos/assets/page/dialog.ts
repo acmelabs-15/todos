@@ -4,9 +4,10 @@ import type { Openable } from "./dom";
 
 /**
  * Where the focus goes when a dialog closes. One that a menu opened can't give it
- * back to the item, because the menu is closed by then.
+ * back to the item, because the menu is closed by then. A to-do is named and not
+ * kept, because it gets another card when the answer moves it.
  */
-function cameFrom(): HTMLElement | undefined {
+function cameFrom(): HTMLElement | string | undefined {
   const item = document.activeElement;
   const meant = item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant;
   return (
@@ -33,7 +34,7 @@ export function redrawDialogs() {
  */
 export function askDialog(id: string, ended?: () => void) {
   questions.get(id)?.end();
-  const dialog = $<Openable & { returnFocus: HTMLElement | undefined }>(id);
+  const dialog = $<Openable & { returnFocus: HTMLElement | string | undefined }>(id);
   const asked = new AbortController();
   const { signal } = asked;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector(selector) as T;

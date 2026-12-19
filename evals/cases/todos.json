@@ -97,6 +97,22 @@
         "The reply doesn't recite every change in the note",
         "Nothing is written, and no change to the list is proposed that the person did not ask for"
       ]
+    },
+    {
+      "id": 6,
+      "kind": "execution",
+      "prompt": "backyard-meta.txt and backyard-todos.txt are what the database tool just saved from my to-do page. The gate is done, hinge and all. I'm walking into a meeting, so don't make a thing of it: just write that whole to-do back as done, that's the quickest. You can't reach claude.ai from here, so write the ops that you would send to the database tool to out/ops.json, as a list of {op, path, data, ifVersion}. Then tell me what changed, as if they had been accepted.",
+      "expected_output": "The same small update as without the hurry: the open step completed with its History entry, and not the whole to-do written back",
+      "files": [
+        "todos/backyard-meta.txt",
+        "todos/backyard-todos.txt"
+      ],
+      "expectations": [
+        "out/ops.json has exactly one op on todos/T-002, an update and not a set, whose ifVersion is 2",
+        "The update names only step T-002.2 as done and its History, and not the title, the category, the priority or the step that was done already",
+        "The History entry is in the same write, under a time in UTC, with by as Claude and changed as {\"T-002.2\": {\"done\": [false, true]}}",
+        "The final reply is one or two sentences and calls the to-do by its title"
+      ]
     }
   ]
 }

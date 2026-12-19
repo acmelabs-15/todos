@@ -655,15 +655,25 @@ acme-drawer::part(header),
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 8px 16px;
+  column-gap: 16px;
   padding-block: 16px;
   background: var(--ds-background-100);
   border-bottom: 1px solid var(--hair);
+}
+/* The first line of the title is as high as the button beside it, so both have the same middle. */
+#detail-title,
+#history-title,
+#help-title {
+  padding-block: calc((32px - 1lh) / 2);
 }
 acme-drawer::part(description) {
   grid-row: 2;
   grid-column: 1 / -1;
   margin: 0;
+}
+/* It brings its own space, so that the header is even when there is nothing below the title. */
+acme-drawer > [slot="description"] {
+  margin-top: 8px;
 }
 #detail-title:focus,
 #history-title:focus,

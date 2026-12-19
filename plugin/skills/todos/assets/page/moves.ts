@@ -2,6 +2,7 @@
 import type { Change } from "../../scripts/list";
 import { openBlockersOf, todoOf } from "../../scripts/todo-rules";
 import type { Status, WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
+import { blockersSay, quote } from "./words";
 
 /** The step that a person is on: the next one to do, or the last one when all are done. */
 export const activeStep = ({ steps, nextStep }: WorkedTodo) => nextStep ?? steps.at(-1);
@@ -79,43 +80,58 @@ export function start(todo: WorkedTodo, index = todo.steps.length - 1): Change[]
 /** What a new status takes: changes, or first a question that only a person can answer. */
 export type Move = { changes: Change[] } | { asks: "blockers" | "step" };
 
+/** Works out the to-dos as they are after some changes. */
+type After = (changes: Change[]) => WorkedTodo[];
+
+/** A to-do as it is once it starts over. One that is done can have an open blocker, which shows only then. */
+const onceOpen = (todo: WorkedTodo, after: After) =>
+  after(startOver(todo)).find(({ id }) => id === todo.id) ?? todo;
+
 /** What it takes to give a to-do a status. Nothing when it can't have it now. */
-export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
+export function moveTo(todo: WorkedTodo, status: Status, after: After): Move | undefined {
   const isDone = todo.status === "Done";
-  // Blockers are chosen, also again. A done to-do has to be opened first.
-  if (status === "Blocked") {
-    return isDone ? undefined : { asks: "blockers" };
-  }
-  if (status === todo.status) {
+  if (status === todo.status && status !== "Blocked") {
     return { changes: [] };
   }
   if (status === "Done") {
     const changes = finish(todo);
     return changes && { changes };
   }
+  // Blockers are chosen, also again. A done to-do is blocked only by what it has.
+  if (status === "Blocked" && !isDone) {
+    return { asks: "blockers" };
+  }
   // Only blockers make a to-do Blocked, so it stays so until they are gone.
-  if (todo.status === "Blocked") {
+  const isBlocked = todo.status === "Blocked" || onceOpen(todo, after).status === "Blocked";
+  if (isBlocked !== (status === "Blocked")) {
     return undefined;
   }
-  if (status === "To do") {
-    return { changes: startOver(todo) };
-  }
   // Only the person knows how far back a done to-do goes.
-  return isDone && todo.steps.length > 1 ? { asks: "step" } : { changes: start(todo) };
+  if (isDone && status !== "To do" && todo.steps.length > 1) {
+    return { asks: "step" };
+  }
+  return { changes: status === "In progress" ? start(todo) : startOver(todo) };
 }
 
-const list = (names: string[]) => new Intl.ListFormat("en-US").format(names);
-
 /** Says why a to-do can't have a status that `moveTo` refuses, and what to do about it. */
-export function whyNot(todo: WorkedTodo, status: Status, names: Map<string, string>): string {
-  const title = `“${todo.title}”`;
+export function whyNot(
+  todo: WorkedTodo,
+  status: Status,
+  after: After,
+  names: Map<string, string>,
+): string {
+  const title = quote(todo.title);
   if (status === "Blocked") {
-    return `${title} is done, so nothing can block it. Give it another status first.`;
+    return `${title} is done, and nothing that is open blocks it. Give it another status first.`;
   }
-  const blockers = list([...openBlockersOf(todo)].map((id) => `“${names.get(id) ?? id}”`));
-  return status === "Done"
-    ? `${title} can’t be done yet. It is blocked by ${blockers}.`
-    : `${title} stays blocked by ${blockers}. Finish that first, or change what blocks it.`;
+  const isHeldUp = status === "Done" || todo.status === "Blocked";
+  const blockers = blockersSay(openBlockersOf(isHeldUp ? todo : onceOpen(todo, after)), names);
+  if (status === "Done") {
+    return `${title} can’t be done yet. It is blocked by ${blockers}.`;
+  }
+  return isHeldUp
+    ? `${title} stays blocked by ${blockers}. Finish that first, or change what blocks it.`
+    : `${title} would be blocked by ${blockers}. Finish that first, or move this one to Blocked.`;
 }
 
 /** Asks Claude to look at the to-dos that one blocks which is open again. */

@@ -74,10 +74,9 @@ export function noticeFor(
   if (!first) {
     return undefined;
   }
-  const count = more.length ? `${more.length + 1} suggestions` : "a suggestion";
   return {
     variant: "default",
-    heading: `Claude has ${count}`,
+    heading: more.length ? `There are ${more.length + 1} suggestions` : "There is a suggestion",
     text: `For ${[first, ...more].map(({ title }) => title).join(", ")}.`,
     action: { label: "Look at it", run: () => open(first.id) },
   };

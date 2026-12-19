@@ -54,7 +54,7 @@ import {
 import { moveTo } from "./moves";
 import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
-import { followToasts, refuse } from "./toast";
+import { followToasts, toast } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
@@ -88,9 +88,8 @@ const look = {
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
-  /** The to-do that was refused a status, while the message about it is open. */
-  refused: "",
-  closeRefusal: undefined as (() => void) | undefined,
+  /** The to-do that was refused a status, while the message about it is open, and how to close that. */
+  refused: undefined as { id: string; close: () => void } | undefined,
   /** Set once and kept while the person works, so that no card moves under the pointer. */
   order: [] as string[],
 };
@@ -113,20 +112,21 @@ const actions = createActions({
         look.filter.keep.add(todoOf(id));
       }
     }
-    if (made.some(({ id }) => todoOf(id) === look.refused)) {
-      look.closeRefusal?.();
+    if (made.some(({ id }) => todoOf(id) === look.refused?.id)) {
+      look.refused?.close();
     }
     return changes.save(made, worked(), reverts);
   },
   about: () => store.list ?? { categories: [], tags: [] },
   today: () => today(),
   refuse(id, reason) {
-    look.closeRefusal?.();
-    const close = refuse(reason, () => {
-      look.refused = "";
+    look.refused?.close();
+    const closed = () => {
+      look.refused = undefined;
       draw();
-    });
-    Object.assign(look, { refused: close ? id : "", closeRefusal: close || undefined });
+    };
+    const close = toast({ description: reason, variant: "error", duration: 0 }, { closed });
+    look.refused = close ? { id, close } : undefined;
   },
   draw: () => draw(),
 });
@@ -136,7 +136,7 @@ const board = createBoard($("list"), {
   whole: new Set(),
   can: (id, status) => {
     const todo = worked().find((each) => each.id === id);
-    return todo !== undefined && moveTo(todo, status) !== undefined;
+    return todo !== undefined && moveTo(todo, status, worked) !== undefined;
   },
   drop: actions.setStatus,
   draw: () => draw(),
@@ -185,7 +185,9 @@ function drawList({ categories }: About, todos: WorkedTodo[], context: DrawConte
     return drawEmpty(root, NO_TODOS);
   }
   const hasSearch = Boolean(look.filter.query.trim());
-  const hasFilters = Boolean(look.filter.category || activeFilters(shownFilter()).length);
+  const hasFilters = Boolean(
+    look.filter.category || activeFilters(look.filter, look.view === "list").length,
+  );
   if (hasSearch || hasFilters) {
     return drawEmpty(root, noMatches(hasSearch, hasFilters), clearFilters);
   }
@@ -305,7 +307,7 @@ function draw() {
     today: today(),
     timeZone: list.timeZone,
     saving: changes.saving,
-    refused: look.refused,
+    refused: look.refused?.id ?? "",
     effects: isHistoryOpen() ? effectsOf(store.todos) : [],
   };
   drawList(list, todos, context);
@@ -338,9 +340,13 @@ function narrow(filter: Partial<Filter>) {
   draw();
 }
 
+/** No filters, and the one that the view doesn't have as the person left it. */
+const cleared = () =>
+  look.view === "list" ? everything : { ...everything, statuses: look.filter.statuses };
+
 function clearFilters() {
   $<HTMLElement & { value: string }>("search").value = "";
-  narrow(look.view === "deps" ? { category: "", query: "" } : everything);
+  narrow(look.view === "deps" ? { category: "", query: "" } : cleared());
 }
 
 /** Another order or other filters start at the top again. */
@@ -394,7 +400,7 @@ function followPerson() {
   $("filters").addEventListener("acme-request", (event) => {
     const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;
     if (action === "select" && value === "clear") {
-      narrow({ ...everything, category: look.filter.category, query: look.filter.query });
+      narrow({ ...cleared(), category: look.filter.category, query: look.filter.query });
     }
   });
   $("detail").addEventListener("acme-open-change", (event) => {

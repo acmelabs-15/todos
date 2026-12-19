@@ -87,7 +87,10 @@ const known = new WeakMap<Snapshot, Read>();
 
 function readSnapshot(snapshot: Snapshot): Read {
   const read = known.get(snapshot) ?? readTodo({ id: snapshot.id, data: snapshot.data() });
-  known.set(snapshot, read);
+  // The time alone can make a damaged one right: an entry that was ahead of the clock isn't any more.
+  if (!read.isDamaged) {
+    known.set(snapshot, read);
+  }
   return read;
 }
 

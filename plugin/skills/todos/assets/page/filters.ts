@@ -95,13 +95,17 @@ type Section = {
   chosen: string[];
   choices: { value: string; label: string }[];
   choose: (chosen: string[]) => void;
+  isHidden?: boolean;
 };
 
 /** What a choice in each section does now. */
 const choosers = new WeakMap<Element, (value: string, checked: boolean) => void>();
 
-function updateSection(section: HTMLElement, { name, chosen, choices, choose }: Section) {
-  section.hidden = !choices.length;
+function updateSection(
+  section: HTMLElement,
+  { name, chosen, choices, choose, isHidden = !choices.length }: Section,
+) {
+  section.hidden = isHidden;
   keyed(
     section,
     choices,
@@ -145,7 +149,7 @@ export function drawFilterMenu(
   { tags, hasStatuses }: { tags: string[]; hasStatuses: boolean },
   narrow: Narrow,
 ) {
-  const active = activeFilters(filter).filter(({ name }) => hasStatuses || name !== "Status");
+  const active = activeFilters(filter, hasStatuses);
   const trigger = part(root, "acme-menu-trigger");
   trigger.toggleAttribute("data-on", active.length > 0);
   setAttribute(trigger, "aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
@@ -166,7 +170,9 @@ export function drawFilterMenu(
     {
       name: "Status",
       chosen: filter.statuses,
-      choices: choices(hasStatuses ? STATUSES : []),
+      // Its choices stay in the menu, because the design system would keep the old ones in memory (RES-006).
+      isHidden: !hasStatuses,
+      choices: choices(STATUSES),
       choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }),
     },
     {

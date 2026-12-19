@@ -58,7 +58,7 @@ describe("the dialog before a revert", () => {
       "gone",
       "The category stays as it is, because the list no longer has the old one",
     ],
-    ["T-003.1", "done", "blocked", "Step 1 stays open, because it is blocked by Buy a blanket"],
+    ["T-003.1", "done", "blocked", "Step 1 stays open, because it is blocked by “Buy a blanket”"],
   ] as const)("says why %s keeps its %s", (id, fact, why, says) =>
     expect(staySays(workOut(picnicList().todos), { id, fact, why })).toBe(says),
   );

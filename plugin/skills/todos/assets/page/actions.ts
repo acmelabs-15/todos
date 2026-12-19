@@ -72,7 +72,8 @@ export function createActions({
     const id = todoOf(changes[0]?.id ?? "");
     const { at, saved } = save(changes);
     const dismiss =
-      message && toast({ description: message }, { label: "Undo", run: () => undo(id, at) });
+      message &&
+      toast({ description: message }, { action: { label: "Undo", run: () => undo(id, at) } });
     if (dismiss) {
       void dismissUnless(saved, dismiss);
     }
@@ -111,10 +112,10 @@ export function createActions({
     },
     setStatus(id, status) {
       const todo = find(id);
-      const move = todo && moveTo(todo, status);
+      const move = todo && moveTo(todo, status, after);
       if (!move) {
         if (todo) {
-          refuse(id, whyNot(todo, status, namesOf(todos())));
+          refuse(id, whyNot(todo, status, after, namesOf(todos())));
         }
         return draw();
       }

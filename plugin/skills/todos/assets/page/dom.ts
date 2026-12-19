@@ -170,13 +170,12 @@ export function fill(element: Element, shows: unknown, ...children: Child[]) {
   }
 }
 
-/** The link of a to-do in the list, which has its focus. */
-export const linkOf = (id: string) =>
-  document.querySelector<HTMLElement>(`#list [data-todo="${CSS.escape(id)}"] a`) ?? undefined;
+/** Where the link of a to-do in the list is, which has its focus. */
+export const linkOf = (id: string) => `#list [data-todo="${CSS.escape(id)}"] a`;
 
 /** Puts the focus on a to-do of the list, unless something else has it. */
 export function focusTodo(id: string) {
   if (document.activeElement === document.body) {
-    linkOf(id)?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>(linkOf(id))?.focus({ preventScroll: true });
   }
 }

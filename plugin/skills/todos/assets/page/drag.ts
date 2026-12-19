@@ -20,8 +20,19 @@ export type Dropping = {
 
 const laneOf = (element: Element) => around(element, "tbody");
 
-/** A finger that holds a card opens its menu, which has the statuses too. The same hold can't also start a drag. */
+/**
+ * A finger that holds a card opens its menu, which has the statuses too. The same
+ * hold can't also start a drag. A laptop can have both a mouse and a screen to touch.
+ */
 const hasMouse = matchMedia("(any-pointer: fine)").matches;
+let pointer = "";
+document.addEventListener(
+  "pointerdown",
+  ({ pointerType }) => {
+    pointer = pointerType;
+  },
+  { capture: true },
+);
 
 /** Makes a card something that can be dragged. It is asked what it shows each time, because cards are used again. */
 export function letDrag(card: HTMLElement) {
@@ -30,6 +41,7 @@ export function letDrag(card: HTMLElement) {
   }
   draggable({
     element: card,
+    canDrag: () => pointer !== "touch",
     getInitialData: () => ({
       todo: markOf(card, "todo"),
       status: markOf(around(card, "td"), "status"),

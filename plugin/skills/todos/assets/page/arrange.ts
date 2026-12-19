@@ -34,13 +34,16 @@ export type ActiveFilter = {
   chosen: string[];
 };
 
-/** The menu's filters that are on. The category and the search show by themselves that they are. */
-export function activeFilters({ statuses, priorities, tags }: Filter): ActiveFilter[] {
+/** The menu's filters that are on. The category and the search show by themselves that they are. Only the List view filters by status. */
+export function activeFilters(
+  { statuses, priorities, tags }: Filter,
+  hasStatuses = true,
+): ActiveFilter[] {
   const startsSo =
     statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
   const isAny = statuses.length === STATUSES.length;
   return [
-    ...(startsSo
+    ...(startsSo || !hasStatuses
       ? []
       : [
           {
