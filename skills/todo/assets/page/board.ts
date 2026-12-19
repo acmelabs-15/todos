@@ -36,7 +36,7 @@ function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawConte
 export function drawBoard(root: HTMLElement, lanes: Lane[], context: DrawContext) {
   if (!root.querySelector(".board")) {
     root.replaceChildren(
-      h("section", { class: "board", "aria-label": "Board", tabindex: "0" },
+      h("section", { class: "board", "aria-label": "To-dos by status", tabindex: "0" },
         h("table", {}, h("thead", {}, h("tr")))),
     );
   }

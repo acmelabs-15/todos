@@ -129,3 +129,28 @@ export function byLane(todos: WorkedTodo[], categories: string[], chosen: Status
     .filter(({ own }) => own.length)
     .map(({ name, own }) => ({ name, cells: columns.map((status) => ({ status, todos: own.filter((todo) => todo.status === status) })) }));
 }
+
+/** How the List view sorts its cards. */
+export type Sort = "priority" | "due" | "title";
+
+export interface CardGroup {
+  /** Stays the same when the name counts something. */
+  key: string;
+  name: string;
+  todos: WorkedTodo[];
+}
+
+/** Groups what `arrange` found for the List view. It comes sorted by priority, and only due dates need a heading each. */
+export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sort, category: string, today: string): CardGroup[] {
+  const sorted = (todos: WorkedTodo[]) =>
+    sort === "title" ? todos.toSorted((a, b) => a.title.localeCompare(b.title, "en", { numeric: true })) : todos;
+  const left = open.filter((todo) => todo.status !== "Done").length;
+  const groups =
+    sort === "due"
+      ? byDate(open, today).map((group) => ({ key: group.name, ...group }))
+      : [{ key: "open", name: `${left} to do${category && ` in ${category}`}, by ${sort}`, todos: sorted(open) }];
+  return [...groups, { key: "done", name: `${done.length} done`, todos: sorted(done) }].filter(({ todos }) => todos.length);
+}
+
+/** The dependencies show what is still in the way, so only the category and the search narrow them. */
+export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({ ...everything, category, query, keep });

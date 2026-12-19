@@ -1,5 +1,6 @@
-/** A to-do as a card, and the groups of cards in the Order and Dates views. */
+/** A to-do as a card, and the groups of cards in the List view. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
+import type { CardGroup } from "./arrange";
 import { h, keyed, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createPriority, createStatus, updateMarks } from "./marks";
@@ -40,10 +41,8 @@ const createTodo = (actions: TodoActions) =>
 
 function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
-  const isDone = todo.status === "Done";
   element.dataset.todo = todo.id;
-  element.toggleAttribute("data-done", isDone);
-  find("acme-card").setAttribute("variant", isDone || todo.status === "Blocked" ? "subtle" : "default");
+  element.toggleAttribute("data-done", todo.status === "Done");
   const title = find(".title a");
   setText(title, todo.title);
   title.setAttribute("href", `#${todo.id}`);
@@ -51,13 +50,6 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
 
   updateFacts(find("acme-data-list"), todo, context.today);
   updateSteps(find(".steps"), todo, context);
-}
-
-export interface CardGroup {
-  /** Stays the same when the name counts something. */
-  key: string;
-  name: string;
-  todos: WorkedTodo[];
 }
 
 const headingId = ({ key }: CardGroup) => `group-${key.toLowerCase().replaceAll(" ", "-")}`;

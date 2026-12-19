@@ -20,7 +20,8 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
 .identity acme-heading { min-width: 0; overflow: hidden; white-space: nowrap; }
-#menu { display: none; }
+#menu, #appearance-menu { display: none; }
+#appearance-menu .now { display: contents; }
 /* The dot has the color of the sync state. */
 #sync { flex: none; }
 .sync-state { display: inline-flex; align-items: center; gap: 6px; }
@@ -46,7 +47,6 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .category[aria-pressed="true"] { background: var(--comp); color: var(--text); font-weight: 600; }
 .category:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 .category span:last-child { font-variant-numeric: tabular-nums; font-weight: 400; color: var(--text-2); }
-.appearance { padding-inline: 12px; display: none; }
 .bones { display: grid; gap: 18px; padding: 8px 12px; }
 
 /* The search and the views stay in reach, under the header, while the list scrolls. */
@@ -67,6 +67,8 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 }
 #search { flex: 1 1 12rem; max-width: 24rem; }
 .view-tools { flex: none; }
+/* A button that a view has no use for leaves its place empty, so that the views do not move under the pointer. */
+.view-tools [data-off] { visibility: hidden; }
 #notice:not(:empty) { margin-block: 16px; }
 
 .group > acme-heading, .group-bone, .map acme-heading { margin: 24px 0 12px; }
@@ -117,11 +119,9 @@ acme-collapsible-trigger::part(trigger) { padding-inline: 8px; }
 acme-collapsible-content > * { margin: 0 -8px -12px; }
 /* The stepper has no panels here, and their gaps would stand under it. */
 acme-steps::part(root) { gap: 0; }
-/* Held and done cards step back a little. */
-.todo acme-card[variant="subtle"]::part(root) { background: var(--ds-background-200); border: 1px solid var(--hair); }
 
 /* The board takes the width it can get. When that is not enough, it scrolls by itself. */
-[data-view="board"] .layout, [data-view="board"] footer { max-width: 90rem; }
+[data-view="status"] .layout, [data-view="status"] footer { max-width: 90rem; }
 .board { margin-top: 16px; overflow-x: auto; }
 .board:focus-visible { outline: none; border-radius: 6px; box-shadow: var(--ds-focus-ring); }
 .board table { width: 100%; min-width: calc(var(--columns) * 12rem); table-layout: fixed; border-spacing: 8px 0; margin-inline: -8px; font-size: .875rem; }
@@ -196,12 +196,9 @@ footer a { color: inherit; text-decoration: underline; }
 /* The sidebar is a drawer below this width, which is the design system's own threshold. */
 @media (max-width: 37.4375rem) {
   #menu { display: inline-flex; }
-  .wide, #header .theme { display: none; }
+  #appearance { display: none; }
+  #appearance-menu { display: block; flex: none; }
   .filters { padding: 20px 8px 0; }
-  /* The drawer's content fills it, so that the appearance stays at its bottom. */
-  acme-sidebar-content { min-height: 100dvh; }
-  acme-sidebar-content, acme-sidebar-content::part(root), acme-sidebar-content::part(content) { display: flex; flex: 1; flex-direction: column; }
-  .appearance { display: block; position: sticky; bottom: 0; margin-top: auto; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--ds-background-100); border-top: 1px solid var(--hair); }
   .identity, .tools { gap: 8px; }
   /* The dot or the spinner is enough here, and leaves the room to the list's name. The panel has the words. */
   .sync-state .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -1,4 +1,7 @@
 /** Light or dark: the person's choice, or else what Claude and the system say. */
+import { fill, h } from "./dom";
+import { hideTooltipWhileOpen } from "./filters";
+
 const KEY = "todo:appearance";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const readAppearance = () => {
@@ -9,8 +12,14 @@ const readAppearance = () => {
   }
 };
 let appearance = readAppearance();
-/** One in the header, and one in the drawer that a phone shows. */
-const themeSwitchers = document.querySelectorAll<HTMLElement & { value: string }>(".theme");
+/** The header has a switcher, and a menu in its place on a phone. */
+const switcher = document.getElementById("appearance") as HTMLElement & { value: string };
+const menu = document.getElementById("appearance-menu")!;
+const CHOICES: Record<string, { name: string; icon: string }> = {
+  auto: { name: "System", icon: "acme-desktop-windows-icon" },
+  light: { name: "Light", icon: "acme-light-mode-icon" },
+  dark: { name: "Dark", icon: "acme-dark-mode-icon" },
+};
 
 function applyAppearance() {
   const root = document.documentElement;
@@ -18,11 +27,13 @@ function applyAppearance() {
   const shown = appearance === "auto" ? automatic : appearance;
   if (root.dataset.acmeAppearance !== shown) root.dataset.acmeAppearance = shown;
   document.getElementById("theme")!.setAttribute("appearance", shown);
-  for (const switcher of themeSwitchers) switcher.value = appearance;
+  switcher.value = appearance;
+  const { name, icon } = CHOICES[appearance] ?? CHOICES.auto!;
+  fill(menu.querySelector(".now")!, icon, h(icon));
+  menu.querySelector("acme-menu-trigger")!.setAttribute("aria-label", `Appearance: ${name}`);
+  for (const item of menu.querySelectorAll("acme-menu-item")) (item as HTMLElement & { checked: boolean }).checked = item.getAttribute("value") === appearance;
 }
-function chooseAppearance(event: Event) {
-  const { action, value } = (event as CustomEvent<{ action: string; value: string }>).detail;
-  if (action !== "appearance") return;
+function chooseAppearance(value: string) {
   appearance = value;
   try {
     localStorage.setItem(KEY, value);
@@ -34,7 +45,13 @@ function chooseAppearance(event: Event) {
 
 /** Follows the choice from now on. */
 export function followAppearance() {
-  for (const switcher of themeSwitchers) switcher.addEventListener("acme-request", chooseAppearance);
+  switcher.addEventListener("acme-request", (event) => {
+    const { action, value } = (event as CustomEvent<{ action: string; value: string }>).detail;
+    if (action === "appearance") chooseAppearance(value);
+  });
+  // The event of a choice does not travel up, so it is caught on its way down.
+  menu.addEventListener("acme-change", (event) => chooseAppearance((event as CustomEvent<{ value: string }>).detail.value), { capture: true });
+  hideTooltipWhileOpen(menu);
   systemDark.addEventListener("change", applyAppearance);
   new MutationObserver(applyAppearance).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   applyAppearance();

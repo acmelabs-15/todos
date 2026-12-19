@@ -3,9 +3,9 @@ import { ids } from "../../scripts/doc-format";
 import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
 import { orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
-import { activeFilters, arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
+import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, withoutMenu } from "./arrange";
 import { drawBoard } from "./board";
-import { type CardGroup, drawCards, type DrawContext } from "./card";
+import { drawCards, type DrawContext } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { setText } from "./dom";
 import { followContextMenu } from "./context-menu";
@@ -15,6 +15,7 @@ import { drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
+import { drawSortMenu, followSortMenu } from "./sort";
 import { isSeen, nextTick, type SavedTick, type SyncState, syncState } from "./sync";
 import { followToasts } from "./toast";
 
@@ -37,12 +38,13 @@ const store = {
   unsaved: new Map<string, SavedTick | undefined>(),
   startedAt: "",
 };
-type View = "order" | "board" | "map" | "dates";
+type View = "list" | "status" | "deps";
 
 const look = {
   /** The components are here, or the page has waited long enough for them. */
   ready: false,
-  view: "order" as View,
+  view: "list" as View,
+  sort: "priority" as Sort,
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
@@ -131,21 +133,15 @@ function drawMessages(state: SyncState) {
   drawNotice(notice);
 }
 
-function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawContext) {
+function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
   const root = $("list");
-  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.statuses), context);
-  if (look.view === "map") {
-    const todos = [...open, ...done];
-    if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
-    return drawEmpty(root, "Nothing depends on anything else", "The map draws an arrow when one to-do blocks another.");
+  const all = [...shown.open, ...shown.done];
+  if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context);
+  if (look.view === "deps") {
+    if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
+    return drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
   }
-  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick, show, draw });
-}
-
-function cardGroups(open: WorkedTodo[], today: string): CardGroup[] {
-  if (look.view === "dates") return byDate(open, today).map((group) => ({ key: group.name, ...group }));
-  const left = open.filter((todo) => todo.status !== "Done").length;
-  return open.length ? [{ key: "open", name: `${left} to do${look.filter.category && ` in ${look.filter.category}`}, in order`, todos: open }] : [];
+  drawCards(root, cardGroups(shown, look.sort, look.filter.category, context.today), context, { tick, show, draw });
 }
 
 type Drawer = HTMLElement & { open: boolean };
@@ -183,7 +179,7 @@ function draw() {
 
   const todos = worked();
   if (todos.some((todo) => !look.order.includes(todo.id))) look.order = orderOf(todos);
-  const groups = arrange(todos, look.order, look.filter);
+  const groups = arrange(todos, look.order, shownFilter());
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
   const context: DrawContext = { names, today: today(), shown: look.shown, saving: look.saving };
@@ -193,6 +189,9 @@ function draw() {
   else drawView(groups, context);
   drawOpenDetail(todos, context);
 
+  $("sort").toggleAttribute("data-off", look.view !== "list");
+  $("filters").toggleAttribute("data-off", look.view === "deps");
+  drawSortMenu($("sort"), look.sort);
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
@@ -205,7 +204,10 @@ function draw() {
 
 // What the person does
 
-const isFiltered = () => Boolean(look.filter.category || activeFilters(look.filter).length || look.filter.query.trim());
+/** A filter counts only in a view that has the button to change it. */
+const shownFilter = () => (look.view === "deps" ? withoutMenu(look.filter) : look.filter);
+
+const isFiltered = () => Boolean(look.filter.category || activeFilters(shownFilter()).length || look.filter.query.trim());
 
 function change(filter: Partial<Filter>) {
   // Finished to-dos stay in place only while the person looks at the same list.
@@ -217,7 +219,7 @@ function change(filter: Partial<Filter>) {
 
 function clearFilters() {
   ($("search") as HTMLElement & { value: string }).value = "";
-  change(everything);
+  change(look.view === "deps" ? { category: "", query: "" } : everything);
 }
 
 /**
@@ -249,7 +251,7 @@ function tick(stepId: string, done: boolean) {
   const step = todo?.steps.find((each) => each.id === stepId);
   if (!db || !todo || !step) return draw();
 
-  if (arrange(worked(), look.order, look.filter).open.some((each) => each.id === todo.id)) look.filter.keep.add(todo.id);
+  if (arrange(worked(), look.order, shownFilter()).open.some((each) => each.id === todo.id)) look.filter.keep.add(todo.id);
   const seen = sync().name === "syncing" || isSeen(currentTicks().find((tick) => tick.id === stepId), store.startedAt);
   const saved = nextTick({ id: stepId, done, inDoc: step.done, seen, now: Date.now() });
   if (saved) look.madeAt = saved.at;
@@ -419,6 +421,10 @@ async function start() {
 followAppearance();
 followToasts();
 followFilterMenu($("filters"));
+followSortMenu($("sort"), (sort) => {
+  look.sort = sort;
+  draw();
+});
 followContextMenu($("context") as HTMLElement & { disabled: boolean }, { todo: (id) => worked().find((todo) => todo.id === id), tick, open: (id) => (location.hash = id) });
 followAddress();
 void componentsReady();

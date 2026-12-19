@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, RES-001, RES-002, RES-003, RES-004]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, RES-001, RES-002, RES-003, RES-004]
 ---
 # SPEC-001: The todo skill
 
@@ -42,18 +42,17 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018).
-- Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it, and the theme switcher stands at its bottom.
-- Four views of the same to-dos:
-  - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
-  - **Board**: a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
-  - **Map**: which to-do blocks which, as a diagram.
-  - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the doc, one that opens the recent History in a drawer, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
+- Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
+- Three views of the same to-dos (DEC-020):
+  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, they stand under late, today, the next 7 days, later, and no date. By title, they stand from A to Z.
+  - **Status**: a board with a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
+  - **Deps**: which to-do blocks which, as a map.
 - A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
 - Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4" and its words), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
 - Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
 - A detail view for each to-do, with an address of its own. It shows every fact, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search at its start, and the views at its end beside an icon button for the Filters menu, which shows how many filters are on and has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a narrow screen the search fills a row of its own, with the views and the filters at the two ends of the next one. On a phone the search row scrolls away.
+- A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a narrow screen the search fills a row of its own, with the views and the filters at the two ends of the next one. On a phone the search row scrolls away.
 - A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view completes a step too, and shows the ID.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
@@ -136,7 +135,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 5. As Peter, I want to undo a wrong tick, so that a slip costs nothing.
 6. As Peter, I want to see what is due and what is blocked, so that I know what to do next.
 7. As Peter, I want to open a to-do and follow its blockers from one to the next, so that I find what really holds it up.
-8. As Peter, I want to see my to-dos in order, on a board, as a map and by date, so that I can look at them the way the question needs.
+8. As Peter, I want to see my to-dos as a sorted list, by status and by what depends on what, so that I can look at them the way the question needs.
 9. As Peter, I want to filter by category, status, priority and tag, so that I see only what matters now.
 10. As Peter, I want to search my to-dos, so that I find one without scrolling.
 11. As Peter, I want the header to stay in view, so that the sync state is always visible.
@@ -175,7 +174,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - After that sync, the open page shows the new state without a reload.
 - With the sync task missing, ticks are kept, and the next session applies them.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
-- Order, Board, Map and Dates show the same to-dos under the same filters.
+- List and Status show the same to-dos under the same filters, and Deps shows everything that is still in the way.
 - The steps of a to-do have the same buttons on a closed card, an open one and in the detail view, and they act on the same step.
 - Details with paragraphs, lists and links come back from the doc as they went in.
 - The header stays visible while scrolling, at 360 px and at 1440 px.

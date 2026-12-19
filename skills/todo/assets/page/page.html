@@ -55,7 +55,20 @@ document.getElementById("toasts").store = createToastStore();
     <acme-tooltip content="Recent history" side="bottom">
       <acme-icon-button id="show-recent" variant="secondary" size="small" aria-label="Recent history"><acme-history-icon></acme-history-icon></acme-icon-button>
     </acme-tooltip>
-    <acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher>
+    <acme-theme-switcher id="appearance" size="small" aria-label="Appearance"></acme-theme-switcher>
+    <!-- The same choice with less room, for a phone. -->
+    <div id="appearance-menu">
+      <acme-menu placement="bottom-end">
+        <acme-tooltip slot="trigger" side="bottom" align="end" content="Appearance">
+          <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Appearance"><span class="now"></span></acme-menu-trigger>
+        </acme-tooltip>
+        <acme-menu-content aria-label="Appearance">
+          <acme-menu-item type="radio" name="appearance" value="auto">System</acme-menu-item>
+          <acme-menu-item type="radio" name="appearance" value="light">Light</acme-menu-item>
+          <acme-menu-item type="radio" name="appearance" value="dark">Dark</acme-menu-item>
+        </acme-menu-content>
+      </acme-menu>
+    </div>
   </div>
 </acme-app-bar>
 
@@ -70,7 +83,6 @@ document.getElementById("toasts").store = createToastStore();
           <acme-skeleton width="55%" height="1.25rem"></acme-skeleton>
         </div>
       </div>
-      <div class="appearance"><acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher></div>
     </acme-sidebar-content>
   </acme-sidebar>
 
@@ -79,27 +91,42 @@ document.getElementById("toasts").store = createToastStore();
     <acme-flex class="toolbar" justify-content="space-between" align-items="center" flex-wrap="wrap" gap="8px 16px">
       <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
       <acme-h-stack class="view-tools" gap="12px" align-items="center" justify-content="space-between">
-        <acme-segmented-control id="view" size="small" value="order" aria-label="View">
-          <acme-segmented-control-item value="order">Order</acme-segmented-control-item>
-          <acme-segmented-control-item value="board">Board</acme-segmented-control-item>
-          <acme-segmented-control-item value="map">Map</acme-segmented-control-item>
-          <acme-segmented-control-item value="dates">Dates</acme-segmented-control-item>
+        <acme-segmented-control id="view" size="small" value="list" aria-label="View">
+          <acme-segmented-control-item value="list">List</acme-segmented-control-item>
+          <acme-segmented-control-item value="status">Status</acme-segmented-control-item>
+          <acme-segmented-control-item value="deps">Deps</acme-segmented-control-item>
         </acme-segmented-control>
-        <div id="filters">
-          <acme-menu placement="bottom-end">
-            <acme-tooltip slot="trigger" side="bottom" align="end">
-              <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Filters"><acme-filter-list-icon></acme-filter-list-icon></acme-menu-trigger>
-            </acme-tooltip>
-            <acme-menu-content aria-label="Filters">
-              <div class="sections" role="none"></div>
-              <div class="clearing" role="none">
-                <acme-menu-separator></acme-menu-separator>
-                <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
-              </div>
-            </acme-menu-content>
-          </acme-menu>
-          <span class="count" aria-hidden="true" hidden></span>
-        </div>
+        <acme-h-stack gap="8px" align-items="center">
+          <div id="sort">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Sort"><acme-swap-vert-icon></acme-swap-vert-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Sort by">
+                <acme-menu-section heading="Sort by">
+                  <acme-menu-item type="radio" name="sort" value="priority">Priority</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="due">Due date</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="title">Title</acme-menu-item>
+                </acme-menu-section>
+              </acme-menu-content>
+            </acme-menu>
+          </div>
+          <div id="filters">
+            <acme-menu placement="bottom-end">
+              <acme-tooltip slot="trigger" side="bottom" align="end">
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Filters"><acme-filter-list-icon></acme-filter-list-icon></acme-menu-trigger>
+              </acme-tooltip>
+              <acme-menu-content aria-label="Filters">
+                <div class="sections" role="none"></div>
+                <div class="clearing" role="none">
+                  <acme-menu-separator></acme-menu-separator>
+                  <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
+                </div>
+              </acme-menu-content>
+            </acme-menu>
+            <span class="count" aria-hidden="true" hidden></span>
+          </div>
+        </acme-h-stack>
       </acme-h-stack>
     </acme-flex>
     <div id="notice"></div>

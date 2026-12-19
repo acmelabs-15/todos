@@ -10,12 +10,11 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 
 **The page** is an interactive claude.ai artifact, built with the ACMElabs design system.
 
-- **Order** shows your to-dos as cards. The most urgent comes first, and whatever blocks a to-do stands before it.
-- **Board** shows where everything stands: a column for each status, a lane for each category.
-- **Map** draws what blocks what.
-- **Dates** groups the cards by when they are due.
+- **List** shows your to-dos as cards, sorted by priority, due date or title. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
+- **Status** shows where everything stands: a column for each status, a lane for each category.
+- **Deps** draws what blocks what.
 - A card shows one step, with buttons to complete it or look at the others, and opens to show them all.
-- **Filters** narrows every view by status, priority and tag, from one menu that shows every choice.
+- **Filters** narrows List and Status by status, priority and tag, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, finish its next step or copy its ID for Claude.
 - Open a to-do to see its steps, its details, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
 - The clock in the header opens the recent history of the whole list.

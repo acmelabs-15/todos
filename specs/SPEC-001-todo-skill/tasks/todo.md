@@ -72,6 +72,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] The header stays in view while scrolling, and so do the search and the views
+- [x] Light, dark or system can be chosen in the header, also on a phone
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
 - [x] A card with several steps opens to show them all
 - [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
@@ -246,14 +247,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
-## Task 14: See the list as a map and by date
+## Task 14: See the list as a map and sorted
 
-**Description:** Two more views of the same to-dos, on a switch above the list.
+**Description:** The Deps view beside the List view, on a switch above the list, and a menu that sorts the List.
 
 **Acceptance criteria:**
 - [x] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
-- [x] The dates view groups the cards into late, today, the next 7 days, later and no date
-- [x] The filters apply to every view
+- [x] The list sorts by priority, due date or title, and by due date it has a heading for late, today, the next 7 days, later and no date
+- [x] Sort is only in List, and Filters is not in Deps, where the menu's filters do not count
 
 **Verification:**
 - [x] `bun test arrange map` passes
@@ -261,6 +262,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/map.ts`
+- `skills/todo/assets/page/sort.ts`
 - `skills/todo/assets/page/arrange.ts`
 - `skills/todo/assets/page/page.ts`
 
@@ -297,7 +299,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Done starts off, and the button says how many filters are on
 - [x] One menu shows every choice in sections, and the list's heading names the chosen category
 - [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
-- [x] The filters apply to every view
+- [x] The filters apply to List and Status
 
 **Verification:**
 - [x] `bun test arrange` passes

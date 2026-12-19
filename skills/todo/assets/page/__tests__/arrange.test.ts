@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byDate, byLane, activeFilters, dueFact, dueText, everything, type Filter, related } from "../arrange";
+import { arrange, byDate, byLane, cardGroups, activeFilters, dueFact, dueText, everything, type Filter, related, withoutMenu } from "../arrange";
 import type { List } from "../../../scripts/list";
 import { type Status, workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
@@ -47,6 +47,31 @@ test("the dates view groups to-dos by when they are due, the earliest first", ()
     ["No date", ["T-1"]],
   ]);
   expect(byDate([due("T-1", "2030-06-09")], "2030-06-01").map(({ name }) => name)).toEqual(["Later"]);
+});
+
+describe("the list", () => {
+  const groups = (sort: "priority" | "due" | "title", filter: Partial<Filter> = {}, change?: Change) =>
+    cardGroups(arrange(worked(change), ["T-002", "T-001", "T-003"], { ...everything, ...filter }), sort, filter.category ?? "", "2030-06-01").map(({ name, todos }) => [name, ...ids(todos)]);
+  const titles: Change = (todos) => todos.forEach((todo, index) => (todo.title = ["Wash 10 cups", "Wash 9 cups", "Air the tent"][index]!));
+  test("keeps the order it is given, by priority, under one heading", () => {
+    expect(groups("priority")).toEqual([["3 to do, by priority", "T-002", "T-001", "T-003"]]);
+    expect(groups("priority", { category: "Home" })).toEqual([["2 to do in Home, by priority", "T-002", "T-001"]]);
+  });
+  test("sorts by title the way a person does, with 9 before 10", () => {
+    expect(groups("title", {}, titles)).toEqual([["3 to do, by title", "T-003", "T-002", "T-001"]]);
+  });
+  test("groups by date when it sorts by due date", () => {
+    expect(groups("due", {}, (todos) => todos.forEach((todo, index) => (todo.due = ["2030-06-01", "", "2030-05-30"][index]!)))).toEqual([["Late", "T-003"], ["Today", "T-001"], ["No date", "T-002"]]);
+  });
+  test("puts what is done at the end, and leaves empty groups out", () => {
+    expect(groups("due", { statuses: [] }, (todos) => (finishBlanket(todos), todos.forEach((todo) => (todo.due = ""))))).toEqual([["No date", "T-001", "T-003"], ["1 done", "T-002"]]);
+    expect(groups("title", { query: "zzz" })).toEqual([]);
+  });
+});
+
+test("the view without the menus keeps only the category and the search", () => {
+  const filter: Filter = { ...everything, category: "Home", query: "tent", statuses: ["Done"], priorities: ["P0"], tags: ["#quick"] };
+  expect(withoutMenu(filter)).toEqual({ ...everything, category: "Home", query: "tent" });
 });
 
 describe("the board", () => {

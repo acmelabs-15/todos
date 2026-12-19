@@ -1,4 +1,4 @@
-/** The Map view: an arrow from each blocker to what it blocks. */
+/** The Deps view, a map: an arrow from each blocker to what it blocks. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { related } from "./arrange";
 import { h, keyed, setText } from "./dom";
@@ -33,7 +33,7 @@ export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: strin
       const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
       if (action === "node") open(id);
     });
-    map = h("section", { class: "map", "aria-label": "Map" }, h("acme-heading", { class: "text-heading-14" }), diagram, h("acme-text", { color: "var(--text-2)" }));
+    map = h("section", { class: "map", "aria-label": "Dependencies" }, h("acme-heading", { class: "text-heading-14" }), diagram, h("acme-text", { color: "var(--text-2)" }));
     root.replaceChildren(map);
   }
   const diagram = map.querySelector("acme-flow-diagram") as Diagram;

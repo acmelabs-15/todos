@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-012: A board shows status in columns and categories in lanes
 
-Peter asked for a view with swimlanes, close to Jira's. The Board view has a column for each status and a lane for each category. DEC-008 had turned a board down, because nobody could move a card on it. That is still so: a to-do's status follows from its steps, so a card opens its detail and cannot be dragged. The board earns its place by showing at once where everything stands.
+Peter asked for a view with swimlanes, close to Jira's. The Board view, which DEC-020 calls Status, has a column for each status and a lane for each category. DEC-008 had turned a board down, because nobody could move a card on it. That is still so: a to-do's status follows from its steps, so a card opens its detail and cannot be dragged. The board earns its place by showing at once where everything stands.
 
 This replaces the part of DEC-008 that turned a board down.
 
