@@ -14,7 +14,7 @@ With a status menu and a priority menu on every card, the page hung on a list of
 
 ## Answer
 
-Every menu of the design system watches everything around it, and reads the whole theme again when something there changes. Each card that joins the list is such a change, so 32 cards set off each other's menus again and again. The page now makes a card's menus when a person first needs them. The joined arrows cost about as much as the rest of a card, and stay.
+Every menu of the design system watches everything around it, and reads the whole theme again when something there changes. Each card that joins the list is such a change, so 32 cards set off each other's menus again and again. The page now makes the choices of a menu when a person first needs them. In Status and in Deps it makes the menus only for a to-do that is near what is in sight, and a card in Status gives them back when it leaves. The design system's group around the two arrows cost about as much as the rest of a card, so styles join them now (RES-006).
 
 ## Findings
 

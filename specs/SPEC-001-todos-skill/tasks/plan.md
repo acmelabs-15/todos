@@ -5,7 +5,7 @@ spec: SPEC-001
 
 ## Overview
 
-Tasks 01 to 17 built and released v0.1.0, with a doc and a page that a sync run kept the same. Tasks 18 to 25 replace that with one live list (DEC-032): first the proof that the page can save a change and its History row in one write, then the rename, the list's new shape, the page, and the skill around it. Nothing supports the old form, so each task takes out what it replaces.
+Tasks 01 to 17 built and released v0.1.0, with a doc and a page that a sync run kept the same. Tasks 18 to 39 replace that with one live list (DEC-032), and 25 is the last of them: first the proof that the page can save a change and its History row in one write, then the rename, the list's new shape, the page, and the skill around it. Nothing supports the old form, so each task takes out what it replaces.
 
 What the first plan did: Prove the risky part first: a tick that reaches the doc through a background run. Then build the list checker, the doc and the page, and join them with the sync. Once the pair works, write the skill around it, add evals and install files, compare runs with and without the skill, and release.
 
@@ -32,7 +32,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-019: The sync state is a button that opens a panel
 - DEC-020: Three views, and a menu that sorts the list
 - DEC-023: Badges change the status and the priority, and two arrows move through the steps
-- DEC-024: A to-do can have no steps
+- DEC-024: A to-do has no steps or at least two
 - DEC-025: Opening a to-do again asks about what it blocks, and Claude suggests
 - DEC-026: A long list is drawn with TanStack Virtual
 - DEC-027: The categories are a table of contents
@@ -55,7 +55,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-044: A click anywhere on a to-do opens it
 - DEC-045: The lanes of the Status view group by what a person chooses
 
-Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
+Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
 On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
 
@@ -131,4 +131,4 @@ Phases that share a wave: none.
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
-- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes; Peter confirms at the checkpoint.
+- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes, and Peter has not said yet.

@@ -13,7 +13,7 @@ export default defineConfig({
     "**/vendor",
     // Templates: the formatter would read {{name}} as code and change it.
     "**/*.html",
-    // The skill's words, and real exports from Claude Docs.
+    // The words of the skill and of the records.
     "**/*.md",
   ],
 });

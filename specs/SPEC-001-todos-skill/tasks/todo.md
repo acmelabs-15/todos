@@ -29,8 +29,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
 - [x] Gives each to-do its status, next step and open blockers, also one without steps
-- [x] Counts an external blocker as a blocker, with or without a link
+- [x] Counts what comes from outside the list as a to-do like any other (task 26)
 - [x] A list with missing or wrong parts gets problems, never a crash
+- [x] Makes a to-do Blocked as long as one blocker of it, or of a single step, is open, and names a to-do with a single step (task 39)
 
 **Verification:**
 - [x] `bun test` passes, and each test failed first
@@ -76,7 +77,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The badges of the status and the priority open menus that change them, and only a valid status can be picked
 - [x] A list of 100 to-dos opens without hanging
 - [x] A blocked card says so with its badge, and the detail view names what blocks it in the section Blocked by
-- [x] An external blocker stands among the others with a badge, and opens its link in a new window
+- [x] What comes from outside the list is a to-do with a link, which opens in a new window (task 26)
 - [x] The recent History opens from the header, also on a phone, and the footer stands at the bottom under a short list
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
@@ -238,12 +239,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Each detail view has an address, and the browser's Back returns to the one before
 - [x] A click on a step in the stepper makes it the active one
 - [x] Long details show their start, and open to the rest
-- [x] What blocks a to-do, what it blocks and its links stand there as lists
+- [x] What blocks a to-do and what it blocks stand there as tables, and its links as a list
 - [x] Its history opens as a timeline, newest first
 - [x] Its header, with the status and the priority, stays in view while the detail scrolls
 
 **Verification:**
-- [x] `bun test arrange map` passes
+- [x] `bun test arrange arrows` passes
 - [x] Browser check: follow a chain of three blockers and come back, with the keyboard only
 
 **Files likely touched:**
@@ -260,11 +261,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
-- [x] The list sorts by priority, due date or title, and shows every to-do each time
+- [x] The list sorts by priority, status, due date or title, and shows every to-do each time
 - [x] Sort is only in List, and Filters is not in Deps, where the menu's filters do not count
 
 **Verification:**
-- [x] `bun test arrange map` passes
+- [x] `bun test arrange arrows` passes
 - [x] The map draws in a published page, not only in the preview (RES-002)
 
 **Files likely touched:**
@@ -277,11 +278,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 15: See the list on a board
 
-**Description:** A fourth view: a column for each status, a lane for each category, and a small card for each to-do.
+**Description:** The Status view: a column for each status, a lane for each group, and a small card for each to-do.
 
 **Acceptance criteria:**
-- [x] Each to-do stands in the cell of its category and status, in the order to do them
-- [x] A lane with nothing in it is left out, and the Done column shows only when done to-dos do
+- [x] Each to-do stands in the cell of its group and its status, in the order to do them
+- [x] A lane with nothing in it is left out, but for the four priorities, and all four columns show
 - [x] A card opens its detail, and a screen reader hears the column and the lane of each cell
 - [x] On a phone the board scrolls sideways by itself, and the page does not
 
@@ -306,7 +307,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Done starts off, and the button says how many filters are on
 - [x] One menu shows every choice in sections, and a screen reader hears the chosen category in the list's heading
 - [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
-- [x] The filters apply to List and Status
+- [x] Priority and tags apply to List and Status, and the status to List
 
 **Verification:**
 - [x] `bun test arrange` passes
@@ -325,8 +326,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A right click or a long press on a card, or on a to-do of the board, opens a menu with its actions.
 
 **Acceptance criteria:**
-- [x] It opens the detail, marks a to-do as done or opens it again, and copies the ID and title
-- [x] A to-do that another one blocks cannot be marked as done. One that only something outside the list holds up can (DEC-017)
+- [x] It opens the detail, gives the to-do another status, and copies the ID and title
+- [x] A to-do that another one blocks can't be marked as done
 - [x] A short message confirms a copy and a new status, and the status can be undone there
 - [x] The detail view changes the status too and shows the ID, and a link to another site keeps the browser's menu
 
@@ -406,7 +407,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The page shows only what the database says, and the last click wins
 - [x] The page keeps a note for Claude with the last changes and the open to-do
 - [x] A change that was not saved is taken back, and a message says so
-- [x] A to-do that is opened again keeps a `review` with what waits for it
+- [x] A to-do that is opened again keeps a `review` with the to-dos that it blocks
 
 **Verification:**
 - [x] `bun test` passes, with a test for each kind of change and its row
@@ -592,7 +593,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Cards in the Status view can be dragged to another status of their lane, and a status that can't be is refused with the reason (DEC-042).
 
 **Acceptance criteria:**
-- [x] A card goes to another column of its own lane only, and the same dialogs come as from the status menu
+- [x] A card goes to another column, and the same dialogs come as from the status menu. Task 37 lets it go to another lane too
 - [x] All four columns show, and their names stay in sight while the page scrolls, also when the table scrolls sideways
 - [x] A refused status gives a message with the reason that stays until it is closed, and until then the card has a red border and the column a dashed red one
 - [x] The same can be done without dragging, with the keyboard and on a phone
@@ -693,7 +694,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] What is picked under Blocks is one action, and Undo takes back all of it
 
 **Verification:**
-- [x] `bun test` passes, with tests for what can wait and for what the dialog changes
+- [x] `bun test` passes, with tests for what a to-do can block and for what the dialog changes
 - [x] Browser check at 390 and 1440 px: add, remove, cancel and undo from both sections
 
 **Files likely touched:**
@@ -718,6 +719,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `todo-rules.ts`, `list-problems.ts`, `moves.ts`, `SKILL.md`, `list-format.md`
 
 **Scope:** S
+
+## Checkpoint 24: The page and Claude change the same list
+
+**Acceptance criteria:**
+- [x] A change on a published page shows in its database, and a change by Claude, in a chat and in a voice call, shows on the open page
+- [x] Peter has used the page and is happy with its look and behavior
+
+**Verification:**
+- [x] `bun run check` passes
 
 ## Task 25: Review, release and clean up
 

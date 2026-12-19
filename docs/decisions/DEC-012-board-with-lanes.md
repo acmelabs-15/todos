@@ -18,5 +18,5 @@ This replaces the part of DEC-008 that turned a board down.
 
 ## Considered options
 
-- Lanes by priority: the order of the cards in a cell already shows it, and the priority badge says it.
+- Lanes by priority: the order of the cards in a cell already shows it, and the priority badge says it. Since DEC-045 a person can choose them.
 - Dragging a card to another column: it would have to tick steps or undo them, and nobody could tell which. The dialogs that came later ask for that (DEC-042).

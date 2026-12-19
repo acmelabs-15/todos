@@ -1,20 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
-import type { Todo } from "../../../scripts/list";
+import { finishBlanket, ids, picnicList, worked } from "../../../scripts/__tests__/fixtures/lists";
+import type { ListChange } from "../../../scripts/__tests__/fixtures/lists";
 import { workOut } from "../../../scripts/todo-rules";
-import { block, blockOthers, canBlock, canWait, unblock } from "../blockers";
+import { block, blockOthers, canBeBlocked, canBlock, related, unblock } from "../blockers";
 
-/** T-001 waits for T-002 with its last step, and T-003 waits for T-002. */
-function worked(change: (todos: Todo[]) => void = () => {}) {
-  const { todos } = picnicList();
-  change(todos);
-  return workOut(todos);
-}
-const ids = (todos: { id: string }[]) => todos.map(({ id }) => id);
+// In the picnic list, T-002 blocks the last step of T-001, and all of T-003.
 
 describe("the to-dos that can block another one", () => {
-  test("are the open ones that don't wait for it, and never itself", () => {
+  test("are the open ones that it doesn't block, and never itself", () => {
     const todos = worked();
     expect(ids(canBlock(todos, todos[0]!, []))).toEqual(["T-002", "T-003"]);
     expect(ids(canBlock(todos, todos[1]!, []))).toEqual([]);
@@ -29,7 +23,7 @@ describe("the to-dos that can block another one", () => {
     });
     expect(ids(canBlock(todos, todos[0]!, []))).toEqual(["T-002"]);
   });
-  test("leave out one that waits for it by way of another", () => {
+  test("leave out one that it blocks by way of another", () => {
     const todos = worked((all) => {
       all[1]!.blockedBy = ["T-001.2"];
     });
@@ -37,20 +31,20 @@ describe("the to-dos that can block another one", () => {
   });
 });
 
-describe("the to-dos that can wait for another one", () => {
-  test("are the open ones that it doesn't wait for, and never itself", () => {
+describe("the to-dos that another one can block", () => {
+  test("are the open ones that don't block it, and never itself", () => {
     const todos = worked();
-    expect(ids(canWait(todos, todos[2]!, []))).toEqual(["T-001"]);
-    // The first one waits for the second with a step.
-    expect(ids(canWait(todos, todos[0]!, []))).toEqual(["T-003"]);
-    expect(ids(canWait(todos, todos[1]!, ["T-001", "T-003"]))).toEqual([]);
+    expect(ids(canBeBlocked(todos, todos[2]!, []))).toEqual(["T-001"]);
+    // The second one blocks a step of the first.
+    expect(ids(canBeBlocked(todos, todos[0]!, []))).toEqual(["T-003"]);
+    expect(ids(canBeBlocked(todos, todos[1]!, ["T-001", "T-003"]))).toEqual([]);
   });
   test("are none for one that is done, because it holds up nothing", () => {
     const todos = worked((all) => {
       all[2]!.steps[0]!.done = true;
     });
-    expect(canWait(todos, todos[2]!, [])).toEqual([]);
-    expect(ids(canWait(todos, todos[0]!, []))).toEqual([]);
+    expect(canBeBlocked(todos, todos[2]!, [])).toEqual([]);
+    expect(ids(canBeBlocked(todos, todos[0]!, []))).toEqual([]);
   });
 });
 
@@ -101,5 +95,23 @@ describe("changing blockers", () => {
       { id: "T-001.3", fact: "blockedBy", value: ["T-001.2"] },
     ]);
     expect(unblock(first!, "T-003")).toEqual([]);
+  });
+});
+
+describe("what a to-do's detail links to", () => {
+  test("is what blocks it or one of its steps, and what it blocks", () => {
+    const todos = worked();
+    expect(ids(related(todos, "T-001").blockedBy)).toEqual(["T-002"]);
+    expect(ids(related(todos, "T-002").blocks)).toEqual(["T-001", "T-003"]);
+    expect(related(todos, "T-003").blocks).toEqual([]);
+  });
+  test("stays the same when a blocker is done, so that the chain can still be followed", () => {
+    expect(ids(related(worked(finishBlanket), "T-003").blockedBy)).toEqual(["T-002"]);
+  });
+  test("leaves out the to-do itself when one of its steps blocks another", () => {
+    const own: ListChange = (todos) => {
+      todos[0]!.steps[2]!.blockedBy = ["T-001.2"];
+    };
+    expect(related(worked(own), "T-001")).toEqual({ blockedBy: [], blocks: [] });
   });
 });

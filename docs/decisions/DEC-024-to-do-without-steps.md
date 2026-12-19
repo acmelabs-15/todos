@@ -10,7 +10,7 @@ from: SPEC-001
 evidence: []
 decided: 2026-12-18 by Peter
 ---
-# DEC-024: A to-do can have no steps
+# DEC-024: A to-do has no steps or at least two
 
 A to-do that is one action needs no step that says the same thing again. It has a `done` of its own instead, which only counts without steps, so that a to-do can always be checked off, and never in two places that could differ. So a to-do has no steps or at least two: `check` names one that has a single step. Peter asked for this rule.
 

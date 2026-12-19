@@ -51,7 +51,7 @@ export const SIDES: Record<Side, Words> = {
     removeSays: "Remove it from what this to-do blocks",
     asks: (title) => `What does “${title}” block?`,
     hint: "Pick each to-do that can’t be done before this one.",
-    nothing: "No to-do fits. One that is done, or that blocks this one, can’t wait for it.",
+    nothing: "No to-do fits. One that is done, or that blocks this one, can’t be blocked by it.",
     table: "What it blocks",
     changed: "What it blocks changed",
   },

@@ -15,6 +15,7 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 | The plugin, which is all that people install, with its manifest | `plugin/` |
 | The marketplace file that makes this repository installable | `.claude-plugin/` |
 | How a version goes out | `.changeset/README.md`, `.github/workflows/` |
+| The checks, and what makes a version and its notes | `scripts/` |
 | The spec, plan and tasks | `specs/SPEC-001-todos-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
 | The words this project uses | `GLOSSARY.md` |
@@ -39,9 +40,9 @@ bun run changeset    # notes a change for the next release
 ## Rules
 
 - When the work changes direction, change the spec first, then the code. Everything that describes a change goes in the same commit: the spec, the plan and its tasks, research, decisions, `GLOSSARY.md`, `README.md` and this file (DEC-010). Run `bun run check` before each commit; it names a record that was left behind, but not one whose words are out of date, so read those too.
-- What you found out by trying it, such as how a page's database or the design system behaves, goes into a research record (`brain new-doc RES`), and the decision that rests on it names it under `evidence`.
+- What you found out by trying it, such as how a page's database or the design system behaves, goes into a research record (`brain new-doc RES <slug>`), and the decision that rests on it names it under `evidence`.
 - A test stands in `__tests__/` beside the file it tests, under the same name: `fill-list.ts` has `__tests__/fill-list.test.ts` (DEC-009).
-- Record each decision when it is made, with `brain new-doc DEC`. A task is resolved only after its review (`brain:code-review-and-quality`).
+- Record each decision when it is made, with `brain new-doc DEC <slug>`. A task is resolved only after its review (`brain:code-review-and-quality`).
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills. It is also written like the 26 skills there: `skill-style.test.ts` holds what they have in common and their checks don't look at.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
 - A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
@@ -54,4 +55,4 @@ bun run changeset    # notes a change for the next release
 - To match a component's color, use the token that the component uses, such as `--accent` for the solid button, and not the palette's blue: the palette looks different on a screen with more colors (RES-004). A test browser doesn't show that.
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
 - How a list stands in the database is in `plugin/skills/todos/scripts/documents.ts`, for the scripts and the page alike, and in words in `plugin/skills/todos/references/list-format.md`. Change both. Tests read the examples in those words.
-- Every change is one write to one to-do, with its History entry in it (DEC-033). A test checks the row of each kind of change, so add one for a new kind.
+- Every action is one write for each to-do that it changes, with its History entry in it (DEC-033). A test checks the entry of each kind of change, so add one for a new kind.

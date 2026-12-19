@@ -34,4 +34,5 @@ Peter asked for the button, the dialog, and for the revert to stand in the Histo
 ## Consequences
 
 - Something that was added can't be reverted, because nothing is ever deleted. When an action added something and changed something else, the dialog says that the first stays.
+- An action on the list itself has no button on the page. Claude can take it back.
 - Claude reverts in the same way when somebody asks for it, also in a voice call.

@@ -115,7 +115,7 @@ test("a to-do whose document did not change stays the same, so that nothing is w
   expect(heard[1]!.todos[1]).toBe(heard[0]!.todos[1]);
 });
 
-test("a to-do that waits for something that can never be done is named", () => {
+test("a to-do with a blocker that can never be done is named", () => {
   const damagedBy = (...blockers: string[]) => {
     const list = picnicList();
     list.todos[1]!.blockedBy = blockers;
@@ -127,7 +127,7 @@ test("a to-do that waits for something that can never be done is named", () => {
   };
   expect(damagedBy()).toEqual([]);
   expect(damagedBy("T-999")).toEqual(["T-002"]);
-  // The tomatoes wait for the blanket already.
+  // The blanket blocks the tomatoes already.
   expect(damagedBy("T-003")).toHaveLength(1);
 });
 

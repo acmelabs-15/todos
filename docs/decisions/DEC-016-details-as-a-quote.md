@@ -19,4 +19,4 @@ Peter asked for a section that can hold more than one line of plain text. Markdo
 ## Considered options
 
 - Keep one line of plain text: the simplest, but a list of materials or two paragraphs don't fit.
-- A heading for the details of each to-do: a heading or a checkbox inside the details would look like the doc's own.
+- A heading for the details of each to-do: a heading or a checkbox inside the details would have looked like the doc's own, when a list was a doc (DEC-032).

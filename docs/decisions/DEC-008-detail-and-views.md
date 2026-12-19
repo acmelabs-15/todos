@@ -20,6 +20,6 @@ Peter asked for the detail, the links and the stepper, and left the other views 
 
 ## Considered options
 
-- Show every step on the card, behind a button: it repeats the detail, and makes the cards jump.
+- Show every step on the card, behind a button: it repeats the detail, and makes the cards jump. DEC-011 chose it later, because the steps start closed.
 - A page for each to-do: it leaves the list, and a drawer keeps it in sight.
-- A board with a column for each status: the status follows from the steps, so nobody could move a card.
+- A board with a column for each status: the status follows from the steps, so nobody could move a card. DEC-012 chose it later, and since DEC-042 a card can be moved.

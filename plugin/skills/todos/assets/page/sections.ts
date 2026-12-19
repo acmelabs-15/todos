@@ -63,7 +63,7 @@ export function createTodoSection(side: Side, add: () => void) {
   return section;
 }
 
-/** A to-do that is done waits for nothing and holds up nothing, so there is nothing to add to it. */
+/** Nothing blocks a to-do that is done, and it holds up nothing, so there is nothing to add to it. */
 export function updateTodoSection(
   section: HTMLElement,
   { side, rows, isDone }: { side: Side; rows: WorkedTodo[]; isDone: boolean },

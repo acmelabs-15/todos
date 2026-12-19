@@ -36,7 +36,7 @@ The page had no way to write two documents together. With History apart, a lost 
 ## Considered options
 
 - One document for each History entry: it fits a log, but it is a second write, and the page would have to read thousands of them when it opens.
-- One document for all of History, with the older rows folded in: what the page does today. It stops at 500 rows, and every write sends all of them.
+- One document for all of History, with the older rows folded in: what the page did before. It stopped at 500 rows, and every write sent all of them.
 - Steps as a list: easier to read, but completing one step sends all of them, and a step that someone else completed at the same moment is open again.
 
 ## Consequences

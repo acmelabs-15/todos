@@ -34,7 +34,7 @@ function everBlocked(todos: Todo[]) {
   return found;
 }
 
-/** Whether something that others wait for can be done or open again after it. */
+/** Whether something that blocks others can be done or open again after it. */
 const turns = ({ entry }: Moment) =>
   Object.values(entry.changed).some((facts) => facts.done || isAdded(facts));
 

@@ -1,8 +1,8 @@
-/** The dialog that says which to-dos have to wait for which: a person searches for each, and it joins a list. */
+/** The dialog that says what blocks a to-do, or what it blocks: a person searches for each, and it joins a list. */
 import type { Change } from "../../scripts/list";
 import { blockersOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
-import { block, blockOthers, canBlock, canWait, related } from "./blockers";
+import { block, blockOthers, canBlock, canBeBlocked, related } from "./blockers";
 import type { TodoActions } from "./context";
 import { askDialog } from "./dialog";
 import { $, h, part, setAttribute, setText } from "./dom";
@@ -28,7 +28,7 @@ const PICKS: Record<
   },
   blocks: {
     start: ({ id }, todos) => related(todos, id).blocks.map((other) => other.id),
-    choices: canWait,
+    choices: canBeBlocked,
     changes: ({ id }, todos, picked) => blockOthers(todos, id, picked),
   },
 };

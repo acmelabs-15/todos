@@ -14,7 +14,7 @@ decided: 2026-12-19 by Peter
 
 A button beside Filters says what the lanes have in common: the category, the priority, the due date, or nothing, which is one lane without a name. The columns are always the statuses. It starts with the category, as DEC-012 has it. Peter asked for it.
 
-- **A card that is dropped in another lane gets what that lane stands for**, its category or its priority. When the column is another one too, both are one action with one entry in the History and one Undo. The lanes of the due date take only their own cards, because "Later" is no date.
+- **A card that is dropped in another lane gets what that lane stands for**, its category or its priority. When the column is another one too, both are one action with one entry in the History and one Undo. The lanes of the due date take only their own cards, because "Later" is no date. So does the lane "No category".
 - **The lanes of the priority hold each to-do under its own priority.** In the List view a blocker stands under the priority of what it holds up (DEC-020). Here a person gives a priority by dragging, so the card has to stand where they put it.
 - **All four priorities have a lane, also an empty one**, because a card can go there. A category or a due date without a to-do has none.
 - **The first lane of the due date says Before today**, and not Late, because it also has what was done in time.

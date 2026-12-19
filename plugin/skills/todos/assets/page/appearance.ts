@@ -4,7 +4,7 @@ import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { $, fill, h, part } from "./dom";
 import { tellPointed } from "./tooltips";
 
-const KEY = "todo:appearance";
+const KEY = "todos:appearance";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const readAppearance = () => {
   try {

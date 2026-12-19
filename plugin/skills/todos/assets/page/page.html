@@ -193,7 +193,7 @@ document.getElementById("toasts").store = createToastStore();
 <acme-drawer id="detail" size="30rem" initial-focus="#detail-title">
   <acme-heading slot="heading" id="detail-title" class="text-heading-20" tabindex="-1"></acme-heading>
   <acme-h-stack slot="description" class="status-line" gap="8px"></acme-h-stack>
-  <acme-tooltip slot="header" content="Close the details" side="bottom" align="end">
+  <acme-tooltip slot="header" content="Close this to-do" side="bottom" align="end">
     <acme-drawer-close id="detail-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
   </acme-tooltip>
   <acme-v-stack class="detail" gap="12px" align-items="stretch"></acme-v-stack>
@@ -233,9 +233,10 @@ document.getElementById("toasts").store = createToastStore();
     <section>
       <acme-heading as="h3" class="text-heading-14">Good to know</acme-heading>
       <dl class="tips">
-        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In the Status view, you can also drag it to another column or group.</dd></div>
-        <div><dt>Finish a to-do</dt><dd>It is done when its last step is. One without steps has only its status.</dd></div>
-        <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside it reverts it.</dd></div>
+        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In Status, you can also drag it to another status, category or priority.</dd></div>
+        <div><dt>Finish a to-do</dt><dd>It is done when its last step is. The status Done completes all that are left.</dd></div>
+        <div><dt>Blocked</dt><dd>A to-do stays Blocked until everything that blocks it, or one of its steps, is done. You can still do its other steps. Open it to see or change what blocks it.</dd></div>
+        <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside one reverts it. What was added stays.</dd></div>
         <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
         <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>
       </dl>
@@ -246,7 +247,7 @@ document.getElementById("toasts").store = createToastStore();
         <div><dt>Go to the next button or link</dt><dd><acme-kbd size="small" keys='["Tab"]'></acme-kbd></dd></div>
         <div><dt>Go back to the one before</dt><dd><acme-kbd size="small" keys='["Shift", "Tab"]'></acme-kbd></dd></div>
         <div><dt>Press a button or follow a link</dt><dd><acme-kbd size="small" keys='["Enter"]'></acme-kbd></dd></div>
-        <div><dt>Close a menu, a dialog or the details</dt><dd><acme-kbd size="small" keys='["Escape"]'></acme-kbd></dd></div>
+        <div><dt>Close a menu, a dialog, the History or a to-do</dt><dd><acme-kbd size="small" keys='["Escape"]'></acme-kbd></dd></div>
         <div><dt>Move in a menu</dt><dd><acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd></dd></div>
         <div><dt>Open the menu of a to-do, from its title</dt><dd><acme-kbd size="small" keys='["Shift", "F10"]'></acme-kbd></dd></div>
         <div><dt>Switch the view, from its buttons</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>

@@ -14,7 +14,7 @@ decided: 2026-12-18 by Peter
 
 Status, next step and "blocked" are never written down, because the steps and the blockers decide them. A finished blocker stays in place.
 
-Peter's current to-do doc writes those down, in a table of 12 columns and a separate Details section. A check of it found next steps that no longer matched their steps. With facts only, completing a step changes one value and adds one History row, so there is nothing to forget, and an undo needs no repair.
+Peter's to-do doc at that time wrote those down, in a table of 12 columns and a separate Details section. A check of it found next steps that no longer matched their steps. With facts only, completing a step changes one value and adds one History row, so there is nothing to forget, and an undo needs no repair.
 
 ## Considered options
 

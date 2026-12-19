@@ -6,7 +6,7 @@ sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008
 
 ## Objective
 
-Build one agent skill, `todos` (DEC-034), that creates and maintains a list as one interactive claude.ai artifact, the **page**. Its to-dos stand in the page's own database (DEC-032). A person reads the page, completes steps, and changes a to-do's status, priority and blockers. Claude changes the same to-dos, from any chat and in a voice call.
+Build one agent skill, `todos` (DEC-034), that creates and maintains a list as one interactive claude.ai artifact, the **page**. Its to-dos stand in the page's own database (DEC-032). A person reads the page, completes steps, and changes a to-do's status, priority, category and blockers. Claude changes the same to-dos, from any chat and in a voice call.
 
 The page tells an agent to load the `todos` skill before it changes anything, and where to install it from (DEC-002).
 
@@ -21,7 +21,7 @@ The database is the only copy, and the page shows it live:
 | `meta/list` | The list's title, time zone, categories and tags, the notice for agents, and the History of the list itself |
 | `todos/<ID>` | One to-do: its facts, its details, its steps under their IDs, and its own History |
 
-An action is one write to the to-do's document, with the new values and its History entry in it (DEC-033). The entry says who did it, and each fact that changed with its old and its new value (DEC-040). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
+An action is one write for each to-do that it changes, with the new values and its History entry in it (DEC-033). The entry says who did it, and each fact that changed with its old and its new value (DEC-040). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
 
 - **The page** writes a change to the database and shows what the database says (DEC-035). That takes a few milliseconds. When saving fails, the change goes away again and a message says so.
 - **The open chat** can get a note from the page with the person's next message: every action by a person with its old and new values, as many as fit, how many more there are, and which to-do they look at (DEC-036). The skill says how Claude works through it.
@@ -30,34 +30,34 @@ An action is one write to the to-do's document, with the new values and its Hist
 
 An agent can write the database wrongly, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
-The database goes when the page is deleted. `read` turns what stands in it into a list file, and `page` makes a new page from such a file. The skill uses the same file to check a list, so the backup needs nothing of its own.
+The database goes when the page is deleted. `read` turns what stands in it into a list file, and `page` makes a new page from such a file. The skill uses the same file to check a list, so a copy needs nothing of its own.
 
 ### After a to-do is opened again
 
-The page asks at once which of the to-dos that it blocks start over, and leaves a `review` on the one that is open again. The next chat that works on the list looks at it, says what the person should check, and takes the `review` away. It writes a Suggestion when the person is not there to decide (DEC-025).
+When somebody worked on a to-do that it blocks, the page asks at once which of those start over. It leaves a `review` on the one that is open again, with all that it blocks. The next chat that works on the list looks at it, says what the person should check, and takes the `review` away. It writes a Suggestion when the person is not there to decide (DEC-025).
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices. There is no sync state, because nothing has to be synced.
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). The drawer has the header of the page at the same place, with the same button, which closes it. A button in the header with a side panel icon opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu by priority, status, due date or title. Each group of them has a label over it, such as Now, In progress, Tomorrow or B, and what is done comes last under Done. By priority, whatever blocks a to-do stands before it, under the label of what it holds up. Each sort goes in ascending or descending order. What is done, and without a due date when they are sorted by it, comes last in both (DEC-020). Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
-  - **Status**: a board with a column for each status and a lane for each category, or for each priority or due date, or with no lanes (DEC-045). A lane can be closed. A card can be dragged to another status, and a column can be collapsed (DEC-043).
+  - **Status**: a table with a column for each status and a lane for each category, or for each priority or due date, or with no lanes (DEC-045). A lane can be closed. A card can be dragged to another status, and a column can be collapsed (DEC-043).
   - **Deps**: a map of all that is still in the way. An arrow says which step is blocked when it is not the whole to-do. Each to-do has its status and priority as menus. The to-dos without a dependency stand under it in a table (DEC-038).
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
 - A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. A due date is red when it is today or late, and amber in the three days before (DEC-037). What blocks it shows as the Blocked badge. In all three views a click anywhere on a to-do opens its detail view, but for what has a use of its own there, such as a menu or the steps. The pointer is a hand, and the card gets a little darker (DEC-044).
 - The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
-- Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
-- Opening a done to-do again asks which step to go back to, and which of the to-dos that it blocks start over (DEC-025).
+- Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do has no steps or at least two, because one step alone is the to-do itself (DEC-024).
+- Opening a done to-do again asks which step to go back to, when it has steps and goes back to In progress or Blocked. When somebody worked on a to-do that it blocks, the page also asks which of those start over (DEC-025).
 - What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
-- Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). Something outside the list, such as an order, is a to-do of its own with a link (DEC-039). Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view. Blocked by and Blocks stand there also without a to-do, with a button in the head that adds some, and an Empty State inside. Only a done to-do has no such button. History has the same heading. All four start closed, and the steps start open.
+- Blocked by and Blocks are sections that open to a table of to-dos, where a person changes their priority and status or takes one out (DEC-028). Something outside the list, such as an order, is a to-do of its own with a link (DEC-039). Links is a section that opens to a list. Each has its name in bold and a count. They stand only in the detail view. Blocked by and Blocks stand there also without a to-do, with a button in the head that adds some, and an Empty State inside. A done to-do has no such button, and no section that would be empty. History has the same heading. All four start closed, and the steps start open.
 - A detail view for each to-do, with an address of its own. It shows every fact in the same order as a card, with the ID last, its details as formatted text that opens when it is long, its steps, what blocks it, what it blocks, its links, and its whole History as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - A History entry is one action: its day and time, a badge when Claude did it, the to-do, and a list of what it did. Each type of change has its own icon there, and values look as they do on a card, such as a tag or a status. It also shows what the action blocked or unblocked, with a link, and those to-dos show it in their own History. The page works that out and saves none of it (DEC-040).
 - An entry that can be reverted has a button for it at the end of its first line. A dialog says what goes back, what stays and why, and which to-dos are blocked again. One of those with progress can start over, with a switch that starts off. The revert is an entry of its own with a link to the one it reverted, and that one shows Reverted (DEC-041).
 - The History of the list and of a to-do holds every action, however many. Only the rows near the screen are in the page (DEC-026). A long one has a search, and in the detail view the name of a section stays in sight, so that it can be closed from anywhere (DEC-018).
 - A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, Group in Status, and Filters in both. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Status is there only in List, where Done starts off. The tooltip of a button that opens something stays away when that closes again. The toolbar stays in view under the header while the list scrolls.
-- A context menu on a to-do: open it, give it another status, copy its ID and title. A short message confirms the last two, with an Undo for the status.
-- In the Status view, a card can be dragged with a mouse or a pen to another column, with the same result and the same dialogs as the status menu (DEC-042). In another lane it also gets the category or the priority of that lane. The names of the columns stay in sight. A button beside each name collapses the column to a strip with its name and its count, which still takes a card and opens again on a click (DEC-043). An open column is never too narrow for the last line of a card, and never wider than a third of the row, from the left. The board scrolls sideways when they need more room, also while a card is dragged to its edge. A card has the priority as a menu. Its "1 of 3 steps" opens the steps in it, with the buttons to go back and on under them (DEC-011). Going to another view closes every message. Beside each status and each category stands how many to-dos it has, as a badge. A done to-do looks like the others there, because its column says that it is done.
+- A context menu on a to-do, in all three views: open it, give it another status, copy its ID and title. A short message confirms the last two, with an Undo for the status.
+- In the Status view, a card can be dragged with a mouse or a pen to another column, with the same result and the same dialogs as the status menu (DEC-042). In another lane it also gets the category or the priority of that lane. The names of the columns stay in sight. A button beside each name collapses the column to a strip with its name and its count, which still takes a card and opens again on a click (DEC-043). An open column is never too narrow for the last line of a card, and never wider than a third of the row, from the left. The view scrolls sideways when they need more room, also while a card is dragged to its edge. A card has the priority as a menu. Its "1 of 3 steps" opens the steps in it, with the buttons to go back and on under them (DEC-011). Going to another view closes every message. Beside each status and each category stands how many to-dos it has, as a badge. A done to-do looks like the others there, because its column says that it is done.
 - A status that a to-do can't have now is refused with the reason. The message stays until the person closes it, and until then the card has a red border and the column that wouldn't take it a dashed red one.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
@@ -73,7 +73,7 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 
 - claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
-- `@tanstack/virtual-core` 3.22.2, as a file in the skill.
+- `@tanstack/virtual-core` 3.22.2 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
 - Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
 
 ## Commands
@@ -99,6 +99,7 @@ bun run check           # the types, lint, format, the tests, both checks and th
 plugin/skills/todos/SKILL.md                  the workflow, under 500 lines
 plugin/skills/todos/references/               the exact form of the database, opened when a step needs it
 plugin/skills/todos/assets/page/              the page template: HTML, styles and its TypeScript
+plugin/skills/todos/assets/page/vendor/       the two packages that the page uses, as built files
 plugin/skills/todos/scripts/                  checks a list, works out its state, builds the page, and reads a list out of its database
 **/__tests__/                         the tests of the files beside them
 evals/cases/todos.json                trigger and behavior evals
@@ -106,23 +107,28 @@ evals/fixtures/todos/                 inputs for the behavior evals
 scripts/preview/                      serves the page with sample to-dos
 scripts/check-records.ts              finds records that have fallen behind the code (DEC-010)
 scripts/check-skill.ts                runs the agent-skills checks
+scripts/validate.ts                   runs Claude Code's own check of the plugin
+scripts/vendor.ts                     puts the packages that the page uses into the skill
 plugin/.claude-plugin/plugin.json      the plugin's manifest; people install the folder plugin/ and nothing else (DEC-030)
 .claude-plugin/marketplace.json       so that the repository installs directly
 .changeset/, .github/workflows/       versions, checks and releases, as in brain
 scripts/version/, scripts/release/    copies the version into the manifests, and writes a release's notes
-README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use
+README.md                             for people
+AGENTS.md, CLAUDE.md                  for agents who work on this repository
+GLOSSARY.md                           the words both use
 specs/, docs/                         brain's records
 ```
 
 ## Code Style
 
-Plain functions over a list, named in the glossary's words. No classes and no packages in the skill.
+Plain functions over a list, named in the glossary's words. No classes, and no packages but the two files in `vendor/`.
 
 ```ts
-/** The status a to-do's facts give it. */
-function statusOf(todo: Todo, openBlockers: string[]): Status {
-  if (isDone(todo)) return "Done";
-  if (openBlockers.length) return "Blocked";
+/** Where a to-do stands by itself. Whether something blocks it is not its own doing. */
+export function ownStatus(todo: Todo): Exclude<Status, "Blocked"> {
+  if (isDone(todo)) {
+    return "Done";
+  }
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 ```
@@ -181,13 +187,15 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 36. As Peter, I want to revert an action from the History, so that I can fix a slip or something that Claude misheard, also days later.
 37. As Peter, I want to see what a revert does before it happens, so that it never surprises me.
 38. As Peter, I want to see whether Claude or I did something, so that I find its mistakes.
-39. As Peter, I want to drag a to-do to another status, so that the board is also where I change things.
+39. As Peter, I want to drag a to-do to another status, so that the Status view is also where I change things.
 40. As Peter, I want to read why a to-do can't have a status, so that I know what to do first.
 41. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
+42. As Peter, I want to group the Status view by category, priority or due date, so that I see my to-dos the way the question needs.
+43. As Peter, I want to say from a to-do what it blocks, so that I don't have to open each of the others.
 
 ## Out of scope
 
-- Adding to-dos on the page, or changing anything else than steps, status, priority and blockers. Ask Claude for those.
+- Adding to-dos on the page, or changing anything else than steps, status, priority, category and blockers. Ask Claude for those.
 - Sharing a list with other people.
 - Reminders and notifications.
 - Peter's current To-dos doc. He decides later how to move it over.
@@ -206,13 +214,13 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - The skill has a write for every fact of a to-do, a step and the list, and a test that reads each one.
 - With the skill loaded, every change by Claude has its History entry, also in a voice call.
 - Reverting an action gives every fact its value from before, unless it changed again since, and a second revert brings the action back.
-- A change that was made without an entry is named by `check` and in the History, and is never reverted by guessing.
+- A value that doesn't fit the entries about it is named by `check` and in the History, and is never reverted by guessing. A fact that no entry names yet can change without being noticed.
 - After several changes on the page, the note with the next message has all of them, or says how many are missing, and Claude's answer fits the list after the last one.
 - Two changes to different facts of one to-do at the same moment are both kept.
 - A list that `read` took from a page makes a new page that shows the same to-dos and the same History.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
-- List and Status show the same open to-dos under the same filters, Status also the ones that are done, and Deps shows everything that is still in the way.
-- The steps of a to-do have the same buttons on a closed card, an open one and in the detail view, and they act on the same step.
+- With the same search, category, priorities and tags, List as it starts and Status show the same open to-dos. Status also shows the ones that are done, and ignores the statuses chosen in List. Deps shows everything that is still in the way.
+- The steps of a to-do have the same buttons on a card of List, closed or open, and in the detail view. A card of Status has them once its steps are open. All of them act on the same step.
 - Details with paragraphs, lists and links show as formatted text.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
@@ -222,4 +230,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-- Suggestions after a to-do was opened again used to come from the sync run within a minute. They now wait for the next chat. The page could ask Claude itself at once, but claude.ai asks for a permission the first time. This spec waits for the next chat.
+- What to check after a to-do was opened again waits for the next chat. The page could ask Claude at once, but claude.ai asks for a permission the first time. Peter has not said yet whether waiting is fine.

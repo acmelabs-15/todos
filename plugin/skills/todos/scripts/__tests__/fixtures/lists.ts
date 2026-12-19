@@ -1,4 +1,5 @@
 import type { Entry, List, Step, Todo } from "../../list";
+import { workOut } from "../../todo-rules";
 
 const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({
   id,
@@ -78,3 +79,18 @@ export const picnicList = (): List => ({
 
 export const byId = <T extends { id: string }>(all: T[], id: string) =>
   all.find((each) => each.id === id)!;
+
+export const ids = (todos: { id: string }[]) => todos.map((each) => each.id);
+
+/** What a test changes in the picnic list before the page works it out. */
+export type ListChange = (todos: List["todos"]) => void;
+
+export function worked(change: ListChange = () => {}) {
+  const { todos } = picnicList();
+  change(todos);
+  return workOut(todos);
+}
+
+export const finishBlanket: ListChange = (todos) => {
+  todos[1]!.steps[0]!.done = true;
+};

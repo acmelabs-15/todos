@@ -48,8 +48,8 @@ export const unblock = (todo: WorkedTodo, blocker: string): Change[] =>
     [...blockersOf(todo)].filter((id) => id !== blocker),
   );
 
-/** The to-dos that can wait for this one: they are open, not picked yet, and it doesn't wait for them itself. */
-export function canWait(todos: WorkedTodo[], { id, status }: WorkedTodo, picked: string[]) {
+/** The to-dos that this one can block: they are open, not picked yet, and they don't block it themselves. */
+export function canBeBlocked(todos: WorkedTodo[], { id, status }: WorkedTodo, picked: string[]) {
   const needed = allBlockersOf(todos, id);
   return todos.filter(
     (other) =>
@@ -59,12 +59,12 @@ export function canWait(todos: WorkedTodo[], { id, status }: WorkedTodo, picked:
   );
 }
 
-/** Makes these the to-dos that this one blocks. One that is left out no longer waits for it, and neither do its steps. */
+/** Makes these the to-dos that this one blocks. It no longer blocks one that is left out, and none of its steps. */
 export const blockOthers = (todos: WorkedTodo[], id: string, picked: string[]): Change[] =>
   todos.flatMap((other) => {
-    const waits = blockersOf(other).has(id);
-    if (waits === picked.includes(other.id)) {
+    const isBlocked = blockersOf(other).has(id);
+    if (isBlocked === picked.includes(other.id)) {
       return [];
     }
-    return waits ? unblock(other, id) : [setBlockers(other.id, [...other.blockedBy, id])];
+    return isBlocked ? unblock(other, id) : [setBlockers(other.id, [...other.blockedBy, id])];
   });

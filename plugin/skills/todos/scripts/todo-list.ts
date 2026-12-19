@@ -12,7 +12,7 @@ import { openBlockersOf, orderOf, workOut } from "./todo-rules";
 
 const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>] [<name>]
   check  names everything that breaks the format
-  status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them;
+  status prints each to-do's status, priority, due date, next step, whether that is free, and open blockers, in the order to do them;
          with a number, only that many, and none that is done
   page   writes the page and its data into <folder>, and prints where they are;
          <name> is who made the list, in the first History entry of each to-do (Claude if left out)
@@ -87,6 +87,7 @@ async function status(path?: string, most?: string) {
       priority: todo.priority,
       due: todo.due,
       nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "",
+      isFree: todo.status !== "Done" && !(nextStep ?? todo).openBlockers.length,
       blockers: [...openBlockersOf({ id, ...todo })],
       suggestion: todo.suggestion,
     })),

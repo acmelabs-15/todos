@@ -159,7 +159,6 @@ acme-drawer:not(:defined) {
   padding: 8px 12px;
 }
 
-/* The search and the views stay in reach, under the header, while the list scrolls. */
 /* A count on the corner says that filters are on, and the outline gets firmer. */
 #filters {
   position: relative;
@@ -197,6 +196,7 @@ acme-drawer:not(:defined) {
   padding-block-end: 4px;
   background: var(--ds-background-100);
 }
+/* The search and the views stay in reach, under the header, while the list scrolls. */
 .toolbar {
   position: sticky;
   top: var(--bar-h);
