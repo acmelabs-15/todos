@@ -1,7 +1,7 @@
 ---
 id: RES-010
-status: in-progress
-outcome: partial
+status: resolved
+outcome: answered
 kind: research
 from: IDEA-002#01
 date: 2026-12-19
@@ -50,10 +50,11 @@ There is no feature that does it by itself. These routes are left, and each has 
 
 ## Follow-ups
 
-- Does a call speak when something other than a message wakes the chat? A reminder that Peter asks for in the call shows that without building anything. Without it, no hook or task helps in a call.
+- Does a call speak a wake-up that is not work Peter asked for aloud? A reminder of the chat, with nobody talking, shows it (IDEA-002, row 03).
+- How long does a small helper live after Claude's answer, in a chat and in a call (rows 02 and 03)?
 - What does watching for half an hour cost?
 - Peter wants to set it up once instead of asking each time. An instruction in the skill can do that. Does a call still speak an answer when Claude goes on watching after it in the same turn?
 
 ## Next action
 
-Read the report that compares the routes, and then try them in the order that Peter chooses.
+None.
