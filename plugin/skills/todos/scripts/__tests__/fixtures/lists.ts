@@ -63,12 +63,14 @@ export const picnicList = (): List => ({
         added("T-001", "Plan the picnic"),
       ],
     }),
-    todo("T-002", "Buy a blanket", { steps: [step("T-002.1", "Order one online")] }),
+    todo("T-002", "Buy a blanket", {
+      steps: [step("T-002.1", "Order one online"), step("T-002.2", "Measure the old one", true)],
+    }),
     todo("T-003", "Water the tomatoes", {
       category: "Garden",
       priority: "P0",
       blockedBy: ["T-002"],
-      steps: [step("T-003.1", "Fill the can")],
+      steps: [step("T-003.1", "Fill the can"), step("T-003.2", "Find the can", true)],
     }),
   ],
   history: [],

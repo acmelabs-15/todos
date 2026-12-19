@@ -14,11 +14,11 @@ const ACT = { at: NOW, by: "person" };
 /** What `db_list` gives back for documents. */
 const stored = (documents: ReturnType<typeof listDocuments>) =>
   Object.entries(documents).map(([path, data]) => ({ id: path.split("/")[1]!, data }));
-const again = (list: List) => fillList(readDocuments(stored(listDocuments(list, NOW))));
+const again = (list: List) => fillList(readDocuments(stored(listDocuments(list, { at: NOW }))));
 
 describe("the documents of a list", () => {
   test("are one for the list and one for each to-do, with only the facts that have a value", () => {
-    const documents = listDocuments(picnicList(), NOW);
+    const documents = listDocuments(picnicList(), { at: NOW });
     expect(Object.keys(documents)).toEqual([
       "meta/list",
       "todos/T-001",
@@ -207,7 +207,7 @@ describe("a change", () => {
     }));
 });
 
-const picnic = () => fillList(readDocuments(stored(listDocuments(picnicList(), NOW)))).list;
+const picnic = () => fillList(readDocuments(stored(listDocuments(picnicList(), { at: NOW })))).list;
 
 test("the notice shows writes that the list can read", () => {
   const examples = [...LIST_NOTICE.matchAll(/(?<json>\{.*?\})(?=\. )/gu)].map(({ groups }) =>

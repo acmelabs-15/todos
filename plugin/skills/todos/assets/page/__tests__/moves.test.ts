@@ -121,7 +121,7 @@ describe("what waits for a to-do that is open again", () => {
       id: "T-004",
       title: "Wash up",
       blockedBy: ["T-001"],
-      steps: [{ id: "T-004.1", text: "Rinse", done: false, blockedBy: [], order: 1 }],
+      steps: [],
     });
     return workOut(todos);
   }
@@ -130,7 +130,7 @@ describe("what waits for a to-do that is open again", () => {
   const opened = () => openedBy(garden()[1]!, start(garden()[1]!));
 
   test("starts with the to-do itself and the steps that are no longer done", () => {
-    expect(opened()).toEqual(["T-002", "T-002.1"]);
+    expect(opened()).toEqual(["T-002", "T-002.2"]);
     expect(openedBy(picnic(["T-001.1", "T-001.2"]), open("T-001.2"))).toEqual(["T-001.2"]);
     expect(openedBy(picnic(), done("T-001.2"))).toEqual([]);
   });

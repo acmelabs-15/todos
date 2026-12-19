@@ -50,12 +50,15 @@ function todoDocument(todo: Todo) {
 }
 
 /** What the History of a to-do without any says: it is new. Only an agent makes a list. */
-const added = ({ id, title }: Todo, at: string): Entry[] => [
-  { at, by: "Claude", changed: { [id]: { title: ["", title] } }, because: "", reverts: "" },
+const added = ({ id, title }: Todo, at: string, by: string): Entry[] => [
+  { at, by, changed: { [id]: { title: ["", title] } }, because: "", reverts: "" },
 ];
 
-/** The documents of a list, by path. A to-do with no History gets its first entry. */
-export function listDocuments(list: List, now = new Date().toISOString()): Record<string, Parts> {
+/** The documents of a list, by path. A to-do with no History gets its first entry, by whoever made the list. */
+export function listDocuments(
+  list: List,
+  { by = "Claude", at = new Date().toISOString() } = {},
+): Record<string, Parts> {
   const { title, timeZone, categories, tags, todos, history } = list;
   return {
     "meta/list": {
@@ -71,7 +74,7 @@ export function listDocuments(list: List, now = new Date().toISOString()): Recor
         `todos/${todo.id}`,
         todoDocument({
           ...todo,
-          history: todo.history.length ? todo.history : added(todo, now),
+          history: todo.history.length ? todo.history : added(todo, at, by),
         }),
       ]),
     ),

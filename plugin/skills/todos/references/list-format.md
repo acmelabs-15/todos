@@ -8,7 +8,7 @@ How the `todos` skill writes a list in its page's database. The skill has the st
 - [Facts](#facts)
 - [Steps](#steps)
 - [IDs](#ids)
-- [Status and Next Step](#status-and-next-step)
+- [Status, Next Step and Order](#status-next-step-and-order)
 - [History](#history)
 - [Writes](#writes): [one fact](#one-fact-of-a-to-do), [steps](#its-steps), [a whole to-do](#a-whole-to-do), [several to-dos](#several-to-dos-in-one-action), [the list itself](#the-list-itself)
 - [Revert an Action](#revert-an-action)
@@ -17,10 +17,10 @@ How the `todos` skill writes a list in its page's database. The skill has the st
 
 | Document | Holds |
 |---|---|
-| `meta/list` | The list itself: `title`, `timeZone`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
+| `meta/list` | The list itself: `title`, `timeZone` such as `America/New_York`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
 | `todos/<ID>` | One to-do. Its ID is the document's name and stands nowhere inside |
 
-This to-do, `todos/T-004`, has everything that one can have:
+This to-do, `todos/T-004`, has everything that one with steps can have:
 
 ```json
 {
@@ -56,33 +56,37 @@ A fact with no value can be left out. To take a value away, write it blank: `""`
 | `category` | One of the list's categories |
 | `priority` | `P0`, `P1`, `P2` or `P3` |
 | `due` | A date, `YYYY-MM-DD` |
-| `tags` | Any of the list's tags |
+| `tags` | Any of the list's tags. Each is `#` and one word |
 | `blockedBy` | The IDs of the to-dos or steps that have to be done first. Something outside the list, such as an order, gets a to-do of its own |
-| `links` | Pages that belong to it, as `{text, url}`, such as the page of an order |
+| `links` | Pages that belong to it, as `{text, url}`, such as the page of an order. A `url` starts with `https://` or `http://` |
 | `details` | Markdown: paragraphs, lists, bold words and links |
 | `started` | `true`, once somebody works on it. It matters only while no step is done |
 | `done` | `true`, only for a to-do without steps. With steps, they decide it |
-| `suggestion` | What an agent suggests, in one or two sentences, when the person is not there to answer |
-| `review` | The IDs of the to-dos that this one blocks, left there when the person opened it again on the page |
+| `suggestion` | What an agent suggests when the person is not there to answer: one or two sentences, in one line |
+| `review` | The IDs of the to-dos that this one blocks, also by way of one that starts over. The page leaves them there when the person opens the to-do or one of its steps again |
 
 ## Steps
 
-Steps stand under their IDs. Each has its `text`, whether it is `done`, its place as `order`, and `blockedBy` when it has blockers of its own. A to-do that is one action has none.
+Steps stand under their IDs. Each has its `text`, whether it is `done`, its place as `order`, and `blockedBy` when it has blockers of its own.
+
+A to-do has no steps or at least two. One step alone is the to-do itself, so when a to-do without steps gets its first ones, the action that it was becomes a step beside the new one.
 
 ## IDs
 
 A to-do's ID is `T-` and three digits or more, and a step's is the same with its number: `T-004.2`. An ID never changes and is never used again. A new to-do gets the next unused number. A new step gets the next unused number of its to-do, and any `order`, such as 1.5 to stand between two others.
 
-## Status and Next Step
+## Status, Next Step and Order
 
-Neither is ever written, because they follow from the facts. A to-do is the first of these that fits:
+None of them is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
-- **Done**: every step is done, or `done` is true when it has none.
-- **Blocked**: another to-do that blocks it or one of its steps is still open, also when that one is itself Blocked. Steps that nothing blocks can still be completed.
-- **In progress**: a step is done, or it is started.
-- **To do**: none of these.
+- **Done:** every step is done, or `done` is true when it has none.
+- **Blocked:** another to-do that blocks it or one of its steps is still open, also when that one is itself Blocked. Steps that nothing blocks can still be completed.
+- **In progress:** a step is done, or it is started.
+- **To do:** none of these.
 
 The next step is the first open step that nothing blocks, or the first open one when all are blocked.
+
+The order to do them in is by priority, then by due date, with no date last. A to-do counts as urgent as the most urgent one that it blocks, and stands before that one.
 
 ## History
 
@@ -153,7 +157,7 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 
 ### A whole to-do
 
-**One that is done**, when it has steps: complete each one that is still open. Opening it again is the same with `false`, for the steps to do again.
+**One that is done**, when it has steps: complete each one that is still open. Here `T-004` has got a third step since. Opening it again is the same with `false`, for the steps to do again.
 
 ```json
 {
@@ -189,7 +193,7 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 
 ```json
 {
-  "title": "Return the library books", "category": "Errands", "priority": "P2", "due": "2030-04-05",
+  "title": "Return the library books", "category": "House", "priority": "P2", "due": "2030-04-05",
   "history": { "2030-04-03T08:10:00Z": { "by": "Claude", "changed": { "T-009": { "title": ["", "Return the library books"] } } } }
 }
 ```
@@ -225,7 +229,7 @@ These go to `meta/list`, and its ID in an entry is `list`: `{"list": {"tags": [[
 
 ## Revert an Action
 
-The person can revert an action on the page, and ask you to do it. You do the same: write the old values of its entry back as one new action, with `reverts`. When T-004 went from P2 to P0 at 08:10, this takes it back:
+The person can revert an action on a to-do on the page, and ask you to do it. One on the list itself has no button there, so only you can take it back. You do the same as the page: write the old values of its entry back as one new action, with `reverts`. When T-004 went from P2 to P0 at 08:10, this takes it back:
 
 ```json
 {
@@ -237,7 +241,7 @@ The person can revert an action on the page, and ask you to do it. You do the sa
 ```
 
 1. **Find all of it.** An entry with the same time in another to-do, with this ID as its `because`, belongs to it. For a change of the list itself that is `list`. Each of them gets its old values back, and `reverts` too.
-2. **Leave out what can't go back**, and say why: a fact that changed again later, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
+2. **Leave out what can't go back**, and say why: a fact that changed again later, a value that the entry before it doesn't agree with, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
 3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of "Change a List" in the skill says.
 
 The old entry stays as it is. A revert can be reverted in the same way.

@@ -29,8 +29,12 @@ The short form of a to-do on the page: what matters at a glance, and one step.
 _Avoid_: Row, tile
 
 **Lane**:
-One row of the Status view. It holds the to-dos of one category, one priority or one time when they are due.
+One row of the Status view, which holds one group.
 _Avoid_: Swimlane, row
+
+**Group**:
+The to-dos that stand together because they share something, such as a priority: under one label in List, in one lane in Status.
+_Avoid_: Section, bucket
 
 **Filter**:
 A choice that narrows what a view shows: a category, statuses, priorities or tags.
@@ -65,7 +69,7 @@ The step that a person is on, which a card or a detail view names. It is the nex
 _Avoid_: Current step, shown step, selected step
 
 **Step**:
-One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one action has none.
+One concrete action of a to-do, with an ID such as T-001.2. A to-do has none when it is one action, and otherwise at least two.
 _Avoid_: Subtask, checklist item
 
 **Action**:
@@ -85,7 +89,7 @@ What Claude thinks a person should do about a to-do, left there when nobody was 
 _Avoid_: Recommendation, warning, comment
 
 **Review**:
-A note on a to-do that the person opened again, with the to-dos that it blocks. Claude looks at them the next time and takes the note away.
+A note on a to-do that the person opened again, or a step of it, with the to-dos that it blocks. Claude looks at them the next time and takes the note away.
 _Avoid_: Check, follow-up
 
 **Blocker**:

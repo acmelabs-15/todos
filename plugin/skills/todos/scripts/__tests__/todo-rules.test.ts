@@ -18,12 +18,22 @@ function finish(list: List, ...ids: string[]) {
   }
 }
 
+/** No step of the blanket is done, not even the one that was. */
+const untouched = (list: List) => {
+  list.todos[1]!.steps[1]!.done = false;
+};
+
 describe("a to-do's status", () => {
-  test("is To do when no step is checked", () => expect(worked("T-002").status).toBe("To do"));
+  test("is To do when no step is checked", () =>
+    expect(worked("T-002", untouched).status).toBe("To do"));
   test("is In progress when some steps are checked and no other to-do blocks it", () =>
     expect(worked("T-001", (list) => finish(list, "T-002.1")).status).toBe("In progress"));
   test("is In progress once somebody started, but not while it is blocked", () => {
-    expect(worked("T-002", (list) => (list.todos[1]!.started = true)).status).toBe("In progress");
+    const start = (list: List) => {
+      untouched(list);
+      list.todos[1]!.started = true;
+    };
+    expect(worked("T-002", start).status).toBe("In progress");
     expect(worked("T-003", (list) => (list.todos[2]!.started = true)).status).toBe("Blocked");
   });
   test("is Done when every step is checked", () =>
@@ -37,15 +47,10 @@ describe("a to-do's status", () => {
   });
   test("is not Blocked by its own steps", () =>
     expect(
-      worked("T-002", (list) =>
-        list.todos[1]!.steps.push({
-          id: "T-002.2",
-          text: "Wash it",
-          done: false,
-          order: 2,
-          blockedBy: ["T-002.1"],
-        }),
-      ).status,
+      worked("T-002", (list) => {
+        untouched(list);
+        list.todos[1]!.steps[0]!.blockedBy = ["T-002.2"];
+      }).status,
     ).toBe("To do"));
   test("stays Done whatever blocked it", () => {
     const done = worked("T-003", (list) => {
@@ -91,7 +96,7 @@ describe("a to-do without steps", () => {
     list.todos[1]!.blockedBy = ["T-003"];
     expect(workOut(list.todos)[1]!.status).toBe("Blocked");
     const finished = workOut(list.todos, [{ id: "T-003", fact: "done", value: true }]);
-    expect(finished.map(({ status }) => status)).toEqual(["Blocked", "To do", "Done"]);
+    expect(finished.map(({ status }) => status)).toEqual(["Blocked", "In progress", "Done"]);
   });
 });
 
@@ -114,7 +119,7 @@ describe("the next step", () => {
 describe("blockers", () => {
   test("stop holding things up once they are done", () => {
     const free = worked("T-003", (list) => finish(list, "T-002.1"));
-    expect(free.status).toBe("To do");
+    expect(free.status).toBe("In progress");
     expect(free.blockedBy).toEqual(["T-002"]);
     expect(free.openBlockers).toEqual([]);
   });
@@ -126,7 +131,7 @@ describe("changes that are still being saved", () => {
   test("show at once and free what waited for them", () => {
     const todos = workOut(picnicList().todos, [{ id: "T-002.1", fact: "done", value: true }]);
     expect(byId(todos, "T-002").status).toBe("Done");
-    expect(byId(todos, "T-003").status).toBe("To do");
+    expect(byId(todos, "T-003").status).toBe("In progress");
   });
   test("can be undone", () => {
     const list = picnicList();

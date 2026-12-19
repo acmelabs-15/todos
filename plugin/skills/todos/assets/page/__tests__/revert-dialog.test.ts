@@ -26,12 +26,12 @@ describe("the dialog before a revert", () => {
     expect(back({ id: "T-001.1", fact: "done", value: false })).toContain(
       "Reopen step 1: Pick a park",
     );
-    expect(back(...reopen)).toEqual(["Done → To do", "Reopen step 1: Order one online"]);
+    expect(back(...reopen)).toEqual(["Done → In progress", "Reopen step 1: Order one online"]);
   });
   test("puts the title before what changes in another to-do", () =>
     expect(back({ id: "T-001", fact: "priority", value: "P0" }, ...reopen)).toEqual([
       "Priority: Now → Today",
-      "Buy a blanket: Done → To do",
+      "Buy a blanket: Done → In progress",
       "Buy a blanket: Reopen step 1: Order one online",
     ]));
   test("names the to-dos that are blocked again, or no longer", () => {

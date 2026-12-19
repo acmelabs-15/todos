@@ -68,6 +68,11 @@ describe("values", () => {
     ["done", true, "T-002: done is only for a to-do without steps; check its steps instead"],
     [
       "steps",
+      [{ id: "T-002.1", text: "Order one online", done: false, blockedBy: [], order: 1 }],
+      "T-002: one step alone is the to-do itself; leave it out, or add the others",
+    ],
+    [
+      "steps",
       [{ id: "T-002.1", text: "", done: false, blockedBy: [], order: 1 }],
       "T-002.1: the step is blank",
     ],

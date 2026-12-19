@@ -41,7 +41,7 @@ describe("what an entry says", () => {
       "Completed steps 2 and 3",
     ]);
     expect(told("T-002", [done("T-002.1")])).toEqual([
-      "To do → Done",
+      "In progress → Done",
       "Completed step 1: Order one online",
     ]);
     const finished = picnicList().todos[0]!.steps.map((step) => ({ ...step, done: true }));
@@ -51,7 +51,7 @@ describe("what an entry says", () => {
   });
 
   test("is the status when somebody starts, starts over, or finishes one without steps", () => {
-    expect(told("T-002", [{ id: "T-002", fact: "started", value: true }])).toEqual([
+    expect(told("T-002", [{ id: "T-002", fact: "started", value: true }], { steps: [] })).toEqual([
       "To do → In progress",
     ]);
     expect(told("T-002", [done("T-002")], { steps: [] })).toEqual(["To do → Done"]);

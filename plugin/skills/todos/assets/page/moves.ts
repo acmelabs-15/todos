@@ -107,7 +107,7 @@ export function moveTo(todo: WorkedTodo, status: Status, after: After): Move | u
     return undefined;
   }
   // Only the person knows how far back a done to-do goes.
-  if (isDone && status !== "To do" && todo.steps.length > 1) {
+  if (isDone && status !== "To do" && todo.steps.length) {
     return { asks: "step" };
   }
   return { changes: status === "In progress" ? start(todo) : startOver(todo) };

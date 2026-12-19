@@ -100,7 +100,7 @@ test("status prints each to-do's status, next step and blockers, in the order to
     {
       id: "T-002",
       title: "Buy a blanket",
-      status: "To do",
+      status: "In progress",
       priority: "P2",
       due: "",
       nextStep: "T-002.1 Order one online",
@@ -149,6 +149,9 @@ test("page takes a list that leaves out parts with no value, and writes its firs
     { by: "Claude", changed: { "T-003": { title: ["", "Water the tomatoes"] } } },
   ]);
   expect(exitCode).toBe(0);
+  const other = JSON.parse((await run(["page", "short.json", "other", "Codex"])).out);
+  const entries = Object.values((await Bun.file(other.files.at(-1).file_path).json()).history);
+  expect(entries).toMatchObject([{ by: "Codex" }]);
 });
 
 test("page writes the page and its data, and prints the database calls", async () => {

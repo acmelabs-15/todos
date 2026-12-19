@@ -10,11 +10,12 @@ import type { List } from "./list";
 import { checkList } from "./list-problems";
 import { openBlockersOf, orderOf, workOut } from "./todo-rules";
 
-const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>]
+const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>] [<name>]
   check  names everything that breaks the format
   status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them;
          with a number, only that many, and none that is done
-  page   writes the page and its data into <folder>, and prints where they are
+  page   writes the page and its data into <folder>, and prints where they are;
+         <name> is who made the list, in the first History entry of each to-do (Claude if left out)
   read   prints a list in JSON from files that db_list saved: bun todo-list.ts read <meta file> <todos file>...
 <list> is a list in JSON.`;
 
@@ -120,7 +121,7 @@ async function read(...paths: string[]) {
   return 0;
 }
 
-async function page(path?: string, folder?: string) {
+async function page(path?: string, folder?: string, name?: string) {
   if (!folder) {
     throw new CallError(USAGE);
   }
@@ -128,17 +129,17 @@ async function page(path?: string, folder?: string) {
   const root = folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`;
   const html = `${root}/index.html`;
   await Bun.write(html, await buildPage(list));
-  const documents = Object.entries(listDocuments(list)).map(([name, data]) => ({
-    name,
+  const documents = Object.entries(listDocuments(list, { by: name })).map(([to, data]) => ({
+    to,
     data,
-    file_path: `${root}/data/${name}.json`,
+    file_path: `${root}/data/${to}.json`,
   }));
   await Promise.all(
     documents.map(({ data, file_path }) => Bun.write(file_path, JSON.stringify(data))),
   );
   print({
     html,
-    files: documents.map(({ name, file_path }) => ({ op: "set", path: name, file_path })),
+    files: documents.map(({ to, file_path }) => ({ op: "set", path: to, file_path })),
   });
   return 0;
 }
@@ -148,7 +149,7 @@ type Command = (...args: string[]) => Promise<number>;
 const COMMANDS: Record<string, { run: Command; most: number }> = {
   check: { run: check, most: 1 },
   status: { run: status, most: 2 },
-  page: { run: page, most: 2 },
+  page: { run: page, most: 3 },
   read: { run: read, most: Infinity },
 };
 

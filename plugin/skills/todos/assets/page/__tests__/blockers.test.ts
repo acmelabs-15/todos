@@ -92,7 +92,7 @@ describe("changing blockers", () => {
     const status = (value: string[]) =>
       workOut(todos, [{ id: "T-002", fact: "blockedBy", value }])[1]!.status;
     expect(status(["T-003"])).toBe("Blocked");
-    expect(status([])).toBe("To do");
+    expect(status([])).toBe("In progress");
   });
   test("takes a blocker from the to-do and from its steps, and leaves the others", () => {
     const [first, , third] = worked();

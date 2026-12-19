@@ -87,10 +87,14 @@ describe("the list", () => {
   });
   test("sorts by status, with the most urgent first in each", () => {
     expect(groups("status")).toEqual([
-      ["To do", "T-002"],
+      ["In progress", "T-002"],
       ["Blocked", "T-003", "T-001"],
     ]);
-    expect(groups("status", {}, finishBlanket)).toEqual([
+    const apart: Change = (todos) => {
+      finishBlanket(todos);
+      todos[2]!.steps[1]!.done = false;
+    };
+    expect(groups("status", {}, apart)).toEqual([
       ["To do", "T-003"],
       ["In progress", "T-001"],
     ]);
@@ -131,7 +135,7 @@ describe("the list", () => {
       ["Now", "T-001"],
       ["Today", "T-002", "T-003"],
     ]);
-    expect(down("status").map(([label]) => label)).toEqual(["Blocked", "To do"]);
+    expect(down("status").map(([label]) => label)).toEqual(["Blocked", "In progress"]);
     expect(down("due", {}, dates("", "2030-05-29", "2030-06-30"))).toEqual([
       ["Later", "T-003"],
       ["Late", "T-002"],
@@ -157,7 +161,7 @@ describe("the list", () => {
         label,
         ...ids(todos),
       ]),
-    ).toContainEqual(["To do", "T-002"]);
+    ).toContainEqual(["In progress", "T-002"]);
   });
 });
 
@@ -212,7 +216,7 @@ describe("the board", () => {
   test("puts each to-do in its category's lane and its status's column, and leaves empty lanes out", () => {
     expect(lanes()).toEqual([
       ["Garden", "Blocked: T-003"],
-      ["Home", "To do: T-002", "Blocked: T-001"],
+      ["Home", "In progress: T-002", "Blocked: T-001"],
     ]);
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
@@ -230,7 +234,7 @@ describe("the board", () => {
     expect(lanes(undefined, "priority")).toEqual([
       ["Today", "Blocked: T-003"],
       ["Now", "Blocked: T-001"],
-      ["Soon", "To do: T-002"],
+      ["Soon", "In progress: T-002"],
       ["Someday"],
     ]);
   });
@@ -243,7 +247,7 @@ describe("the board", () => {
     };
     expect(lanes(dates, "due")).toEqual([
       ["Before today", "In progress: T-001", "Done: T-002"],
-      ["No due date", "To do: T-003"],
+      ["No due date", "In progress: T-003"],
     ]);
   });
   test("has a last lane for a category that the list doesn't have, where nothing can be dropped", () => {
@@ -251,11 +255,11 @@ describe("the board", () => {
       todos[0]!.category = "Kitchen";
       todos[1]!.category = "";
     };
-    expect(lanes(lost).at(-1)).toEqual(["No category", "To do: T-002", "Blocked: T-001"]);
+    expect(lanes(lost).at(-1)).toEqual(["No category", "In progress: T-002", "Blocked: T-001"]);
     expect(byLane(worked(lost), "category", list).at(-1)!.gives).toBeUndefined();
   });
   test("can have all to-dos in one lane without a name", () => {
-    expect(lanes(undefined, "none")).toEqual([["", "To do: T-002", "Blocked: T-001,T-003"]]);
+    expect(lanes(undefined, "none")).toEqual([["", "In progress: T-002", "Blocked: T-001,T-003"]]);
   });
   test("gives a to-do that comes from another lane its category or its priority, and never a date", () => {
     const gives = (grouping: Grouping) =>
@@ -298,7 +302,7 @@ describe("which to-dos show", () => {
   test("with any of the chosen values, in every filter that has one", () => {
     expect(shown({ tags: ["#quick", "#other"] }).open).toEqual(["T-001"]);
     expect(shown({ priorities: ["P0", "P2"] }).open).toEqual(["T-002", "T-003"]);
-    expect(shown({ statuses: ["Blocked", "In progress"] }).open).toEqual(["T-001", "T-003"]);
+    expect(shown({ statuses: ["Blocked", "To do"] }).open).toEqual(["T-001", "T-003"]);
     expect(shown({ statuses: ["Blocked"], priorities: ["P2"] }).open).toEqual([]);
   });
   test("only the done ones when Done is the only chosen status", () => {
