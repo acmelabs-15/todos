@@ -28,6 +28,7 @@ Not settled. Nothing that claude.ai offers a page does it. What may do it is a t
 - A hook can run in the background and wake an idle session at once, with nothing to approve (`asyncRewake`, exit code 2). Only a hook that runs a shell command can do that. Source: https://code.claude.com/docs/en/hooks.md, not tried, checked 2026-12-19.
 - A claude.ai chat runs Claude Code 2.1.353 and the hooks of installed plugins. Its shell can't reach claude.ai (403), so a script there can't read the list. Source: `claude --version`, the session start hook of brain, and a request from the shell, checked 2026-12-19.
 - What runs in the background of a claude.ai chat is usually stopped a few minutes after the last answer, so a hook can't wait there for long. Source: the instructions of the chat's workspace, checked 2026-12-19.
+- A channel is a server that pushes messages into a running Claude Code session, which has to be started with `--channels`. While it is a preview, only servers on Anthropic's list are taken, or one's own with a flag for development. It doesn't help a claude.ai chat, and the page would still have to reach that server. Source: https://code.claude.com/docs/en/channels.md, checked 2026-12-19.
 - In a voice call, Claude tells the results of work that was asked for in the call. Source: https://support.claude.com/en/articles/11101966-use-voice-mode, checked 2026-12-19.
 
 ## Follow-ups
