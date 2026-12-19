@@ -229,4 +229,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-- What to check after a to-do was opened again waits for the next chat. The page could ask Claude at once, but claude.ai asks for a permission the first time. Peter has not said yet whether waiting is fine.
+- What to check after a to-do was opened again waits until the person next writes or speaks to Claude. Peter wants Claude to bring it up at once, in the conversation. IDEA-002 looks for a way.

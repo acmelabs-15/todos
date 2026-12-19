@@ -3,7 +3,7 @@ id: RES-010
 status: in-progress
 outcome: partial
 kind: research
-from: user
+from: IDEA-002#01
 date: 2026-12-19
 ---
 # RES-010: How something done on the page can make Claude speak up
