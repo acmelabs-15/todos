@@ -1,6 +1,6 @@
 {
   "name": "todos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keeps a to-do list as one interactive claude.ai page that you and Claude both change, in any chat or by voice.",
   "author": {
     "name": "Peter Kloss",
@@ -9,5 +9,11 @@
   "homepage": "https://github.com/acmelabs-15/todos",
   "repository": "https://github.com/acmelabs-15/todos",
   "license": "MIT",
-  "keywords": ["skills", "todos", "to-do-list", "artifacts", "claude-code"]
+  "keywords": [
+    "skills",
+    "todos",
+    "to-do-list",
+    "artifacts",
+    "claude-code"
+  ]
 }
