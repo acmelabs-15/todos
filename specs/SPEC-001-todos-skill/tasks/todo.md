@@ -653,7 +653,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Each of the four sorts has a label over every group, and Done comes last
 - [x] A to-do keeps its place and its label while the person works
-- [x] Sort and, on a phone, the views have the usual icons for them
+- [x] On a phone, the button for the views has one icon that looks like a layout, whatever the view
 
 **Verification:**
 - [x] `bun test` passes, with a test for the labels of each sort
