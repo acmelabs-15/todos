@@ -8,7 +8,7 @@ A check passes when the command prints a version inside its range, a semver rang
 
 | Command | Version | From |
 |---|---|---|
-| `bun --version` | `~1.4.0` | `engines` in `package.json` |
+| `bun --version` | `~1.5.0` | `engines` in `package.json` |
 
 ## Library skills
 

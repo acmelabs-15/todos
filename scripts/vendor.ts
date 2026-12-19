@@ -1,7 +1,7 @@
 /**
  * Puts the packages that the page needs into the skill, because an installed
  * skill has none of its own: bun run vendor. Run it after a package's version
- * changes. A test compares the notice at the top of each file.
+ * changes. A test checks the notice at the top of each file, and that the code was not edited.
  */
 import { VENDORED } from "../plugin/skills/todos/scripts/build-page";
 
@@ -70,6 +70,9 @@ export async function noticeOf({ name, brings = [] }: Vendored) {
   return `/*!\n * ${name} ${own.version}, made by \`bun run vendor\`. Don't edit it.\n *\n${own.license}\n */\n${others.join("")}`;
 }
 
+/** Holds the code to what the build made, also where another version of Bun would write it differently. */
+export const hashOf = (code: string) => new Bun.CryptoHasher("sha256").update(code).digest("hex");
+
 /** The parts of a package that the page uses, as one file. Another version of Bun writes the same code a little differently. */
 async function vendor(each: Vendored) {
   const { name, from, uses } = each;
@@ -85,8 +88,9 @@ async function vendor(each: Vendored) {
   if (!output) {
     throw new Error(`${name} was not built`);
   }
-  const code = await output.text();
-  return `${await noticeOf(each)}${code.replaceAll(/^\/\/ .*\n/gmu, "")}`;
+  const built = await output.text();
+  const code = built.replaceAll(/^\/\/ .*\n/gmu, "");
+  return `${await noticeOf(each)}/* The code below has the SHA-256 ${hashOf(code)}. */\n${code}`;
 }
 
 if (import.meta.main) {

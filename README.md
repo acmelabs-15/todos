@@ -34,7 +34,7 @@ The database lives as long as the page. When you delete the page, its list is go
 
 ## Install
 
-You need [Bun](https://bun.sh) 1.4 where Claude runs commands, and a claude.ai account with artifacts, because the list lives there.
+You need [Bun](https://bun.sh) 1.4 or newer where Claude runs commands, and a claude.ai account with artifacts, because the list lives there.
 
 There are two ways in, and both give you the same plugin and the same updates. Pick one.
 
@@ -80,7 +80,7 @@ To change it by voice, turn the skill on for your claude.ai account, as the step
 
 ## Work on it
 
-You need [Bun](https://bun.sh) 1.4.
+You need [Bun](https://bun.sh) 1.5.
 
 ```
 bun install

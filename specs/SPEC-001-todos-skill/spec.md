@@ -74,7 +74,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 - claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
 - `@tanstack/virtual-core` 3.22.2 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
-- Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
+- Bun 1.5 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages, and run on Bun 1.4 too.
 
 ## Commands
 

@@ -89,6 +89,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+/* The code below has the SHA-256 2644db7e14869c5f1318dad2341bf5e1ee28be7437855d320d5b0a14fd81d387. */
 var __create = Object.create;
 var __getProtoOf = Object.getPrototypeOf;
 var __defProp = Object.defineProperty;
@@ -595,8 +596,8 @@ function isFromAnotherWindow(eventTarget) {
 
 var import_bind_event_listener2 = __toESM(require_dist());
 var symbols = {
-  isLeavingWindow: Symbol("leaving"),
-  isEnteringWindow: Symbol("entering")
+  isLeavingWindow: /* @__PURE__ */ Symbol("leaving"),
+  isEnteringWindow: /* @__PURE__ */ Symbol("entering")
 };
 (function fixSafari() {
   if (typeof window === "undefined") {
@@ -747,7 +748,7 @@ var raf_schd_esm_default = rafSchd;
 var scheduleOnDrag = raf_schd_esm_default(function(fn) {
   return fn();
 });
-var dragStart = function() {
+var dragStart = /* @__PURE__ */ function() {
   var scheduled = null;
   function schedule(fn) {
     var frameId = requestAnimationFrame(function() {

@@ -23,6 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+/* The code below has the SHA-256 a749e1802afacab3c213c1a81bba3ea435f1e4b39fbf4cdc89d6a2729767a3f1. */
 function getMeasurementKey(item) {
   return typeof item === "object" ? item.key : item;
 }
@@ -408,7 +409,7 @@ var observeWindowRect = (instance, cb) => {
     element.removeEventListener("resize", handler);
   };
 };
-var supportsScrollend = typeof window == "undefined" ? true : ("onscrollend" in window);
+var supportsScrollend = typeof window == "undefined" ? true : "onscrollend" in window;
 var observeOffset = (instance, cb, readOffset) => {
   const element = instance.scrollElement;
   if (!element) {
