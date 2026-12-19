@@ -23,3 +23,8 @@ It used to stand under the last to-do. Peter found that the wrong place: it is a
 - A view of its own beside the others: those show to-dos, and History does not.
 - The design system's Scroll Area around the rows: the drawer scrolls by itself, and in the detail view it would be a box that scrolls inside a panel that scrolls.
 - The first 50 rows and a button for the rest: one more click, and then all of them are in the page at once.
+
+## Consequences
+
+- From 20 rows on, a History has a search, which looks at the day, the change and what it is about. In the drawer it stands in the header, and in the detail view under the name of the section, so it stays in sight in both.
+- In the detail view the name of a section stays under the drawer's header while a person scrolls through it, so that a long History can be closed from anywhere. Peter chose this over a History with a height of its own, which would scroll inside something that scrolls.

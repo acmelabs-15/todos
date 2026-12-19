@@ -178,6 +178,12 @@ export function createTimeline(box: HTMLElement, fromTop: boolean) {
   follow.observe(box);
 
   return {
+    /** Shows the first rows again when a person is past them. */
+    toTop() {
+      if (scroller && scroller.scrollTop > topIn(scroller)) {
+        box.scrollIntoView();
+      }
+    },
     draw(latest: Rows) {
       rows = latest;
       if (box.parentElement) {

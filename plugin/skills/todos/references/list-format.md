@@ -119,6 +119,8 @@ The tables below leave `history` out. Add it to each write as above, with the wo
 
 An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy`, `externalBlockers` or `links` when one of them does. The examples change the to-do at the top of this file.
 
+A link between two to-dos stands in one place only, as `blockedBy` of the one that waits. What a to-do blocks is never written, because it follows from that. Before you add a blocker, look at two things: its ID is in the list, and it doesn't wait for this to-do itself, also not by way of others. Either would block the to-do for good, and the page then calls it damaged.
+
 ### One fact of a to-do
 
 | To | Write | History |

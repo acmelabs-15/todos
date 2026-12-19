@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { picnicList, row } from "../../../scripts/__tests__/fixtures/lists";
-import { dayOf, wholeHistory } from "../history";
+import { dayOf, search, wholeHistory } from "../history";
 
 describe("the day of a row", () => {
   test("is the one in the list's time zone", () => {
@@ -22,4 +22,30 @@ test("the whole history is every to-do's and the list's own, newest first", () =
     "T-002 Added",
     "T-003 Added",
   ]);
+});
+
+describe("the search", () => {
+  const rows = [
+    row("2030-05-14T12:00:00Z", "T-001.2", "Checked"),
+    row("2030-05-04T12:00:00Z", "T-001", "Priority: P2 → P0"),
+    row("2029-05-14T12:00:00Z", "T-001", "Added"),
+  ];
+  const names: Record<string, string> = { "T-001.2": "Invite two friends" };
+  const shown = {
+    rows,
+    aboutOf: ({ id }: { id: string }) => names[id] ?? "",
+    timeZone: "UTC",
+    today: "2030-06-01",
+  };
+  const found = (query: string) => search(shown, query).map(({ change }) => change);
+  test("looks at the day, the change and what it is about", () => {
+    expect(found("p0")).toEqual(["Priority: P2 → P0"]);
+    expect(found("FRIENDS")).toEqual(["Checked"]);
+    expect(found("may 14")).toEqual(["Checked", "Added"]);
+    expect(found("may 14 2029")).toEqual(["Added"]);
+  });
+  test("shows everything without words, and nothing when none fit", () => {
+    expect(found("  ")).toHaveLength(3);
+    expect(found("soil")).toEqual([]);
+  });
 });

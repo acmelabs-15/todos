@@ -207,7 +207,7 @@ function drawSidebar({ categories }: About, todos: WorkedTodo[]) {
 
 function drawHistory({ history }: About, todos: WorkedTodo[], context: DrawContext) {
   if ($<Openable>("history").open) {
-    updateHistory($("history"), {
+    updateHistory(part($("history"), ".history-rows"), {
       rows: wholeHistory(todos, history),
       aboutOf: ({ id }) => (id ? (context.names.get(id) ?? id) : "The list itself"),
       timeZone: context.timeZone,
@@ -364,8 +364,10 @@ function followPerson() {
       location.hash = categoryAddress(look.filter.category);
     }
   });
-  part($("history"), ".past").append(...createHistory(true));
+  const historySearch = $<HTMLElement & { value: string }>("history-search");
+  $("history").append(createHistory(historySearch, true));
   $("show-history").addEventListener("click", () => {
+    historySearch.value = "";
     $<Openable>("history").open = true;
     draw();
   });

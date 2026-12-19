@@ -179,7 +179,7 @@ document.getElementById("toasts").store = createToastStore();
   <acme-tooltip slot="header" content="Close the history" side="bottom" align="end">
     <acme-drawer-close id="history-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-drawer-close>
   </acme-tooltip>
-  <div class="past"></div>
+  <acme-search slot="description" id="history-search" class="history-search" size="small" placeholder="Search the history" aria-label="Search the history"></acme-search>
 </acme-drawer>
 
 <acme-dialog id="reopen" size="medium">

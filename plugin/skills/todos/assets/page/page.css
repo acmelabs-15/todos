@@ -1,6 +1,13 @@
 /* Layout only. Colors, type and controls come from the design system. */
 html {
   scrollbar-gutter: stable;
+}
+/*
+ * A card that gets the focus must not stand under the header and the toolbar. Only
+ * while the focus is in the list: those two lie in that space themselves, so the
+ * page would jump to the top when a menu there closes and its button has the focus.
+ */
+html:has(#list:focus-within) {
   scroll-padding-top: calc(var(--bar-h) + 76px);
 }
 body {
@@ -406,6 +413,31 @@ acme-badge[variant="blue"]::part(root)::before {
 acme-collapsible-trigger {
   font-weight: 400;
 }
+/* It stays in sight under the drawer's header, so that a long section can be closed from anywhere. */
+#detail .section-head {
+  position: sticky;
+  top: var(--drawer-header, 0);
+  z-index: 1;
+  background: var(--ds-background-100);
+}
+#detail .section {
+  scroll-margin-top: var(--drawer-header, 0);
+}
+/* A row must not start under the head and the search. */
+#detail .timeline {
+  scroll-margin-top: calc(var(--drawer-header, 0px) + 7rem);
+}
+.section-head .history-search {
+  padding: 0 8px 12px;
+}
+/* A search can leave few rows. The field stays where it is while a person types in it. */
+#detail .searching {
+  min-height: calc(100dvh - var(--drawer-header, 0px) - 4.5rem);
+}
+.section:not([expanded]) .history-search,
+.history-search[hidden] {
+  display: none;
+}
 /* The label lines up with the text around it, and its focus ring keeps clear of it. */
 acme-collapsible {
   margin-inline: -8px;
@@ -572,7 +604,7 @@ acme-steps::part(root) {
 acme-drawer::part(header) {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -581,7 +613,7 @@ acme-drawer::part(header) {
   background: var(--ds-background-100);
   border-bottom: 1px solid var(--hair);
 }
-#detail::part(description) {
+acme-drawer::part(description) {
   grid-row: 2;
   grid-column: 1 / -1;
   margin: 0;

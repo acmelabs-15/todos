@@ -6,11 +6,14 @@ import { h, keyed, part, setText } from "./dom";
 import { linkOut } from "./marks";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
-/** A section starts closed: its name and its count say enough to choose one. */
+/**
+ * A section starts closed: its name and its count say enough to choose one. In the
+ * detail view its head stays in sight while a person scrolls through what is in it.
+ */
 export function createSection(name: string, ...content: Node[]) {
-  return h(
-    "acme-collapsible",
-    { class: `section ${name.toLowerCase().replaceAll(" ", "-")}` },
+  const head = h(
+    "div",
+    { class: "section-head" },
     h(
       "acme-collapsible-trigger",
       {},
@@ -18,8 +21,21 @@ export function createSection(name: string, ...content: Node[]) {
       " ",
       h("acme-badge", { class: "count", size: "small", contrast: "low" }),
     ),
+  );
+  const section = h(
+    "acme-collapsible",
+    { class: `section ${name.toLowerCase().replaceAll(" ", "-")}` },
+    head,
     h("acme-collapsible-content", {}, ...content),
   );
+  section.addEventListener("acme-expanded-change", (event) => {
+    const { expanded } = (event as CustomEvent<{ expanded: boolean }>).detail;
+    // Closed from far down, it would stand above what is in sight.
+    if (!expanded && head.getBoundingClientRect().top > section.getBoundingClientRect().top + 1) {
+      section.scrollIntoView();
+    }
+  });
+  return section;
 }
 
 /** A section with nothing in it is left out. */

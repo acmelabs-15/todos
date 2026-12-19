@@ -12,7 +12,7 @@ decided: 2026-12-19 by Peter
 ---
 # DEC-036: The page tells Claude what the person did
 
-The page keeps a short note about its viewer: the to-do they look at and their last 15 changes. When the page is open beside a chat, claude.ai can hand that note to the chat with the person's next message. Nobody has to click or allow anything.
+The page keeps a short note about its viewer: the to-do they look at and their last 15 changes. When the page is open beside a chat, claude.ai hands that note to the chat with the person's next message. Nobody has to click or allow anything.
 
 Peter wants Claude to know about his changes without being told. Nothing that claude.ai offers wakes a chat when a database changes, so Claude learns of them when the person speaks next.
 
