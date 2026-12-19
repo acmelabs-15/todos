@@ -6,10 +6,14 @@
 import { $ } from "bun";
 
 if (!Bun.which("claude")) {
-  console.error("claude is not on the PATH. Install Claude Code first: bun add -g @anthropic-ai/claude-code");
+  console.error(
+    "claude is not on the PATH. Install Claude Code first: bun add -g @anthropic-ai/claude-code",
+  );
   process.exit(1);
 }
 for (const folder of [".", "plugin"]) {
   const { exitCode } = await $`claude plugin validate ${folder} --strict`.nothrow();
-  if (exitCode) process.exitCode = 1;
+  if (exitCode) {
+    process.exitCode = 1;
+  }
 }

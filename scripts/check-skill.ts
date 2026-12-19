@@ -1,3 +1,5 @@
+import { cp, rm } from "node:fs/promises";
+
 /**
  * Runs the checks of addyosmani/agent-skills on this skill: its structure, its
  * links, and whether its description fits what a person says better than the
@@ -6,7 +8,6 @@
  * With `--behavioral` it also runs the behavior evals, which costs tokens.
  */
 import { $ } from "bun";
-import { cp, rm } from "node:fs/promises";
 
 const SOURCE = "https://github.com/addyosmani/agent-skills";
 /** The commit whose rules count here. A newer one can ask for more. */
@@ -24,7 +25,9 @@ const isShipped = (path: string) => !path.includes("/__tests__");
 
 async function fetchCatalog() {
   const has = await $`git -C ${CATALOG} rev-parse HEAD`.quiet().nothrow();
-  if (has.stdout.toString().trim() === COMMIT) return;
+  if (has.stdout.toString().trim() === COMMIT) {
+    return;
+  }
   await rm(CATALOG, { recursive: true, force: true });
   await $`git init -q ${CATALOG} && git -C ${CATALOG} fetch -q --depth 1 ${SOURCE} ${COMMIT} && git -C ${CATALOG} checkout -q FETCH_HEAD`;
 }
@@ -39,12 +42,21 @@ async function addSkill() {
 
 /** Runs one of the catalog's scripts. They are plain Node scripts, which Bun runs too. */
 async function run(script: string, ...options: string[]) {
-  const { exitCode, stdout, stderr } = await $`${process.execPath} scripts/${script} ${options}`.cwd(CATALOG).quiet().nothrow();
+  const { exitCode, stdout, stderr } = await $`${process.execPath} scripts/${script} ${options}`
+    .cwd(CATALOG)
+    .quiet()
+    .nothrow();
   const lines = `${stdout}${stderr}`.split("\n");
   // The catalog has dozens of skills. Only this one and what is wrong matter here.
-  const about = lines.filter((line, index) => /\btodo\b|ERROR|FAILED|✗/.test(line) || (/WARN/.test(line) && /\btodo\b/.test(lines[index - 1] ?? "")));
+  const about = lines.filter(
+    (line, index) =>
+      /\btodo\b|ERROR|FAILED|✗/u.test(line) ||
+      (/WARN/u.test(line) && /\btodo\b/u.test(lines[index - 1] ?? "")),
+  );
   console.log(`${exitCode ? "✗" : "✓"} ${script} ${options.join(" ")}`);
-  for (const line of about) console.log(`  ${line.trim()}`);
+  for (const line of about) {
+    console.log(`  ${line.trim()}`);
+  }
   return exitCode;
 }
 
@@ -53,7 +65,18 @@ if (import.meta.main) {
   await addSkill();
   const behavioral = process.argv.includes("--behavioral");
   const results = behavioral
-    ? [await run("run-evals.js", "--behavioral", "todo", ...process.argv.slice(process.argv.indexOf("--behavioral") + 1))]
-    : [await run("validate-skills.js"), await run("validate-reference-links.js"), await run("run-evals.js", "--min-rank1", "95")];
+    ? [
+        await run(
+          "run-evals.js",
+          "--behavioral",
+          "todo",
+          ...process.argv.slice(process.argv.indexOf("--behavioral") + 1),
+        ),
+      ]
+    : [
+        await run("validate-skills.js"),
+        await run("validate-reference-links.js"),
+        await run("run-evals.js", "--min-rank1", "95"),
+      ];
   process.exitCode = results.some(Boolean) ? 1 : 0;
 }

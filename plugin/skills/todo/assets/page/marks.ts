@@ -1,8 +1,10 @@
 /** The marks and links that every view shows for a to-do. */
 import type { Link } from "../../scripts/list";
-import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import { todoOf } from "../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import type { Due } from "./arrange";
-import { type Child, h, setAttribute, setText } from "./dom";
+import { h, part, setAttribute, setText } from "./dom";
+import type { Child } from "./dom";
 
 export const PRIORITY_MARKS = {
   P0: { label: "Today", variant: "red" },
@@ -18,21 +20,29 @@ export const linkToTodo = (id: string, names: Map<string, string>) =>
 /** Puts words between links: "Pick a park, Buy a blanket and Sweep". */
 export const inWords = (links: Node[]) =>
   links.flatMap((link, index) => {
-    if (!index) return [link];
+    if (!index) {
+      return [link];
+    }
     return [index === links.length - 1 ? " and " : ", ", link];
   });
 
-const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Blocked: "red", Done: "green" } as const;
+const STATUS_VARIANTS = {
+  "To do": "gray",
+  "In progress": "blue",
+  Blocked: "red",
+  Done: "green",
+} as const;
 
 /** Says that a badge opens a menu. */
 const arrow = () => h("acme-keyboard-arrow-down-icon", { slot: "end", size: "14" });
 const opensMenu = (mark: Element) => Boolean(mark.closest("acme-menu-trigger"));
 
-const badge = (...children: Child[]) => h("acme-badge", { size: "small", contrast: "low" }, ...children, h("span", { class: "words" }));
+const badge = (...children: Child[]) =>
+  h("acme-badge", { size: "small", contrast: "low" }, ...children, h("span", { class: "words" }));
 
 /** Changes what a badge says. The badge itself stays, because the design system never lets go of one (RES-006). */
 function updateBadge(element: Element, text: string, variant: string) {
-  setText(element.querySelector(".words")!, text);
+  setText(part(element, ".words"), text);
   setAttribute(element, "variant", variant);
 }
 
@@ -49,14 +59,16 @@ export function createCategory() {
   mark.classList.add("category-mark");
   return mark;
 }
-export const updateCategory = (mark: Element, category: string) => updateBadge(mark, category, "gray");
+export const updateCategory = (mark: Element, category: string) =>
+  updateBadge(mark, category, "gray");
 
 /** When a to-do is due. Only an urgent date gets a color. */
 export const createDue = () => badge(h("acme-event-icon", { slot: "start" }));
-export const updateDue = (mark: Element, { text, urgent }: Due) => updateBadge(mark, text, urgent ? "red" : "gray");
+export const updateDue = (mark: Element, { text, urgent }: Due) =>
+  updateBadge(mark, text, urgent ? "red" : "gray");
 
 /** A tag without the # that marks it in the doc, because its place on the page says that it is one. */
-export const tagName = (tag: string) => tag.replace(/^#/, "");
+export const tagName = (tag: string) => tag.replace(/^#/u, "");
 
 /** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
 export const createStatus = () => h("span", { class: "status" });
@@ -68,7 +80,9 @@ export function createPriority() {
 
 /** Only a mark in a menu gets the arrow, which is known once it stands there. */
 function addArrow(mark: Element) {
-  if (opensMenu(mark) && !mark.querySelector("[slot=end]")) mark.append(arrow());
+  if (opensMenu(mark) && !mark.querySelector("[slot=end]")) {
+    mark.append(arrow());
+  }
 }
 
 /** Says how urgent a to-do is. A done one has nothing urgent left. */
@@ -81,33 +95,38 @@ export function updatePriority(mark: HTMLElement, { status, priority }: WorkedTo
 }
 
 export function updateStatus(mark: Element, { status }: WorkedTodo) {
-  const inside = mark.firstElementChild ?? mark.appendChild(statusMark(status));
+  if (!mark.firstElementChild) {
+    mark.append(statusMark(status));
+  }
+  const inside = part(mark, "acme-badge");
   updateBadge(inside, status, STATUS_VARIANTS[status]);
   addArrow(inside);
 }
 
 export function updateMarks(element: Element, todo: WorkedTodo) {
-  updateStatus(element.querySelector(".status")!, todo);
-  updatePriority(element.querySelector(".priority")!, todo);
+  updateStatus(part(element, ".status"), todo);
+  updatePriority(part(element, ".priority"), todo);
 }
 
 /** Whether an address leads out of the list. Only such a link gets the icon, and opens in a new tab. */
 export function isExternal(url: string) {
   const to = URL.parse(url, location.href);
-  return /^https?:$/.test(to?.protocol ?? "") && to!.origin !== location.origin;
+  return to !== null && /^https?:$/u.test(to.protocol) && to.origin !== location.origin;
 }
 
 const externalIcon = () => h("acme-open-in-new-icon", { size: "14" });
 
 /** Makes a link that something else drew look and work like the other external ones. */
 export function markExternal(link: HTMLAnchorElement) {
-  if (link.target || !isExternal(link.getAttribute("href") ?? "")) return;
+  if (link.target || !isExternal(link.getAttribute("href") ?? "")) {
+    return;
+  }
   Object.assign(link, { target: "_blank", rel: "noopener" });
-  link.append("\u00a0", externalIcon());
+  link.append("\u00A0", externalIcon());
 }
 
 /** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
 export const linkOut = ({ text, url }: Link, name: Node | string = text) =>
   isExternal(url)
-    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00a0", externalIcon())
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00A0", externalIcon())
     : h("span", {}, name);

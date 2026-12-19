@@ -2,38 +2,69 @@
 import type { Link } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { TodoActions } from "./context";
-import { h, keyed, setText } from "./dom";
+import { h, keyed, part, setText } from "./dom";
 import { linkOut } from "./marks";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
 /** A section starts closed: its name and its count say enough to choose one. */
 export function createSection(name: string, ...content: Node[]) {
-  return h("acme-collapsible", { class: `section ${name.toLowerCase().replaceAll(" ", "-")}` },
-    h("acme-collapsible-trigger", {}, h("span", { class: "section-name" }, name), " ", h("acme-badge", { class: "count", size: "small", contrast: "low" })),
-    h("acme-collapsible-content", {}, ...content));
+  return h(
+    "acme-collapsible",
+    { class: `section ${name.toLowerCase().replaceAll(" ", "-")}` },
+    h(
+      "acme-collapsible-trigger",
+      {},
+      h("span", { class: "section-name" }, name),
+      " ",
+      h("acme-badge", { class: "count", size: "small", contrast: "low" }),
+    ),
+    h("acme-collapsible-content", {}, ...content),
+  );
 }
 
 /** A section with nothing in it is left out. */
 export function updateCount(section: HTMLElement, count: number) {
   section.hidden = !count;
-  setText(section.querySelector(".count")!, String(count));
+  setText(part(section, ".count"), String(count));
 }
 
 /** A section with to-dos in it. They stand in a table, where a person can change them and take one out. */
-export const createTodoSection = (name: "Blocked by" | "Blocks") => createSection(name, createTodoTable(name));
+export const createTodoSection = (name: "Blocked by" | "Blocks") =>
+  createSection(name, createTodoTable(name));
 
-export function updateTodoSection(section: HTMLElement, rows: (WorkedTodo | Link)[], actions: TodoActions, remove: (id: string) => void, removeSays?: string) {
+export function updateTodoSection(
+  section: HTMLElement,
+  rows: (WorkedTodo | Link)[],
+  actions: TodoActions,
+  remove: (id: string) => void,
+  removeSays?: string,
+) {
   updateCount(section, rows.length);
   updateTodoTable(section, rows, actions, remove, removeSays);
 }
 
-export const createLinks = () => createSection("Links", h("ul", { class: "rows", "aria-label": "Links" }));
+export const createLinks = () =>
+  createSection("Links", h("ul", { class: "rows", "aria-label": "Links" }));
+
+/** The site that a link leads to, which says what to expect before a click. */
+export const siteOf = (url: string) => (URL.parse(url)?.hostname ?? "").replace(/^www\./u, "");
 
 export function updateLinks(section: HTMLElement, links: Link[]) {
   updateCount(section, links.length);
-  keyed(section.querySelector("ul")!, links, ({ text, url }) => `${text} ${url}`, (link) =>
-    h("li", {}, h("acme-item", { size: "small" }, h("acme-item-content", {}, linkOut(link)), h("acme-item-metadata", {}, h("span", { class: "site" }, siteOf(link.url))))), () => {});
+  keyed(
+    part(section, "ul"),
+    links,
+    ({ text, url }) => `${text} ${url}`,
+    (link) =>
+      h(
+        "li",
+        {},
+        h(
+          "acme-item",
+          { size: "small" },
+          h("acme-item-content", {}, linkOut(link)),
+          h("acme-item-metadata", {}, h("span", { class: "site" }, siteOf(link.url))),
+        ),
+      ),
+  );
 }
-
-/** The site that a link leads to, which says what to expect before a click. */
-export const siteOf = (url: string) => (URL.parse(url)?.hostname ?? "").replace(/^www\./, "");

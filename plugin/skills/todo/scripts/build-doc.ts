@@ -12,16 +12,25 @@ function todoSection(todo: Todo) {
   return [
     `### ${todo.id}: ${plain(todo.title)}`,
     "",
-    ...FACTS.flatMap(({ name, write }) => [write(todo)].flat().filter(Boolean).map((value) => `- **${name}**: ${value}`)),
+    ...FACTS.flatMap(({ name, write }) =>
+      [write(todo)]
+        .flat()
+        .filter(Boolean)
+        .map((value) => `- **${name}**: ${value}`),
+    ),
     "",
     ...(todo.details.trim() ? [quote(todo.details), ""] : []),
-    ...(todo.steps.length ? todo.steps : [{ id: todo.id, text: OWN_CHECKBOX, done: todo.done, blockedBy: [] }]).map(stepLine),
+    ...(todo.steps.length
+      ? todo.steps
+      : [{ id: todo.id, text: OWN_CHECKBOX, done: todo.done, blockedBy: [] }]
+    ).map(stepLine),
   ].join("\n");
 }
 
 const historyRow = ({ date, id, change }: HistoryRow) => `| ${date} | ${id} | ${plain(change)} |`;
 
-const today = (timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+const today = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
 
 /**
  * Fills the doc template. The result is the `create` value of the Claude Docs
@@ -38,7 +47,11 @@ export async function buildDoc(list: List) {
     categories: list.categories.map(plain).join(", "),
     tags: list.tags.map(plain).join(" ") || "none yet",
     todos: list.todos.map(todoSection).join("\n\n"),
-    history: ["| Date | ID | Change |", "| --- | --- | --- |", ...list.history.map(historyRow)].join("\n"),
+    history: [
+      "| Date | ID | Change |",
+      "| --- | --- | --- |",
+      ...list.history.map(historyRow),
+    ].join("\n"),
   };
   const template = await Bun.file(TEMPLATE).text();
   return {

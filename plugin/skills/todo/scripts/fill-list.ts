@@ -3,35 +3,48 @@ import type { Problem } from "./list-problems";
 
 type Parts = Record<string, unknown>;
 
-const isParts = (value: unknown): value is Parts => typeof value === "object" && value !== null && !Array.isArray(value);
+const isParts = (value: unknown): value is Parts =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Reads the parts of one thing. A part that is left out is blank. One of the wrong kind is blank too, and a problem. */
 function reader(parts: Parts, id: string, problems: Problem[]) {
-  const wrong = (problem: string) => void problems.push({ id, problem });
+  const wrong = (problem: string) => {
+    problems.push({ id, problem });
+  };
   const values = (name: string) => {
     const value = parts[name];
-    if (value !== undefined && !Array.isArray(value)) wrong(`${name} is not a list`);
+    if (value !== undefined && !Array.isArray(value)) {
+      wrong(`${name} is not a list`);
+    }
     return Array.isArray(value) ? (value as unknown[]) : [];
   };
   return {
     text(name: string) {
       const { [name]: value = "" } = parts;
-      if (typeof value !== "string") wrong(`${name} is not text`);
+      if (typeof value !== "string") {
+        wrong(`${name} is not text`);
+      }
       return typeof value === "string" ? value : "";
     },
     flag(name: string) {
       const { [name]: value = false } = parts;
-      if (typeof value !== "boolean") wrong(`${name} is not true or false`);
+      if (typeof value !== "boolean") {
+        wrong(`${name} is not true or false`);
+      }
       return value === true;
     },
     texts(name: string) {
       const all = values(name);
-      if (all.some((value) => typeof value !== "string")) wrong(`${name} has something that is not text`);
+      if (all.some((value) => typeof value !== "string")) {
+        wrong(`${name} has something that is not text`);
+      }
       return all.filter((value) => typeof value === "string");
     },
     each<T>(name: string, kind: string, read: (parts: Parts) => T) {
       const all = values(name);
-      if (!all.every(isParts)) wrong(`${name} has something that is not a ${kind}`);
+      if (!all.every(isParts)) {
+        wrong(`${name} has something that is not a ${kind}`);
+      }
       return all.filter(isParts).map(read);
     },
   };
@@ -48,12 +61,17 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
 
   const step = (parts: Parts): Step => {
     const read = reader(parts, nameOf(parts, "a step"), problems);
-    return { id: read.text("id"), text: read.text("text"), done: read.flag("done"), blockedBy: read.texts("blockedBy") };
+    return {
+      id: read.text("id"),
+      text: read.text("text"),
+      done: read.flag("done"),
+      blockedBy: read.texts("blockedBy"),
+    };
   };
   const todo = (parts: Parts): Todo => {
     const id = nameOf(parts, "a to-do");
-    const link = (parts: Parts): Link => {
-      const read = reader(parts, id, problems);
+    const link = (linkParts: Parts): Link => {
+      const read = reader(linkParts, id, problems);
       return { text: read.text("text"), url: read.text("url") };
     };
     const read = reader(parts, id, problems);

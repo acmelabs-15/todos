@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import type { List } from "../list";
 import { factOf, neededFor, orderOf, workOut } from "../todo-rules";
 import { byId, picnicList } from "./fixtures/lists";
@@ -10,12 +11,17 @@ function worked(id: string, change: (list: List) => void = () => {}) {
   return byId(workOut(list.todos), id);
 }
 function finish(list: List, ...ids: string[]) {
-  for (const step of list.todos.flatMap((todo) => todo.steps)) if (ids.includes(step.id)) step.done = true;
+  for (const step of list.todos.flatMap((todo) => todo.steps)) {
+    if (ids.includes(step.id)) {
+      step.done = true;
+    }
+  }
 }
 
 describe("a to-do's status", () => {
   test("is To do when no step is checked", () => expect(worked("T-002").status).toBe("To do"));
-  test("is In progress when some steps are checked", () => expect(worked("T-001").status).toBe("In progress"));
+  test("is In progress when some steps are checked", () =>
+    expect(worked("T-001").status).toBe("In progress"));
   test("is In progress once somebody started, but not while it is blocked", () => {
     expect(worked("T-002", (list) => (list.todos[1]!.started = true)).status).toBe("In progress");
     expect(worked("T-003", (list) => (list.todos[2]!.started = true)).status).toBe("Blocked");
@@ -23,7 +29,12 @@ describe("a to-do's status", () => {
   test("is Done when every step is checked", () =>
     expect(worked("T-002", (list) => finish(list, "T-002.1")).status).toBe("Done"));
   test("is Blocked while something outside the list holds it up", () =>
-    expect(worked("T-001", (list) => (list.todos[0]!.externalBlockers = [{ text: "The park permit", url: "" }])).status).toBe("Blocked"));
+    expect(
+      worked(
+        "T-001",
+        (list) => (list.todos[0]!.externalBlockers = [{ text: "The park permit", url: "" }]),
+      ).status,
+    ).toBe("Blocked"));
   test("is Blocked when a blocker holds up every open step", () => {
     expect(worked("T-003").status).toBe("Blocked");
     expect(worked("T-001", (list) => finish(list, "T-001.2")).status).toBe("Blocked");
@@ -44,11 +55,17 @@ test("factOf says what a list holds now, and nothing for what is not there", () 
   expect(factOf(todos, { id: "T-001", fact: "priority" })).toBe("P1");
   expect(factOf(todos, { id: "T-001", fact: "review" })).toBe("");
   // A to-do with steps has no checkbox of its own.
-  for (const id of ["T-001", "T-001.9", "T-009"]) expect(factOf(todos, { id, fact: "done" })).toBeUndefined();
+  for (const id of ["T-001", "T-001.9", "T-009"]) {
+    expect(factOf(todos, { id, fact: "done" })).toBeUndefined();
+  }
 });
 
 describe("a to-do without steps", () => {
-  const single = (parts: Partial<List["todos"][number]> = {}) => (list: List) => void Object.assign(list.todos[2]!, { steps: [], blockedBy: [], ...parts });
+  const single =
+    (parts: Partial<List["todos"][number]> = {}) =>
+    (list: List) => {
+      Object.assign(list.todos[2]!, { steps: [], blockedBy: [], ...parts });
+    };
   test("is To do or Done, as it says itself", () => {
     expect(worked("T-003", single())).toMatchObject({ status: "To do", nextStep: undefined });
     expect(worked("T-003", single({ done: true })).status).toBe("Done");
@@ -94,7 +111,8 @@ describe("blockers", () => {
     expect(free.blockedBy).toEqual(["T-002"]);
     expect(free.openBlockers).toEqual([]);
   });
-  test("of a to-do also block its steps", () => expect(worked("T-003").steps[0]!.openBlockers).toEqual(["T-002"]));
+  test("of a to-do also block its steps", () =>
+    expect(worked("T-003").steps[0]!.openBlockers).toEqual(["T-002"]));
 });
 
 describe("changes that wait to be synced", () => {
@@ -106,17 +124,21 @@ describe("changes that wait to be synced", () => {
   test("can be undone", () => {
     const list = picnicList();
     finish(list, "T-002.1");
-    expect(byId(workOut(list.todos, [{ id: "T-002.1", fact: "done", value: false }]), "T-003").status).toBe("Blocked");
+    expect(
+      byId(workOut(list.todos, [{ id: "T-002.1", fact: "done", value: false }]), "T-003").status,
+    ).toBe("Blocked");
   });
   test("can say that somebody started, how urgent it is, and that a suggestion is gone", () => {
     const list = picnicList();
     list.todos[1]!.suggestion = "Check the size.";
-    expect(workOut(list.todos, [
-      { id: "T-002", fact: "started", value: true },
-      { id: "T-002", fact: "priority", value: "P0" },
-      { id: "T-002", fact: "suggestion", value: "" },
-      { id: "T-002", fact: "review", value: "T-003" },
-    ])[1]).toMatchObject({ status: "In progress", started: true, priority: "P0", suggestion: "" });
+    expect(
+      workOut(list.todos, [
+        { id: "T-002", fact: "started", value: true },
+        { id: "T-002", fact: "priority", value: "P0" },
+        { id: "T-002", fact: "suggestion", value: "" },
+        { id: "T-002", fact: "review", value: "T-003" },
+      ])[1],
+    ).toMatchObject({ status: "In progress", started: true, priority: "P0", suggestion: "" });
   });
   test("leave the list that was passed in as it was", () => {
     const { todos } = picnicList();
@@ -131,17 +153,35 @@ function workedList(change: Change = () => {}) {
   change(todos);
   return workOut(todos);
 }
-const finishBlanket: Change = (todos) => void (todos[1]!.steps[0]!.done = true);
+const finishBlanket: Change = (todos) => {
+  todos[1]!.steps[0]!.done = true;
+};
 
 describe("the order of the to-dos", () => {
   test("priority comes first, then the due date, then the ID", () => {
     const apart: Change = (todos) => {
-      for (const todo of todos) for (const part of [todo, ...todo.steps]) part.blockedBy = [];
+      for (const todo of todos) {
+        for (const part of [todo, ...todo.steps]) {
+          part.blockedBy = [];
+        }
+      }
     };
-    const order = (change: Change) => orderOf(workedList((todos) => (apart(todos), change(todos))));
+    const order = (change: Change) =>
+      orderOf(
+        workedList((todos) => {
+          apart(todos);
+          change(todos);
+        }),
+      );
     expect(order(() => {})).toEqual(["T-003", "T-001", "T-002"]);
-    expect(order((todos) => Object.assign(todos[1]!, { priority: "P1", due: "2030-05-20" }))).toEqual(["T-003", "T-002", "T-001"]);
-    expect(order((todos) => Object.assign(todos[1]!, { priority: "P1" }))).toEqual(["T-003", "T-001", "T-002"]);
+    expect(
+      order((todos) => Object.assign(todos[1]!, { priority: "P1", due: "2030-05-20" })),
+    ).toEqual(["T-003", "T-002", "T-001"]);
+    expect(order((todos) => Object.assign(todos[1]!, { priority: "P1" }))).toEqual([
+      "T-003",
+      "T-001",
+      "T-002",
+    ]);
   });
 
   test("what blocks a to-do comes before it, and is as urgent as what it holds up", () => {
@@ -160,14 +200,26 @@ describe("the order of the to-dos", () => {
   });
 
   test("a blocker that is done no longer moves anything", () => {
-    expect(orderOf(workedList((todos) => (finishBlanket(todos), (todos[1]!.priority = "P3"))))).toEqual(["T-003", "T-001", "T-002"]);
+    expect(
+      orderOf(
+        workedList((todos) => {
+          finishBlanket(todos);
+          todos[1]!.priority = "P3";
+        }),
+      ),
+    ).toEqual(["T-003", "T-001", "T-002"]);
   });
 
   test("two to-dos that need a step of each other still both have a place", () => {
     const order = orderOf(
       workedList((todos) => {
         todos[0]!.steps[2]!.blockedBy = ["T-002.1"];
-        todos[1]!.steps.push({ id: "T-002.2", text: "Wash it", done: false, blockedBy: ["T-001.2"] });
+        todos[1]!.steps.push({
+          id: "T-002.2",
+          text: "Wash it",
+          done: false,
+          blockedBy: ["T-001.2"],
+        });
       }),
     );
     expect(order.toSorted()).toEqual(["T-001", "T-002", "T-003"]);

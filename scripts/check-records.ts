@@ -1,7 +1,7 @@
 /** Finds records that have fallen behind the code or each other (DEC-010): bun run check:records */
 import { $ } from "bun";
 
-export interface Records {
+export type Records = {
   spec: string;
   plan: string;
   /** The task blocks, todo.md. */
@@ -14,26 +14,59 @@ export interface Records {
   files: Set<string>;
   /** The names of the scripts in package.json. */
   commands: Set<string>;
-}
+};
 
 /** Paths in code marks that end in a file name. One with a placeholder or a star in it names no real file. */
-const paths = (text: string) => [...text.matchAll(/`([\w.-]+(?:\/[\w.-]+)+\.\w+)`/g)].map(([, path]) => path!);
+const paths = (text: string) =>
+  [...text.matchAll(/`[\w.-]+(?:\/[\w.-]+)+\.\w+`/gu)].map(([marked]) => marked.slice(1, -1));
 
-export function recordProblems({ spec, plan, tasks, titles, guides, files, commands }: Records): string[] {
+export function recordProblems({
+  spec,
+  plan,
+  tasks,
+  titles,
+  guides,
+  files,
+  commands,
+}: Records): string[] {
   // A guide may name a file by the end of its path, such as `__tests__/read-doc.test.ts`.
-  const exists = (path: string) => [...files].some((file) => file === path || file.endsWith(`/${path}`));
-  const sources = spec.match(/^sources: \[(.*)\]$/m)?.[1]?.split(/,\s*/) ?? [];
-  const started = new Set([...plan.matchAll(/^\| (\d\d) \|.*\| (?:in-progress|resolved) \|/gm)].map(([, number]) => number));
+  const exists = (path: string) =>
+    [...files].some((file) => file === path || file.endsWith(`/${path}`));
+  const sources = spec.match(/^sources: \[(?<ids>.*)\]$/mu)?.groups?.ids?.split(/,\s*/u) ?? [];
+  const started = new Set(
+    [...plan.matchAll(/^\| (?<number>\d\d) \|.*\| (?:in-progress|resolved) \|/gmu)].map(
+      ({ groups }) => groups?.number,
+    ),
+  );
   return [
-    ...[...titles.keys()].filter((id) => !sources.includes(id)).map((id) => `spec.md does not list ${id} in its sources`),
-    ...sources.filter((id) => !titles.has(id)).map((id) => `spec.md lists ${id} in its sources, which does not exist`),
-    ...[...titles].filter(([id]) => id.startsWith("DEC")).map(([id, title]) => `- ${id}: ${title}`)
-      .filter((line) => !plan.split("\n").includes(line)).map((line) => `plan.md has no line “${line}”`),
-    ...tasks.split(/^## Task /m).slice(1).filter((block) => started.has(block.slice(0, 2))).flatMap((block) =>
-      paths(block).filter((path) => !exists(path)).map((path) => `todo.md, task ${block.slice(0, 2)}, names ${path}, which does not exist`)),
+    ...[...titles.keys()]
+      .filter((id) => !sources.includes(id))
+      .map((id) => `spec.md does not list ${id} in its sources`),
+    ...sources
+      .filter((id) => !titles.has(id))
+      .map((id) => `spec.md lists ${id} in its sources, which does not exist`),
+    ...[...titles]
+      .filter(([id]) => id.startsWith("DEC"))
+      .map(([id, title]) => `- ${id}: ${title}`)
+      .filter((line) => !plan.split("\n").includes(line))
+      .map((line) => `plan.md has no line “${line}”`),
+    ...tasks
+      .split(/^## Task /mu)
+      .slice(1)
+      .filter((block) => started.has(block.slice(0, 2)))
+      .flatMap((block) =>
+        paths(block)
+          .filter((path) => !exists(path))
+          .map((path) => `todo.md, task ${block.slice(0, 2)}, names ${path}, which does not exist`),
+      ),
     ...[...guides].flatMap(([name, text]) => [
-      ...paths(text).filter((path) => !exists(path)).map((path) => `${name} names ${path}, which does not exist`),
-      ...[...text.matchAll(/\bbun run ([\w:-]+)/g)].filter(([, command]) => !commands.has(command!)).map(([, command]) => `${name} names bun run ${command}, which package.json does not have`),
+      ...paths(text)
+        .filter((path) => !exists(path))
+        .map((path) => `${name} names ${path}, which does not exist`),
+      ...[...text.matchAll(/\bbun run [\w:-]+/gu)]
+        .map(([call]) => call.slice("bun run ".length))
+        .filter((command) => !commands.has(command))
+        .map((command) => `${name} names bun run ${command}, which package.json does not have`),
     ]),
   ];
 }
@@ -41,18 +74,30 @@ export function recordProblems({ spec, plan, tasks, titles, guides, files, comma
 async function readRecords(root: string): Promise<Records> {
   const read = (path: string) => Bun.file(`${root}/${path}`).text();
   // Only what git keeps, or would keep. The catalog in .cache has files of its own that nobody else gets to see.
-  const files = (await $`git ls-files --cached --others --exclude-standard`.cwd(root).text()).trim().split("\n");
-  const titles = await Promise.all(files.filter((path) => /^docs\/(decisions|research)\//.test(path)).toSorted().map(async (path) => {
-    const [, id = path, title = ""] = (await read(path)).match(/^# (\w+-\d+): (.*)$/m) ?? [];
-    return [id, title] as const;
-  }));
+  const kept = await $`git ls-files --cached --others --exclude-standard`.cwd(root).text();
+  const files = kept.trim().split("\n");
+  const titles = await Promise.all(
+    files
+      .filter((path) => /^docs\/(?:decisions|research)\//u.test(path))
+      .toSorted()
+      .map(async (path) => {
+        const record = await read(path);
+        const { id = path, title = "" } =
+          record.match(/^# (?<id>\w+-\d+): (?<title>.*)$/mu)?.groups ?? {};
+        return [id, title] as const;
+      }),
+  );
   const spec = "specs/SPEC-001-todo-skill";
   return {
     spec: await read(`${spec}/spec.md`),
     plan: await read(`${spec}/tasks/plan.md`),
     tasks: await read(`${spec}/tasks/todo.md`),
     titles: new Map(titles),
-    guides: new Map(await Promise.all(["README.md", "AGENTS.md"].map(async (name) => [name, await read(name)] as const))),
+    guides: new Map(
+      await Promise.all(
+        ["README.md", "AGENTS.md"].map(async (name) => [name, await read(name)] as const),
+      ),
+    ),
     files: new Set(files),
     commands: new Set(Object.keys(JSON.parse(await read("package.json")).scripts)),
   };
@@ -60,7 +105,13 @@ async function readRecords(root: string): Promise<Records> {
 
 if (import.meta.main) {
   const problems = recordProblems(await readRecords(`${import.meta.dir}/..`));
-  for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `${problems.length} records have fallen behind` : "the records match the code");
+  for (const problem of problems) {
+    console.error(problem);
+  }
+  console.log(
+    problems.length
+      ? `${problems.length} records have fallen behind`
+      : "the records match the code",
+  );
   process.exitCode = problems.length ? 1 : 0;
 }

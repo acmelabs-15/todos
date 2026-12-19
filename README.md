@@ -26,10 +26,12 @@ Both are private to you until you share them.
 ## How a change reaches the doc
 
 1. You complete a step or pick a status. The page saves it at once.
-2. After 20 quiet seconds, the page starts the list's sync task, a Claude session that runs in the background.
-3. That session makes the change in the doc, adds a History row, and updates the page.
+2. When you have changed nothing for 20 seconds, the page starts the list's sync task, a Claude session that runs in the background. So several quick changes go in one run. It starts right away when you press **Sync now** or switch to something else.
+3. That session makes the change in the doc, adds a History row, and updates the page. This takes about half a minute.
 
-The first time, claude.ai asks whether the page may start it. If a sync can't run, your changes stay saved, and the page says so.
+Claude doesn't have to wait for that. With the skill, it reads the changes that wait on the page before it changes the list or answers a question about it, and brings them into the doc itself. Only someone who reads the doc in that short time sees the list as it was.
+
+The first time, claude.ai asks whether the page may start the task. If a sync can't run, your changes stay saved, and the page says so.
 
 ## Install
 
@@ -86,7 +88,7 @@ You need [Bun](https://bun.sh) 1.4.
 bun install
 bun run preview   # the page with sample to-dos, at http://localhost:4173
 bun test
-bun run check     # the types, the tests, the records, the skill and the versions
+bun run check     # the types, lint, format, the tests, the records, the skill and the versions
 ```
 
 The skill is in [`plugin/skills/todo/`](plugin/skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:

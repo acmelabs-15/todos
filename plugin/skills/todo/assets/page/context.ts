@@ -2,25 +2,25 @@
 import type { Change, Priority } from "../../scripts/list";
 import type { Status } from "../../scripts/todo-rules";
 
-export interface DrawContext {
+export type DrawContext = {
   /** The title of each to-do and the text of each step. */
   names: Map<string, string>;
   today: string;
   /** What is being saved now, as names from `keyOf`. */
   saving: ReadonlySet<string>;
-}
+};
 
-export interface TodoActions {
+export type TodoActions = {
   /** Goes to another step. */
-  move(id: string, changes: Change[]): void;
-  setStatus(id: string, status: Status): void;
-  setPriority(id: string, priority: Priority): void;
+  move: (id: string, changes: Change[]) => void;
+  setStatus: (id: string, status: Status) => void;
+  setPriority: (id: string, priority: Priority) => void;
   /** Takes a suggestion away. */
-  dismiss(id: string): void;
-  draw(): void;
-}
+  dismiss: (id: string) => void;
+  draw: () => void;
+};
 
-export interface DetailActions extends TodoActions {
+export type DetailActions = {
   /** Asks whether a to-do should no longer block another one. */
-  unblock(id: string, blocker: string): void;
-}
+  unblock: (id: string, blocker: string) => void;
+} & TodoActions;

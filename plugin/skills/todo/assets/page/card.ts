@@ -3,17 +3,30 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { CardGroup } from "./arrange";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import type { DrawContext, TodoActions } from "./context";
-import { createSpares, h, keyed, setAttribute, setText } from "./dom";
+import { createSpares, h, keyed, part, setAttribute, setText } from "./dom";
 import { createFacts, updateFacts } from "./facts";
 import { createSteps, updateSteps } from "./steps";
 
 const createTodo = (actions: TodoActions) =>
-  h("li", { class: "todo" },
-    h("acme-card", { as: "article" },
-      h("acme-card-body", {},
+  h(
+    "li",
+    { class: "todo" },
+    h(
+      "acme-card",
+      { as: "article" },
+      h(
+        "acme-card-body",
+        {},
         // The gap is the only space between the parts of a card.
-        h("acme-v-stack", { gap: "16px", "align-items": "stretch" },
-          h("div", { class: "title" }, h("acme-heading", { as: "h3", class: "text-heading-16" }, h("a")), createBadgeMenus(actions)),
+        h(
+          "acme-v-stack",
+          { gap: "16px", "align-items": "stretch" },
+          h(
+            "div",
+            { class: "title" },
+            h("acme-heading", { as: "h3", class: "text-heading-16" }, h("a")),
+            createBadgeMenus(actions),
+          ),
           // What blocks it, what it blocks and its links are only in the detail view.
           createFacts(),
           createSteps(actions, false),
@@ -24,7 +37,8 @@ const createTodo = (actions: TodoActions) =>
 
 function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
-  element.dataset.todo = element.dataset.entry = todo.id;
+  element.dataset.entry = todo.id;
+  element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", todo.status === "Done");
   const title = find(".title a");
   setText(title, todo.title);
@@ -43,7 +57,11 @@ function putAside(card: HTMLElement) {
 }
 
 /** The placeholders of the first moments look like cards, and stay out of this. */
-const putAllAside = (root: HTMLElement) => root.querySelectorAll<HTMLElement>("[data-todo]").forEach(putAside);
+function putAllAside(root: HTMLElement) {
+  for (const card of root.querySelectorAll<HTMLElement>("[data-todo]")) {
+    putAside(card);
+  }
+}
 
 /** Takes every card out of the list. */
 export function clearCards(root: HTMLElement) {
@@ -57,13 +75,43 @@ export const headingId = (key: string) => `group-${key}`;
  * The first group needs no heading to look at: the toolbar says how it is sorted.
  * A screen reader still gets one. With `onlyNew`, the cards that are there stay as they are.
  */
-export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: TodoActions, onlyNew = false) {
-  keyed(root, groups, (group) => group.key,
-    (group) => h("section", { class: "group", "aria-labelledby": headingId(group.key) }, h("acme-heading", { id: headingId(group.key), "data-entry": headingId(group.key), class: group.key === "open" ? "sr" : "text-heading-14" }), h("ol", { class: "todos" })),
+export function drawCards(
+  root: HTMLElement,
+  groups: CardGroup[],
+  context: DrawContext,
+  actions: TodoActions,
+  onlyNew = false,
+) {
+  keyed(
+    root,
+    groups,
+    (group) => group.key,
+    (group) =>
+      h(
+        "section",
+        { class: "group", "aria-labelledby": headingId(group.key) },
+        h("acme-heading", {
+          id: headingId(group.key),
+          "data-entry": headingId(group.key),
+          class: group.key === "open" ? "sr" : "text-heading-14",
+        }),
+        h("ol", { class: "todos" }),
+      ),
     (section, group) => {
-      setText(section.querySelector("acme-heading")!, group.name);
-      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => spares.take(() => createTodo(actions)), (element, todo) => {
-        if (!onlyNew || !element.dataset.todo) updateTodo(element, todo, context);
-      }, putAside);
-    }, putAllAside);
+      setText(part(section, "acme-heading"), group.name);
+      keyed(
+        part(section, ".todos"),
+        group.todos,
+        (todo) => todo.id,
+        () => spares.take(() => createTodo(actions)),
+        (element, todo) => {
+          if (!onlyNew || !element.dataset.todo) {
+            updateTodo(element, todo, context);
+          }
+        },
+        putAside,
+      );
+    },
+    putAllAside,
+  );
 }

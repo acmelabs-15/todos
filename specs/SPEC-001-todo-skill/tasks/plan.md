@@ -37,6 +37,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-028: A person can change blockers on the page
 - DEC-029: The skill holds the format and the rules, and the doc only the list
 - DEC-030: It installs and releases the way brain does
+- DEC-031: The code follows the lint and format rules of the ACMElabs repositories
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
 
@@ -56,7 +57,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 09 | Install from the repository's link | task | resolved | 06, 07 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `claude plugin install` into an empty configuration lists the skill, 660 KB |
 | 10 | Checkpoint: the skill installs and triggers | checkpoint | resolved | 07, 08, 09 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `bun run check`: 328 pass; a clean install lists the skill |
 | 11 | Compare runs with and without the skill | task | resolved | 06, 08, 10 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; 20 of 20 expectations with the skill, 14 of 20 without it; Peter was done reviewing on 2026-12-18 |
-| 12 | Review and release | task | in-progress | 06, 09, 10, 11 | — |
+| 12 | Review and release | task | resolved | 06, 09, 10, 11 | ede3fa3012b1330767348271291a35d426196376; v0.1.0 released, CI green, `todo@todo` and `todo@acmelabs` installed from the public repositories |
 | 13 | Open a to-do in detail | task | resolved | 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 14 | See the list as a map and sorted | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
@@ -64,15 +65,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 17 | Act on a to-do from its context menu | task | resolved | 13, 15 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; Shift+F10 in Chrome, and copying on the sample page by Peter |
 
 ## Parallel waves
-| Wave | Rows |
-|---|---|
-| 1 | 12 |
-
-Critical path, 1 row: 12.
-
-Files that more than one task in a wave touches: none.
-
-Phases that share a wave: none.
+No open rows: every row is resolved or superseded.
 
 ## Risks
 | Risk | Impact | Mitigation |
