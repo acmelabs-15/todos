@@ -134,6 +134,30 @@ test("names each action that only the damaged to-do has", () => {
   ]);
 });
 
+test("names each value that goes back and that no action explains, with what it was and what it gets", () => {
+  const held = database();
+  const at = "2025-05-20T10:00:00Z";
+  const todo = held.documents.find(({ id }) => id === "T-001")!;
+  // Somebody changed the due date, opened a step and added one without an entry, and the priority with one.
+  todo.data = merge(todo.data, {
+    due: "2030-07-01",
+    priority: "P0",
+    steps: {
+      "T-001.1": { done: false },
+      "T-001.4": { text: "Bring a ball", done: false, order: 4 },
+    },
+    history: { [at]: { by: "person", changed: { "T-001": { priority: ["P1", "P0"] } } } },
+  });
+  expect(restoreList(held, [], NOW).restored[0]).toMatchObject({
+    lost: [{ at }],
+    replaced: {
+      "T-001": { due: ["2030-07-01", "2030-06-01"] },
+      "T-001.1": { done: [false, true] },
+      "T-001.4": { text: ["Bring a ball", ""] },
+    },
+  });
+});
+
 test("refuses to look without any backup, because nothing would look wrong", () => {
   const held = database();
   held.backups = [];

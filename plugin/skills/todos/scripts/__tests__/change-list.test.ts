@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { versionsIn } from "../backups";
+import { versionOf, versionsIn } from "../backups";
 import { changeList } from "../change-list";
 import { listDocuments, merge, readDocuments } from "../documents";
 import type { Parts } from "../documents";
@@ -197,6 +197,17 @@ describe("something new", () => {
     expect(todo.done).toBe(false);
     expect(todo.history[0]!.changed["T-002"]).toEqual({ done: [true, false] });
   });
+  test("never takes the ID of a to-do that is gone and still has a backup", () => {
+    const { documents } = databaseOf();
+    const held = {
+      documents: documents.filter(({ id }) => id !== "T-003"),
+      backups: documents.map(({ id, data }) => ({ id, data: versionOf(data) })),
+    };
+    const add = (id: string) =>
+      changeList(held, { [id]: { title: "Buy ice", category: "Home", priority: "P2" } }, NOW);
+    expect(() => add("T-003")).toThrow("a new to-do is T-004");
+    expect(add("T-004").changed).toMatchObject([{ id: "T-004" }]);
+  });
   test("is refused under an ID that was skipped", () => {
     refuses({ "T-009": { title: "Buy ice" } }, "a new to-do is T-004");
     refuses({ "T-002.9": { text: "Wash it" } }, "a new step is T-002.3");
@@ -248,6 +259,11 @@ describe("a revert", () => {
         entry("2025-05-03T09:30:00Z", { "T-001.1": { done: [true, false] } }),
       );
     }));
+  test("is refused together with other changes, which would be left out without a word", () =>
+    refuses(
+      { revert: "T-001", at: COMPLETED, "T-002": { priority: "P0" } },
+      "a revert is an action of its own",
+    ));
   test("is refused when there is no such entry", () =>
     refuses({ revert: "T-001", at: "2025-05-09T00:00:00Z" }, "T-001 has no entry at"));
 });

@@ -14,7 +14,7 @@ decided: 2026-12-19 by Peter
 
 Claude names what should change, and the script's `change` prepares the rest: the old values, the entry with the time from the computer's clock, the backup, and the writes with their versions. It looks at the whole list as it would be afterwards, and refuses a change that breaks it. Until now Claude put all of that together by hand, from tables in `list-format.md`.
 
-It also takes the rules that Claude had to remember. A to-do that is done completes its open steps. One that something still blocks is refused with the blocker's name, unless it is dropped. A revert takes the same code as the page.
+It also takes the rules that Claude had to remember. A to-do that is done completes its open steps. One that something still blocks is refused with the blocker's name, unless it is dropped. A revert takes the same code as the page. It is an action of its own, so `change` refuses other changes in the same object instead of leaving them out. A new to-do gets the number after the highest one in the list and in `backups`, because a to-do that is gone can still come back under its own.
 
 ## Considered options
 

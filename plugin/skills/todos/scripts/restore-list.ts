@@ -5,6 +5,7 @@ import type { Backup } from "./backups";
 import type { Write } from "./change-list";
 import { isParts, readDocuments } from "./documents";
 import type { Parts } from "./documents";
+import { factsFor } from "./list";
 import type { Entry } from "./list";
 import { checkList } from "./list-problems";
 import { CallError } from "./saved";
@@ -24,7 +25,45 @@ const lostIn = (now: Parts | undefined, version: Parts) => {
     .map(([at, entry]) => ({ at, ...(entry as Omit<Entry, "at">) }));
 };
 
-type Restored = { id: string; title: string; asOf: string; lost: Partial<Entry>[] };
+/** Under each ID, the facts that change back, as [what it says now, what it gets]. */
+type Replaced = Record<string, Record<string, [now: unknown, then: unknown]>>;
+
+const isBlank = (value: unknown) => value === undefined || value === "" || value === false;
+const isSame = (a: unknown, b: unknown) =>
+  Bun.deepEquals(a, b) ||
+  [a, b].every((value) => isBlank(value) || (Array.isArray(value) && !value.length));
+
+/** The facts of a to-do or the list under its ID, and of each step under its own. */
+const factsIn = (id: string, document: Parts | undefined): [string, Parts][] => [
+  [id, document ?? {}],
+  ...Object.entries(isParts(document?.steps) ? document.steps : {}).filter(
+    (step): step is [string, Parts] => isParts(step[1]),
+  ),
+];
+
+/** What the damaged one says and its version doesn't, and that no lost action explains: somebody may have meant it. */
+function replacedIn(id: string, now: Parts | undefined, version: Parts, lost: Partial<Entry>[]) {
+  const replaced: Replaced = {};
+  const then = new Map(factsIn(id, version));
+  for (const [about, facts] of factsIn(id, now)) {
+    const old = then.get(about);
+    for (const fact of old ? Object.keys(factsFor(about)) : ["text"]) {
+      const isExplained = lost.some(({ changed }) => changed?.[about]?.[fact]);
+      if (fact in facts && !isExplained && !isSame(facts[fact], old?.[fact])) {
+        replaced[about] = { ...replaced[about], [fact]: [facts[fact], old?.[fact] ?? ""] };
+      }
+    }
+  }
+  return replaced;
+}
+
+type Restored = {
+  id: string;
+  title: string;
+  asOf: string;
+  lost: Partial<Entry>[];
+  replaced: Replaced;
+};
 
 /** With IDs, it brings back the version before the one that is there. Without, it restores what is damaged or gone. */
 export function restoreList(
@@ -110,7 +149,14 @@ export function restoreList(
     const [asOf = ""] = entriesOf(version)
       .map(([at]) => at)
       .toSorted((a, b) => Date.parse(b) - Date.parse(a));
-    restored.push({ id, title: titleOf(version), asOf, lost: lostIn(current, version) });
+    const lost = lostIn(current, version);
+    restored.push({
+      id,
+      title: titleOf(version),
+      asOf,
+      lost,
+      replaced: replacedIn(id, current, version, lost),
+    });
   }
 
   if (ids.length) {

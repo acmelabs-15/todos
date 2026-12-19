@@ -39,7 +39,7 @@ A list can start from Jira, GitHub issues, a brain spec, a brain idea or somethi
 
 Whoever changes a to-do also backs it up: the page for a person, Claude for itself (DEC-057). When the page opens, it makes the backups that are missing. A damaged to-do is never backed up.
 
-When a list is damaged, Claude's script restores what is damaged from its newest right version, in the same page (DEC-058). Claude asks first when a change that the person made would be lost.
+When a list is damaged, Claude's script restores what is damaged from its newest right version, in the same page (DEC-058). Claude asks first when a change that the person made would be lost, also one that has no entry.
 
 The database goes when the page is deleted, and the backups with it. A JSON export of every to-do holds the whole list, and the script makes the same list from it again (DEC-056).
 

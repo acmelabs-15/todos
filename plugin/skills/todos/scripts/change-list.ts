@@ -39,6 +39,11 @@ function readAction(value: unknown): Action {
       throw new CallError(`${id} needs its new values, such as {"priority": "P0"}`);
     }
   }
+  if (revert && Object.keys(facts).length) {
+    throw new CallError(
+      'a revert is an action of its own; name the other changes in a second one: [{"revert": …, "at": …}, {…}]',
+    );
+  }
   return { by, revert, at, facts: Object.entries(facts) as [string, Parts][] } as Action;
 }
 
@@ -282,7 +287,7 @@ export function changeList(
           changes.push({ id: owner.id, fact: "done", value: false });
         }
       } else if (isTodoId(id)) {
-        const next = `T-${String(nextOf([...held.keys()])).padStart(3, "0")}`;
+        const next = `T-${String(nextOf([...held.keys(), ...backups.map((each) => each.id)])).padStart(3, "0")}`;
         if (id !== next || !values.title) {
           throw new CallError(`${id} is not in the list; a new to-do is ${next} and needs a title`);
         }
