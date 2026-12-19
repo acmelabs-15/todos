@@ -45,10 +45,10 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | # | Task | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
 | 01 | Prove the sync with a throwaway pair | task | resolved | — | ff46fe24181bfb7b0aec65f51e85f95f1c2d538d; read back the test doc and page database: tick applied and cleared |
-| 02 | Check a list and work out its state | task | in-progress | 01 | — |
-| 03 | Create a list's doc | task | in-progress | 02 | — |
-| 04 | Show a list on the page | task | in-progress | 02 | — |
-| 05 | Tick on the page and sync to the doc | task | in-progress | 03, 04 | — |
+| 02 | Check a list and work out its state | task | resolved | 01 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass, review findings fixed |
+| 03 | Create a list's doc | task | resolved | 02 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; a real export reads back |
+| 04 | Show a list on the page | task | resolved | 02 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
+| 05 | Tick on the page and sync to the doc | task | resolved | 03, 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; a real run brought changes into the doc |
 | 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | — |
 | 07 | Write the skill | task | in-progress | 03, 05, 06 | — |
 | 08 | Evals for triggers and behavior | task | in-progress | 06, 07 | — |
@@ -56,34 +56,26 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 10 | Checkpoint: the skill installs and triggers | checkpoint | open | 07, 08, 09 | — |
 | 11 | Compare runs with and without the skill | task | open | 06, 08, 10 | — |
 | 12 | Review and release | task | open | 06, 09, 10, 11 | — |
-| 13 | Open a to-do in detail | task | in-progress | 04 | — |
-| 14 | See the list as a map and sorted | task | in-progress | 04, 13 | — |
-| 15 | See the list on a board | task | in-progress | 04, 13 | — |
-| 16 | Filter the list from one menu | task | in-progress | 04, 15 | — |
+| 13 | Open a to-do in detail | task | resolved | 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
+| 14 | See the list as a map and sorted | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
+| 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
+| 16 | Filter the list from one menu | task | resolved | 04, 15 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 17 | Act on a to-do from its context menu | task | in-progress | 13, 15 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 02 |
-| 2 | 03, 04 |
-| 3 | 05, 13 |
-| 4 | 14, 15 |
-| 5 | 16, 17 |
-| 6 | 06 (checkpoint) |
-| 7 | 07 |
-| 8 | 08, 09 |
-| 9 | 10 (checkpoint) |
-| 10 | 11 |
-| 11 | 12 |
+| 1 | 17 |
+| 2 | 06 (checkpoint) |
+| 3 | 07 |
+| 4 | 08, 09 |
+| 5 | 10 (checkpoint) |
+| 6 | 11 |
+| 7 | 12 |
 
-Critical path, 11 rows: 02, 04, 13, 15, 16, 06, 07, 08, 10, 11, 12.
+Critical path, 7 rows: 17, 06, 07, 08, 10, 11, 12.
 
-Files that more than one task in a wave touches:
-- Wave 3: `skills/todo/assets/page/page.ts` (05, 13)
-- Wave 4: `skills/todo/assets/page/arrange.ts` (14, 15)
-- Wave 4: `skills/todo/assets/page/page.ts` (14, 15)
-- Wave 5: `skills/todo/assets/page/page.ts` (16, 17)
+Files that more than one task in a wave touches: none.
 
 Phases that share a wave: none.
 

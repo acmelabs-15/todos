@@ -134,7 +134,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Scope:** M
 
 ## Checkpoint 06: The doc and page work as a pair
-- [ ] `bun test` passes
+- [x] `bun test` passes
 - [x] A tick goes from the page to the doc and back with no reload
 - [ ] Peter has used the page and approves its look and behavior
 
@@ -334,7 +334,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The detail view changes the status too and shows the ID, and a link to another site keeps the browser's menu
 
 **Verification:**
-- [ ] Browser check with the mouse and with Shift+F10
+- [x] Browser check with the mouse and with Shift+F10
 - [ ] Copying works in a published page
 
 **Files likely touched:**
