@@ -1,20 +1,24 @@
 # Todos
 
-A to-do list that an agent and a person share. The agent works in a doc, the person works on a page, and the two stay the same.
+A to-do list that a person and Claude share. Both change the same to-dos, the person on a page and Claude with a tool.
 
 ## Language
 
 **List**:
-One set of to-dos, held as one doc and one page that link to each other.
+One set of to-dos, held by one page.
 _Avoid_: Project
 
-**Doc**:
-The Claude Doc that holds a list for agents. It is the source of truth.
-_Avoid_: Sheet, database, AI artifact
-
 **Page**:
-The interactive artifact where a person reads and changes a list. It shows a copy of the doc.
-_Avoid_: App, dashboard, human artifact
+The interactive artifact where a person reads and changes a list.
+_Avoid_: App, dashboard, doc
+
+**Database**:
+The store that claude.ai keeps with a page. It holds the list, and nothing else does.
+_Avoid_: Storage, backend, sheet
+
+**Document**:
+One entry of the database: one to-do, or what is true for the whole list.
+_Avoid_: Doc, record, file
 
 **View**:
 One way the page shows the same to-dos: List, Status or Deps.
@@ -41,7 +45,7 @@ One thing to get done, with an ID such as T-001.
 _Avoid_: Task, item, ticket
 
 **Fact**:
-Something the doc says about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
+Something that is written about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
 _Avoid_: Field, property, column
 
 **Details**:
@@ -65,12 +69,16 @@ One concrete action of a to-do, with an ID such as T-001.2. A to-do that is one 
 _Avoid_: Subtask, checklist item
 
 **Change**:
-What a person did on the page that is not in the doc yet: a step or a to-do that is done or not, a new status or priority, other blockers, or a dismissed suggestion.
+What a person or Claude did to a to-do or to the list. It is one write, with its History row in it.
 _Avoid_: Tick, update, event
 
 **Suggestion**:
-What Claude thinks a person should check about a to-do, after another one was opened again. Only the person acts on it.
+What Claude thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment
+
+**Review**:
+A note on a to-do that the person opened again, with the to-dos that waited for it. Claude looks at them the next time and takes the note away.
+_Avoid_: Check, follow-up
 
 **Blocker**:
 Whatever has to be out of the way before a to-do or step can go on: another to-do or step, or an external blocker.
@@ -81,13 +89,9 @@ A blocker outside the list, such as an order or a reply. It has a name, and a li
 _Avoid_: Waiting on, outside dependency
 
 **History**:
-The doc's table of every change, newest first. A row is never edited or deleted.
+Every change of a to-do or of the list, newest first. A row is never edited or deleted.
 _Avoid_: Log, changelog, activity
 
-**Sync task**:
-The scheduled task that belongs to one list. It has no schedule, and runs only when the page starts it.
-_Avoid_: Trigger, routine, cron job
-
-**Sync run**:
-One background Claude session, started by the sync task, that brings changes into the doc and refreshes the page.
-_Avoid_: Job, worker
+**Copy**:
+A list in a file, made from its database. A new page can be made from it.
+_Avoid_: Backup, export

@@ -1,15 +1,15 @@
 // A stand-in for Claude's artifact runtime. The address sets what goes wrong:
-// ?load=3000 (ms until the data arrives), save=, run= (ms), fail=save|run, without=db|mcp,
-// runs=25 (how many sync runs were there before)
-import type { Connectors, Database } from "../../plugin/skills/todos/assets/page/claude";
-import type {
-  Change,
-  HistoryDocument,
-  ListDocument,
-  Todo,
-} from "../../plugin/skills/todos/scripts/list";
+// ?load=3000 (ms until the data arrives), save= (ms), fail=save, without=db,
+// history=500 (how many more changes T-001 has).
+// In the console, `claudeChanges("todos/T-001", { priority: "P0" })` does what Claude does in a chat.
+import type { Database } from "../../plugin/skills/todos/assets/page/claude";
 
-declare const previewDocuments: Record<string, object>;
+type Parts = Record<string, unknown>;
+
+declare const previewDocuments: Record<string, Parts>;
+declare global {
+  var claudeChanges: (path: string, data: Parts) => void;
+}
 
 const wish = new URLSearchParams(location.search);
 function wait(name: string, usual: number) {
@@ -19,12 +19,13 @@ function wait(name: string, usual: number) {
 }
 
 const documents = new Map(Object.entries(previewDocuments));
-for (let run = 0; run < Number(wish.get("runs")); run += 1) {
-  documents.set(`history/${20_300_601_090_000 + run}`, {
-    rows: [{ date: "2030-06-01", id: "T-001", change: `Change ${run + 1}` }],
+for (let change = Number(wish.get("history")); change > 0; change -= 1) {
+  const at = new Date(Date.UTC(2026, 11, 1) - change * 3_600_000).toISOString();
+  const { "todos/T-001": todo } = previewDocuments;
+  Object.assign(todo?.history ?? {}, {
+    [at]: [{ id: "T-001.1", change: change % 2 ? "Checked" : "Unchecked" }],
   });
 }
-const read = <T>(path: string) => documents.get(path) as T;
 const listeners = new Set<() => void>();
 function tell() {
   for (const listener of listeners) {
@@ -32,10 +33,24 @@ function tell() {
   }
 }
 
+const isParts = (value: unknown): value is Parts =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Merges by name at every depth and replaces a list as a whole, as the real one does (RES-008). */
+const merge = (old: Parts, data: Parts): Parts => ({
+  ...old,
+  ...Object.fromEntries(
+    Object.entries(data).map(([name, value]) => {
+      const { [name]: before } = old;
+      return [name, isParts(before) && isParts(value) ? merge(before, value) : value];
+    }),
+  ),
+});
+
 const snapshot = (path: string) => ({
   id: path.slice(path.lastIndexOf("/") + 1),
   exists: documents.has(path),
-  data: () => structuredClone(read<Record<string, unknown>>(path)),
+  data: () => structuredClone(documents.get(path) ?? {}),
 });
 function listen(listener: () => void) {
   const start = async () => {
@@ -49,20 +64,21 @@ function listen(listener: () => void) {
     listeners.delete(listener);
   };
 }
-async function write(change: () => void) {
-  await wait("save", 50);
-  if (wish.get("fail") === "save") {
-    throw new Error("refused");
-  }
-  change();
+
+window.claudeChanges = (path, data) => {
+  documents.set(path, merge(documents.get(path) ?? {}, data));
   tell();
-}
+};
 
 const db: Database = {
   doc: (path) => ({
-    get: () => Promise.resolve(snapshot(path)),
-    set: (data) => write(() => documents.set(path, structuredClone(data))),
-    delete: () => write(() => documents.delete(path)),
+    async update(data) {
+      await wait("save", 200);
+      if (wish.get("fail") === "save" || !documents.has(path)) {
+        throw new Error("refused");
+      }
+      window.claudeChanges(path, structuredClone(data) as Parts);
+    },
     onSnapshot: (next) => listen(() => next(snapshot(path))),
   }),
   collection: (path) => ({
@@ -76,75 +92,4 @@ const db: Database = {
   }),
 };
 
-const SAYS = { done: ["Checked", "Unchecked"], started: ["Started", "Not started"] } as const;
-
-/** Does what a sync run does, without a doc: the page's copy, then the changes. */
-function applyChanges(paths: string[]) {
-  const rows: HistoryDocument["rows"] = [];
-  const date = new Intl.DateTimeFormat("en-CA").format(new Date());
-  const todoOf = (id: string) => read<Todo>(`todos/${id.split(".")[0]}`);
-  for (const path of paths) {
-    const { id, fact, value } = read<Change>(path);
-    const todo = todoOf(id);
-    let says = "";
-    if (fact === "done") {
-      (todo.steps.find((step) => step.id === id) ?? todo).done = value;
-    }
-    if (fact === "started") {
-      todo.started = value;
-    }
-    if (fact === "done" || fact === "started") {
-      says = SAYS[fact][value ? 0 : 1];
-    }
-    if (fact === "priority") {
-      says = `Priority: ${todo.priority} → ${value}`;
-      todo.priority = value;
-    }
-    if (fact === "blockedBy") {
-      const item = todo.steps.find((step) => step.id === id) ?? todo;
-      says = `Blocked by: ${item.blockedBy.join(", ") || "blank"} → ${value || "blank"}`;
-      item.blockedBy = value.split(", ").filter(Boolean);
-    }
-    if (fact === "suggestion") {
-      says = "Suggestion dismissed";
-      todo.suggestion = "";
-    }
-    const [first] = fact === "review" ? value.split(", ") : [];
-    if (first) {
-      todoOf(first).suggestion =
-        `${todo.title} is open again. Check whether what you did here still fits.`;
-      rows.unshift({ date, id: first, change: "Suggestion added" });
-    }
-    if (says) {
-      rows.unshift({ date, id, change: says });
-    }
-    documents.delete(path);
-  }
-  documents.set(`history/${new Date().toISOString().replaceAll(/\D/gu, "").slice(0, 14)}`, {
-    rows,
-  });
-  read<ListDocument>("meta/list").syncedAt = new Date().toISOString();
-  tell();
-}
-
-const mcp: Connectors = {
-  async callTool() {
-    await wait("start", 50);
-    if (wish.get("fail") === "run") {
-      throw new Error("not allowed");
-    }
-    const changes = [...documents.keys()].filter((path) => path.startsWith("changes/"));
-    const run = async () => {
-      await wait("run", 1000);
-      applyChanges(changes);
-    };
-    // The call is over once the run has started, as with Claude.
-    run();
-  },
-};
-
-const capabilities = { db, mcp };
-window.claude = {
-  use: (name: keyof typeof capabilities) =>
-    Promise.resolve(wish.get("without") === name ? null : capabilities[name]),
-} as typeof window.claude;
+window.claude = { use: () => Promise.resolve(wish.get("without") === "db" ? null : db) };

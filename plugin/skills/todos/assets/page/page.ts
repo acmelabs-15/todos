@@ -1,7 +1,6 @@
 /** The page: it holds what it read and what the person chose, and draws the list from both. */
-import { ids } from "../../scripts/doc-format";
 import { isTodoId } from "../../scripts/list";
-import type { Change, HistoryDocument, ListDocument, Todo } from "../../scripts/list";
+import type { Change, Todo } from "../../scripts/list";
 import { orderOf, todoOf, workOut } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createActions } from "./actions";
@@ -27,6 +26,7 @@ import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { follow } from "./documents";
+import type { About } from "./documents";
 import { $, fill, h, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
 import { exportRows } from "./export-rows";
@@ -37,29 +37,23 @@ import {
   drawFilterMenu,
   followFilterMenu,
 } from "./filters";
-import { createHistory, nameIds, updateHistory } from "./history";
+import { createHistory, updateHistory, wholeHistory } from "./history";
 import { arrows, createMap } from "./map";
 import {
   ALL_DONE,
   drawEmpty,
   drawNotice,
-  drawSync,
   NO_ARROWS,
   NO_TODOS,
   noMatches,
   noticeFor,
-  syncLook,
-  tellFailure,
 } from "./messages";
-import type { SyncNews } from "./messages";
 import { closeSidebar, followSidebar } from "./sidebar";
 import { followToasts } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
 const COMPONENTS_LIMIT_MS = 4000;
-/** How many changes the recent history shows. */
-const RECENT_ROWS = 50;
 
 type View = "list" | "status" | "deps";
 const VIEWS: Record<View, { name: string; icon: string }> = {
@@ -70,10 +64,9 @@ const VIEWS: Record<View, { name: string; icon: string }> = {
 
 /** What the page read. */
 const store = {
-  list: undefined as ListDocument | undefined,
+  list: undefined as About | undefined,
   todos: undefined as Todo[] | undefined,
   damaged: [] as string[],
-  history: { rows: [], hasOlder: false } as HistoryDocument,
   cantRead: false,
   isSlow: false,
 };
@@ -98,14 +91,10 @@ const worked = (more: Change[] = []) => workOut(store.todos ?? [], [...changes.w
 const open = (id: string) => {
   location.hash = id;
 };
-const startRun = () => {
-  void changes.startRun(store.list);
-};
 
 const actions = createActions({
   todos: worked,
   after: worked,
-  waiting: changes.waiting,
   save(made) {
     const inSight = new Set(arrange(worked(), look.order, shownFilter()).open.map(({ id }) => id));
     for (const { id } of made) {
@@ -113,7 +102,7 @@ const actions = createActions({
         look.filter.keep.add(todoOf(id));
       }
     }
-    changes.save(made, { todos: store.todos ?? [], list: store.list });
+    changes.save(made, worked());
   },
   draw: () => draw(),
 });
@@ -152,7 +141,7 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
 }
 
 /** The list in the view that is chosen, or why it is empty. */
-function drawList({ categories }: ListDocument, todos: WorkedTodo[], context: DrawContext) {
+function drawList({ categories }: About, todos: WorkedTodo[], context: DrawContext) {
   const shown = arrange(todos, look.order, shownFilter());
   if (shown.open.length + shown.done.length) {
     return drawView(shown, categories, context);
@@ -174,21 +163,14 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
   const drawer = $<Openable>("detail");
   const todo = todos.find((each) => each.id === look.detail);
   if (todo) {
-    const history = store.history.rows.filter((row) =>
-      ids(row.id).some((id) => todoOf(id) === todo.id),
-    );
-    drawDetail(
-      drawer,
-      { ...context, ...related(todos, todo.id), todo, history, hasOlder: store.history.hasOlder },
-      actions,
-    );
+    drawDetail(drawer, { ...context, ...related(todos, todo.id), todo }, actions);
   }
   if (drawer.open !== Boolean(todo)) {
     drawer.open = Boolean(todo);
   }
 }
 
-function drawToolbar({ tags }: ListDocument, todos: WorkedTodo[]) {
+function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   $("sort").hidden = look.view !== "list";
   $("filters").hidden = look.view === "deps";
   drawChoiceMenu($("sort"), look.sort, `Sorted by ${sortName(look.sort)}`);
@@ -204,7 +186,7 @@ function drawToolbar({ tags }: ListDocument, todos: WorkedTodo[]) {
   );
 }
 
-function drawSidebar({ categories }: ListDocument, todos: WorkedTodo[]) {
+function drawSidebar({ categories }: About, todos: WorkedTodo[]) {
   const countOpen = (name: string) =>
     todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories(
@@ -219,40 +201,15 @@ function drawSidebar({ categories }: ListDocument, todos: WorkedTodo[]) {
   );
 }
 
-function drawRecent({ names }: DrawContext) {
-  const { rows, hasOlder } = store.history;
-  if ($<Openable>("recent").open) {
-    updateHistory(
-      $("recent"),
-      rows.slice(0, RECENT_ROWS),
-      (row) => nameIds(row.id, names),
-      rows.length > RECENT_ROWS || hasOlder,
-    );
-  }
-}
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-
-/** Shows how the sync stands, and wakes the page when it has to act again. */
-function drawSyncState() {
-  const state = changes.state(store.list);
-  const news: SyncNews = {
-    state,
-    list: store.list,
-    changes: changes.waiting().length,
-    isSaving: changes.saving.size > 0,
-    saveFailed: changes.saveFailed,
-    isStarting: changes.isStarting,
-  };
-  $("sync").hidden = false;
-  drawSync($("sync"), $("sync-said"), syncLook(news));
-  tellFailure(news, startRun);
-  clearTimeout(timer);
-  if ("wakeAt" in state) {
-    timer = setTimeout(
-      state.name === "waiting" ? startRun : draw,
-      Math.max(0, state.wakeAt - Date.now()),
-    );
+function drawHistory({ history }: About, todos: WorkedTodo[], context: DrawContext) {
+  if ($<Openable>("history").open) {
+    updateHistory($("history"), {
+      rows: wholeHistory(todos, history),
+      aboutOf: ({ id }) => (id ? (context.names.get(id) ?? id) : "The list itself"),
+      timeZone: context.timeZone,
+      today: context.today,
+      owner: "list",
+    });
   }
 }
 
@@ -270,14 +227,23 @@ function draw() {
   const todos = worked();
   drawNotice(
     $("notice"),
-    noticeFor({ cantRead, isSlow, damaged, saveFailed: changes.saveFailed, todos }, open),
+    noticeFor(
+      {
+        cantRead,
+        isSlow,
+        damaged,
+        hasFailed: changes.hasFailed,
+        isSaveSlow: changes.isSlow,
+        todos,
+      },
+      open,
+    ),
   );
   if (cantRead) {
     // Nothing more will come, so nothing stands in for it.
     for (const id of ["list", "categories"]) {
       $(id).replaceChildren();
     }
-    $("sync").hidden = true;
     return stopLoading();
   }
   if (!list || !store.todos) {
@@ -295,14 +261,18 @@ function draw() {
       ...todo.steps.map((step) => [step.id, step.text] as const),
     ]),
   );
-  const context: DrawContext = { names, today: today(), saving: changes.saving };
+  const context: DrawContext = {
+    names,
+    today: today(),
+    timeZone: list.timeZone,
+    saving: changes.saving,
+  };
   drawList(list, todos, context);
   drawOpenDetail(todos, context);
   redrawBlockDialog();
   drawToolbar(list, todos);
   drawSidebar(list, todos);
-  drawRecent(context);
-  drawSyncState();
+  drawHistory(list, todos, context);
 }
 
 // What the person looks at
@@ -385,20 +355,10 @@ function followPerson() {
       location.hash = categoryAddress(look.filter.category);
     }
   });
-  part($("recent"), ".past").append(...createHistory());
-  $("show-recent").addEventListener("click", () => {
-    $<Openable>("recent").open = true;
+  part($("history"), ".past").append(...createHistory());
+  $("show-history").addEventListener("click", () => {
+    $<Openable>("history").open = true;
     draw();
-  });
-  $("sync-now").addEventListener("click", startRun);
-  $("sync-close").addEventListener("click", () => {
-    $<Openable>("sync").open = false;
-  });
-  // Leaving the page should not leave changes behind.
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && changes.madeAny && changes.state(store.list).name === "waiting") {
-      startRun();
-    }
   });
   addEventListener("claude:export", (event) =>
     (event as CustomEvent<{ setRows: (selector: string, rows: object[]) => void }>).detail.setRows(
@@ -444,9 +404,9 @@ async function readList() {
     draw();
   };
   follow(db, {
-    list(list) {
+    about(about) {
       const isFirst = !store.list;
-      store.list = list;
+      store.list = about;
       // Only now is it known which category the address means.
       if (isFirst) {
         followAddress();
@@ -457,19 +417,13 @@ async function readList() {
       Object.assign(store, { todos, damaged });
       arrived();
     },
-    changes: changes.hearChanges,
-    run: changes.hearRun,
-    history(history) {
-      store.history = history;
-      draw();
-    },
     failed(error) {
       console.warn("The list could not be read:", error);
       store.cantRead = !store.todos;
       draw();
     },
   });
-  await changes.connect(db);
+  changes.connect(db);
 }
 
 followPerson();

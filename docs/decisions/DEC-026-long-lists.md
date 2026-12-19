@@ -27,6 +27,7 @@ Peter chose this. He would rather use a package than code of our own that does t
 
 ## Consequences
 
+- The two Histories are drawn the same way, inside their drawers (DEC-018). Their rows stay where they are in the page and take new words while a person scrolls. A row that Claude adds at the top doesn't move the one that a person reads.
 - The browser's own search finds only the cards near the screen. The search field of the page finds every to-do.
 - A card that scrolls away is taken out, and the next to-do that comes near gets it. The design system keeps parts of every card in memory, so new ones would add up (RES-006). The page remembers which steps were open, and a card with the focus stays.
 - A screen reader hears the place of a card and how many there are, such as 12 of 300.

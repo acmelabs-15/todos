@@ -1,46 +1,59 @@
-/** History as a timeline. */
-import { ids } from "../../scripts/doc-format";
-import type { HistoryRow } from "../../scripts/list";
-import { fill, h, part, setText } from "./dom";
+/** The History of a to-do or of the whole list, newest first. */
+import { byTime } from "../../scripts/documents";
+import type { HistoryRow, Todo } from "../../scripts/list";
+import { h, noted, part } from "./dom";
+import { createTimeline } from "./timeline";
 
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
-
-/** Names the IDs of a History row the way a person says it: "Pick a park, Buy a blanket and 6 more". */
-export function nameIds(named: string, names: Map<string, string>) {
-  const all = ids(named).map((id) => names.get(id) ?? id);
-  return all.length > 3
-    ? `${all.slice(0, 2).join(", ")} and ${all.length - 2} more`
-    : all.join(", ");
+/** The day of a row in the list's time zone, with the year when it is another one. */
+export function dayOf(at: string, timeZone: string, today: string) {
+  const zone = { timeZone: timeZone || undefined };
+  const date = new Intl.DateTimeFormat("en-CA", zone).format(new Date(at));
+  const isThisYear = date.slice(0, 4) === today.slice(0, 4);
+  return new Intl.DateTimeFormat("en-US", {
+    ...zone,
+    month: "short",
+    day: "numeric",
+    ...(!isThisYear && { year: "numeric" }),
+  }).format(new Date(at));
 }
 
-/** One change in a timeline. `about` says what changed, when the change alone doesn't. */
-const event = ({ date, change }: HistoryRow, about: string) =>
-  h(
-    "acme-timeline-item",
-    {},
-    h("time", { slot: "date", datetime: date }, shortDate(date)),
-    h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" }, change),
-    about && h("acme-text", { slot: "description", color: "var(--text-2)" }, about),
-  );
+/** What changed in the whole list: every to-do's History and the list's own. */
+export const wholeHistory = (todos: Todo[], own: HistoryRow[]) =>
+  byTime([...own, ...todos.flatMap((todo) => todo.history)]);
 
-export const createHistory = () => [
-  h("acme-timeline"),
-  h("acme-text", { class: "older", color: "var(--text-2)" }),
-];
+export type History = {
+  rows: HistoryRow[];
+  /** Names what a row is about, when the change alone doesn't say it. */
+  aboutOf: (row: HistoryRow) => string;
+  timeZone: string;
+  today: string;
+  owner: string;
+};
 
-/** Fills what `createHistory` made, wherever it stands. `aboutOf` names what a row is about. */
+/** The timeline in each box that `createHistory` made. */
+const timelines = new WeakMap<HTMLElement, ReturnType<typeof createTimeline>>();
+
+export function createHistory() {
+  const box = h("div", { class: "timeline" });
+  timelines.set(box, createTimeline(box));
+  return [
+    box,
+    h("acme-text", { class: "none", color: "var(--text-2)" }, "Nothing has changed yet."),
+  ];
+}
+
+/** Draws what `createHistory` made, wherever it stands. */
 export function updateHistory(
   root: HTMLElement,
-  rows: HistoryRow[],
-  aboutOf: (row: HistoryRow) => string,
-  hasOlder: boolean,
+  { rows, aboutOf, timeZone, today, owner }: History,
 ) {
-  const events = rows.map((row) => ({ row, about: aboutOf(row) }));
-  fill(part(root, "acme-timeline"), events, ...events.map(({ row, about }) => event(row, about)));
-  const older = root.querySelector(".older") as HTMLElement;
-  older.hidden = !hasOlder && rows.length > 0;
-  setText(older, rows.length ? "Older changes are in the doc." : "Nothing has changed yet.");
+  part(root, ".none").hidden = rows.length > 0;
+  const lineAt = (index: number) => {
+    const row = rows[index];
+    if (!row) {
+      throw new Error(`The History has no row ${index}`);
+    }
+    return { ...row, day: dayOf(row.at, timeZone, today), about: aboutOf(row) };
+  };
+  noted(timelines, part(root, ".timeline")).draw({ owner, count: rows.length, lineAt });
 }

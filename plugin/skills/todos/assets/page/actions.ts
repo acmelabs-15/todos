@@ -15,13 +15,11 @@ export type Host = {
   todos: () => WorkedTodo[];
   /** What the to-dos would be with these changes. */
   after: (changes: Change[]) => WorkedTodo[];
-  /** The changes that the doc does not have yet. */
-  waiting: () => Change[];
   save: (changes: Change[]) => void;
   draw: () => void;
 };
 
-export function createActions({ todos, after, waiting, save, draw }: Host): DetailActions {
+export function createActions({ todos, after, save, draw }: Host): DetailActions {
   const find = (id: string) => todos().find((todo) => todo.id === id);
   /** The same, for an ID that the page took from the list. */
   const known = (id: string) => {
@@ -64,7 +62,7 @@ export function createActions({ todos, after, waiting, save, draw }: Host): Deta
       .map(({ title }) => title)
       .join(", ");
     make(
-      [...changes, ...reviewAfter(todo, affected, then, waiting())],
+      [...changes, ...reviewAfter(todo, affected, then)],
       titles ? `Blocked again: ${titles}` : message,
     );
   }

@@ -1,179 +1,81 @@
-/**
- * The changes that a person made and that the doc does not have yet. This saves
- * them in the page's database, and starts the sync runs that bring them in.
- */
-import type { Change, ListDocument, Todo } from "../../scripts/list";
-import { factOf, keyOf } from "../../scripts/todo-rules";
-import { findConnectors } from "./claude";
-import type { Connectors, Database } from "./claude";
-import { isSeen, nextChange, syncState } from "./sync";
-import type { SavedChange, SyncState } from "./sync";
+import { writesFor } from "../../scripts/documents";
+/** Saves what a person changes. Each change goes into its to-do in one write, with its History row (DEC-033). */
+import type { Change, Todo } from "../../scripts/list";
+import { keyOf, todoOf } from "../../scripts/todo-rules";
+import type { Database } from "./claude";
 
-type List = Pick<ListDocument, "syncTaskId" | "syncedAt">;
+/** How long a write may take before the page says that it is not saved yet. A lost connection can keep it waiting for minutes. */
+export const SLOW_MS = 10_000;
 
 /** `changed` runs after everything that changes what this says. */
-export function createChanges(changed: () => void, now = () => Date.now()) {
+export function createChanges(changed: () => void) {
   let database: Database | undefined;
-  /** Undefined until the viewer answers, and null when this page may not start a run. */
-  let connectors: Connectors | null | undefined;
-
-  /** The ones in the database, by `keyOf`. */
-  let kept = new Map<string, SavedChange>();
-  /** The ones on their way to the database. `undefined` takes one away. */
-  const unsaved = new Map<string, SavedChange | undefined>();
-  /** Writes for one fact go one after another, so that the last click wins. */
+  /** The ones on their way to the database, by `keyOf`. The page shows them as made. */
+  const unsaved = new Map<string, Change>();
+  /** The last write of each to-do. They go one after another, so that the last click wins. */
   const writing = new Map<string, Promise<void>>();
-  const saving = new Set<string>();
-  let saveFailed = false;
+  let hasFailed = false;
+  let isSlow = false;
 
-  /** What the database says about the last run. */
-  let run = { startedAt: "", failedAt: "" };
-  let isStarting = false;
-  let startFailed = false;
-  /** When the last change was made on this page. */
-  let madeAt = "";
-
-  const waiting = (): SavedChange[] =>
-    [...new Map<string, SavedChange | undefined>([...kept, ...unsaved]).values()].filter(
-      (change) => change !== undefined,
-    );
-
-  function state(list: List | undefined): SyncState {
-    const changes = waiting();
-    return syncState(
-      {
-        ...run,
-        changes,
-        madeHere: changes.every((change) => change.at <= madeAt),
-        syncedAt: list?.syncedAt ?? "",
-        failed: startFailed,
-        canStart: connectors !== null && Boolean(list?.syncTaskId),
-      },
-      now(),
-    );
-  }
-
-  /** Writes one change to its document, after the write before it. It always settles, also when the write fails. */
-  async function send(
-    document: ReturnType<Database["doc"]>,
-    key: string,
-    change: SavedChange | undefined,
-  ) {
+  /** It always settles, also when the write fails. */
+  async function send(db: Database, id: string, data: object, before: Promise<void> | undefined) {
+    await before;
+    const slow = setTimeout(() => {
+      isSlow = true;
+      changed();
+    }, SLOW_MS);
     try {
-      await writing.get(key);
-      await (change ? document.set(change) : document.delete());
-      if (change) {
-        kept.set(key, change);
-      } else {
-        kept.delete(key);
-      }
-    } catch {
-      saveFailed = true;
+      await db.doc(`todos/${id}`).update(data);
+    } catch (error) {
+      console.warn(`A change to ${id} was not saved:`, error);
+      hasFailed = true;
     }
+    clearTimeout(slow);
+    isSlow = false;
   }
 
-  /** Waits for a write. Only the last one for a fact says that the fact is saved. */
-  async function settle(key: string, sent: Promise<void>) {
+  /** Once they are saved, the to-do itself says what they say. When they are not, it still says what it did before. */
+  async function settle(sent: Promise<void>, changes: Change[]) {
     await sent;
-    if (writing.get(key) !== sent) {
-      return;
+    for (const change of changes) {
+      // A newer change of the same fact is still on its way.
+      if (unsaved.get(keyOf(change)) === change) {
+        unsaved.delete(keyOf(change));
+      }
     }
-    writing.delete(key);
-    unsaved.delete(key);
-    saving.delete(key);
     changed();
   }
 
-  function write(db: Database, key: string, change: SavedChange | undefined) {
-    unsaved.set(key, change);
-    saving.add(key);
-    const sent = send(db.doc(`changes/${key}`), key, change);
-    writing.set(key, sent);
-    void settle(key, sent);
-  }
-
   return {
-    waiting,
-    state,
-    saving: saving as ReadonlySet<string>,
-    get saveFailed() {
-      return saveFailed;
+    waiting: () => [...unsaved.values()],
+    /** What is being saved now, as names from `keyOf`. */
+    get saving(): ReadonlySet<string> {
+      return new Set(unsaved.keys());
     },
-    get isStarting() {
-      return isStarting;
+    get hasFailed() {
+      return hasFailed;
     },
-    /** The person changed something since this page opened. */
-    get madeAny() {
-      return Boolean(madeAt);
+    get isSlow() {
+      return isSlow;
     },
-    save(changes: Change[], { todos, list }: { todos: Todo[]; list: List | undefined }) {
+    connect(found: Database) {
+      database = found;
+    },
+    /** `todos` are the to-dos as the page shows them now, so that History has the right old value. */
+    save(changes: Change[], todos: Todo[]) {
       if (!database) {
         return changed();
       }
-      const isSyncing = state(list).name === "syncing";
-      startFailed = false;
-      saveFailed = false;
-      for (const change of changes) {
-        const inDoc = factOf(todos, change);
-        if (inDoc === undefined) {
-          continue;
+      hasFailed = false;
+      for (const [id, data] of writesFor(todos, changes, new Date().toISOString())) {
+        const own = changes.filter((change) => todoOf(change.id) === id);
+        for (const change of own) {
+          unsaved.set(keyOf(change), change);
         }
-        const key = keyOf(change);
-        const last = waiting().find((each) => keyOf(each) === key);
-        const next = nextChange({
-          change,
-          inDoc,
-          seen: isSyncing || isSeen(last, run.startedAt),
-          now: now(),
-        });
-        if (next) {
-          madeAt = next.at;
-        }
-        write(database, key, next);
+        const sent = send(database, id, data, writing.get(id));
+        writing.set(id, sent);
+        void settle(sent, own);
       }
-      changed();
-    },
-    /** Starts the list's sync task, which brings the changes into the doc. */
-    async startRun(list: List | undefined) {
-      if (isStarting || saving.size || !database || !list?.syncTaskId || !waiting().length) {
-        return;
-      }
-      isStarting = true;
-      startFailed = false;
-      changed();
-      const before = run;
-      const startedAt = new Date(now()).toISOString();
-      try {
-        connectors ??= await findConnectors();
-        if (!connectors) {
-          throw new Error("this viewer can't start a sync run");
-        }
-        await connectors.callTool("Claude Code Remote", "fire_trigger", {
-          trigger_id: list.syncTaskId,
-        });
-        run = { ...run, startedAt };
-        await database.doc("meta/sync").set({ startedAt });
-      } catch (error) {
-        console.warn("The sync run did not start:", error);
-        run = before;
-        startFailed = true;
-      }
-      isStarting = false;
-      changed();
-    },
-
-    async connect(found: Database) {
-      database = found;
-      connectors = await findConnectors();
-      changed();
-    },
-    // What the database says
-    hearChanges(changes: SavedChange[]) {
-      kept = new Map(changes.map((change) => [keyOf(change), change]));
-      changed();
-    },
-    hearRun(heard: typeof run) {
-      run = heard;
       changed();
     },
   };

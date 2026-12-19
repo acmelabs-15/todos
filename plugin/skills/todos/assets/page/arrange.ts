@@ -1,6 +1,5 @@
 /** Which to-dos the page shows, and how a view groups them. */
 
-import { words } from "../../scripts/doc-format";
 import type { Priority } from "../../scripts/list";
 import { blockersOf, STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
@@ -66,6 +65,9 @@ export function related(todos: WorkedTodo[], id: string) {
     blocks: todos.filter((todo) => blockersOf(todo).has(id)),
   };
 }
+
+/** Markdown without the marks that only keep a character as it is. */
+const words = (markdown: string) => markdown.replaceAll(/\\(?<mark>[!-/:-@[-`{-~])/gu, "$<mark>");
 
 const fits = <T>(chosen: T[], values: T[]) =>
   !chosen.length || values.some((value) => chosen.includes(value));

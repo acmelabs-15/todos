@@ -1,19 +1,11 @@
-/** Short messages over the page. One about something that is done goes away by itself, and one about a problem waits for the person. */
+/** Short messages over the page, about something that is done. They go away by themselves. */
 
 import { $ } from "./dom";
 
-type Message = {
-  id?: string;
-  heading?: string;
-  description: string;
-  variant?: "default" | "success" | "warning" | "error";
-  /** In milliseconds. 0 waits for the person. */
-  duration?: number;
-};
+type Message = { description: string };
 
 type ToastStore = {
   add: (message: Message & { action?: { id: string; label: string } }) => string;
-  dismiss: (id: string) => void;
 };
 
 const store = () => $<HTMLElement & { store?: ToastStore }>("toasts").store;
@@ -32,8 +24,6 @@ export function toast(message: Message, action?: { label: string; run: () => voi
   }
   return Boolean(id);
 }
-
-export const closeToast = (id: string) => store()?.dismiss(id);
 
 export const followToasts = () =>
   $("toasts").addEventListener("acme-request", (event) => {

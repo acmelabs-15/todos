@@ -68,6 +68,12 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       blockedBy: read.texts("blockedBy"),
     };
   };
+  const row =
+    (owner: string) =>
+    (parts: Parts): HistoryRow => {
+      const read = reader(parts, owner, problems);
+      return { at: read.text("at"), id: read.text("id"), change: read.text("change") };
+    };
   const todo = (parts: Parts): Todo => {
     const id = nameOf(parts, "a to-do");
     const link = (linkParts: Parts): Link => {
@@ -90,24 +96,19 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       done: read.flag("done"),
       started: read.flag("started"),
       suggestion: read.text("suggestion"),
+      review: read.texts("review"),
+      history: read.each("history", "row", row(id)),
     };
-  };
-  const row = (parts: Parts): HistoryRow => {
-    const read = reader(parts, "History", problems);
-    return { date: read.text("date"), id: read.text("id"), change: read.text("change") };
   };
 
   const read = reader(isParts(value) ? value : {}, "list", problems);
   const list: List = {
     title: read.text("title"),
     timeZone: read.text("timeZone"),
-    docUrl: read.text("docUrl"),
-    pageUrl: read.text("pageUrl"),
-    syncTaskId: read.text("syncTaskId"),
     categories: read.texts("categories"),
     tags: read.texts("tags"),
     todos: read.each("todos", "to-do", todo),
-    history: read.each("history", "row", row),
+    history: read.each("history", "row", row("list")),
   };
   return { list, problems };
 }

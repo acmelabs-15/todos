@@ -1,8 +1,6 @@
 import { AGENT_NOTICE, INSTALL_URL } from "./agent-notice";
 import { fillTemplate } from "./fill-template";
-import { HISTORY_ROWS } from "./list";
-import type { HistoryDocument, List, ListDocument } from "./list";
-import { isWebAddress } from "./list-problems";
+import type { List } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
@@ -33,7 +31,6 @@ const COMPONENTS = [
   "context-menu",
   "dark-mode-icon",
   "data-list",
-  "description-icon",
   "desktop-windows-icon",
   "dialog",
   "drawer",
@@ -91,7 +88,6 @@ const COMPONENTS = [
   "toast",
   "toast-viewport",
   "toc",
-  "toggle-tip",
   "tooltip",
   "v-stack",
   "view-kanban-icon",
@@ -145,10 +141,7 @@ async function buildScript() {
 }
 
 /** Builds the page as one HTML document. It holds no to-dos: those are in its database. */
-export async function buildPage(list: List) {
-  if (list.docUrl && !isWebAddress(list.docUrl)) {
-    throw new Error(`the list's docUrl is not a web address: ${list.docUrl}`);
-  }
+export async function buildPage({ title }: Pick<List, "title">) {
   const [template, styles, script] = await Promise.all([
     Bun.file(`${PAGE}/page.html`).text(),
     Bun.file(`${PAGE}/page.css`).text(),
@@ -157,8 +150,7 @@ export async function buildPage(list: List) {
   const parts = {
     notice: AGENT_NOTICE,
     installUrl: INSTALL_URL,
-    title: Bun.escapeHTML(list.title),
-    docUrl: Bun.escapeHTML(list.docUrl),
+    title: Bun.escapeHTML(title),
     designSystem: DESIGN_SYSTEM,
     layoutWorker: `${DESIGN_SYSTEM}/dist/${LAYOUT_WORKER}`,
     components: COMPONENTS.map((name) => `import "${DESIGN_SYSTEM}/dist/define/${name}.js";`).join(
@@ -169,28 +161,4 @@ export async function buildPage(list: List) {
     script: script.trim(),
   };
   return fillTemplate(template, parts);
-}
-
-/** The documents of the page's database, by path. */
-export function pageDocuments(list: List, now = new Date().toISOString()): Record<string, object> {
-  const { title, timeZone, docUrl, syncTaskId, categories, tags } = list;
-  const about: ListDocument = {
-    notice: `${AGENT_NOTICE} The doc is the source of truth.`,
-    title,
-    timeZone,
-    docUrl,
-    syncTaskId,
-    categories,
-    tags,
-    syncedAt: now,
-  };
-  const history: HistoryDocument = {
-    rows: list.history.slice(0, HISTORY_ROWS),
-    hasOlder: list.history.length > HISTORY_ROWS,
-  };
-  return {
-    "meta/list": about,
-    "meta/history": history,
-    ...Object.fromEntries(list.todos.map((todo) => [`todos/${todo.id}`, todo])),
-  };
 }

@@ -1,9 +1,6 @@
 /** Serves the page with a stand-in for Claude, to look at it while you work: bun run preview */
-import {
-  buildPage,
-  DESIGN_SYSTEM,
-  pageDocuments,
-} from "../../plugin/skills/todos/scripts/build-page";
+import { buildPage, DESIGN_SYSTEM } from "../../plugin/skills/todos/scripts/build-page";
+import { listDocuments } from "../../plugin/skills/todos/scripts/documents";
 import type { List } from "../../plugin/skills/todos/scripts/list";
 
 const root = `${import.meta.dir}/../..`;
@@ -51,7 +48,7 @@ export function servePage(list: List, port = 0) {
       }
       const page = await buildPage(list);
       const html = page.replaceAll(DESIGN_SYSTEM, origin);
-      const documents = JSON.stringify(pageDocuments(list)).replaceAll("<", "\\u003c");
+      const documents = JSON.stringify(listDocuments(list)).replaceAll("<", "\\u003c");
       const runtime = `<script>var previewDocuments=${documents};</script><script>${await fakeClaude()}</script>`;
       return new Response(
         html.replace("<head>", () => `<head>${runtime}`),
@@ -68,7 +65,5 @@ export function servePage(list: List, port = 0) {
 
 if (import.meta.main) {
   const list = await Bun.file(`${root}/evals/fixtures/todos/spring-projects.json`).json();
-  console.log(
-    `The page is at ${servePage({ ...list, docUrl: "https://example.com/doc", syncTaskId: "trig_sample" }, 4173).url}`,
-  );
+  console.log(`The page is at ${servePage(list, 4173).url}`);
 }

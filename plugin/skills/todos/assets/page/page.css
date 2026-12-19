@@ -72,7 +72,7 @@ body footer {
 .logo > acme-checklist-icon {
   color: white;
 }
-/* A long name gives way to the sync state and the doc. */
+/* A long name gives way to the buttons. */
 #header::part(start) {
   flex: 0 1 auto;
 }
@@ -98,58 +98,15 @@ body footer {
 .now {
   display: contents;
 }
-/* The dot has the color of the sync state. */
-#sync {
-  flex: none;
-}
 /* As tall as the small buttons beside them. */
 #view > acme-segmented-control-item,
 #appearance::part(control) {
   block-size: 22px;
   min-block-size: 0;
 }
-.sync-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.dot.success {
-  color: var(--ds-green-700);
-}
-.dot.info {
-  color: var(--ds-blue-700);
-}
-.dot.warning {
-  color: var(--ds-amber-700);
-}
-.dot.error {
-  color: var(--ds-red-700);
-}
-.sync-state .dot::before {
-  width: 8px;
-  height: 8px;
-  margin: 2px;
-}
-.sync-panel {
-  display: block;
-  width: 15rem;
-  padding: 3px;
-  text-align: start;
-  white-space: normal;
-}
 /* claude.ai lays a round button of its own over this corner, and a message must not stand under it. */
 #toasts::part(viewport) {
   margin-block-end: 44px;
-}
-/* The panel has its close button in the header, like the drawers, in place of the one that comes with it. */
-#sync::part(close) {
-  display: none;
-}
-.sync-panel acme-badge::part(root) {
-  text-transform: none;
-}
-acme-toggle-tip:not(:defined) > :not([slot]) {
-  display: none;
 }
 
 .layout {
@@ -385,12 +342,10 @@ acme-badge[variant="blue"]::part(root)::before {
 .todo .steps {
   margin-block: -6px;
 }
-.todo acme-data-list > dl,
-.sync-panel acme-data-list > dl {
+.todo acme-data-list > dl {
   grid-template-columns: 6rem minmax(0, 1fr);
 }
-.todo acme-data-list > dl > div > dd,
-.sync-panel acme-data-list > dl > div > dd {
+.todo acme-data-list > dl > div > dd {
   grid-column: 2;
 }
 /* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
@@ -621,7 +576,7 @@ acme-drawer::part(header) {
   margin: 0;
 }
 #detail-title:focus,
-#recent-title:focus {
+#history-title:focus {
   outline: none;
 }
 acme-drawer [slot="heading"] {
@@ -816,8 +771,11 @@ acme-timeline time {
   font-size: 0.875rem;
   color: var(--text-2);
 }
-.older {
-  margin-top: 8px;
+/* As tall as all of its rows. Only the ones near the screen are in it. */
+.timeline {
+  overflow: clip;
+  /* The dots lie over what is around them, and would show over the drawer's header. */
+  isolation: isolate;
 }
 footer {
   padding: 16px 24px;
@@ -872,14 +830,6 @@ footer a {
   }
   #sidebar::part(surface) {
     inline-size: min(18rem, calc(100vw - 48px));
-  }
-  /* The dot or the spinner is enough here, and leaves the room to the list's name. The panel has the words. */
-  .sync-state .word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .layout {
     grid-template-columns: minmax(0, 1fr);

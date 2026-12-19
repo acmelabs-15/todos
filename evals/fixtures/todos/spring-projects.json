@@ -1,9 +1,6 @@
 {
   "title": "Spring projects",
   "timeZone": "America/Los_Angeles",
-  "docUrl": "",
-  "pageUrl": "",
-  "syncTaskId": "",
   "categories": [
     "Garden",
     "House",
@@ -64,6 +61,23 @@
             "T-002"
           ]
         }
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T16:45:00Z",
+          "id": "T-001.2",
+          "change": "Checked"
+        },
+        {
+          "at": "2026-12-13T18:20:00Z",
+          "id": "T-001.1",
+          "change": "Checked"
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-001",
+          "change": "Added"
+        }
       ]
     },
     {
@@ -102,6 +116,23 @@
           "blockedBy": [
             "T-002.2"
           ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "id": "T-002",
+          "change": "External blocker: blank → Soil order at the garden center"
+        },
+        {
+          "at": "2026-12-14T16:45:00Z",
+          "id": "T-002.1",
+          "change": "Checked"
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-002",
+          "change": "Added"
         }
       ]
     },
@@ -153,6 +184,18 @@
             "T-003.3"
           ]
         }
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T19:30:00Z",
+          "id": "T-003.1",
+          "change": "Checked"
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-003",
+          "change": "Added"
+        }
       ]
     },
     {
@@ -184,6 +227,13 @@
           "done": false,
           "blockedBy": []
         }
+      ],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-004",
+          "change": "Added"
+        }
       ]
     },
     {
@@ -200,7 +250,14 @@
       "externalBlockers": [],
       "links": [],
       "details": "Drop them at the branch on Pine Street.",
-      "steps": []
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-005",
+          "change": "Added"
+        }
+      ]
     },
     {
       "id": "T-006",
@@ -229,6 +286,13 @@
           "text": "Sow the peas and radishes",
           "done": false,
           "blockedBy": []
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-006",
+          "change": "Added"
         }
       ]
     },
@@ -266,6 +330,13 @@
             "T-007.2"
           ]
         }
+      ],
+      "history": [
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-007",
+          "change": "Added"
+        }
       ]
     },
     {
@@ -288,39 +359,20 @@
           "done": true,
           "blockedBy": []
         }
+      ],
+      "history": [
+        {
+          "at": "2026-12-15T23:10:00Z",
+          "id": "T-008.1",
+          "change": "Checked"
+        },
+        {
+          "at": "2026-12-12T17:05:00Z",
+          "id": "T-008",
+          "change": "Added"
+        }
       ]
     }
   ],
-  "history": [
-    {
-      "date": "2026-12-16",
-      "id": "T-003.1",
-      "change": "Checked"
-    },
-    {
-      "date": "2026-12-16",
-      "id": "T-002",
-      "change": "External blocker: none → Soil order at the garden center"
-    },
-    {
-      "date": "2026-12-15",
-      "id": "T-008.1",
-      "change": "Checked"
-    },
-    {
-      "date": "2026-12-14",
-      "id": "T-001.2, T-002.1",
-      "change": "Checked"
-    },
-    {
-      "date": "2026-12-13",
-      "id": "T-001.1",
-      "change": "Checked"
-    },
-    {
-      "date": "2026-12-12",
-      "id": "T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008",
-      "change": "Created"
-    }
-  ]
+  "history": []
 }

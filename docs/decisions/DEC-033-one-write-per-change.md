@@ -1,6 +1,6 @@
 ---
 id: DEC-033
-status: proposed
+status: accepted
 kind: architecture
 adr-test:
   hard-to-reverse: true
@@ -39,6 +39,7 @@ The page had no way to write two documents together. With History apart, a lost 
 
 ## Consequences
 
+- The page shows all of it (DEC-018), because it reads every to-do anyway.
 - History has no limit of its own. A document holds 256 KiB, which is about 2,500 rows for each to-do.
 - A change to the list itself, such as a new tag, has its row in `meta/list` in the same way.
 - A row has a time and not only a date, so the order within a day is right.

@@ -8,7 +8,7 @@ const PACKAGE = "@tanstack/virtual-core";
 
 export const VENDORED = `${ROOT}/plugin/skills/todos/assets/page/vendor/virtual-core.js`;
 
-/** The parts of TanStack Virtual that `card-list.ts` uses, as one file with its license. */
+/** The parts of TanStack Virtual that `card-list.ts` and `timeline.ts` use, as one file with its license. */
 export async function vendorVirtualCore() {
   const folder = `${ROOT}/node_modules/${PACKAGE}`;
   const { version } = await Bun.file(`${folder}/package.json`).json();
@@ -20,7 +20,7 @@ export async function vendorVirtualCore() {
   } = await Bun.build({
     entrypoints: [entry],
     files: {
-      [entry]: `export { defaultRangeExtractor, observeWindowOffset, observeWindowRect, Virtualizer, windowScroll } from "${PACKAGE}";`,
+      [entry]: `export { defaultRangeExtractor, elementScroll, observeElementOffset, observeElementRect, observeWindowOffset, observeWindowRect, Virtualizer, windowScroll } from "${PACKAGE}";`,
     },
     target: "browser",
     define: { "process.env.NODE_ENV": '"production"' },

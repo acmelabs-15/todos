@@ -6,6 +6,8 @@ export type DrawContext = {
   /** The title of each to-do and the text of each step. */
   names: Map<string, string>;
   today: string;
+  /** The list's time zone, or blank for the viewer's own. */
+  timeZone: string;
   /** What is being saved now, as names from `keyOf`. */
   saving: ReadonlySet<string>;
 };

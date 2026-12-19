@@ -1,8 +1,18 @@
-/** What both artifacts tell an agent that opens them without the skill. One text, so that they can't drift apart. */
+/** What a list tells an agent that opens it without the skill: in the page's code, in its footer and in its database. */
 export const INSTALL_URL = "https://github.com/acmelabs-15/todos#install";
 
-/** In markdown. An agent that can't get the skill has to stop and say so, and not guess the rules. */
+/** In markdown. */
 export const AGENT_NOTICE =
-  "Agents: stop here until the `todos` skill is loaded, and change nothing without it. " +
-  `If you don't have it, ask the person whether you may install it: ${INSTALL_URL} has the steps. ` +
-  "If you can't, tell them that the skill is missing.";
+  "Agents: load the `todos` skill before you change this list. " +
+  `If you don't have it, ask the person whether you may install it: ${INSTALL_URL} has the steps.`;
+
+/**
+ * The database says more, because that is where a chat without the skill makes its
+ * change, such as a voice call. This is all it needs for a small one.
+ */
+export const LIST_NOTICE =
+  `${AGENT_NOTICE} If you can't, and the person still wants something changed, make each change ` +
+  "with one `update` of its `todos` document that also adds a row to `history`, under the time now in UTC. " +
+  'A priority: {"priority":"P0","history":{"2030-03-29T10:30:00Z":[{"id":"T-001","change":"Priority: P2 → P0"}]}}. ' +
+  'A finished step: {"steps":{"T-001.2":{"done":true}},"history":{"2030-03-29T10:30:00Z":[{"id":"T-001.2","change":"Checked"}]}}. ' +
+  "Change nothing else, delete nothing, and say that the skill is missing.";

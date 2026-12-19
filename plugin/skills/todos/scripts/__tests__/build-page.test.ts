@@ -1,30 +1,33 @@
 import { describe, expect, test } from "bun:test";
 
 import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
-import { buildPage, pageDocuments } from "../build-page";
-import { group } from "../doc-format";
-import type { List } from "../list";
+import { buildPage } from "../build-page";
 import { picnicList } from "./fixtures/lists";
 
-const linked = (): List => ({
-  ...picnicList(),
-  docUrl: "https://claude.ai/artifact/doc",
-  syncTaskId: "trig_123",
-});
+const linked = picnicList;
+
+/** A named group of a match. Only for a group that every match of its pattern has. */
+function group(match: RegExpMatchArray, name: string): string {
+  const text = match.groups?.[name];
+  if (text === undefined) {
+    throw new Error(`The pattern has no group ${name}`);
+  }
+  return text;
+}
 
 describe("the page's HTML", () => {
-  test("is one document with the list's name and the doc's address", async () => {
+  test("is one document with the list's name, and it needs no connector and no doc", async () => {
     const html = await buildPage(linked());
     expect(html).toStartWith("<!DOCTYPE html>");
     expect(html).toContain("<title>Summer plans</title>");
-    expect(html).toContain('href="https://claude.ai/artifact/doc"');
+    expect(html).not.toMatch(/fire_trigger|use\("mcp"\)|docUrl/u);
     expect(html).not.toMatch(/\{\{\w+\}\}/u);
   });
 
   test("tells an agent to load the skill, at the top and where a person can read it", async () => {
     const html = await buildPage(linked());
     expect(html.slice(0, 500)).toContain(AGENT_NOTICE);
-    expect(html).toContain("Agents: stop here until the <code>todo</code> skill is loaded");
+    expect(html).toContain("Agents: load the <code>todos</code> skill before you change this list");
     expect(html).toContain(`href="${INSTALL_URL}"`);
   });
 
@@ -83,11 +86,6 @@ describe("the page's HTML", () => {
     expect((await buildPage(linked())).match(/<acme-skeleton/gu)!.length).toBeGreaterThan(10);
   });
 
-  test("is not made with a doc that has no web address", () =>
-    expect(buildPage({ ...linked(), docUrl: "javascript:alert(1)" })).rejects.toThrow(
-      "docUrl is not a web address",
-    ));
-
   test("keeps a list's name as text", async () => {
     const html = await buildPage({
       ...linked(),
@@ -97,45 +95,5 @@ describe("the page's HTML", () => {
     expect(html).toContain(
       "&lt;/script&gt;&lt;img src=x onerror=alert(1)&gt; &quot;list&quot; $&amp; {{title}}",
     );
-  });
-});
-
-describe("the page's database", () => {
-  test("holds one document for each to-do, the list's facts and recent History", () => {
-    const list = linked();
-    const documents = pageDocuments(list, "2030-05-02T12:00:00.000Z");
-    expect(Object.keys(documents)).toEqual([
-      "meta/list",
-      "meta/history",
-      "todos/T-001",
-      "todos/T-002",
-      "todos/T-003",
-    ]);
-    expect(documents["todos/T-001"]).toEqual(list.todos[0]!);
-    expect(documents["meta/history"]).toEqual({ rows: list.history, hasOlder: false });
-    expect(documents["meta/list"]).toEqual({
-      notice: `${AGENT_NOTICE} The doc is the source of truth.`,
-      title: "Summer plans",
-      timeZone: "America/New_York",
-      docUrl: "https://claude.ai/artifact/doc",
-      syncTaskId: "trig_123",
-      categories: ["Home", "Garden"],
-      tags: ["#quick", "#this-week"],
-      syncedAt: "2030-05-02T12:00:00.000Z",
-    });
-  });
-
-  test("keeps the newest 500 rows of a long History, and says that there are older ones", () => {
-    const history = Array.from({ length: 800 }, (_, index) => ({
-      date: "2030-05-01",
-      id: "T-001",
-      change: `Change ${index}`,
-    }));
-    const { rows, hasOlder } = pageDocuments({ ...linked(), history }, "")["meta/history"] as {
-      rows: unknown[];
-      hasOlder: boolean;
-    };
-    expect(rows).toEqual(history.slice(0, 500));
-    expect(hasOlder).toBe(true);
   });
 });

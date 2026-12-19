@@ -65,7 +65,7 @@ export function startOver(todo: WorkedTodo): Change[] {
   ];
 }
 
-/** In progress, at a step when the to-do was done. Without a step that is done, the doc has to say that it started. */
+/** In progress, at a step when the to-do was done. Without a step that is done, the to-do has to say that it started. */
 export function start(todo: WorkedTodo, index = todo.steps.length - 1): Change[] {
   const says = (hasDoneStep: boolean) =>
     hasDoneStep || todo.started ? [] : [{ id: todo.id, fact: "started", value: true } as const];
@@ -104,7 +104,7 @@ export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
   return isDone && todo.steps.length > 1 ? { asks: "step" } : { changes: start(todo) };
 }
 
-/** Asks the sync run to look at the to-dos that wait for one that is open again. */
+/** Asks Claude to look at the to-dos that wait for one that is open again. */
 export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
   waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id).join(", ") }] : [];
 
@@ -161,18 +161,16 @@ export const everyone = (affected: Affected[]): WorkedTodo[] =>
   affected.flatMap(({ todo, under }) => [todo, ...everyone(under)]);
 
 /**
- * What a sync run should look at after changes to a to-do: the ones that wait for
- * it when it is open again. One that is done again leaves nothing to look at.
+ * What Claude should look at after changes to a to-do: the ones that wait for it
+ * when it is open again. One that is done again leaves nothing to look at.
  */
 export function reviewAfter(
-  { id }: WorkedTodo,
+  { id, review: asked }: WorkedTodo,
   affected: Affected[],
   after: WorkedTodo[],
-  waiting: Change[],
 ): Change[] {
   const isDone = after.find((todo) => todo.id === id)?.status === "Done";
-  const isAsked = waiting.some(
-    (change) => change.id === id && change.fact === "review" && change.value,
-  );
-  return isDone && isAsked ? [{ id, fact: "review", value: "" }] : review(id, everyone(affected));
+  return isDone && asked.length
+    ? [{ id, fact: "review", value: "" }]
+    : review(id, everyone(affected));
 }

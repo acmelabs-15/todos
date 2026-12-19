@@ -1,6 +1,5 @@
-import { ids, plain, STEP_BLOCKERS } from "./doc-format";
 import { fillList } from "./fill-list";
-import { isId, isStepId, isSyncTaskId, isTodoId, PRIORITIES } from "./list";
+import { isId, isStepId, isTodoId, PRIORITIES } from "./list";
 import type { HistoryRow, Link, List, Step, Todo } from "./list";
 import { stepBlockers, todoOf } from "./todo-rules";
 
@@ -21,9 +20,10 @@ export const isDate = (text: string) => {
 export const isWebAddress = (text: string) =>
   /^https?:\/\/[^\s<>"\\|]+$/u.test(text) && URL.canParse(text);
 
-/** The sync prompt holds these addresses, so nothing may stand in them but an artifact's ID. */
-export const isArtifactAddress = (text: string) =>
-  /^https:\/\/claude\.ai\/(?:code\/)?artifact\/[\w-]+$/u.test(text);
+/** A time in UTC, as the database names its History rows: 2030-03-29T10:30:00Z, with or without milliseconds. */
+export const isTime = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u.test(text) &&
+  !Number.isNaN(Date.parse(text));
 
 const hasLineBreak = (text: string) => /[\r\n]/u.test(text);
 
@@ -48,20 +48,12 @@ function partProblems(list: List) {
   if (!isTimeZone(list.timeZone)) {
     add(`time zone is ${list.timeZone || "blank"}; use a name such as America/New_York`);
   }
-  for (const part of ["docUrl", "pageUrl"] as const) {
-    if (list[part] && !isArtifactAddress(list[part])) {
-      add(`${part} is not the address of a claude.ai artifact`);
-    }
-  }
-  if (list.syncTaskId && !isSyncTaskId(list.syncTaskId)) {
-    add("syncTaskId looks like trig_ and letters");
-  }
   for (const category of list.categories) {
     if (!category.trim()) {
       add("a category is blank");
     }
-    if (/[,\r\n]/u.test(category)) {
-      add(`category ${category} has a comma or a line break`);
+    if (hasLineBreak(category)) {
+      add("a category has a line break");
     }
   }
   for (const tag of list.tags) {
@@ -117,12 +109,6 @@ function stepProblems({ id, text }: Step) {
   }
   if (hasLineBreak(text)) {
     problems.push({ id, problem: "the step has a line break" });
-  }
-  if (STEP_BLOCKERS.test(plain(text))) {
-    problems.push({
-      id,
-      problem: "the step ends in (blocked by …); put its blockers in blockedBy",
-    });
   }
   return problems;
 }
@@ -221,6 +207,11 @@ function findCircles(needs: Map<string, string[]>) {
 
 function blockerProblems(todos: Todo[]) {
   const needs = needsById(todos);
+  const reviews = todos.flatMap(({ id, review }) =>
+    review
+      .filter((other) => !needs.has(other))
+      .map((other) => ({ id, problem: `review names ${other}, which is not in the list` })),
+  );
   const unknown = todos
     .flatMap((todo) => [todo, ...todo.steps])
     .flatMap(({ id, blockedBy }) =>
@@ -232,47 +223,40 @@ function blockerProblems(todos: Todo[]) {
     id: circle[0],
     problem: `blockers go in a circle: ${circle.join(" → ")}`,
   }));
-  return [...unknown, ...circles];
+  return [...unknown, ...reviews, ...circles];
 }
 
-function historyProblems(todos: Todo[], history: HistoryRow[]) {
+/** Rows are in the to-do that they are about, so only their own words can be wrong. */
+function rowProblems(rows: HistoryRow[], id: string, known: string[]) {
   const problems: Problem[] = [];
-  const known = new Set(todos.flatMap((todo) => [todo.id, ...todo.steps.map((step) => step.id)]));
-  const named = new Set(history.flatMap((row) => ids(row.id)).filter(isId));
-  for (const { id } of history) {
-    if (!id || !id.split(/, ?/u).every(isId)) {
-      problems.push({
-        id: "History",
-        problem: `${id || "a blank"} is not an ID, or IDs with commas`,
-      });
+  const add = (problem: string) => problems.push({ id, problem });
+  for (const row of rows) {
+    if (!isTime(row.at)) {
+      add(`History has the time ${row.at || "blank"}; use UTC, such as 2030-03-29T10:30:00Z`);
     }
-  }
-  for (const id of named) {
-    if (!known.has(id)) {
-      problems.push({
-        id,
-        problem: "History has this ID, and the list does not; nothing is ever deleted",
-      });
+    if (!row.change.trim()) {
+      add("a History row does not say what changed");
     }
-  }
-  for (const todo of todos) {
-    if (!named.has(todo.id)) {
-      problems.push({ id: todo.id, problem: "no History row" });
+    if (!known.includes(row.id)) {
+      add(
+        isId(row.id)
+          ? `History has ${row.id}, which is not here; nothing is ever deleted`
+          : `History has the ID ${row.id || "blank"}`,
+      );
     }
-  }
-  if (history.some((row) => !isDate(row.date))) {
-    problems.push({ id: "History", problem: "a row's date is not YYYY-MM-DD" });
-  }
-  // Only the top is checked: older rows can't be moved, because History is never edited.
-  const [top] = history;
-  if (top && history.some((row) => row.date > top.date)) {
-    problems.push({ id: "History", problem: "the newest row is not at the top" });
   }
   return problems;
 }
 
+const historyProblems = ({ todos, history }: List) => [
+  ...rowProblems(history, "list", [""]),
+  ...todos.flatMap((todo) =>
+    rowProblems(todo.history, todo.id, [todo.id, ...todo.steps.map((step) => step.id)]),
+  ),
+];
+
 /**
- * Reads a list that an agent wrote or a doc held, and finds everything in it that
+ * Reads a list that an agent wrote or a page held, and finds everything in it that
  * breaks the format. Build only from the `list` it returns: every part is there.
  */
 export function checkList(value: unknown): { list: List; problems: Problem[] } {
@@ -288,7 +272,7 @@ export function checkList(value: unknown): { list: List; problems: Problem[] } {
       ...idProblems(list.todos),
       ...list.todos.flatMap((todo) => valueProblems(todo, list)),
       ...blockerProblems(list.todos),
-      ...historyProblems(list.todos, list.history),
+      ...historyProblems(list),
     ],
   };
 }

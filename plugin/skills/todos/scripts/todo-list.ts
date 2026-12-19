@@ -1,40 +1,40 @@
 #!/usr/bin/env bun
-import { buildDoc } from "./build-doc";
-import { buildPage, pageDocuments } from "./build-page";
-import { buildSyncTask } from "./build-sync-task";
+import { buildPage } from "./build-page";
+import { listDocuments, readDocuments } from "./documents";
+import type { Stored } from "./documents";
 // The commands an agent runs on a list. Results go to stdout as JSON, messages to stderr.
 import type { List } from "./list";
 import { checkList } from "./list-problems";
-import { readDoc } from "./read-doc";
 import { orderOf, workOut } from "./todo-rules";
 
 const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>]
   check  names everything that breaks the format
   status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them;
          with a number, only that many, and none that is done
-  read   prints the list as JSON
-  doc    prints the doc, ready for the Claude Docs batch call
   page   writes the page and its data into <folder>, and prints where they are
-  sync   prints the name and the prompt of the list's sync task
-<list> is a list in JSON, or a doc that Claude Docs exported in markdown (.md).
-An exported doc does not hold its own address: page and sync need it as docUrl in a list in JSON.`;
+  read   prints a list in JSON from files that db_list saved: bun todo-list.ts read <meta file> <todos file>...
+<list> is a list in JSON.`;
 
 /** Something the agent can fix in its own call, so it gets a message and no stack. */
 class CallError extends Error {
   override name = "CallError";
 }
 
-async function readList(path: string | undefined): Promise<unknown> {
-  if (!path) {
-    throw new CallError(USAGE);
-  }
+async function textOf(path: string) {
   const file = Bun.file(path);
   if (!(await file.exists())) {
     throw new CallError(`cannot read ${path}`);
   }
-  const text = await file.text();
+  return file.text();
+}
+
+async function readList(path: string | undefined): Promise<unknown> {
+  if (!path) {
+    throw new CallError(USAGE);
+  }
+  const text = await textOf(path);
   try {
-    return path.endsWith(".md") ? readDoc(text) : JSON.parse(text);
+    return JSON.parse(text);
   } catch (error) {
     throw new CallError(`cannot read ${path} as a list: ${(error as Error).message}`);
   }
@@ -90,13 +90,30 @@ async function status(path?: string, most?: string) {
   return 0;
 }
 
-async function read(path?: string) {
-  print(await readList(path));
-  return 0;
+/** A file from db_list has one document in each line, beside its id and its version. */
+async function readSaved(path: string): Promise<Stored[]> {
+  const text = await textOf(path);
+  const lines = text.split("\n").filter((line) => line.trim());
+  try {
+    return lines.map((line) => {
+      const { id, data } = JSON.parse(line) as Stored;
+      if (typeof id !== "string" || typeof data !== "object") {
+        throw new TypeError("a line has no id and data");
+      }
+      return { id, data };
+    });
+  } catch (error) {
+    throw new CallError(`cannot read ${path} as saved documents: ${(error as Error).message}`);
+  }
 }
 
-async function doc(path?: string) {
-  print(await buildDoc(await readRightList(path)));
+async function read(...paths: string[]) {
+  const files = await Promise.all(paths.map(readSaved));
+  const documents = files.flat();
+  if (!documents.some(({ id }) => id === "list")) {
+    throw new CallError("no file has the document meta/list; save the collections meta and todos");
+  }
+  print(readDocuments(documents));
   return 0;
 }
 
@@ -107,13 +124,8 @@ async function page(path?: string, folder?: string) {
   const list = await readRightList(path);
   const root = folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`;
   const html = `${root}/index.html`;
-  if (!list.docUrl) {
-    console.error(
-      "The list has no docUrl, so this page has no link to its doc. Build it again once the doc exists.",
-    );
-  }
   await Bun.write(html, await buildPage(list));
-  const documents = Object.entries(pageDocuments(list)).map(([name, data]) => ({
+  const documents = Object.entries(listDocuments(list)).map(([name, data]) => ({
     name,
     data,
     file_path: `${root}/data/${name}.json`,
@@ -128,25 +140,22 @@ async function page(path?: string, folder?: string) {
   return 0;
 }
 
-async function sync(path?: string) {
-  const list = await readRightList(path);
-  if (!list.docUrl || !list.pageUrl) {
-    throw new CallError(`${path} needs a docUrl and a pageUrl; the sync task names both`);
-  }
-  print(buildSyncTask(list));
-  return 0;
-}
-
-type Command = (path?: string, extra?: string) => Promise<number>;
-const commands = new Map<string, Command>(Object.entries({ check, status, read, doc, page, sync }));
+type Command = (...args: string[]) => Promise<number>;
+/** Each command with the most arguments that it takes. */
+const COMMANDS: Record<string, { run: Command; most: number }> = {
+  check: { run: check, most: 1 },
+  status: { run: status, most: 2 },
+  page: { run: page, most: 2 },
+  read: { run: read, most: Infinity },
+};
 
 try {
-  const [name = "", path, extra, ...more] = Bun.argv.slice(2);
-  const command = commands.get(name);
-  if (!command || more.length || (extra && !["page", "status"].includes(name))) {
+  const [name = "", ...args] = Bun.argv.slice(2);
+  const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
+  if (!command || !args.length || args.length > command.most) {
     throw new CallError(USAGE);
   }
-  process.exitCode = await command(path, extra);
+  process.exitCode = await command.run(...args);
 } catch (error) {
   if (!(error instanceof CallError)) {
     throw error;

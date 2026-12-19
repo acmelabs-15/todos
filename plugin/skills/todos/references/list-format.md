@@ -1,102 +1,150 @@
 # List Format
 
-How the `todos` skill writes a list: in its doc, and in its page's database. The skill has the steps; this file has the exact form of what they write. Open the section you need when you reach that step. It is not meant to be read top to bottom.
+How the `todos` skill writes a list in its page's database. The skill has the steps; this file has the exact form of what they write. Open the section you need when you reach that step. It is not meant to be read top to bottom.
 
 ## Table of Contents
 
-- [The doc](#the-doc)
+- [The database](#the-database)
 - [Facts](#facts)
-- [Details and checkboxes](#details-and-checkboxes)
+- [Steps](#steps)
 - [IDs](#ids)
 - [Status and next step](#status-and-next-step)
 - [History](#history)
-- [The page's database](#the-pages-database)
+- [Writes](#writes)
 
-## The doc
+## The database
 
-At the top stand the notice, the links between the three parts, the time zone, and the list's own categories and tags. Then come To-dos and History, and nothing else. The scripts read the doc strictly: a line that fits nothing below is an error that names the line.
+| Document | Holds |
+| --- | --- |
+| `meta/list` | The list itself: `title`, `timeZone`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
+| `todos/<ID>` | One to-do. Its ID is the document's name and stands nowhere inside |
 
-A to-do is a heading with its ID and title, then its facts, its details and its checkboxes. This one has everything that a to-do can have:
+This to-do, `todos/T-004`, has everything that one can have:
 
-```markdown
-### T-004: Plant the beds
-
-- **Category**: Garden
-- **Priority**: P2
-- **Due**: 2030-05-12
-- **Tags**: #outside
-- **Blocked by**: T-001, T-003.2
-- **External blocker**: [Soil order](https://example.com/orders/7)
-- **External blocker**: The last frost
-- **Links**: [Bed plan](https://example.com/plan) [Seeds](https://example.com/seeds)
-- **Started**: yes
-- **Suggestion**: The beds got longer, so check whether you have enough seeds.
-
-> Sun from 10 to 4. **Tomatoes** go at the back.
-
-- [x] T-004.1 Buy the seedlings
-- [ ] T-004.2 Plant the tomatoes (blocked by T-004.1, T-002)
+```json
+{
+  "title": "Plant the beds",
+  "category": "Garden",
+  "priority": "P2",
+  "due": "2030-05-12",
+  "tags": ["#outside"],
+  "blockedBy": ["T-001", "T-003.2"],
+  "externalBlockers": [
+    { "text": "Soil order", "url": "https://example.com/orders/7" },
+    { "text": "The last frost", "url": "" }
+  ],
+  "links": [{ "text": "Bed plan", "url": "https://example.com/plan" }],
+  "details": "Sun from 10 to 4. **Tomatoes** go at the back.",
+  "started": true,
+  "suggestion": "The beds got longer, so check whether you have enough seeds.",
+  "review": ["T-005"],
+  "steps": {
+    "T-004.1": { "text": "Buy the seedlings", "done": true, "order": 1 },
+    "T-004.2": { "text": "Plant the tomatoes", "done": false, "order": 2, "blockedBy": ["T-002"] }
+  },
+  "history": {
+    "2030-04-02T16:05:00Z": [{ "id": "T-004.1", "change": "Checked" }],
+    "2030-03-28T09:00:00Z": [{ "id": "T-004", "change": "Added" }]
+  }
+}
 ```
 
 ## Facts
 
-The facts stand in this order, and one with no value has no line:
+A fact with no value can be left out. To take a value away, write it blank: `""`, `[]` or `false`.
 
 | Fact | Value |
 | --- | --- |
-| **Category** | One of the list's categories |
-| **Priority** | `P0`, `P1`, `P2` or `P3` |
-| **Due** | A date, `YYYY-MM-DD` |
-| **Tags** | Any of the list's tags, separated by spaces |
-| **Blocked by** | The IDs of the to-dos or steps that have to be done first, separated by commas |
-| **External blocker** | Something outside the list that holds it up: a markdown link, or only its name when there is no page for it. Each has a line of its own. When it is done, take its line away, because nothing else tells that it no longer holds the to-do up |
-| **Links** | Markdown links, separated by spaces |
-| **Started** | `yes`, once somebody works on it. It matters only while no step is checked |
-| **Suggestion** | What Claude suggests, in one or two sentences. A sync run writes it, and a person decides |
+| `title` | A few words, in one line |
+| `category` | One of the list's categories |
+| `priority` | `P0`, `P1`, `P2` or `P3` |
+| `due` | A date, `YYYY-MM-DD` |
+| `tags` | Any of the list's tags |
+| `blockedBy` | The IDs of the to-dos or steps that have to be done first |
+| `externalBlockers` | What holds it up outside the list, as `{text, url}`. The `url` is blank when there is no page for it. Take one out when it is settled, because nothing else tells that it no longer holds the to-do up |
+| `links` | Pages that belong to it, as `{text, url}` |
+| `details` | Markdown: paragraphs, lists, bold words and links |
+| `started` | `true`, once somebody works on it. It matters only while no step is done |
+| `done` | `true`, only for a to-do without steps. With steps, they decide it |
+| `suggestion` | What Claude suggests, in one or two sentences, when the person is not there to answer |
+| `review` | The IDs of the to-dos that waited for this one when the person opened it again on the page |
 
-## Details and checkboxes
+## Steps
 
-- **Details** stand under the facts as a quote, each line behind a `>`. They may hold paragraphs, lists, bold words and links.
-- **A step** is one checkbox line that starts with its ID. Its own blockers stand at the end of the line.
-- **A to-do without steps** has one checkbox line of its own instead: `- [ ] T-004 Done`. That line goes when the to-do gets its first step.
+Steps stand under their IDs. Each has its `text`, whether it is `done`, its place as `order`, and `blockedBy` when it has blockers of its own. A to-do that is one action has none.
 
 ## IDs
 
-An ID never changes and is never used again. A new to-do gets the next unused number and stands last. A new step gets the next unused number of its to-do.
+A to-do's ID is `T-` and three digits or more, and a step's is the same with its number: `T-004.2`. An ID never changes and is never used again. A new to-do gets the next unused number. A new step gets the next unused number of its to-do, and any `order`, such as 1.5 to stand between two others.
 
 ## Status and next step
 
-Neither is ever written, because they follow from the facts. `status` works them out. A to-do is the first of these that fits:
+Neither is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
-- **Done**: every checkbox is checked.
+- **Done**: every step is done, or `done` is true when it has none.
 - **Blocked**: it has an external blocker, or an open blocker holds up the to-do or every open step.
-- **In progress**: a step is checked, or it is started.
+- **In progress**: a step is done, or it is started.
 - **To do**: none of these.
 
 The next step is the first open step that nothing blocks, or the first open one when all are blocked.
 
 ## History
 
-History is a table with one row for each change, newest first. A row has the date in the list's time zone, the ID, and what changed:
+`history` has the time of a change in UTC, such as `2030-04-02T16:05:00Z`, and under it one row for each thing that changed then. A row has the ID of the to-do or the step, and what changed. In `meta/list` the ID is blank. Rows are never edited or deleted.
 
 | Change | What the row says |
 | --- | --- |
 | A new to-do or step | `Added` |
-| A checkbox | `Checked` or `Unchecked` |
+| A step, or a to-do without steps, that is done or not | `Checked` or `Unchecked` |
 | Started | `Started` or `Not started` |
 | A suggestion | `Suggestion added`, then `Suggestion followed` or `Suggestion dismissed` |
 | A title, the details, or the words of a step | `Title changed`, `Details changed` or `Step changed` |
-| Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0` |
+| Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0`, `Blocked by: blank → T-003` |
+| A new category or tag in the list | `Category added: Garden` or `Tag added: #quick` |
 
-IDs that change the same way share one row, separated by commas.
+A `review` has no row: it is a note for you, not a change.
 
-## The page's database
+## Writes
 
-| Document | Holds |
-| --- | --- |
-| `meta/list` | The list's name, categories and tags, the doc's address, the sync task's ID, and `syncedAt`, when the page last matched the doc |
-| `todos/<ID>` | One to-do, as `Todo` in `scripts/list.ts` |
-| `meta/history` | The newest 500 History rows: the ones from when the page was built, and the later ones that the page took in. `taken` names the `history` documents that those came from |
-| `history/<time>` | Rows added since, which the page takes into `meta/history` when there are more than 20 of these, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
-| `changes/<ID>.<fact>` | What the person changed and the doc does not have yet. Only the page adds these |
-| `meta/sync` | When a run started or failed |
+An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy`, `externalBlockers` or `links` when one of them does. Each `update` needs the version that you read.
+
+**A new priority**, `todos/T-004`:
+
+```json
+{ "priority": "P0", "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004", "change": "Priority: P2 → P0" }] } }
+```
+
+**A to-do that is done**, with every step that was still open:
+
+```json
+{
+  "steps": { "T-004.2": { "done": true }, "T-004.3": { "done": true } },
+  "history": {
+    "2030-04-03T08:10:00Z": [{ "id": "T-004.2", "change": "Checked" }, { "id": "T-004.3", "change": "Checked" }]
+  }
+}
+```
+
+**A new step**:
+
+```json
+{
+  "steps": { "T-004.4": { "text": "Water them", "done": false, "order": 4 } },
+  "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004.4", "change": "Added" }] }
+}
+```
+
+**A new to-do** is a `set` of a document that isn't there yet, so it has no version. When it is refused, somebody took that number, so use the next one:
+
+```json
+{
+  "title": "Return the library books", "category": "Errands", "priority": "P2", "due": "2030-04-05",
+  "history": { "2030-04-03T08:10:00Z": [{ "id": "T-009", "change": "Added" }] }
+}
+```
+
+**A new tag**, `meta/list`:
+
+```json
+{ "tags": ["#outside", "#quick"], "history": { "2030-04-03T08:10:00Z": [{ "id": "", "change": "Tag added: #quick" }] } }
+```

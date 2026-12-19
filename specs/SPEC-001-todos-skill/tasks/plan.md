@@ -12,11 +12,11 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 ## Decisions
 
 - DEC-001: The doc is the source of truth, and a tick reaches it through a background run
-- DEC-002: Both artifacts tell an agent to load the skill first
+- DEC-002: The list tells an agent to load the skill first
 - DEC-003: The skill has its own public repository, installable from its link
 - DEC-004: Everything is written for Bun
-- DEC-005: The doc holds facts only, one section for each to-do
-- DEC-006: The page shows when it loads, saves and syncs
+- DEC-005: A to-do holds facts only
+- DEC-006: The page shows when it loads and saves
 - DEC-007: To-dos are cards, ordered by priority and what blocks them
 - DEC-008: Each to-do has a detail view, and the list has three views
 - DEC-009: Tests stand beside the code they test
@@ -26,9 +26,9 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-013: A menu of filters replaces Show done
 - DEC-014: A right click on a to-do offers its actions
 - DEC-015: One set of buttons moves through a to-do's steps
-- DEC-016: Details are markdown, and stand in the doc as a quote
+- DEC-016: Details are markdown
 - DEC-017: What holds a to-do up from outside is a blocker too
-- DEC-018: Recent history opens from the header
+- DEC-018: History opens from the header
 - DEC-019: The sync state is a button that opens a panel
 - DEC-020: Three views, and a menu that sorts the list
 - DEC-023: Badges change the status and the priority, and two arrows move through the steps
@@ -37,7 +37,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-026: A long list is drawn with TanStack Virtual
 - DEC-027: The categories are a table of contents
 - DEC-028: A person can change blockers on the page
-- DEC-029: The skill holds the format and the rules, and the doc only the list
+- DEC-029: The skill holds the format and the rules, and the list only its to-dos
 - DEC-030: It installs and releases the way brain does
 - DEC-031: The code follows the lint and format rules of the ACMElabs repositories
 - DEC-032: The page's database holds the list
@@ -46,7 +46,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
 
-On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). Tasks 18 to 25 follow from that and wait for his approval.
+On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -107,4 +107,4 @@ Phases that share a wave: none.
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
-- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes; Peter confirms with this plan.
+- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes; Peter confirms at the checkpoint.

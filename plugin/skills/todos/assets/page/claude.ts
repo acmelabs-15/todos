@@ -1,10 +1,9 @@
 /** The parts of the artifact runtime that this page uses. */
 
-type Snapshot = {
+export type Snapshot = {
   id: string;
   exists: boolean;
   data: () => Record<string, unknown>;
-  metadata?: { fromCache?: boolean };
 };
 
 type Snapshots = {
@@ -16,9 +15,8 @@ type Unsubscribe = () => void;
 
 export type Database = {
   doc: (path: string) => {
-    get: () => Promise<Snapshot>;
-    set: (data: object) => Promise<void>;
-    delete: () => Promise<void>;
+    /** Merges into what is there, by name at every depth. A list is replaced as a whole. */
+    update: (data: object) => Promise<void>;
     onSnapshot: (next: (snapshot: Snapshot) => void, failed: (error: Error) => void) => Unsubscribe;
   };
   collection: (path: string) => {
@@ -29,20 +27,11 @@ export type Database = {
   };
 };
 
-export type Connectors = {
-  callTool: (server: string, tool: string, input: object) => Promise<unknown>;
-};
-
-type Capabilities = { db: Database; mcp: Connectors };
-
-type Claude = {
-  use: <Name extends keyof Capabilities>(name: Name) => Promise<Capabilities[Name] | null>;
-};
+type Claude = { use: (name: "db") => Promise<Database | null> };
 
 declare global {
   var claude: Claude | undefined;
 }
 
-/** Finds a capability, or null when this viewer does not have it. */
+/** Finds the page's database, or null when this viewer does not have it. */
 export const findDatabase = async () => (await window.claude?.use("db")) ?? null;
-export const findConnectors = async () => (await window.claude?.use("mcp")) ?? null;

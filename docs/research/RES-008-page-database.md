@@ -29,9 +29,14 @@ Yes, the database that claude.ai keeps with the page. The page reads and writes 
 - `update` merges objects by name at every depth and replaces a list as a whole. Names with dots and colons, such as `T-001.1` and `2030-03-29T10:30:00Z`, stay as they are. One update changed a priority, completed one step and added History rows, and left the other step alone. The names come back sorted, so their order says nothing. Source: `merge-test/T-001` in a throwaway page's database, checked 2026-12-18.
 - `db_list` can save a collection as a file, with one JSON object for each document in a line. Source: the `todos` of the sample page, checked 2026-12-18.
 
+- The page's own `update` merges the same way. It took 0.2 seconds, and the page's listener had the new value at once, marked with `hasPendingWrites`. Source: a throwaway page in Chrome, checked 2026-12-18.
+- Four updates to one document that started together were all kept: two steps, the priority and the due date. Source: `merge-test/T-002` of the same page, checked 2026-12-18.
+- A write that is refused rejects with `invalid_argument`, after 0.2 seconds from the server or at once for a document over 256 KiB. Nothing of it is kept. Source: the same page, checked 2026-12-18.
+- What a write does while the connection is gone was not tried. The types say that a call can wait for up to two minutes. Source: the type definitions of the `db` capability, checked 2026-12-18.
+
 ## Follow-ups
 
-- Whether `update` merges the same way when the page calls it, and what the page hears when a write fails. SPEC-001#18 tries both.
+- None. The page says so when a write takes longer than 10 seconds, so that a lost connection does not look like a saved change.
 
 ## Next action
 

@@ -329,6 +329,10 @@ class IosGesture {
   }
 }
 
+var getRect = (element) => {
+  const { clientWidth, clientHeight } = element;
+  return { width: clientWidth, height: clientHeight };
+};
 var createFrameQueue = (targetWindow) => {
   const ids = /* @__PURE__ */ new Set;
   return {
@@ -356,6 +360,36 @@ var defaultRangeExtractor = (range) => {
     arr[i] = start + i;
   }
   return arr;
+};
+var observeElementRect = (instance, cb) => {
+  const element = instance.scrollElement;
+  if (!element) {
+    return;
+  }
+  const targetWindow = instance.targetWindow;
+  if (!targetWindow) {
+    return;
+  }
+  const handler = (rect) => {
+    const { width, height } = rect;
+    cb({ width: Math.round(width), height: Math.round(height) });
+  };
+  handler(getRect(element));
+  if (!targetWindow.ResizeObserver) {
+    return () => {};
+  }
+  const frames = createFrameQueue(targetWindow);
+  const observer = new targetWindow.ResizeObserver(() => {
+    const run = () => {
+      handler(getRect(element));
+    };
+    instance.options.useAnimationFrameWithResizeObserver ? frames.schedule(run) : run();
+  });
+  observer.observe(element, { box: "content-box" });
+  return () => {
+    observer.unobserve(element);
+    frames.cancel();
+  };
 };
 var addEventListenerOptions = {
   passive: true
@@ -406,6 +440,10 @@ var observeOffset = (instance, cb, readOffset) => {
     fallback == null || fallback.cancel();
   };
 };
+var observeElementOffset = (instance, cb) => observeOffset(instance, cb, (el) => {
+  const { horizontal, isRtl } = instance.options;
+  return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+});
 var observeWindowOffset = (instance, cb) => observeOffset(instance, cb, (win) => {
   const { horizontal, isRtl } = instance.options;
   return horizontal ? win.scrollX * (isRtl && -1 || 1) : win.scrollY;
@@ -447,6 +485,7 @@ var scrollWithAdjustments = (offset, {
   });
 };
 var windowScroll = scrollWithAdjustments;
+var elementScroll = scrollWithAdjustments;
 var initialScrollPhase = (behavior, atTarget) => behavior === "smooth" ? atTarget ? "smoothLanded" : "smooth" : "instant";
 var isSmoothScroll = (state) => (state == null ? undefined : state.phase) === "smooth" || (state == null ? undefined : state.phase) === "smoothLanded";
 function isAppendWithTrim(prevCount, nextCount, getPreviousKey, getNextKey) {
@@ -2233,6 +2272,9 @@ function calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, flat, 
 export {
   Virtualizer,
   defaultRangeExtractor,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
   observeWindowOffset,
   observeWindowRect,
   windowScroll

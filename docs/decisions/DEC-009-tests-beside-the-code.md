@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-009: Tests stand beside the code they test
 
-A test lives in a `__tests__` folder next to the file it tests, with the same name and `.test.ts` at the end: `scripts/read-doc.ts` is tested by `scripts/__tests__/read-doc.test.ts`. Peter chose this over one `tests/` folder at the root, so that a file's tests are found without a search.
+A test lives in a `__tests__` folder next to the file it tests, with the same name and `.test.ts` at the end: `scripts/documents.ts` is tested by `scripts/__tests__/documents.test.ts`. Peter chose this over one `tests/` folder at the root, so that a file's tests are found without a search.
 
 ## Consequences
 

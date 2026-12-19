@@ -86,7 +86,14 @@ export function askBlock(
     save(changes);
   });
 
-  redraw = draw;
+  redraw = () => {
+    // Claude can change the list meanwhile. Without its to-do the question has no answer.
+    if (todos().some((each) => each.id === id)) {
+      draw();
+    } else {
+      end();
+    }
+  };
   draw();
   open();
 }

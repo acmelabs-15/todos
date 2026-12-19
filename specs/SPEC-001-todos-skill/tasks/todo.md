@@ -59,10 +59,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A real doc made from the template reads back with the same to-dos
 
 **Files likely touched:**
-- `plugin/skills/todos/assets/doc-template.md`
-- `plugin/skills/todos/scripts/build-doc.ts`
-- `plugin/skills/todos/scripts/read-doc.ts`
-- `plugin/skills/todos/scripts/doc-format.ts`
+- The doc's template, and the scripts that built and read it. Task 20 took them out
 
 **Scope:** M
 
@@ -122,13 +119,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A tick in a real browser appears in the real doc with its History row
 
 **Files likely touched:**
-- `plugin/skills/todos/assets/page/sync.ts`
 - `plugin/skills/todos/assets/page/reopen-dialog.ts`
 - `plugin/skills/todos/assets/page/changes.ts`
 - `plugin/skills/todos/assets/page/actions.ts`
 - `plugin/skills/todos/assets/page/page.ts`
-- `plugin/skills/todos/assets/sync-prompt.md`
-- `plugin/skills/todos/scripts/build-sync-task.ts`
+- The sync prompt and its scripts. Task 20 took them out
 - `plugin/skills/todos/scripts/todo-list.ts`
 
 **Scope:** M
@@ -169,7 +164,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `evals/cases/todos.json`
 - `evals/fixtures/todos/request.md`
-- `evals/fixtures/todos/list.md`
+- `evals/fixtures/todos/backyard-todos.txt`
 - `scripts/check-skill.ts`
 
 **Scope:** M
@@ -426,8 +421,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The header loses the sync state and the link to the doc. The History reads from the to-dos, with nothing left out.
 
 **Acceptance criteria:**
-- [ ] The header has the name, the recent History and the appearance, and looks right at 360 and 1440 px
-- [ ] The detail view shows every row of its to-do, and the drawer the newest of the whole list, also its own changes
+- [ ] The header has the name, the History and the appearance, and looks right at 360 and 1440 px
+- [ ] The detail view shows every row of its to-do, and the drawer every row of the whole list, also its own changes
+- [ ] A History of 500 rows keeps only the ones near the screen in the page, and a new row doesn't move the one that a person reads
 - [ ] A change that Claude makes shows on the open page, and what the person has open or types stays as it is
 - [ ] No text on the page names a doc or a sync
 

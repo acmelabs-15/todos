@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import { $ } from "bun";
 
+import { listDocuments } from "../documents";
 import { picnicList } from "./fixtures/lists";
 
 const skill = `${import.meta.dir}/../..`;
@@ -45,16 +46,37 @@ test("check prints each problem and fails", async () => {
   expect(exitCode).toBe(1);
 });
 
-test("every command also takes an exported doc", async () => {
-  const exported = `${import.meta.dir}/fixtures/exported-doc.md`;
-  expect((await run(["check", exported])).exitCode).toBe(0);
-  expect(JSON.parse((await run(["read", exported])).out).title).toBe("Spring projects");
+/** What db_list saves: a document in each line, beside its id and its version. */
+const savedBy = (documents: Record<string, object>, collection: string) =>
+  Object.entries(documents)
+    .filter(([path]) => path.startsWith(`${collection}/`))
+    .map(([path, data], index) =>
+      JSON.stringify({ notice: "data", data, id: path.split("/")[1], version: index + 1 }),
+    )
+    .join("\n");
+
+test("read puts saved documents together as the list that page made them from", async () => {
+  const documents = listDocuments(picnicList());
+  const meta = await saved("meta.txt", savedBy(documents, "meta"));
+  const todos = await saved("todos.txt", `${savedBy(documents, "todos")}\n`);
+  const { exitCode, out } = await run(["read", meta, todos]);
+  expect(exitCode).toBe(0);
+  const path = await saved("read.json", out);
+  expect((await run(["check", path])).exitCode).toBe(0);
+  const { files } = JSON.parse((await run(["page", path, "again"])).out) as {
+    files: { path: string; file_path: string }[];
+  };
+  for (const { path: name, file_path } of files) {
+    expect([name, await Bun.file(file_path).json()]).toEqual([name, documents[name]]);
+  }
 });
 
-test("doc prints the call that creates the doc", async () => {
-  const { exitCode, out } = await run(["doc", await saved("right.json", picnicList())]);
-  expect(JSON.parse(out).doc.markdown).toStartWith("# Summer plans\n");
-  expect(exitCode).toBe(0);
+test("read says which collection is missing, and refuses a file that db_list did not save", async () => {
+  const todos = await saved("todos.txt", savedBy(listDocuments(picnicList()), "todos"));
+  expect((await run(["read", todos])).err).toContain("save the collections meta and todos");
+  expect((await run(["read", await saved("right.json", picnicList())])).err).toContain(
+    "cannot read right.json as saved documents",
+  );
 });
 
 test("status with a number prints only that many, and none that is done", async () => {
@@ -109,7 +131,7 @@ test("status prints each to-do's status, next step and blockers, in the order to
   expect(exitCode).toBe(0);
 });
 
-test("doc builds a list that leaves out parts with no value", async () => {
+test("page takes a list that leaves out parts with no value, and writes its first History", async () => {
   const list = picnicList();
   const noValue = (value: unknown) => value === "" || (Array.isArray(value) && !value.length);
   const short = {
@@ -118,8 +140,12 @@ test("doc builds a list that leaves out parts with no value", async () => {
       Object.fromEntries(Object.entries(todo).filter(([, value]) => !noValue(value))),
     ),
   };
-  const { exitCode, out } = await run(["doc", await saved("short.json", short)]);
-  expect(JSON.parse(out).doc.markdown).toContain("### T-003: Water the tomatoes");
+  for (const todo of short.todos) {
+    delete todo.history;
+  }
+  const { exitCode, out } = await run(["page", await saved("short.json", short), "short"]);
+  const { history } = await Bun.file(JSON.parse(out).files.at(-1).file_path).json();
+  expect(Object.values(history)).toEqual([[{ id: "T-003", change: "Added" }]]);
   expect(exitCode).toBe(0);
 });
 
@@ -130,36 +156,18 @@ test("page writes the page and its data, and prints the database calls", async (
   expect(files.map(({ op, path }: { op: string; path: string }) => `${op} ${path}`)).toContain(
     "set todos/T-003",
   );
-  expect(await Bun.file(files.at(-1).file_path).json()).toEqual(picnicList().todos[2]);
+  expect(await Bun.file(files.at(-1).file_path).json()).toMatchObject({
+    title: "Water the tomatoes",
+    steps: { "T-003.1": { text: "Fill the can", done: false, order: 1 } },
+  });
   expect(exitCode).toBe(0);
 });
 
-test("page says that a list without its doc's address makes a page without a link to it", async () => {
-  const withDoc = { ...picnicList(), docUrl: "https://claude.ai/artifact/doc" };
-  expect((await run(["page", await saved("right.json", picnicList()), "built"])).err).toContain(
-    "The list has no docUrl",
-  );
-  expect((await run(["page", await saved("linked.json", withDoc), "built"])).err).toBe("");
-});
-
-test("sync prints the sync task once both artifacts exist", async () => {
-  expect((await run(["sync", await saved("right.json", picnicList())])).err).toContain(
-    "right.json needs a docUrl and a pageUrl",
-  );
-  const list = {
-    ...picnicList(),
-    docUrl: "https://claude.ai/artifact/doc",
-    pageUrl: "https://claude.ai/artifact/page",
-  };
-  expect(JSON.parse((await run(["sync", await saved("paired.json", list)])).out).name).toBe(
-    "To-do sync: Summer plans",
-  );
-});
-
-test("doc refuses a list with problems", async () => {
+test("page refuses a list with problems", async () => {
   const { exitCode, out, err } = await run([
-    "doc",
+    "page",
     await saved("wrong.json", { ...picnicList(), categories: ["Home"] }),
+    "wrong",
   ]);
   expect(err).toContain("wrong.json has 1 problem(s); run check first");
   expect(out).toBe("");

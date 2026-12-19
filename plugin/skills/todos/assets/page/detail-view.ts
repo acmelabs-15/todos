@@ -1,7 +1,5 @@
 /** Everything about one to-do, in a drawer. Its steps are a stepper, and its blockers are links. */
 
-import { ids } from "../../scripts/doc-format";
-import type { HistoryRow } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createBadgeMenus, updateBadgeMenus } from "./badge-menus";
 import type { DetailActions, DrawContext } from "./context";
@@ -9,7 +7,7 @@ import { createDetails, updateDetails } from "./details";
 import { around, h, markOf, part, setText } from "./dom";
 import type { Openable } from "./dom";
 import { createFacts, updateFacts } from "./facts";
-import { createHistory, nameIds, updateHistory } from "./history";
+import { createHistory, updateHistory } from "./history";
 import {
   createLinks,
   createSection,
@@ -24,9 +22,6 @@ export type DetailView = {
   todo: WorkedTodo;
   blockedBy: WorkedTodo[];
   blocks: WorkedTodo[];
-  history: HistoryRow[];
-  /** The doc holds more History than the page. */
-  hasOlder: boolean;
 } & DrawContext;
 
 function createDetail(actions: DetailActions) {
@@ -99,12 +94,13 @@ export function drawDetail(drawer: Openable, view: DetailView, actions: DetailAc
     "Stop blocking this one",
   );
   updateLinks(find(".links"), todo.links);
-  const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));
-  updateCount(find(".history"), view.history.length);
-  updateHistory(
-    find(".history"),
-    view.history,
-    (row) => nameIds(ownSteps(row).join(", "), view.names),
-    view.hasOlder,
-  );
+  updateCount(find(".history"), todo.history.length);
+  updateHistory(find(".history"), {
+    rows: todo.history,
+    // What happened to the to-do itself needs no name here.
+    aboutOf: ({ id }) => (id === todo.id ? "" : (view.names.get(id) ?? id)),
+    timeZone: view.timeZone,
+    today: view.today,
+    owner: todo.id,
+  });
 }

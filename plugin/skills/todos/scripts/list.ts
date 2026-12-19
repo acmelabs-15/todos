@@ -17,8 +17,6 @@ export const isTodoId = matcher(TODO_ID);
 /** Such as T-001.2. */
 export const isStepId = matcher(String.raw`${TODO_ID}\.[1-9]\d*`);
 export const isId = (text: unknown): text is string => isTodoId(text) || isStepId(text);
-/** The ID of a scheduled task. */
-export const isSyncTaskId = matcher(String.raw`trig_\w+`);
 
 export type Step = {
   /** Its to-do's ID and a number, such as T-001.2. */
@@ -27,6 +25,15 @@ export type Step = {
   done: boolean;
   /** The IDs of to-dos and steps that have to be done first. They stay here once they are done. */
   blockedBy: string[];
+};
+
+/** One change that was made. */
+export type HistoryRow = {
+  /** When, in UTC, such as 2030-03-29T10:30:00Z. */
+  at: string;
+  /** The to-do or the step that changed, or blank for the list itself. */
+  id: string;
+  change: string;
 };
 
 export type Link = {
@@ -56,34 +63,24 @@ export type Todo = {
   started: boolean;
   /** What Claude suggests to do about it, for a person to decide. Blank most of the time. */
   suggestion: string;
-};
-
-export type HistoryRow = {
-  /** YYYY-MM-DD, in the list's time zone. */
-  date: string;
-  /** One ID, or several separated by commas. */
-  id: string;
-  change: string;
+  /** The to-dos that waited for this one when it was opened again. Claude still has to say what to check on them. */
+  review: string[];
+  /** Newest first. */
+  history: HistoryRow[];
 };
 
 export type List = {
   title: string;
   /** An IANA name, such as America/New_York. */
   timeZone: string;
-  docUrl: string;
-  pageUrl: string;
-  syncTaskId: string;
   categories: string[];
   tags: string[];
   todos: Todo[];
-  /** Newest first. */
+  /** What changed about the list itself, such as a new tag. Newest first. */
   history: HistoryRow[];
 };
 
-/**
- * What a person did on the page that is not in the doc yet. Each changes one fact
- * of a to-do, or whether a step is done.
- */
+/** What a person can do on the page. Each changes one fact of a to-do, or whether a step is done. */
 export type Change =
   | { id: string; fact: "done" | "started"; value: boolean }
   | { id: string; fact: "priority"; value: Priority }
@@ -91,25 +88,5 @@ export type Change =
   | { id: string; fact: "blockedBy"; value: string }
   /** A person can only take a suggestion away. */
   | { id: string; fact: "suggestion"; value: "" }
-  /** No fact, but a question for the sync run: do the to-dos with these IDs still fit, now that this one is open again? */
+  /** The IDs of the to-dos that Claude should look at, now that this one is open again, or blank. */
   | { id: string; fact: "review"; value: string };
-
-/** The page's `meta/list` document: what it shows about the list itself. */
-export type ListDocument = {
-  /** Tells an agent to load the skill before it changes the data. */
-  notice: string;
-  /** When the page last matched the doc, in UTC. */
-  syncedAt: string;
-} & Pick<List, "title" | "timeZone" | "docUrl" | "syncTaskId" | "categories" | "tags">;
-
-/** The page's `meta/history` document. Later rows are in `history/<time>`, until the page takes them in here. */
-export type HistoryDocument = {
-  rows: HistoryRow[];
-  /** The doc holds more rows than these. */
-  hasOlder: boolean;
-  /** The `history/<time>` documents whose rows are in here, or nothing. The ones that still exist are only waiting to be deleted. */
-  taken?: string[];
-};
-
-/** How many rows of History the page holds. */
-export const HISTORY_ROWS = 500;

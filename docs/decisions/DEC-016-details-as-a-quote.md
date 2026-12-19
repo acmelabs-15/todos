@@ -10,11 +10,11 @@ from: SPEC-001
 evidence: [RES-003]
 decided: 2026-12-18 by Peter
 ---
-# DEC-016: Details are markdown, and stand in the doc as a quote
+# DEC-016: Details are markdown
 
-Details, called notes before, hold whatever else is worth knowing about a to-do, as paragraphs, lists, bold words and links. In the doc they stand under the facts as a quote. In the detail view they have a section of their own, which shows its start and opens to the rest when it is long. Cards don't show them.
+Details, called notes before, hold whatever else is worth knowing about a to-do, as paragraphs, lists, bold words and links. In the detail view they have a section of their own, which shows its start and opens to the rest when it is long. Cards don't show them.
 
-Peter asked for a section that can hold more than one line of plain text. The doc reader is strict (DEC-005), so it has to tell details from steps, facts and headings, and a quote does that: each of its lines starts with `>`. Claude Docs gives such a quote back with its paragraphs, lists and links (RES-003).
+Peter asked for a section that can hold more than one line of plain text. Markdown is what an agent writes anyway, and the design system's `acme-markdown` draws it safely.
 
 ## Considered options
 

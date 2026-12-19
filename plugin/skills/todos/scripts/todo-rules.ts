@@ -20,6 +20,13 @@ export type WorkedTodo = {
   nextStep: WorkedStep | undefined;
 } & Todo;
 
+/** The IDs in a text that names several. */
+export const ids = (text = "") =>
+  text
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
 const isDone = (todo: Todo) =>
   todo.steps.length ? todo.steps.every((step) => step.done) : todo.done;
 
@@ -39,7 +46,7 @@ export function factOf(
     return undefined;
   }
   if (fact === "review") {
-    return "";
+    return todo.review.join(", ");
   }
   if (fact === "blockedBy") {
     return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
@@ -56,7 +63,7 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   const now = <T>(id: string, fact: Change["fact"], value: T) =>
     (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
   const blockers = ({ id, blockedBy }: { id: string; blockedBy: string[] }) =>
-    now(id, "blockedBy", blockedBy.join(", ")).split(", ").filter(Boolean);
+    ids(now(id, "blockedBy", blockedBy.join(", ")));
   return todos.map((todo) => ({
     ...todo,
     blockedBy: blockers(todo),
@@ -64,6 +71,7 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
     started: now(todo.id, "started", todo.started),
     priority: now(todo.id, "priority", todo.priority),
     suggestion: now(todo.id, "suggestion", todo.suggestion),
+    review: ids(now(todo.id, "review", todo.review.join(", "))),
     steps: todo.steps.map((step) => ({
       ...step,
       blockedBy: blockers(step),
@@ -87,7 +95,7 @@ export const stepBlockers = (todo: Todo, step: Step) => [...todo.blockedBy, ...s
 
 /**
  * Works out each to-do's status, next step and open blockers, with the changes
- * that wait to be synced already applied. Returns new to-dos, in the same order.
+ * that are still being saved already applied. Returns new to-dos, in the same order.
  */
 export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
   const current = applyChanges(todos, changes);
@@ -97,7 +105,8 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
       ...todo.steps.filter((step) => step.done).map((step) => step.id),
     ]),
   );
-  const stillOpen = (ids: string[]) => [...new Set(ids)].filter((id) => !finished.has(id));
+  const stillOpen = (blockers: string[]) =>
+    [...new Set(blockers)].filter((id) => !finished.has(id));
   return current.map((todo) => {
     const steps = todo.steps.map((step) => ({
       ...step,
@@ -116,8 +125,8 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
   });
 }
 
-const otherTodos = (todo: Todo, ids: string[]) =>
-  new Set(ids.map(todoOf).filter((id) => id !== todo.id));
+const otherTodos = (todo: Todo, blockers: string[]) =>
+  new Set(blockers.map(todoOf).filter((id) => id !== todo.id));
 
 /** The other to-dos that a to-do or one of its steps waits for, also the ones that are done. */
 export const blockersOf = (todo: Todo) =>

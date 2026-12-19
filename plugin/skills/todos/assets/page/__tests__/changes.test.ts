@@ -1,144 +1,126 @@
-import { describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, jest, mock, setSystemTime, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change } from "../../../scripts/list";
-import { createChanges } from "../changes";
-import type { Connectors, Database } from "../claude";
+import { createChanges, SLOW_MS } from "../changes";
+import type { Database } from "../claude";
 
-const START = Date.parse("2030-06-01T09:00:00.000Z");
-const list = { syncTaskId: "trig_123", syncedAt: "2030-06-01T08:00:00.000Z" };
-const done: Change = { id: "T-001.1", fact: "done", value: true };
+const NOW = "2030-06-01T09:00:00.000Z";
 const { todos } = picnicList();
-const inDoc = todos[0]!.steps[0]!.done;
-const other: Change = { ...done, value: !inDoc };
-const same: Change = { ...done, value: inDoc };
+const invited: Change = { id: "T-001.2", fact: "done", value: true };
+const urgent: Change = { id: "T-001", fact: "priority", value: "P0" };
 
-/** A page that stands still in time until `pass`, with a database and a connector that can refuse. */
-async function page({ refuses = "", connector = true } = {}) {
-  const written = new Map<string, object>();
-  const order: string[] = [];
-  const calls: object[] = [];
-  let now = START;
-  const db: Database = {
-    doc: (path) => ({
-      get: async () => ({
-        id: path,
-        exists: written.has(path),
-        data: () => ({ ...written.get(path) }),
-      }),
-      async set(data) {
-        if (refuses === "write") {
-          throw new Error("refused");
-        }
-        order.push(`set ${path}`);
-        written.set(path, data);
+/** A page whose writes wait until `answer`. */
+function page() {
+  const writes: { path: string; data: object; answer: (error?: Error) => void }[] = [];
+  const db = {
+    doc: (path: string) => ({
+      update(data: object) {
+        const { promise, resolve, reject } = Promise.withResolvers<unknown>();
+        writes.push({
+          path,
+          data,
+          answer: (error) => (error ? reject(error) : resolve(null)),
+        });
+        return promise;
       },
-      async delete() {
-        order.push(`delete ${path}`);
-        written.delete(path);
-      },
-      onSnapshot: () => () => {},
     }),
-    collection: () => ({ onSnapshot: () => () => {} }),
-  };
-  const mcp: Connectors = {
-    async callTool(...call) {
-      if (refuses === "run") {
-        throw new Error("refused");
-      }
-      calls.push(call);
-    },
-  };
-  Object.assign(globalThis, { window: { claude: { use: async () => (connector ? mcp : null) } } });
-  const changes = createChanges(
-    () => {},
-    () => now,
-  );
-  await changes.connect(db);
-  return {
-    changes,
-    written,
-    order,
-    calls,
-    save: (...made: Change[]) => changes.save(made, { todos, list }),
-    pass: (ms: number) => {
-      now += ms;
-    },
-    settle: () => Bun.sleep(1),
-  };
+  } as unknown as Database;
+  const changes = createChanges(() => {});
+  changes.connect(db);
+  return { changes, writes, save: (...made: Change[]) => changes.save(made, todos) };
 }
 
-describe("a change", () => {
-  test("waits for a sync run at once, and is saved under its fact", async () => {
-    const { changes, written, save, settle } = await page();
-    save(other);
-    expect(changes.waiting()).toEqual([{ ...other, at: "2030-06-01T09:00:00.000Z" }]);
-    expect([...changes.saving]).toEqual(["T-001.1.done"]);
-    await settle();
-    expect(written.get("changes/T-001.1.done")).toMatchObject(other);
-    expect(changes.saving.size).toBe(0);
-  });
-  test("is gone when it is taken back before a run, in the order of the clicks", async () => {
-    const { changes, written, order, save, settle } = await page();
-    save(other);
-    save(same);
-    await settle();
-    expect(order).toEqual(["set changes/T-001.1.done", "delete changes/T-001.1.done"]);
-    expect([changes.waiting(), written.size]).toEqual([[], 0]);
-  });
-  test("about something that is not in the list is left out", async () => {
-    const { changes, save } = await page();
-    save({ ...done, id: "T-999" });
-    expect(changes.waiting()).toEqual([]);
-  });
-  test("that can't be saved is not shown as made, and the page says so", async () => {
-    const { changes, save, settle } = await page({ refuses: "write" });
-    save(other);
-    await settle();
-    expect([changes.waiting(), changes.saveFailed, changes.saving.size]).toEqual([[], true, 0]);
-  });
+/** Lets everything run that only waits for a promise. */
+async function settle() {
+  for (let turn = 0; turn < 10; turn += 1) {
+    await Promise.resolve();
+  }
+}
+
+const { warn } = console;
+beforeEach(() => {
+  jest.useFakeTimers();
+  setSystemTime(new Date(NOW));
+  console.warn = mock(() => {});
+});
+afterEach(() => {
+  jest.useRealTimers();
+  setSystemTime();
+  console.warn = warn;
 });
 
-describe("a sync run", () => {
-  test("starts the list's own task and nothing else, and the database knows when", async () => {
-    const { changes, written, calls, save, settle } = await page();
-    save(other);
+describe("a change", () => {
+  test("shows at once, and is one write to its to-do with the History row in it", async () => {
+    const { changes, writes, save } = page();
+    save(invited, urgent);
+    expect(changes.waiting()).toEqual([invited, urgent]);
+    expect([...changes.saving]).toEqual(["T-001.2.done", "T-001.priority"]);
     await settle();
-    await changes.startRun(list);
-    expect(calls).toEqual([["Claude Code Remote", "fire_trigger", { trigger_id: "trig_123" }]]);
-    expect(written.get("meta/sync")).toEqual({ startedAt: "2030-06-01T09:00:00.000Z" });
-    expect(changes.state(list).name).toBe("syncing");
+    expect(writes.map(({ path, data }) => ({ path, data }))).toEqual([
+      {
+        path: "todos/T-001",
+        data: {
+          steps: { "T-001.2": { done: true } },
+          priority: "P0",
+          history: {
+            [NOW]: [
+              { id: "T-001.2", change: "Checked" },
+              { id: "T-001", change: "Priority: P1 → P0" },
+            ],
+          },
+        },
+      },
+    ]);
+    writes[0]!.answer();
+    await settle();
+    expect([changes.waiting(), changes.saving.size, changes.hasFailed]).toEqual([[], 0, false]);
   });
-  test("does not start without a change, without a task, or while a change is being saved", async () => {
-    const { changes, calls, save, settle } = await page();
-    await changes.startRun(list);
-    save(other);
-    await changes.startRun(list);
+
+  test("waits for the write before it on the same to-do, and not for one on another", async () => {
+    const { changes, writes, save } = page();
+    save(urgent);
+    save({ ...urgent, value: "P3" });
+    save({ id: "T-002.1", fact: "done", value: true });
     await settle();
-    await changes.startRun({ ...list, syncTaskId: "" });
-    expect(calls).toEqual([]);
+    expect(writes.map(({ path }) => path)).toEqual(["todos/T-001", "todos/T-002"]);
+    writes[0]!.answer();
+    await settle();
+    expect(writes[2]!.data).toMatchObject({ priority: "P3" });
+    // The second click still shows while only the first one is saved.
+    expect(changes.waiting()).toContainEqual({ ...urgent, value: "P3" });
   });
-  test.each([{ refuses: "run" }, { connector: false }])(
-    "that can't start leaves the changes waiting for the person: %p",
-    async (trouble) => {
-      const warn = mock(() => {});
-      console.warn = warn;
-      const { changes, save, settle } = await page(trouble);
-      save(other);
-      await settle();
-      await changes.startRun(list);
-      expect(changes.state(list).name).toBe("stuck");
-      expect(changes.waiting()).toHaveLength(1);
-      expect(warn).toHaveBeenCalled();
-    },
-  );
-  test("may have seen a change, so that taking it back is a change too", async () => {
-    const { changes, save, pass, settle } = await page();
-    save(other);
+
+  test("that was not saved is taken back, and the page says so until the next one", async () => {
+    const { changes, writes, save } = page();
+    save(urgent);
     await settle();
-    await changes.startRun(list);
-    pass(1000);
-    save(same);
-    expect(changes.waiting()).toEqual([{ ...same, at: "2030-06-01T09:00:01.000Z" }]);
+    writes[0]!.answer(new Error("refused"));
+    await settle();
+    expect([changes.waiting(), changes.hasFailed]).toEqual([[], true]);
+    expect(console.warn).toHaveBeenCalled();
+    save(urgent);
+    expect(changes.hasFailed).toBe(false);
+    await settle();
+    expect(writes).toHaveLength(2);
+  });
+
+  test("that takes long to save is said to be not saved yet, until it is", async () => {
+    const { changes, writes, save } = page();
+    save(urgent);
+    await settle();
+    expect(changes.isSlow).toBe(false);
+    jest.advanceTimersByTime(SLOW_MS);
+    expect(changes.isSlow).toBe(true);
+    writes[0]!.answer();
+    await settle();
+    expect(changes.isSlow).toBe(false);
+  });
+
+  test("about something that is not in the list, or that changes nothing, is not saved", async () => {
+    const { changes, writes, save } = page();
+    save({ ...urgent, id: "T-999" }, { ...urgent, value: "P1" });
+    await settle();
+    expect([changes.waiting(), writes]).toEqual([[], []]);
   });
 });
