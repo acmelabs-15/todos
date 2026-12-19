@@ -50,8 +50,8 @@ async function run(script: string, ...options: string[]) {
   // The catalog has dozens of skills. Only this one and what is wrong matter here.
   const about = lines.filter(
     (line, index) =>
-      /\btodo\b|ERROR|FAILED|✗/u.test(line) ||
-      (/WARN/u.test(line) && /\btodo\b/u.test(lines[index - 1] ?? "")),
+      /\btodos\b|ERROR|FAILED|✗/u.test(line) ||
+      (/WARN/u.test(line) && /\btodos\b/u.test(lines[index - 1] ?? "")),
   );
   console.log(`${exitCode ? "✗" : "✓"} ${script} ${options.join(" ")}`);
   for (const line of about) {
