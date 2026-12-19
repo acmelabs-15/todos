@@ -19,7 +19,7 @@ import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
 import { affectedBy, everyone, finish, openedBy, start as startAt, startOver } from "./moves";
 import { askReopen, review } from "./reopen";
 import { isSeen, nextChange, type SavedChange, type SyncState, syncState } from "./sync";
-import { followToasts, toast } from "./toast";
+import { closeToast, followToasts, toast } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
@@ -69,6 +69,8 @@ const look = {
   failed: false,
   starting: false,
   saveFailed: false,
+  /** The person was told about the failed sync that the page shows now. */
+  toldFailure: false,
   slow: false,
   noDatabase: false,
 };
@@ -108,7 +110,8 @@ const moment = (iso: string) => {
   return `${day} at ${new Intl.DateTimeFormat("en-US", { timeStyle: "short" }).format(date)}`;
 };
 
-const tryAgain = () => (store.list?.syncTaskId ? "Try again" : undefined);
+const resync = () => (store.list?.syncTaskId ? "Resync" : undefined);
+const NOT_IN_DOC = "Your changes are saved here, but they are not in the doc yet.";
 
 function syncLook(state: SyncState): SyncLook {
   const changes = currentChanges().length;
@@ -121,20 +124,28 @@ function syncLook(state: SyncState): SyncLook {
   if (look.saving.size) return { kind: "busy", text: "Saving", facts, note: "" };
   if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing", facts, note: "Claude is bringing your changes into the doc. This takes about a minute." };
   if (state.name === "waiting") return { kind: "info", text: `${changes} to sync`, facts, note: "This goes into the doc by itself in a moment.", action: "Sync now" };
-  if (state.name === "stuck") return { kind: "error", text: "Sync failed", facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
+  if (state.name === "stuck") return { kind: "error", text: "Sync failed", facts, note: NOT_IN_DOC, action: resync() };
   return { kind: "success", text: "Synced", facts, note: "" };
 }
 
-function drawMessages(state: SyncState) {
+const SYNC_FAILED = "sync-failed";
+
+/** Each failed sync gets one message, which stays until the person closes it or the list syncs again. */
+function tellFailure(state: SyncState) {
+  const failed = state.name === "stuck" && !look.starting;
+  if (!failed && look.toldFailure) closeToast(SYNC_FAILED);
+  if (!failed || look.toldFailure) return void (look.toldFailure = failed);
+  const action = resync();
+  look.toldFailure = toast({ id: SYNC_FAILED, heading: "Sync failed", description: `Your changes are safe.${action ? "" : " Ask Claude to sync this list."}`, variant: "error", duration: 0 }, action && { label: action, run: startRun });
+}
+
+function drawMessages() {
   const notice = $("notice");
   if (look.noDatabase) {
     return drawNotice(notice, { variant: "error", heading: "This page can't reach its list", text: "Open it in Claude while you are signed in." });
   }
   if (look.saveFailed) {
     return drawNotice(notice, { variant: "error", heading: "Your last change was not saved", text: "Check your connection, then try it again." });
-  }
-  if (state.name === "stuck" && !look.starting) {
-    return drawNotice(notice, { variant: "error", heading: "The sync failed", text: "Your changes are saved here, but they are not in the doc yet. Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
   }
   if (store.damaged.length) {
     return drawNotice(notice, { variant: "warning", heading: "Part of this page is damaged", text: `The doc is fine. Ask Claude to repair the page's copy of ${store.damaged.join(", ")}.` });
@@ -195,7 +206,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function draw() {
   if (!look.ready) return;
   const state = sync();
-  drawMessages(state);
+  drawMessages();
   if (look.noDatabase) return stopLoading();
   if (!store.list || !store.todos) return;
   $("main").removeAttribute("aria-busy");
@@ -224,6 +235,7 @@ function draw() {
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
   if (($("recent") as Drawer).open) updateHistory($("recent"), store.history.slice(0, 50), (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("sync-said"), syncLook(state));
+  tellFailure(state);
 
   clearTimeout(timer);
   if ("wakeAt" in state) timer = setTimeout(state.name === "waiting" ? startRun : draw, Math.max(0, state.wakeAt - Date.now()));
@@ -335,7 +347,7 @@ function make(changes: Change[], message = "") {
   const before = worked();
   const back = changes.map((change) => ({ ...change, value: factOf(before, change) }) as Change);
   saveAll(changes);
-  if (message) toast(message, () => saveAll(back));
+  if (message) toast({ description: message }, { label: "Undo", run: () => saveAll(back) });
 }
 
 const find = (id: string) => worked().find((todo) => todo.id === id);
@@ -397,6 +409,7 @@ async function startRun() {
 }
 
 $("sync-now").addEventListener("click", startRun);
+$("sync-close").addEventListener("click", () => (($("sync") as Drawer).open = false));
 $("search").addEventListener("acme-input", (event) => change({ query: (event as CustomEvent<{ value: string }>).detail.value }));
 $("filters").addEventListener("acme-request", (event) => {
   const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;

@@ -15,11 +15,7 @@ export interface SyncLook {
 
 const KIND_VARIANTS = { busy: "blue", success: "green", info: "blue", warning: "amber", error: "red" } as const;
 
-/** A failure has a shape of its own, because a phone shows no word beside it and a color alone is easy to miss. */
-function indicator(kind: SyncLook["kind"]) {
-  if (kind === "busy") return h("acme-spinner", { size: "small" });
-  return kind === "error" ? h("acme-error-icon", { class: "error" }) : h("span", { class: `dot ${kind}` });
-}
+const indicator = (kind: SyncLook["kind"]) => (kind === "busy" ? h("acme-spinner", { size: "small" }) : h("span", { class: `dot ${kind}` }));
 
 /** The button in the header shows the state, and opens a panel that says more. */
 export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
@@ -35,7 +31,7 @@ export function drawSync(tip: HTMLElement, said: HTMLElement, look: SyncLook) {
   const words = tip.querySelector("acme-text") as HTMLElement;
   words.hidden = !note;
   words.textContent = note;
-  const button = tip.querySelector("acme-button") as HTMLElement;
+  const button = tip.querySelector("#sync-now") as HTMLElement;
   button.hidden = !action;
   button.textContent = action ?? "";
 }

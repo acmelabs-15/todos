@@ -50,7 +50,7 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     if (value === "open") actions.open(todo.id);
     if (value === "done") actions.setStatus(todo.id, todo.status === "Done" ? "In progress" : "Done");
     // Where a page can't copy, the detail shows the ID and the title.
-    if (value === "copy") void copy(nameFor(todo)).then((copied) => (copied ? toast(`Copied ${todo.id}`) : actions.open(todo.id)));
+    if (value === "copy") void copy(nameFor(todo)).then((copied) => (copied ? void toast({ description: `Copied ${todo.id}` }) : actions.open(todo.id)));
   });
 
   // The component makes its whole region a stop for the Tab key. Here that is the

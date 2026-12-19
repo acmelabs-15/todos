@@ -42,7 +42,10 @@ document.getElementById("toasts").store = createToastStore();
     <acme-toggle-tip id="sync" align="end" aria-label="Sync">
       <span slot="trigger" class="sync-state"><acme-skeleton width="4rem" height="1rem"></acme-skeleton></span>
       <acme-v-stack class="sync-panel" gap="12px" align-items="stretch">
-        <acme-heading class="text-heading-14">Sync with the doc</acme-heading>
+        <acme-flex align-items="center" justify-content="space-between">
+          <acme-heading class="text-heading-14">Sync with the doc</acme-heading>
+          <acme-icon-button id="sync-close" variant="tertiary" size="small" aria-label="Close"><acme-close-icon></acme-close-icon></acme-icon-button>
+        </acme-flex>
         <acme-data-list size="small"><dl></dl></acme-data-list>
         <acme-text color="var(--text-2)"></acme-text>
         <acme-button id="sync-now" size="small" hidden></acme-button>

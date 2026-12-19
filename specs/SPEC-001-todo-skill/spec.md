@@ -27,7 +27,7 @@ A page cannot edit a doc that exists, so it starts a Claude session that can (DE
 
 A sync run writes the page's database, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
-When the sync task is missing, refused or fails, the changes stay saved. The header then says "Sync failed", and its panel and a message over the list have a button to try again. A run that can't do its work says so in the page's database, so the page knows at once. The next sync run, or the next session that opens the list, brings them in first.
+When the sync task is missing, refused or fails, the changes stay saved. The header then says "Sync failed", and its panel and a message in the corner have a Resync button. The message stays until the person closes it. A run that can't do its work says so in the page's database, so the page knows at once. The next sync run, or the next session that opens the list, brings them in first.
 
 ### The doc template
 
