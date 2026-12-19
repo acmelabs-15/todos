@@ -6,7 +6,7 @@ A to-do list that an agent and a person share. The agent works in a doc, the per
 
 **List**:
 One set of to-dos, held as one doc and one page that link to each other.
-_Avoid_: Board, project
+_Avoid_: Project
 
 **Doc**:
 The Claude Doc that holds a list for agents. It is the source of truth.
@@ -17,12 +17,16 @@ The interactive artifact where a person reads and ticks a list. It shows a copy 
 _Avoid_: App, dashboard, human artifact
 
 **View**:
-One way the page shows the same to-dos: Order, Map or Dates.
+One way the page shows the same to-dos: Order, Board, Map or Dates.
 _Avoid_: Tab, mode, list view
 
 **Card**:
 The short form of a to-do on the page: what matters at a glance, and its next step.
 _Avoid_: Row, tile
+
+**Lane**:
+One row of the Board view. It holds the to-dos of one category.
+_Avoid_: Swimlane, row
 
 **Detail**:
 The full form of a to-do on the page, with its steps, its history, what blocks it and what it blocks.

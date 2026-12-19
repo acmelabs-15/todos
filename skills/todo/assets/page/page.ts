@@ -1,7 +1,8 @@
 /** The page: it reads its copy of the list, shows it, and saves ticks for a sync run to pick up. */
 import type { HistoryRow, Tick, Todo } from "../../scripts/list";
 import { neededFor, orderOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
-import { arrange, byDate, everything, type Filter, related } from "./arrange";
+import { arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
+import { drawBoard } from "./board";
 import { drawCards, type TodoView } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { drawDetail } from "./detail";
@@ -32,7 +33,7 @@ const store = {
   unsaved: new Map<string, SavedTick | undefined>(),
   startedAt: "",
 };
-type View = "order" | "map" | "dates";
+type View = "order" | "board" | "map" | "dates";
 
 const look = {
   view: "order" as View,
@@ -112,6 +113,7 @@ function drawMessages(state: SyncState) {
 
 function drawView({ open, done }: ReturnType<typeof arrange>, view: TodoView) {
   const root = $("list");
+  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.showDone), view);
   if (look.view === "map") {
     const todos = [...open, ...done];
     if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
@@ -282,6 +284,7 @@ $("done").addEventListener("acme-change", (event) => change({ showDone: (event a
 $("view").addEventListener("acme-change", (event) => {
   look.view = (event as CustomEvent<{ value: View }>).detail.value;
   $("list").replaceChildren();
+  document.body.dataset.view = look.view;
   draw();
 });
 $("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));

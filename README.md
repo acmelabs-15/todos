@@ -11,6 +11,7 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 **The page** is an interactive claude.ai artifact, built with the ACMElabs design system.
 
 - **Order** shows your to-dos as cards. The most urgent comes first, and whatever blocks a to-do stands before it.
+- **Board** shows where everything stands: a column for each status, a lane for each category.
 - **Map** draws what blocks what.
 - **Dates** groups the cards by when they are due.
 - A card shows the next step, and opens to show them all.

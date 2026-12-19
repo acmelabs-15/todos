@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byDate, dueText, everything, type Filter, related } from "../arrange";
+import { arrange, byDate, byLane, dueText, everything, type Filter, related } from "../arrange";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
@@ -47,6 +47,28 @@ test("the dates view groups to-dos by when they are due, the earliest first", ()
     ["No date", ["T-1"]],
   ]);
   expect(byDate([due("T-1", "2030-06-09")], "2030-06-01").map(({ name }) => name)).toEqual(["Later"]);
+});
+
+describe("the board", () => {
+  const lanes = (change?: Change, showDone = false) =>
+    byLane(worked(change), ["Garden", "Home", "Errands"], showDone).map(({ name, cells }) => [
+      name,
+      ...cells.filter(({ todos }) => todos.length).map(({ status, todos }) => `${status}: ${ids(todos)}`),
+    ]);
+  test("puts each to-do in its category's lane and its status's column, and leaves empty lanes out", () => {
+    expect(lanes()).toEqual([
+      ["Garden", "Blocked: T-003"],
+      ["Home", "To do: T-002", "In progress: T-001"],
+    ]);
+  });
+  test("has the same columns in every lane", () => {
+    for (const { cells } of byLane(worked(), ["Garden", "Home"], false))
+      expect(cells.map(({ status }) => status)).toEqual(["To do", "In progress", "Waiting", "Blocked"]);
+  });
+  test("has a Done column when done to-dos show, or when one was just finished", () => {
+    expect(byLane(worked(), ["Home"], true)[0]!.cells.map(({ status }) => status)).toContain("Done");
+    expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
+  });
 });
 
 describe("which to-dos show", () => {

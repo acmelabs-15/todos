@@ -69,13 +69,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The page template: header, categories, filters and the to-dos as cards in the order to do them, drawn from the page's database.
 
 **Acceptance criteria:**
-- [ ] The header stays in view while scrolling
-- [ ] A blocker stands before what it blocks, and is as urgent as what it holds up
-- [ ] A card with several steps opens to show them all, and each one can be ticked there
-- [ ] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
+- [x] The header stays in view while scrolling, and so do the search and the views
+- [x] A blocker stands before what it blocks, and is as urgent as what it holds up
+- [x] A card with several steps opens to show them all, and each one can be ticked there
+- [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
-- [ ] `bun test todo-rules arrange build-page` passes
+- [x] `bun test todo-rules arrange build-page` passes
 - [ ] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
@@ -92,13 +92,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Ticks, the sync states and the sync task's prompt join the two artifacts.
 
 **Acceptance criteria:**
-- [ ] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
+- [x] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
 - [ ] A tick made during a run is kept and synced by the next run
 - [ ] A failed or missing sync task leaves the ticks saved and says so
 
 **Verification:**
-- [ ] `bun test sync` passes
-- [ ] A tick in a real browser appears in the real doc with its History row
+- [x] `bun test sync` passes
+- [x] A tick in a real browser appears in the real doc with its History row
 
 **Files likely touched:**
 - `skills/todo/assets/page/sync.ts`
@@ -111,7 +111,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Checkpoint 06: The doc and page work as a pair
 - [ ] `bun test` passes
-- [ ] A tick goes from the page to the doc and back with no reload
+- [x] A tick goes from the page to the doc and back with no reload
 - [ ] Peter has used the page and approves its look and behavior
 
 ## Task 07: Write the skill
@@ -212,15 +212,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A drawer with everything about one to-do: its facts, its steps as a stepper, its history, what blocks it and what it blocks.
 
 **Acceptance criteria:**
-- [ ] Each blocker, and each to-do that this one blocks, is a link to its own detail
-- [ ] Each detail has an address, and going back returns to the one before
-- [ ] A step can be ticked from the stepper
-- [ ] Its history opens as a timeline, newest first
-- [ ] Its header, with the status and the priority, stays in view while the detail scrolls
+- [x] Each blocker, and each to-do that this one blocks, is a link to its own detail
+- [x] Each detail has an address, and going back returns to the one before
+- [x] A step can be ticked from the stepper
+- [x] Its history opens as a timeline, newest first
+- [x] Its header, with the status and the priority, stays in view while the detail scrolls
 
 **Verification:**
-- [ ] `bun test arrange map` passes
-- [ ] Browser check: follow a chain of three blockers and come back, with the keyboard only
+- [x] `bun test arrange map` passes
+- [x] Browser check: follow a chain of three blockers and come back, with the keyboard only
 
 **Files likely touched:**
 - `skills/todo/assets/page/detail.ts`
@@ -234,17 +234,39 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Two more views of the same to-dos, on a switch above the list.
 
 **Acceptance criteria:**
-- [ ] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
-- [ ] The dates view groups the cards into late, today, the next 7 days, later and no date
-- [ ] The filters apply to every view
+- [x] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
+- [x] The dates view groups the cards into late, today, the next 7 days, later and no date
+- [x] The filters apply to every view
 
 **Verification:**
-- [ ] `bun test arrange map` passes
-- [ ] The map draws in a published page, not only in the preview (RES-002)
+- [x] `bun test arrange map` passes
+- [x] The map draws in a published page, not only in the preview (RES-002)
 
 **Files likely touched:**
 - `skills/todo/assets/page/map.ts`
 - `skills/todo/assets/page/arrange.ts`
 - `skills/todo/assets/page/page.ts`
+
+**Scope:** M
+
+## Task 15: See the list on a board
+
+**Description:** A fourth view: a column for each status, a lane for each category, and a small card for each to-do.
+
+**Acceptance criteria:**
+- [x] Each to-do stands in the cell of its category and status, in the order to do them
+- [ ] A lane with nothing in it is left out, and the Done column shows only with Show done
+- [x] A card opens its detail, and a screen reader hears the column and the lane of each cell
+- [x] On a phone the board scrolls sideways by itself, and the page does not
+
+**Verification:**
+- [x] `bun test arrange` passes
+- [ ] Browser check at 360 and 1440 px, light and dark
+
+**Files likely touched:**
+- `skills/todo/assets/page/board.ts`
+- `skills/todo/assets/page/arrange.ts`
+- `skills/todo/assets/page/page.ts`
+- `skills/todo/assets/page/page.css`
 
 **Scope:** M

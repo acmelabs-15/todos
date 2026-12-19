@@ -1,5 +1,5 @@
 /** Which to-dos the page shows, and how a view groups them. */
-import { todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 
 export interface Filter {
   /** Blank shows every category. */
@@ -76,4 +76,20 @@ export function byDate(todos: WorkedTodo[], today: string): { name: string; todo
     ...groups.map(([name, belongs]) => ({ name, todos: dated.filter((todo) => belongs(day(todo.due) - day(today))) })),
     { name: "No date", todos: todos.filter((todo) => !todo.due) },
   ].filter((group) => group.todos.length);
+}
+
+export interface Lane {
+  name: string;
+  /** One for each column, the same ones in every lane. */
+  cells: { status: Status; todos: WorkedTodo[] }[];
+}
+
+/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. */
+export function byLane(todos: WorkedTodo[], categories: string[], showDone: boolean): Lane[] {
+  const hasDone = showDone || todos.some((todo) => todo.status === "Done");
+  const columns: Status[] = ["To do", "In progress", "Waiting", "Blocked", ...(hasDone ? (["Done"] as const) : [])];
+  return categories
+    .map((name) => ({ name, own: todos.filter((todo) => todo.category === name) }))
+    .filter(({ own }) => own.length)
+    .map(({ name, own }) => ({ name, cells: columns.map((status) => ({ status, todos: own.filter((todo) => todo.status === status) })) }));
 }

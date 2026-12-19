@@ -3,6 +3,8 @@ import type { List } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
+/** The file that lays out the map. Its name changes with the design system's version. */
+const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 const HISTORY_ROWS = 500;
 
 /** The design system elements that the page uses, by the name of their definition. */
@@ -45,6 +47,7 @@ export async function buildPage(list: List) {
     title: Bun.escapeHTML(list.title),
     docUrl: Bun.escapeHTML(list.docUrl),
     designSystem: DESIGN_SYSTEM,
+    layoutWorker: `${DESIGN_SYSTEM}/dist/${LAYOUT_WORKER}`,
     components: COMPONENTS.map((name) => `import "${DESIGN_SYSTEM}/dist/define/${name}.js";`).join("\n"),
     skeletons: SKELETONS,
     styles: styles.trim(),

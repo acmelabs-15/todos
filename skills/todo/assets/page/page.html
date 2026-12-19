@@ -20,6 +20,11 @@
 </style>
 <script type="module">
 {{components}}
+import { configureFlowDiagram } from "{{designSystem}}/dist/configure.js";
+// The map works out its layout in a worker. A claude.ai page may not download the
+// worker's code from the CDN, but a worker of its own may import it from there.
+const layout = new Blob(['importScripts("{{layoutWorker}}");'], { type: "text/javascript" });
+configureFlowDiagram({ workerUrl: URL.createObjectURL(layout) });
 </script>
 </head>
 <body>
@@ -57,10 +62,11 @@
       <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
       <acme-segmented-control id="view" size="small" value="order" aria-label="View">
         <acme-segmented-control-item value="order">Order</acme-segmented-control-item>
+        <acme-segmented-control-item value="board">Board</acme-segmented-control-item>
         <acme-segmented-control-item value="map">Map</acme-segmented-control-item>
         <acme-segmented-control-item value="dates">Dates</acme-segmented-control-item>
       </acme-segmented-control>
-      <acme-switch id="done">Show done</acme-switch>
+      <acme-switch id="done"><span class="wide">Show done</span><span class="narrow">Done</span></acme-switch>
     </div>
     <div id="notice"></div>
     <div id="list">

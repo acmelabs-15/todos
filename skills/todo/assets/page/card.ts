@@ -47,7 +47,7 @@ export function updateBadge(badge: HTMLElement, todo: WorkedTodo) {
 const STATUSES = { "To do": "neutral", "In progress": "info", Waiting: "warning", Blocked: "error", Done: "success" } as const;
 
 /** Where a to-do stands, as a dot with its word. Priority is a pill, so the two never look alike. */
-export const statusMark = ({ status }: WorkedTodo) => h("acme-status", { class: "status", value: status, label: status, variant: STATUSES[status] });
+export const statusMark = ({ status }: Pick<WorkedTodo, "status">) => h("acme-status", { class: "status", value: status, label: status, variant: STATUSES[status] });
 
 export const createBadge = () => h("acme-badge", { size: "small", contrast: "low" });
 
