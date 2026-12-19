@@ -8,11 +8,12 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 
 | What | Where |
 |---|---|
-| The skill that people install | `skills/todo/` |
+| The skill that people install | `plugin/skills/todo/` |
 | The tests of a file | `__tests__/` beside it, under the same name with `.test.ts` |
 | The page with sample to-dos | `scripts/preview/` |
 | Sample lists and the evals | `evals/` |
-| The manifests: this repository is a plugin, and a marketplace that holds it | `.claude-plugin/` |
+| The plugin, which is all that people install, with its manifest | `plugin/` |
+| The marketplace file that makes this repository installable | `.claude-plugin/` |
 | How a version goes out | `.changeset/README.md`, `.github/workflows/` |
 | The spec, plan and tasks | `specs/SPEC-001-todo-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
@@ -31,7 +32,6 @@ bun run typecheck    # TypeScript
 bun run check        # the types, the tests, the records, the skill and the versions
 bun run validate     # Claude Code's own check of the plugin, which needs `claude`
 bun run changeset    # notes a change for the next release
-bun run design-system  # once: gives Claude Code the design system's MCP server in this folder
 ```
 
 ## Rules
@@ -43,12 +43,12 @@ bun run design-system  # once: gives Claude Code the design system's MCP server 
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
 - A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
-- The repository's root is what people install. So nothing for contributors may stand where a plugin loads it from: no `.mcp.json`, `hooks/`, `agents/` or `commands/` there, and `CLAUDE.md` stands in `.claude/`.
+- People install `plugin/` and nothing else. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
-- What an agent reads stands in `SKILL.md`, or in `skills/todo/references/` when only some runs need it. `skills/todo/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
-- `skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
-- The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `skills/todo/scripts/build-page.ts`, or the page never loads it.
+- What an agent reads stands in `SKILL.md`, or in `plugin/skills/todo/references/` when only some runs need it. `plugin/skills/todo/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
+- `plugin/skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
+- The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `plugin/skills/todo/scripts/build-page.ts`, or the page never loads it.
 - Headings are `acme-heading` and paragraphs `acme-text`. Their size comes from a type style class such as `text-heading-16`, because the `size` attribute leaves the line height as it was. Space between the parts of a stack is its `gap`, not a margin.
 - To match a component's color, use the token that the component uses, such as `--accent` for the solid button, and not the palette's blue: the palette looks different on a screen with more colors (RES-004). A test browser doesn't show that.
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
-- `skills/todo/scripts/__tests__/fixtures/exported-doc.md` is a real export from Claude Docs. When the doc template or the sample list changes, make a doc from the sample and export it again; don't edit the file by hand.
+- `plugin/skills/todo/scripts/__tests__/fixtures/exported-doc.md` is a real export from Claude Docs. When the doc template or the sample list changes, make a doc from the sample and export it again; don't edit the file by hand.

@@ -44,7 +44,7 @@ describe("the page's HTML", () => {
   });
 
   test("loads only files that its version of the design system has", async () => {
-    const root = `${import.meta.dir}/../../../../node_modules/@acmelabs/design-system-browser`;
+    const root = `${import.meta.dir}/../../../../../node_modules/@acmelabs/design-system-browser`;
     const files = [...(await buildPage(linked())).matchAll(/design-system-browser@[\d.]+(\/[^"]+)/g)].map(([, file]) => file!);
     expect(files.some((file) => file.includes("elk-worker"))).toBe(true);
     for (const file of files) expect([file, await Bun.file(root + file).exists()]).toEqual([file, true]);

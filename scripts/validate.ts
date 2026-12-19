@@ -9,7 +9,7 @@ if (!Bun.which("claude")) {
   console.error("claude is not on the PATH. Install Claude Code first: bun add -g @anthropic-ai/claude-code");
   process.exit(1);
 }
-for (const manifest of [".", ".claude-plugin/plugin.json"]) {
-  const { exitCode } = await $`claude plugin validate ${manifest} --strict`.nothrow();
+for (const folder of [".", "plugin"]) {
+  const { exitCode } = await $`claude plugin validate ${folder} --strict`.nothrow();
   if (exitCode) process.exitCode = 1;
 }

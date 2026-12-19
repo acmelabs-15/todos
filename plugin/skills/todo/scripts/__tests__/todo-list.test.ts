@@ -51,7 +51,7 @@ test("status with a number prints only that many, and none that is done", async 
   const list = picnicList();
   const path = await saved("some.json", { ...list, todos: list.todos.map((todo) => (todo.id === "T-002" ? { ...todo, steps: todo.steps.map((step) => ({ ...step, done: true })) } : todo)) });
   const { out } = await run(["status", path, "1"]);
-  expect((out as unknown as { id: string }[]).map(({ id }) => id)).toEqual(["T-003"]);
+  expect((JSON.parse(out) as { id: string }[]).map(({ id }) => id)).toEqual(["T-003"]);
   expect((await run(["status", path, "some"])).exitCode).toBe(2);
 });
 

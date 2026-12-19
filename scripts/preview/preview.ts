@@ -1,6 +1,6 @@
 /** Serves the page with a stand-in for Claude, to look at it while you work: bun run preview */
-import { buildPage, DESIGN_SYSTEM, pageDocuments } from "../../skills/todo/scripts/build-page";
-import type { List } from "../../skills/todo/scripts/list";
+import { buildPage, DESIGN_SYSTEM, pageDocuments } from "../../plugin/skills/todo/scripts/build-page";
+import type { List } from "../../plugin/skills/todo/scripts/list";
 
 const root = `${import.meta.dir}/../..`;
 const installed = `${root}/node_modules/@acmelabs/design-system-browser`;

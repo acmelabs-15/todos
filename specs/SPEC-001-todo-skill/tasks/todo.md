@@ -37,10 +37,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The script runs with Bun from a copy outside this repository
 
 **Files likely touched:**
-- `skills/todo/scripts/todo-rules.ts`
-- `skills/todo/scripts/list-problems.ts`
-- `skills/todo/scripts/todo-list.ts`
-- `skills/todo/scripts/fill-list.ts`
+- `plugin/skills/todo/scripts/todo-rules.ts`
+- `plugin/skills/todo/scripts/list-problems.ts`
+- `plugin/skills/todo/scripts/todo-list.ts`
+- `plugin/skills/todo/scripts/fill-list.ts`
 
 **Scope:** M
 
@@ -59,10 +59,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A real doc made from the template reads back with the same to-dos
 
 **Files likely touched:**
-- `skills/todo/assets/doc-template.md`
-- `skills/todo/scripts/build-doc.ts`
-- `skills/todo/scripts/read-doc.ts`
-- `skills/todo/scripts/doc-format.ts`
+- `plugin/skills/todo/assets/doc-template.md`
+- `plugin/skills/todo/scripts/build-doc.ts`
+- `plugin/skills/todo/scripts/read-doc.ts`
+- `plugin/skills/todo/scripts/doc-format.ts`
 
 **Scope:** M
 
@@ -88,19 +88,19 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
-- `skills/todo/assets/page/page.html`
-- `skills/todo/assets/page/page.css`
-- `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/page/documents.ts`
-- `skills/todo/assets/page/card.ts`
-- `skills/todo/assets/page/steps.ts`
-- `skills/todo/assets/page/moves.ts`
-- `skills/todo/assets/page/badge-menus.ts`
-- `skills/todo/assets/page/sections.ts`
-- `skills/todo/assets/page/facts.ts`
-- `skills/todo/assets/page/history.ts`
-- `skills/todo/assets/page/marks.ts`
-- `skills/todo/scripts/build-page.ts`
+- `plugin/skills/todo/assets/page/page.html`
+- `plugin/skills/todo/assets/page/page.css`
+- `plugin/skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/documents.ts`
+- `plugin/skills/todo/assets/page/card.ts`
+- `plugin/skills/todo/assets/page/steps.ts`
+- `plugin/skills/todo/assets/page/moves.ts`
+- `plugin/skills/todo/assets/page/badge-menus.ts`
+- `plugin/skills/todo/assets/page/sections.ts`
+- `plugin/skills/todo/assets/page/facts.ts`
+- `plugin/skills/todo/assets/page/history.ts`
+- `plugin/skills/todo/assets/page/marks.ts`
+- `plugin/skills/todo/scripts/build-page.ts`
 
 **Scope:** M
 
@@ -122,14 +122,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A tick in a real browser appears in the real doc with its History row
 
 **Files likely touched:**
-- `skills/todo/assets/page/sync.ts`
-- `skills/todo/assets/page/reopen-dialog.ts`
-- `skills/todo/assets/page/changes.ts`
-- `skills/todo/assets/page/actions.ts`
-- `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/sync-prompt.md`
-- `skills/todo/scripts/build-sync-task.ts`
-- `skills/todo/scripts/todo-list.ts`
+- `plugin/skills/todo/assets/page/sync.ts`
+- `plugin/skills/todo/assets/page/reopen-dialog.ts`
+- `plugin/skills/todo/assets/page/changes.ts`
+- `plugin/skills/todo/assets/page/actions.ts`
+- `plugin/skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/sync-prompt.md`
+- `plugin/skills/todo/scripts/build-sync-task.ts`
+- `plugin/skills/todo/scripts/todo-list.ts`
 
 **Scope:** M
 
@@ -151,7 +151,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] `bun run check:skill` reports no structure error
 
 **Files likely touched:**
-- `skills/todo/SKILL.md`
+- `plugin/skills/todo/SKILL.md`
 
 **Scope:** S
 
@@ -208,7 +208,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] The benchmark shows the expectations met by each side
 
 **Files likely touched:**
-- `skills/todo/SKILL.md`
+- `plugin/skills/todo/SKILL.md`
 - `evals/README.md`
 
 **Scope:** S
@@ -250,10 +250,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Browser check: follow a chain of three blockers and come back, with the keyboard only
 
 **Files likely touched:**
-- `skills/todo/assets/page/detail-view.ts`
-- `skills/todo/assets/page/details.ts`
-- `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/page/page.css`
+- `plugin/skills/todo/assets/page/detail-view.ts`
+- `plugin/skills/todo/assets/page/details.ts`
+- `plugin/skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/page.css`
 
 **Scope:** M
 
@@ -271,10 +271,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The map draws in a published page, not only in the preview (RES-002)
 
 **Files likely touched:**
-- `skills/todo/assets/page/map.ts`
-- `skills/todo/assets/page/choice-menu.ts`
-- `skills/todo/assets/page/arrange.ts`
-- `skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/map.ts`
+- `plugin/skills/todo/assets/page/choice-menu.ts`
+- `plugin/skills/todo/assets/page/arrange.ts`
+- `plugin/skills/todo/assets/page/page.ts`
 
 **Scope:** M
 
@@ -293,10 +293,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Browser check at 360 and 1440 px, light and dark
 
 **Files likely touched:**
-- `skills/todo/assets/page/board.ts`
-- `skills/todo/assets/page/arrange.ts`
-- `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/page/page.css`
+- `plugin/skills/todo/assets/page/board.ts`
+- `plugin/skills/todo/assets/page/arrange.ts`
+- `plugin/skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/page.css`
 
 **Scope:** M
 
@@ -316,10 +316,10 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Browser check at 360 and 1440 px, keyboard only
 
 **Files likely touched:**
-- `skills/todo/assets/page/filters.ts`
-- `skills/todo/assets/page/arrange.ts`
-- `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/page/page.html`
+- `plugin/skills/todo/assets/page/filters.ts`
+- `plugin/skills/todo/assets/page/arrange.ts`
+- `plugin/skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/page.html`
 
 **Scope:** M
 
@@ -338,8 +338,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Copying works in a published page
 
 **Files likely touched:**
-- `skills/todo/assets/page/context-menu.ts`
-- `skills/todo/assets/page/detail-view.ts`
-- `skills/todo/assets/page/page.ts`
+- `plugin/skills/todo/assets/page/context-menu.ts`
+- `plugin/skills/todo/assets/page/detail-view.ts`
+- `plugin/skills/todo/assets/page/page.ts`
 
 **Scope:** S

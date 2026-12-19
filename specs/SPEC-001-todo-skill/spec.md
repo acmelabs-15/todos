@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007]
 ---
 # SPEC-001: The todo skill
 
@@ -92,19 +92,20 @@ bun run check           # the tests, the types, both checks and the versions
 ## Project Structure
 
 ```
-skills/todo/SKILL.md                  the workflow, under 500 lines
-skills/todo/references/               the exact format of a list, opened when a step needs it
-skills/todo/assets/doc-template.md    the doc template
-skills/todo/assets/sync-prompt.md     what a sync run is told
-skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
-skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page
+plugin/skills/todo/SKILL.md                  the workflow, under 500 lines
+plugin/skills/todo/references/               the exact format of a list, opened when a step needs it
+plugin/skills/todo/assets/doc-template.md    the doc template
+plugin/skills/todo/assets/sync-prompt.md     what a sync run is told
+plugin/skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
+plugin/skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page
 **/__tests__/                         the tests of the files beside them
 evals/cases/todo.json                 trigger and behavior evals
 evals/fixtures/todo/                  inputs for the behavior evals
 scripts/preview/                      serves the page with sample to-dos
 scripts/check-records.ts              finds records that have fallen behind the code (DEC-010)
 scripts/check-skill.ts                runs the agent-skills checks
-.claude-plugin/                       the plugin, and a marketplace file so that the repository installs directly (DEC-030)
+plugin/.claude-plugin/plugin.json      the plugin's manifest; people install the folder plugin/ and nothing else (DEC-030)
+.claude-plugin/marketplace.json       so that the repository installs directly
 .changeset/, .github/workflows/       versions, checks and releases, as in brain
 scripts/version/, scripts/release/    copies the version into the manifests, and writes a release's notes
 README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use

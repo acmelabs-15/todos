@@ -89,11 +89,11 @@ bun test
 bun run check     # the types, the tests, the records, the skill and the versions
 ```
 
-The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:
+The skill is in [`plugin/skills/todo/`](plugin/skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:
 
 ```
-bun skills/todo/scripts/todo-list.ts check <list>   # what breaks the format
-bun skills/todo/scripts/todo-list.ts status <list>   # status, priority, due date, next step and blockers, in order
+bun plugin/skills/todo/scripts/todo-list.ts check <list>   # what breaks the format
+bun plugin/skills/todo/scripts/todo-list.ts status <list>   # status, priority, due date, next step and blockers, in order
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.

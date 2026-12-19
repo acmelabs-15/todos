@@ -58,7 +58,7 @@ Is there a list already?
 
 ## The scripts
 
-They are written for Bun and need no packages. `<skill>` is the folder of this file, `skills/todo` in its repository. Results go to stdout as JSON, messages to stderr.
+They are written for Bun and need no packages. `<skill>` is the folder of this file, `plugin/skills/todo` in its repository. Results go to stdout as JSON, messages to stderr.
 
 ```
 bun <skill>/scripts/todo-list.ts check <list>           # every problem, by name

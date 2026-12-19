@@ -15,7 +15,11 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const CATALOG = `${ROOT}.cache/agent-skills`;
 
 /** What goes into the catalog: the skill without its tests, and its evals. */
-const PARTS = ["skills/todo", "evals/cases/todo.json", "evals/fixtures/todo"];
+const PARTS = [
+  { from: "plugin/skills/todo", to: "skills/todo" },
+  { from: "evals/cases/todo.json", to: "evals/cases/todo.json" },
+  { from: "evals/fixtures/todo", to: "evals/fixtures/todo" },
+];
 const isShipped = (path: string) => !path.includes("/__tests__");
 
 async function fetchCatalog() {
@@ -27,9 +31,9 @@ async function fetchCatalog() {
 
 /** Each run starts with the parts as they are now. */
 async function addSkill() {
-  for (const part of PARTS) {
-    await rm(`${CATALOG}/${part}`, { recursive: true, force: true });
-    await cp(`${ROOT}${part}`, `${CATALOG}/${part}`, { recursive: true, filter: isShipped });
+  for (const { from, to } of PARTS) {
+    await rm(`${CATALOG}/${to}`, { recursive: true, force: true });
+    await cp(`${ROOT}${from}`, `${CATALOG}/${to}`, { recursive: true, filter: isShipped });
   }
 }
 

@@ -8,7 +8,7 @@
 export type Manifest = { path: string; field: string };
 
 export const manifests: readonly Manifest[] = [
-  { path: ".claude-plugin/plugin.json", field: "version" },
+  { path: "plugin/.claude-plugin/plugin.json", field: "version" },
   { path: ".claude-plugin/marketplace.json", field: "plugins.0.version" },
 ];
 
