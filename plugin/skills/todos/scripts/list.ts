@@ -86,6 +86,8 @@ export type Change =
   | { id: string; fact: "priority"; value: Priority }
   /** The IDs that a to-do or a step waits for, separated by commas, or blank. */
   | { id: string; fact: "blockedBy"; value: string }
+  /** What is left of what holds it up outside the list, as JSON. A person can only take one away. */
+  | { id: string; fact: "externalBlockers"; value: string }
   /** A person can only take a suggestion away. */
   | { id: string; fact: "suggestion"; value: "" }
   /** The IDs of the to-dos that Claude should look at, now that this one is open again, or blank. */

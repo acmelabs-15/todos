@@ -4,7 +4,7 @@
  * write merges what has a name and replaces a list as a whole (DEC-033).
  */
 import { LIST_NOTICE } from "./agent-notice";
-import type { Change, HistoryRow, List, Todo } from "./list";
+import type { Change, HistoryRow, Link, List, Todo } from "./list";
 import { factOf, todoOf } from "./todo-rules";
 
 type Parts = Record<string, unknown>;
@@ -145,6 +145,10 @@ const SAYS = {
 /** The History rows in a write, newest first. */
 export const rowsOf = (write: Parts) => (rowsIn(write.history) ?? []) as HistoryRow[];
 
+/** The names of external blockers, from the JSON that a change has. */
+const textsIn = (value: Change["value"]) =>
+  (JSON.parse(String(value)) as Link[]).map(({ text }) => text).join(", ") || "blank";
+
 /** What History says about a change, or nothing when a person would not call it one. */
 function saysOf({ fact, value }: Change, before: Change["value"]): string {
   if (fact === "done" || fact === "started") {
@@ -156,14 +160,22 @@ function saysOf({ fact, value }: Change, before: Change["value"]): string {
   if (fact === "review") {
     return "";
   }
+  if (fact === "externalBlockers") {
+    return `External blockers: ${textsIn(before)} → ${textsIn(value)}`;
+  }
   const name = fact === "priority" ? "Priority" : "Blocked by";
   return `${name}: ${before || "blank"} → ${value || "blank"}`;
 }
 
 /** The fact as the document holds it. */
-const stored = ({ fact, value }: Change): Parts => ({
-  [fact]: fact === "blockedBy" || fact === "review" ? value.split(", ").filter(Boolean) : value,
-});
+function storedFact({ fact, value }: Change): Parts {
+  if (fact === "externalBlockers") {
+    return { [fact]: JSON.parse(value) };
+  }
+  return {
+    [fact]: fact === "blockedBy" || fact === "review" ? value.split(", ").filter(Boolean) : value,
+  };
+}
 
 /**
  * What to write for changes: for each to-do one merge, with the new values and
@@ -179,10 +191,10 @@ export function writesFor(todos: Todo[], changes: Change[], at: string): Map<str
     const id = todoOf(change.id);
     const write = writes.get(id) ?? {};
     if (change.id === id) {
-      Object.assign(write, stored(change));
+      Object.assign(write, storedFact(change));
     } else {
       const steps = (write.steps ??= {}) as Record<string, Parts>;
-      steps[change.id] = { ...steps[change.id], ...stored(change) };
+      steps[change.id] = { ...steps[change.id], ...storedFact(change) };
     }
     const says = saysOf(change, before);
     if (says) {

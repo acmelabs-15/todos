@@ -23,6 +23,6 @@ export type TodoActions = {
 };
 
 export type DetailActions = {
-  /** Asks whether a to-do should no longer block another one. */
+  /** Asks whether a to-do should no longer wait for another one, or for something outside the list. */
   unblock: (id: string, blocker: string) => void;
 } & TodoActions;

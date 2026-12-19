@@ -28,5 +28,5 @@ Peter asked for each of these.
 
 ## Consequences
 
-- Something outside the list, such as an order, stands in the same table without a menu or a button. Only Claude adds and removes those.
+- Something outside the list, such as an order, stands in the same table without a menu. A person can remove it there, which Peter asked for, and only Claude adds one.
 - A to-do that is done has to be opened again before it can be blocked.

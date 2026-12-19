@@ -2,6 +2,7 @@
 import type { Link } from "../../scripts/list";
 import { openBlockersOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
+import { externalId } from "./blockers";
 
 /** Something outside the list, with the to-dos that it holds up. */
 export type External = Link & { id: string; holdsUp: string[] };
@@ -62,7 +63,7 @@ export function arrowsOf(todos: WorkedTodo[], inSight: WorkedTodo[]) {
       ? todo.externalBlockers
       : []) {
       // One order can hold up several to-dos. It is one thing to wait for.
-      const id = `external ${text} ${url}`;
+      const id = externalId({ text, url });
       const external = externals.get(id) ?? { id, text, url, holdsUp: [] };
       if (!external.holdsUp.includes(todo.id)) {
         external.holdsUp.push(todo.id);

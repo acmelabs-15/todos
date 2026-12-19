@@ -2,7 +2,7 @@
  * What follows from a list's facts. One copy serves both sides: the scripts
  * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Change, Step, Todo } from "./list";
+import type { Change, Link, Step, Todo } from "./list";
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -51,6 +51,9 @@ export function factOf(
   if (fact === "blockedBy") {
     return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
   }
+  if (fact === "externalBlockers") {
+    return JSON.stringify(todo.externalBlockers);
+  }
   if (fact !== "done") {
     return todo[fact];
   }
@@ -67,6 +70,9 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   return todos.map((todo) => ({
     ...todo,
     blockedBy: blockers(todo),
+    externalBlockers: JSON.parse(
+      now(todo.id, "externalBlockers", JSON.stringify(todo.externalBlockers)),
+    ) as Link[],
     done: now(todo.id, "done", todo.done),
     started: now(todo.id, "started", todo.started),
     priority: now(todo.id, "priority", todo.priority),

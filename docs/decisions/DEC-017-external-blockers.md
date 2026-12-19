@@ -25,4 +25,4 @@ Every link that leads out of the list has the same icon and opens in a new windo
 
 ## Consequences
 
-- Somebody has to take an external blocker away. Until the page can, Claude does it, and until then the to-do stays Blocked, unless all its steps are done.
+- Somebody has to take an external blocker away, because nothing else tells that it is settled. The person does it on the page with the same button as for another blocker, and Claude does it when asked. Until then the to-do stays Blocked, unless all its steps are done.

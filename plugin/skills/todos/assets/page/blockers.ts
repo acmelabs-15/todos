@@ -1,5 +1,5 @@
 /** What a person can do with the blockers of a to-do, as the changes it takes. */
-import type { Change } from "../../scripts/list";
+import type { Change, Link } from "../../scripts/list";
 import { blockersOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 
@@ -41,3 +41,15 @@ export const unblock = (todo: WorkedTodo, blocker: string): Change[] =>
     const left = blockedBy.filter((each) => todoOf(each) !== blocker);
     return left.length === blockedBy.length ? [] : [setBlockers(id, left)];
   });
+
+/** Names something outside the list. It has no ID, so its words and its address say which one it is. */
+export const externalId = ({ text, url }: Link) => `external ${text} ${url}`;
+
+/** Takes away something outside the list that held a to-do up. */
+export const settle = ({ id, externalBlockers }: WorkedTodo, external: string): Change[] => [
+  {
+    id,
+    fact: "externalBlockers",
+    value: JSON.stringify(externalBlockers.filter((each) => externalId(each) !== external)),
+  },
+];

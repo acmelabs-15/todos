@@ -7,6 +7,7 @@ import {
   updatePriorityMenu,
   updateStatusMenu,
 } from "./badge-menus";
+import { externalId } from "./blockers";
 import type { TodoActions } from "./context";
 import { around, h, keyedParts, markOf, noted, part, setAttribute, setText } from "./dom";
 import { linkOut } from "./marks";
@@ -67,21 +68,22 @@ const createTodoRow = (actions: TodoActions, removeSays?: string) =>
     removeSays !== undefined && h("td", {}, createRemove(removeSays)),
   );
 
-/** Something outside the list has no priority or status here, and only Claude can take it away. */
-const createLinkRow = (link: Link) =>
+/** Something outside the list has no priority or status here. */
+const createLinkRow = (link: Link, removeSays?: string) =>
   h(
     "tr",
     {},
     h("th", { scope: "row" }, linkOut(link, oneLine(link.text))),
     h("td"),
     h("td", {}, h("acme-badge", { size: "small", contrast: "low" }, "External")),
-    h("td"),
+    removeSays !== undefined && h("td", {}, createRemove(removeSays)),
   );
 
 export function updateTodoTable(
   root: HTMLElement,
   rows: Row[],
   actions: TodoActions,
+  /** Gets the ID of the to-do, or what `externalId` calls it. */
   remove?: (id: string) => void,
   removeSays = "Remove this blocker",
 ) {
@@ -92,9 +94,16 @@ export function updateTodoTable(
   keyedParts(
     body,
     rows,
-    (row, index) => (isTodo(row) ? row.id : `${index} ${row.text} ${row.url}`),
-    (row) => (isTodo(row) ? createTodoRow(actions, remove && removeSays) : createLinkRow(row)),
+    (row) => (isTodo(row) ? row.id : externalId(row)),
+    (row) =>
+      isTodo(row)
+        ? createTodoRow(actions, remove && removeSays)
+        : createLinkRow(row, remove && removeSays),
     (element, row) => {
+      if (remove) {
+        const name = isTodo(row) ? row.title : row.text;
+        setAttribute(part(element, ".remove"), "aria-label", `Remove ${name}`);
+      }
       if (!isTodo(row)) {
         return;
       }
@@ -104,9 +113,6 @@ export function updateTodoTable(
       setAttribute(name, "title", row.title);
       updatePriorityMenu(part(element, ".priority-menu"), row);
       updateStatusMenu(part(element, ".status-menu"), row);
-      if (remove) {
-        setAttribute(part(element, ".remove"), "aria-label", `Remove ${row.title}`);
-      }
     },
   );
 }

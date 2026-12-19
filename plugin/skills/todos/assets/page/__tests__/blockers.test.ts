@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Todo } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
-import { block, canBlock, unblock } from "../blockers";
+import { block, canBlock, externalId, settle, unblock } from "../blockers";
 
 /** T-001 waits for T-002 with its last step, and T-003 waits for T-002. */
 function worked(change: (todos: Todo[]) => void = () => {}) {
@@ -60,4 +60,17 @@ describe("changing blockers", () => {
     ]);
     expect(unblock(first!, "T-003")).toEqual([]);
   });
+});
+
+test("something outside the list is taken away, and the others stay", () => {
+  const order = { text: "The order", url: "https://example.com/order" };
+  const reply = { text: "A reply", url: "" };
+  const change = (left: Todo["externalBlockers"]) => (todos: Todo[]) => {
+    Object.assign(todos[2]!, { blockedBy: [], externalBlockers: left });
+  };
+  const tomatoes = worked(change([order, reply]))[2]!;
+  const changes = settle(tomatoes, externalId(order));
+  expect(workOut([tomatoes], changes)[0]!.externalBlockers).toEqual([reply]);
+  const last = workOut([tomatoes], settle(workOut([tomatoes], changes)[0]!, externalId(reply)))[0]!;
+  expect([last.externalBlockers, last.status]).toEqual([[], "To do"]);
 });
