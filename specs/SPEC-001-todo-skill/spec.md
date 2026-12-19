@@ -101,7 +101,7 @@ evals/fixtures/todo/                  inputs for the behavior evals
 scripts/preview/                      serves the page with sample to-dos
 scripts/check-records.ts              finds records that have fallen behind the code (DEC-010)
 scripts/check-skill.ts                runs the agent-skills checks
-.claude-plugin/                       manifests, so the repository installs directly
+.claude-plugin/marketplace.json       so the repository installs directly; only the skill's folder goes along
 README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use
 specs/, docs/                         brain's records
 ```

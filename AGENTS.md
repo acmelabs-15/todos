@@ -12,7 +12,7 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 | The tests of a file | `__tests__/` beside it, under the same name with `.test.ts` |
 | The page with sample to-dos | `scripts/preview/` |
 | Sample lists and the evals | `evals/` |
-| The manifests that make the repository installable | `.claude-plugin/` |
+| The manifest that makes the repository installable | `.claude-plugin/` |
 | The spec, plan and tasks | `specs/SPEC-001-todo-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
 | The words this project uses | `GLOSSARY.md` |

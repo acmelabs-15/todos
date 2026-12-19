@@ -177,7 +177,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 09: Install from the repository's link
 
-**Description:** Manifests, and install steps in the README that an agent can follow in Claude Code and in the Claude app. The README itself exists since Peter asked for it on 2026-12-18.
+**Description:** A manifest, and install steps in the README that an agent can follow in Claude Code and in the Claude app. The README itself exists since Peter asked for it on 2026-12-18.
 
 **Acceptance criteria:**
 - [ ] An agent given only the link finds the steps for its host
@@ -187,7 +187,6 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] Install in Claude Code from a clean copy, then list the skill
 
 **Files likely touched:**
-- `.claude-plugin/plugin.json`
 - `.claude-plugin/marketplace.json`
 - `README.md`
 - `CHANGELOG.md`
