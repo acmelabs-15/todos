@@ -20,7 +20,13 @@ A spec for the route that works, or a decision that waiting for the next message
 - Skills: interview-me, ask-user-question, domain-modeling, context-engineering, source-driven-development for the tests.
 - Peter named the trigger himself: a change of the page's database is enough, because each History entry says whether Claude or the person made it. His words on 2026-12-19: "if it wasn't Claude it was me".
 - He turned down the page asking Claude by itself with the answer on the page, on 2026-12-19: "I want it to be an active part of the conversation".
-- The notes of the seven researchers stand outside the repository until RES-010 holds what matters of them.
+- Tests for rows 02 and 03, in this order. Each starts only after Peter's yes:
+  1. A reminder of the chat in a call in which nobody talks.
+  2. A small helper that watches the sample list and ends at Peter's first change, for 2, 10 and 30 minutes, in a chat and in a call.
+  3. A throwaway page that moves the time of a reminder of the chat.
+  4. A tiny connector with a task that ends by itself, on the web, the desktop and the phone, and with a call.
+  5. On the Mac, whether the artifact database can be reached from Claude Code, and then a small mod.
+- Two changes help every route: the time and the author of the last change as two plain facts on each to-do, and no signal for Claude's own changes.
 
 ### Row 05 — partial
 - Settled: Claude responds to changes that Peter makes, and not to its own.
@@ -32,7 +38,7 @@ A spec for the route that works, or a decision that waiting for the next message
 ## Map
 | # | Question | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
-| 01 | Which routes are there from a change on the page, or in its database, to Claude in a conversation that is open? | research | in-progress | — | — |
+| 01 | Which routes are there from a change on the page, or in its database, to Claude in a conversation that is open? | research | resolved | — | RES-010 |
 | 02 | Which of them works in a text chat when it is tried, how fast, and how long does it last? | task | open | 01 | — |
 | 03 | Which of them does a voice call speak aloud? | task | open | 01 | — |
 | 04 | Which route do we build, and what may it cost: one approval, Claude usage, a server of Peter's own? | interview | open | 02, 03 | — |
