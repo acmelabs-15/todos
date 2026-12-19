@@ -64,7 +64,7 @@ They are written for Bun and need no packages. `<skill>` is the folder of this f
 bun <skill>/scripts/todo-list.ts check <list>           # every problem, by name
 bun <skill>/scripts/todo-list.ts status <list>          # status, priority, due date, next step and blockers, in the order to do them
 bun <skill>/scripts/todo-list.ts read <doc.md>          # an exported doc as a list in JSON
-bun <skill>/scripts/todo-list.ts doc <list>             # the call that creates the doc
+bun <skill>/scripts/todo-list.ts doc <list>             # what to create the doc with
 bun <skill>/scripts/todo-list.ts page <list> <folder>   # the page, and its data as files
 bun <skill>/scripts/todo-list.ts sync <list>            # the sync task's name and prompt
 ```
@@ -165,7 +165,7 @@ Do what [Update the page](#update-the-page) says.
 
 ### Step 7: Say what changed
 
-Keep it short, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide. Do that, and take the Suggestion's line away.
+Keep it short, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide. Leave it there until they answer. Then do what they say, and take its line away.
 
 *Done when* your reply names every change, every guess, and whatever still waits for them.
 

@@ -84,7 +84,7 @@ History is a table with one row for each change, newest first. A row has the dat
 | A new to-do or step | `Added` |
 | A checkbox | `Checked` or `Unchecked` |
 | Started | `Started` or `Not started` |
-| A suggestion | `Suggestion added` or `Suggestion dismissed` |
+| A suggestion | `Suggestion added`, then `Suggestion followed` or `Suggestion dismissed` |
 | A title, the details, or the words of a step | `Title changed`, `Details changed` or `Step changed` |
 | Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0` |
 
