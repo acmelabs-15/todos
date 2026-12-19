@@ -45,20 +45,22 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 03: Create a list's doc
 
-**Description:** The doc template and the format reference. The script fills the template from a checked list.
+**Description:** The doc template, the script that fills it from a checked list, and the script that reads a list back out of an exported doc.
 
 **Acceptance criteria:**
-- [ ] Keeps the sections, the 12 columns and the rules the spec names
-- [ ] Carries the agent notice, the page's link and the sync task's ID at the top
+- [x] Keeps the sections, the 12 columns and the rules the spec names
+- [x] Carries the agent notice, the page's link and the sync task's ID at the top
+- [x] Reads a list back out of a doc that Claude Docs exported, including a doc made before this skill
 
 **Verification:**
-- [ ] `bun test tests/doc.test.ts` passes
-- [ ] A real doc made from the template reads back with the same to-dos
+- [x] `bun test tests/doc.test.ts tests/read-doc.test.ts` passes
+- [x] A real doc made from the template reads back with the same to-dos
 
 **Files likely touched:**
 - `skills/todo/assets/doc-template.md`
-- `skills/todo/references/doc-format.md`
 - `skills/todo/scripts/build-doc.ts`
+- `skills/todo/scripts/read-doc.ts`
+- `skills/todo/scripts/doc-tables.ts`
 - `tests/doc.test.ts`
 
 **Scope:** M
