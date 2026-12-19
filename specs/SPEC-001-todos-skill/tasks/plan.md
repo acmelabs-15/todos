@@ -90,7 +90,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 22 | Show the whole History and no sync | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome at 360 and 1440 px, with a change from Claude on an open detail view |
 | 23 | Rewrite the skill for one live list | task | resolved | 20 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; `todos` ranks first for its prompts, an independent audit against agent-skills has no open finding |
 | 24 | Checkpoint: the page and Claude change the same list | checkpoint | resolved | 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; Peter used the sample page and said yes to the review and the release on 2026-12-19 |
-| 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
+| 25 | Review, release and clean up | task | in-progress | 21, 22, 23, 24 | 3a55d3aea00101f6c51a9f665df7d80a8a60832d; v0.2.0 released, CI green, `todos@acmelabs` and `todos@todos` installed from the public repositories; what Peter has to allow deleting is left |
 | 26 | Turn outside blockers into to-dos | task | resolved | 20, 21 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome |
 | 27 | Keep the old and the new values of each action | task | resolved | 20, 21, 26 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; 3,000 entries measured in Chrome |
 | 28 | Show what an action blocked and unblocked | task | resolved | 27 | ba737748457d25d9b26df6dcc2edfa41b0a7288f; `bun run check`: 384 pass; seen in Chrome on both sides |
