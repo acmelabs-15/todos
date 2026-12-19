@@ -23,6 +23,8 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-012: A board shows status in columns and categories in lanes
 - DEC-013: A menu of filters replaces Show done
 - DEC-014: A right click on a to-do offers its actions
+- DEC-015: One set of buttons moves through a to-do's steps
+- DEC-016: Details are markdown, and stand in the doc as a quote
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014).
 

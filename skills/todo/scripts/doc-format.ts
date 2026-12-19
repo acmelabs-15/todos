@@ -26,6 +26,19 @@ function onlyLinks(markdown: string): Link[] {
 
 export const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
 
+/**
+ * Details are markdown, so they stay as they are, as a quote under the facts. The
+ * quote keeps a line of them from passing for a step, a fact or a heading, and a
+ * bare < could start one of the doc's own blocks.
+ */
+export const quote = (markdown: string) =>
+  markdown.trim().split(/\r?\n/).map((line) => `> ${line.replace(/(?<!\\)</g, "\\<")}`.trimEnd()).join("\n");
+
+export const QUOTE = /^> ?(.*)$/;
+
+/** Gives the details back from the lines of their quote, without the marks. */
+export const unquote = (lines: string[]) => lines.join("\n").replaceAll("\\<", "<").trim();
+
 /** What a step's line ends in when the step has blockers of its own. */
 export const STEP_BLOCKERS = /\s*\(blocked by ([^)]*)\)$/;
 
@@ -45,5 +58,4 @@ export const FACTS: Fact[] = [
   { name: "Waiting on", write: (todo) => plain(todo.waitingOn), read: (value) => ({ waitingOn: words(value) }) },
   { name: "Blocked by", write: (todo) => todo.blockedBy.join(", "), read: (value) => ({ blockedBy: ids(value) }) },
   { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: onlyLinks(value) }) },
-  { name: "Notes", write: (todo) => plain(todo.notes), read: (value) => ({ notes: words(value) }) },
 ];

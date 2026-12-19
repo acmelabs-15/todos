@@ -1,4 +1,4 @@
-import { FACTS, link, plain } from "./doc-format";
+import { FACTS, link, plain, quote } from "./doc-format";
 import { fillTemplate } from "./fill-template";
 import type { HistoryRow, List, Step, Todo } from "./list";
 
@@ -13,6 +13,7 @@ function todoSection(todo: Todo) {
     "",
     ...FACTS.map(({ name, write }) => [name, write(todo)]).filter(([, value]) => value).map(([name, value]) => `- **${name}**: ${value}`),
     "",
+    ...(todo.details.trim() ? [quote(todo.details), ""] : []),
     ...todo.steps.map(stepLine),
   ].join("\n");
 }

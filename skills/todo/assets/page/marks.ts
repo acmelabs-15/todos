@@ -18,10 +18,15 @@ export const linkToTodo = (id: string, names: Map<string, string>) =>
 export const linksToTodos = (ids: string[], names: Map<string, string>) =>
   ids.flatMap((id, index) => [index === 0 ? "" : index === ids.length - 1 ? " and " : ", ", linkToTodo(id, names)]);
 
-const STATUS_VARIANTS = { "To do": "neutral", "In progress": "info", Waiting: "warning", Blocked: "error", Done: "success" } as const;
+const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Waiting: "amber", Blocked: "red", Done: "green" } as const;
 
-/** Where a to-do stands, as a dot with its word. Priority is a pill, so the two never look alike. */
-export const statusMark = (status: Status) => h("acme-status", { value: status, label: status, variant: STATUS_VARIANTS[status] });
+/** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
+export const statusMark = (status: Status) =>
+  h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status);
+
+/** When a to-do is due. Only an urgent date gets a color. */
+export const dueMark = ({ text, urgent }: { text: string; urgent: boolean }) =>
+  h("acme-badge", { size: "small", contrast: "low", variant: urgent ? "red" : "gray" }, h("acme-event-icon", { slot: "start" }), text);
 
 /** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
 export const createStatus = () => h("span", { class: "status" });
@@ -41,6 +46,6 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
   updatePriority(element.querySelector(".priority")!, todo);
 }
 
-/** A link to somewhere else. An address that is not a web address gets no link. */
+/** A link to somewhere else, with the icon that says so. An address that is not a web address gets no link. */
 export const linkOut = ({ text, url }: Link) =>
-  h("acme-link", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text);
+  h("acme-link", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { slot: "end", size: "14" }));

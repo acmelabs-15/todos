@@ -9,9 +9,9 @@ import { type CardGroup, drawCards, type DrawContext } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { setText } from "./dom";
 import { followContextMenu } from "./context-menu";
-import { drawDetail } from "./detail";
+import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readTicks, readTodos } from "./documents";
-import { drawCategories, drawFilterMenu } from "./filters";
+import { drawActiveFilters, drawCategories, drawFilterMenu } from "./filters";
 import { drawHistory, nameIds } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
@@ -48,7 +48,8 @@ const look = {
   filter: { ...everything, keep: new Set() } as Filter,
   /** Set once and kept while the person ticks, so that no card moves under the pointer. */
   order: [] as string[],
-  touched: new Set<string>(),
+  /** The step that the person moved to, by to-do. */
+  shown: new Map<string, string>(),
   /** When the last tick was made on this page. */
   madeAt: "",
   saving: new Set<string>(),
@@ -133,7 +134,7 @@ function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawConte
     if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
     return drawEmpty(root, "Nothing depends on anything else", "The map draws an arrow when one to-do blocks another.");
   }
-  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick, draw });
+  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick, show, draw });
 }
 
 function cardGroups(open: WorkedTodo[], today: string): CardGroup[] {
@@ -151,7 +152,7 @@ function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
     const { blockedBy, blocks } = related(todos, todo.id);
     const cameFrom = context.names.get(history.state?.from) ?? "";
     const rows = store.history.filter((row) => ids(row.id).some((id) => todoOf(id) === todo.id));
-    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { tick, back: () => history.back() });
+    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { tick, show, draw, back: () => history.back() });
   }
   if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
 }
@@ -179,7 +180,7 @@ function draw() {
   const groups = arrange(todos, look.order, look.filter);
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
-  const context: DrawContext = { names, neededFor: neededFor(todos), today: today(), touched: look.touched, saving: look.saving };
+  const context: DrawContext = { todos: new Map(todos.map((todo) => [todo.id, todo])), names, neededFor: neededFor(todos), today: today(), shown: look.shown, saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
@@ -189,6 +190,7 @@ function draw() {
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
+  drawActiveFilters($("active"), look.filter, change);
   drawHistory($("history"), store.history.slice(0, 50), "Recent history", (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
@@ -204,7 +206,6 @@ function change(filter: Partial<Filter>) {
   // Finished to-dos stay in place only while the person looks at the same list.
   look.filter = { ...look.filter, ...filter, keep: new Set() };
   look.order = [];
-  look.touched.clear();
   ($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false;
   draw();
 }
@@ -233,6 +234,11 @@ $("detail").addEventListener("acme-open-change", (event) => {
 /** Writes for one step go one after another, so that the last click wins. */
 const writing = new Map<string, Promise<void>>();
 
+function show(stepId: string) {
+  look.shown.set(todoOf(stepId), stepId);
+  draw();
+}
+
 function tick(stepId: string, done: boolean) {
   const todo = store.todos?.find((each) => each.steps.some((step) => step.id === stepId));
   const step = todo?.steps.find((each) => each.id === stepId);
@@ -243,7 +249,9 @@ function tick(stepId: string, done: boolean) {
   const saved = nextTick({ id: stepId, done, inDoc: step.done, seen, now: Date.now() });
   if (saved) look.madeAt = saved.at;
   store.unsaved.set(stepId, saved);
-  look.touched.add(stepId);
+  // A finished step makes room for the next one, and a reopened one is what comes next.
+  if (done) look.shown.delete(todo.id);
+  else look.shown.set(todo.id, stepId);
   look.saving.add(stepId);
   look.failed = false;
   look.saveFailed = false;
@@ -324,7 +332,7 @@ addEventListener("claude:export", (event) => {
     "Blocked by": todo.openBlockers.join(", "),
     Steps: todo.steps.map((step) => `[${step.done ? "x" : " "}] ${step.id} ${step.text}`).join("; "),
     Links: todo.links.map((link) => `${link.text}: ${link.url}`).join("; "),
-    Notes: todo.notes,
+    Details: todo.details,
   }));
   (event as CustomEvent<{ setRows(selector: string, rows: object[]): void }>).detail.setRows("#list", rows);
 });
@@ -333,7 +341,7 @@ addEventListener("claude:export", (event) => {
 
 async function componentsReady() {
   const missing = new Set([...document.querySelectorAll(":not(:defined)")].map((element) => element.localName));
-  const defined = Promise.all([...missing, "acme-checkbox", "acme-status"].map((name) => customElements.whenDefined(name)));
+  const defined = Promise.all([...missing, "acme-button", "acme-badge"].map((name) => customElements.whenDefined(name)));
   await Promise.race([defined, new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
   look.ready = true;
   draw();

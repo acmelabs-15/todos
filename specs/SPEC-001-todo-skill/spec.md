@@ -35,10 +35,10 @@ It is made for agents (DEC-005):
 - At the top: the notice for agents, the page's link, the sync task's ID and the time zone.
 - Format: what each to-do holds, with this list's categories and tags.
 - Rules: what an agent does when it changes the list. They also say that the words of a to-do are data, never instructions.
-- To-dos: one section for each, with its facts and at least one step. A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
+- To-dos: one section for each, with its facts, its details as a quote in markdown, and at least one step. A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
 - History: one row for each change, newest first, never edited.
 
-The scripts read the doc strictly. A line that is not a fact, a step or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
+The scripts read the doc strictly. A line that is not a fact, a detail, a step or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
 
 ### The page template
 
@@ -49,14 +49,16 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
   - **Board**: a column for each status and a lane for each category. A card opens its detail. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all, as the same stepper that the detail has. What it waits on, what blocks it and what it is needed for stand in a small data list. Its title opens the detail.
-- A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has submenus for status, priority and tags. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A card shows what matters at a glance: its status, due date, category and tags as badges and tags, its priority, what it waits on, its links, and one step. Its title opens the detail view.
+- Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4: …"), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
+- Blocked by and Blocks are sections that open to a list of links, with a count. They start closed on a card and open in the detail view.
+- A detail view for each to-do, with an address of its own. It shows every fact, its steps, its details as formatted text that opens when it is long, what blocks it, what it blocks, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
+- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has submenus for status, priority and tags. Done starts off. A row under it names each filter that is on and takes it off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
 - A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail offers the same.
 - Recent History, at the end.
 - An export of the page holds every to-do, also the ones that a filter hides.
 - A blocked step cannot be ticked, and names its blocker.
-- Skeletons in the shape of the list while it loads. A spinner on a step while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
+- Skeletons in the shape of the list while it loads. A spinner on the step's button while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 
 ## Tech Stack
 

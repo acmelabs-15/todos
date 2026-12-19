@@ -3,7 +3,7 @@ import type { List, Step, Todo } from "../../list";
 const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({ id, text, done, blockedBy });
 
 const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
-  id, title, category: "Home", priority: "P2", due: "", tags: [], waitingOn: "", blockedBy: [], links: [], notes: "", steps: [], ...parts,
+  id, title, category: "Home", priority: "P2", due: "", tags: [], waitingOn: "", blockedBy: [], links: [], details: "", steps: [], ...parts,
 });
 
 /** An invented list. It is new on every call, so a test can change what it needs. */
@@ -21,7 +21,7 @@ export const picnicList = (): List => ({
       due: "2030-06-01",
       tags: ["#quick", "#this-week"],
       links: [{ text: "Park map", url: "https://example.com/map" }],
-      notes: "Somewhere with shade.",
+      details: "Somewhere with shade.",
       steps: [
         step("T-001.1", "Pick a park", true),
         step("T-001.2", "Invite two friends"),

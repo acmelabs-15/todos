@@ -66,7 +66,7 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
         const link = reader(parts, id, problems);
         return { text: link.text("text"), url: link.text("url") };
       }),
-      notes: read.text("notes"),
+      details: read.text("details"),
       steps: read.each("steps", "step", step),
     };
   };

@@ -12,9 +12,13 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-011: A card opens to all its steps, and a detail to its history
 
-A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail. Closed, the card shows only the next step with a checkbox, so that the list stays quick to scan and a tick stays one click. A detail shows its to-do's history as the design system's timeline, also in a collapsible section.
+A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail view. DEC-015 says how a person moves through them. The detail view shows its to-do's history as the design system's timeline, also in a collapsible section.
 
-Status shows as a colored dot with its word, on the card and in the detail. Priority stays a pill, so that the two never look alike. What a to-do waits on, what blocks it and what it is needed for stand in a small data list, so that a card shows all of them. The header of a detail holds the title, the status and the priority. It stays in view while the detail scrolls, and closes with an icon.
+Status is a badge with a dot and its word. Priority is a badge without a dot, on the other side of the title. A due date is a badge too, and red only when it is today or late. Category and tags are the design system's tags. What a to-do waits on and its links stand in a small data list.
+
+What blocks a to-do and what it blocks are sections with a list each, called Blocked by and Blocks, with a count. They start closed on a card and open in the detail view. A blocked step names its blocker also on a closed card, because a button that is off has to say why.
+
+The header of the detail view holds the title, the status and the priority. It stays in view while the detail scrolls, and closes with an icon.
 
 Peter asked for all of this, and left open whether the steps should collapse. This replaces the part of DEC-008 that kept the steps off the card; the rest of DEC-008 stands.
 

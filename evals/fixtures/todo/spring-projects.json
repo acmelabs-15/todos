@@ -31,11 +31,11 @@
       "blockedBy": [],
       "links": [
         {
-          "text": "Bed plan",
+          "text": "How to build a raised bed",
           "url": "https://example.com/raised-beds"
         }
       ],
-      "notes": "The sunny side of the yard, away from the maple.",
+      "details": "The sunny side of the yard, away from the maple.\n\nEach bed is **4 by 8 feet** and 12 inches high. Leave 3 feet between them, so that the wheelbarrow fits.\n\nFor each bed:\n\n- 3 cedar boards, 2 by 12 inches and 8 feet long\n- 24 deck screws, 3 inches\n- Cardboard for the bottom, to keep the weeds down\n\nDon’t use treated wood, because the beds are for vegetables. The [extension office](https://example.com/beds) says when to plant what.",
       "steps": [
         {
           "id": "T-001.1",
@@ -76,7 +76,7 @@
       "waitingOn": "The garden center, for a delivery window",
       "blockedBy": [],
       "links": [],
-      "notes": "Two cubic yards.",
+      "details": "Two cubic yards.",
       "steps": [
         {
           "id": "T-002.1",
@@ -112,7 +112,7 @@
       "waitingOn": "",
       "blockedBy": [],
       "links": [],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-003.1",
@@ -171,7 +171,7 @@
           "url": "https://example.com/washer"
         }
       ],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-004.1",
@@ -194,7 +194,7 @@
       "waitingOn": "",
       "blockedBy": [],
       "links": [],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-005.1",
@@ -218,7 +218,7 @@
         "T-001"
       ],
       "links": [],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-006.1",
@@ -244,7 +244,7 @@
       "waitingOn": "",
       "blockedBy": [],
       "links": [],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-007.1",
@@ -282,7 +282,7 @@
       "waitingOn": "",
       "blockedBy": [],
       "links": [],
-      "notes": "",
+      "details": "",
       "steps": [
         {
           "id": "T-008.1",

@@ -100,7 +100,7 @@ describe("which to-dos show", () => {
   test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])("by the words %p, wherever they stand", (query) => {
     expect(shown({ query }).open).toEqual(["T-002"]);
   });
-  test("by words in notes and in what it waits on", () => {
+  test("by words in its details and in what it waits on", () => {
     expect(shown({ query: "shade" }).open).toEqual(["T-001"]);
     expect(shown({ query: "permit" }, (todos) => (todos[0]!.waitingOn = "The permit")).open).toEqual(["T-001"]);
   });
@@ -132,9 +132,26 @@ test("a detail says only the date of a to-do that is done", () => {
   expect(dueFact({ ...worked(finishBlanket)[1]!, due: "2030-05-30" }, "2030-06-01")).toBe("2030-05-30");
 });
 
-test("the Filters button names the filters that are on", () => {
-  expect(activeFilters(everything)).toEqual([]);
-  expect(activeFilters({ ...everything, statuses: [...everything.statuses].reverse() })).toEqual([]);
-  expect(activeFilters({ ...everything, statuses: [], priorities: ["P0", "P1"], tags: ["#quick"] })).toEqual(["Status", "Priority", "Tags"]);
-  expect(activeFilters({ ...everything, category: "Home", query: "soil" })).toEqual([]);
+describe("the filters that are on", () => {
+  const on = (filter: Partial<Filter>) => activeFilters({ ...everything, ...filter });
+
+  test("are none when the page starts, and for a category or a search", () => {
+    expect(on({})).toEqual([]);
+    expect(on({ statuses: [...everything.statuses].reverse() })).toEqual([]);
+    expect(on({ category: "Home", query: "soil" })).toEqual([]);
+  });
+
+  test("say what they hold, and how to take each one off", () => {
+    const filter = { ...everything, statuses: ["Waiting", "To do"] as Status[], priorities: ["P1", "P0"] as Filter["priorities"], tags: ["#quick"] };
+    expect(activeFilters(filter).map(({ name, chosen }) => [name, chosen])).toEqual([
+      ["Status", ["To do", "Waiting"]],
+      ["Priority", ["P0", "P1"]],
+      ["Tags", ["#quick"]],
+    ]);
+    expect(activeFilters(activeFilters(filter).reduce((left, { off }) => ({ ...left, ...off }), filter))).toEqual([]);
+  });
+
+  test.each([[[]], [["To do", "In progress", "Waiting", "Blocked", "Done"]]])("statuses %p mean any status", (statuses) => {
+    expect(on({ statuses: statuses as Status[] })).toMatchObject([{ name: "Status", chosen: [] }]);
+  });
 });

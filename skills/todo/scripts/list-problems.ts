@@ -83,7 +83,6 @@ function valueProblems(todo: Todo, { categories, tags }: List) {
   }
   if (hasLineBreak(todo.title)) add("the title has a line break");
   if (hasLineBreak(todo.waitingOn)) add("waiting on has a line break");
-  if (hasLineBreak(todo.notes)) add("notes has a line break");
   if (!todo.steps.length) add("has no step; every to-do has at least one");
   for (const step of todo.steps) {
     if (!step.text.trim()) add("the step is blank", step.id);

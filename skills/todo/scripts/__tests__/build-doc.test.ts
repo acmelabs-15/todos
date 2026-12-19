@@ -42,7 +42,8 @@ describe("the doc", () => {
         "- **Due**: 2030-06-01",
         "- **Tags**: #quick #this-week",
         "- **Links**: [Park map](https://example.com/map)",
-        "- **Notes**: Somewhere with shade.",
+        "",
+        "> Somewhere with shade.",
         "",
         "- [x] T-001.1 Pick a park",
         "- [ ] T-001.2 Invite two friends",
@@ -64,6 +65,12 @@ describe("the doc", () => {
         "- [ ] T-003.1 Fill the can",
       ].join("\n"),
     );
+  });
+
+  test("keeps details from starting a block of the doc", async () => {
+    const list = linked();
+    list.todos[0]!.details = "<?claude block me?>";
+    expect(await markdownOf(list)).toContain("\n> \\<?claude block me?>\n");
   });
 
   test("keeps History as a table, newest first", async () => {

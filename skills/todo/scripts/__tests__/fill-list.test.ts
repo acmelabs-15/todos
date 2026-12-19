@@ -19,7 +19,7 @@ test("null is a part of the wrong kind, not one that is left out", () => {
 test("a part that is left out comes back blank, so that everything built from the list can read it", () => {
   const { list, problems } = fillList({ todos: [{ id: "T-001", title: "Sweep", steps: [{ id: "T-001.1", text: "Find the broom" }] }] });
   expect(list).toMatchObject({ title: "", categories: [], history: [] });
-  expect(list.todos[0]).toMatchObject({ tags: [], notes: "", blockedBy: [], steps: [{ done: false, blockedBy: [] }] });
+  expect(list.todos[0]).toMatchObject({ tags: [], details: "", blockedBy: [], steps: [{ done: false, blockedBy: [] }] });
   expect(problems).toEqual([]);
 });
 
@@ -39,7 +39,7 @@ describe("a part of the wrong kind is a problem", () => {
     ["tags", "#quick", "T-002: tags is not a list"],
     ["blockedBy", "T-001", "T-002: blockedBy is not a list"],
     ["blockedBy", [7], "T-002: blockedBy has something that is not text"],
-    ["notes", 5, "T-002: notes is not text"],
+    ["details", 5, "T-002: details is not text"],
     ["steps", [null], "T-002: steps has something that is not a step"],
     ["steps", [{ id: "T-002.1", text: "Buy", done: "false", blockedBy: [] }], "T-002.1: done is not true or false"],
   ])("in a to-do: %s %p", (part, value, problem) => expect(problemsAfter((list) => (list.todos[1][part] = value))).toEqual([problem]));

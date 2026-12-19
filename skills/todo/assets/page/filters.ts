@@ -1,8 +1,8 @@
-/** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
+/** What narrows the list: the categories in the sidebar, the Filters menu in the toolbar, and a row that says what is on. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
 import { activeFilters, type Filter } from "./arrange";
-import { h, keyed, setText } from "./dom";
+import { fill, h, keyed, setText } from "./dom";
 import { PRIORITY_MARKS } from "./marks";
 
 type Change = (filter: Partial<Filter>) => void;
@@ -66,7 +66,7 @@ export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[]
   const trigger = root.querySelector("acme-menu-trigger")!;
   trigger.toggleAttribute("data-on", active.length > 0);
   trigger.setAttribute("aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
-  root.querySelector("acme-tooltip")!.setAttribute("content", active.length ? `Filters on: ${active.join(", ")}` : "Filter by status, priority or tag");
+  root.querySelector("acme-tooltip")!.setAttribute("content", active.length ? `Filters on: ${active.map(({ name }) => name).join(", ")}` : "Filter by status, priority or tag");
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
@@ -77,4 +77,29 @@ export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[]
   ] satisfies Submenu[];
   keyed(root.querySelector(".submenus")!, submenus, ({ name }) => name, createSubmenu, updateSubmenu);
   (root.querySelector(".clear") as HTMLElement & { disabled: boolean }).disabled = !active.length;
+}
+
+/** What is on, with one button to take each off. A phone hides the categories, so there the category stands here too. */
+export function drawActiveFilters(root: HTMLElement, filter: Filter, change: Change) {
+  const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value;
+  const active: { name: string; chosen: string[]; off: Partial<Filter> }[] = [
+    ...(filter.category ? [{ name: "Category", chosen: [filter.category], off: { category: "" } }] : []),
+    ...activeFilters(filter),
+  ];
+  root.hidden = !active.length;
+  keyed(root, active, ({ name }) => name,
+    ({ name, off }) => {
+      const button = h("acme-button", { variant: "secondary", size: "tiny", shape: "pill", class: name.toLowerCase() }, h("span", { class: "words" }), h("acme-close-icon", { slot: "end" }));
+      button.addEventListener("click", () => {
+        change(off);
+        // The button is gone, so the focus moves to what is left to take off.
+        ([...root.querySelectorAll<HTMLElement>("acme-button")].find((left) => left.offsetWidth) ?? document.querySelector<HTMLElement>("#filters acme-menu-trigger"))!.focus();
+      });
+      return button;
+    },
+    (button, { name, chosen }) => {
+      const text = `${name}: ${chosen.map(label).join(", ") || "Any"}`;
+      button.setAttribute("aria-label", `Remove filter ${text}`);
+      fill(button.querySelector(".words")!, text, h("span", { class: "name" }, `${name}: `), chosen.map(label).join(", ") || "Any");
+    });
 }

@@ -30,6 +30,8 @@ document.getElementById("toasts").store = createToastStore();
 </script>
 </head>
 <body>
+<!-- Components ask this element whether it is dark. The colors alone come from the root. -->
+<acme-theme id="theme">
 <acme-app-bar placement="sticky" id="header">
   <div slot="start" class="identity">
     <acme-icon-button id="menu" variant="tertiary" size="small" aria-label="Show categories"><acme-thumbnail-bar-icon></acme-thumbnail-bar-icon></acme-icon-button>
@@ -85,6 +87,7 @@ document.getElementById("toasts").store = createToastStore();
         <span class="count" aria-hidden="true" hidden></span>
       </div>
     </div>
+    <div id="active" role="group" aria-label="Filters that are on" hidden></div>
     <div id="notice"></div>
     <acme-context-menu id="context">
     <acme-menu-content slot="content" aria-label="To-do">
@@ -117,6 +120,7 @@ document.getElementById("toasts").store = createToastStore();
 </acme-drawer>
 
 <acme-toast-viewport id="toasts"></acme-toast-viewport>
+</acme-theme>
 
 <!-- Async, so that it reads the list while the design system still loads. -->
 <script type="module" async>

@@ -1,4 +1,4 @@
-import { type Fact, FACTS, ids, links, STEP_BLOCKERS, words } from "./doc-format";
+import { type Fact, FACTS, ids, links, QUOTE, STEP_BLOCKERS, unquote, words } from "./doc-format";
 import type { HistoryRow, List, Step, Todo } from "./list";
 
 const FACT = /^[-*] \*\*(.+?)\*\*: (.*)$/;
@@ -33,20 +33,23 @@ function readTodo(markdown: string): Todo {
   const [, id = "", title = heading] = heading.match(/^(\S+): (.*)$/) ?? [];
   const todo: Todo = {
     id, title: words(title), category: "", priority: "" as Todo["priority"], due: "", tags: [], waitingOn: "", blockedBy: [],
-    links: [], notes: "", steps: [],
+    links: [], details: "", steps: [],
   };
   const seen = new Set<string>();
+  const details: string[] = [];
   for (const line of lines.filter((line) => line.trim())) {
     const step = line.match(STEP);
+    const quoted = line.match(QUOTE);
     const [, name, value = ""] = line.match(FACT) ?? [];
     const fact = FACTS.find((fact) => fact.name === name);
     if (step) todo.steps.push(readStep(step));
-    else if (!fact) throw new Error(`${id || heading} has a line that is not a fact or a step: ${line}`);
+    else if (quoted) details.push(quoted[1]!);
+    else if (!fact) throw new Error(`${id || heading} has a line that is not a fact, a detail or a step: ${line}`);
     else if (seen.has(fact.name)) throw new Error(`${id} has ${fact.name} twice`);
     else Object.assign(todo, readFact(id, fact, value));
     if (fact) seen.add(fact.name);
   }
-  return todo;
+  return { ...todo, details: unquote(details) };
 }
 
 function readHistoryRow(line: string): HistoryRow {

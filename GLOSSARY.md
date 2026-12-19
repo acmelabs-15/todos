@@ -21,7 +21,7 @@ One way the page shows the same to-dos: Order, Board, Map or Dates.
 _Avoid_: Tab, mode, list view
 
 **Card**:
-The short form of a to-do on the page: what matters at a glance, and its next step.
+The short form of a to-do on the page: what matters at a glance, and one step.
 _Avoid_: Row, tile
 
 **Lane**:
@@ -32,8 +32,8 @@ _Avoid_: Swimlane, row
 A choice that narrows what every view shows: a category, statuses, priorities or tags.
 _Avoid_: Facet, query
 
-**Detail**:
-The full form of a to-do on the page, with its steps, its history, what blocks it and what it blocks.
+**Detail view**:
+The full form of a to-do on the page, with its steps, its details, its history, what blocks it and what it blocks.
 _Avoid_: Modal, to-do page
 
 **To-do**:
@@ -44,6 +44,10 @@ _Avoid_: Task, item, ticket
 Something the doc says about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
 _Avoid_: Field, property, column
 
+**Details**:
+Everything else worth knowing about a to-do, in as many words as it needs. They are markdown, not a fact.
+_Avoid_: Notes, description
+
 **Status**:
 Where a to-do stands: To do, In progress, Waiting, Blocked or Done. It follows from the facts, so nobody writes it.
 _Avoid_: State, stage
@@ -51,6 +55,10 @@ _Avoid_: State, stage
 **Next step**:
 The first open step that nothing blocks.
 _Avoid_: Next action, current step
+
+**Shown step**:
+The step that a card or a detail view names, and that its buttons act on. It is the next step, until a person moves to another one.
+_Avoid_: Current step, active step, selected step
 
 **Step**:
 One concrete action of a to-do, with an ID such as T-001.2. Every to-do has at least one.

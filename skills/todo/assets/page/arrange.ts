@@ -1,5 +1,6 @@
 /** Which to-dos the page shows, and how a view groups them. */
 import type { Priority } from "../../scripts/list";
+import { words } from "../../scripts/doc-format";
 import { type Status, STATUSES, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 
 /** A list of values fits a to-do with any of them. An empty list fits every to-do. */
@@ -19,10 +20,23 @@ const NOT_DONE = STATUSES.filter((status) => status !== "Done");
 /** How the page starts: everything that is not done. */
 export const everything: Filter = { category: "", statuses: NOT_DONE, priorities: [], tags: [], query: "", keep: new Set() };
 
-/** The names of the menu's filters that are on. The category and the search show by themselves that they are. */
-export function activeFilters({ statuses, priorities, tags }: Filter): string[] {
+export interface ActiveFilter {
+  name: "Status" | "Priority" | "Tags";
+  /** Nothing means that any value fits. */
+  chosen: string[];
+  /** What turns this filter off. */
+  off: Partial<Filter>;
+}
+
+/** The menu's filters that are on. The category and the search show by themselves that they are. */
+export function activeFilters({ statuses, priorities, tags }: Filter): ActiveFilter[] {
   const startsSo = statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
-  return [...(startsSo ? [] : ["Status"]), ...(priorities.length ? ["Priority"] : []), ...(tags.length ? ["Tags"] : [])];
+  const isAny = statuses.length === STATUSES.length;
+  return [
+    ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)), off: { statuses: NOT_DONE } }]),
+    ...(priorities.length ? [{ name: "Priority" as const, chosen: priorities.toSorted(), off: { priorities: [] } }] : []),
+    ...(tags.length ? [{ name: "Tags" as const, chosen: tags, off: { tags: [] } }] : []),
+  ];
 }
 
 /**
@@ -42,7 +56,7 @@ export function related(todos: WorkedTodo[], id: string) {
 const fits = <T>(chosen: T[], values: T[]) => !chosen.length || values.some((value) => chosen.includes(value));
 
 function matches(todo: WorkedTodo, filter: Filter) {
-  const text = [todo.id, todo.title, todo.waitingOn, todo.notes, ...todo.tags, ...todo.steps.map((step) => step.text)];
+  const text = [todo.id, todo.title, todo.waitingOn, words(todo.details), ...todo.tags, ...todo.steps.map((step) => step.text)];
   return (
     (!filter.category || todo.category === filter.category) &&
     (fits(filter.statuses, [todo.status]) || filter.keep.has(todo.id)) &&

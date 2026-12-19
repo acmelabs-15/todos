@@ -68,8 +68,8 @@ export function workOut(todos: Todo[], ticks: Tick[] = []): WorkedTodo[] {
 /** The to-do that an ID belongs to, its own or a step's. */
 export const todoOf = (id: string) => id.split(".")[0]!;
 
-/** The other to-dos that hold up a to-do or one of its steps. */
-const otherBlockers = (todo: WorkedTodo) =>
+/** The other to-dos that still hold up a to-do or one of its steps. */
+export const otherBlockers = (todo: WorkedTodo) =>
   new Set(todo.steps.flatMap((step) => step.openBlockers).map(todoOf).filter((id) => id !== todo.id));
 
 /** The to-dos that wait for each to-do, by ID. */

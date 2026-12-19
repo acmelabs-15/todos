@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-014: A right click on a to-do offers its actions
 
-Peter asked for a context menu where it helps. A right click, or a long press, on a card or on a to-do of the board opens one with three actions: open the detail, mark the next step done, and copy the to-do's ID and title for a message to Claude. It helps most on the board, where a card has no checkbox.
+Peter asked for a context menu where it helps. A right click, or a long press, on a card or on a to-do of the board opens one with three actions: open the detail, mark the next step done, and copy the to-do's ID and title for a message to Claude. It helps most on the board, where a card has no buttons.
 
 Marking a step done and copying each show a short message, and the first has an Undo, because a card can jump to another column.
 

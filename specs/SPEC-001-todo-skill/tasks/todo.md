@@ -71,11 +71,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] The header stays in view while scrolling, and so do the search and the views
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
-- [x] A card with several steps opens to show them all, and each one can be ticked there
+- [x] A card with several steps opens to show them all
+- [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
+- [x] A blocked step names its blocker, and what blocks a to-do and what it blocks open as lists
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
-- [x] `bun test todo-rules arrange build-page` passes
+- [x] `bun test todo-rules arrange steps build-page` passes
 - [ ] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
@@ -216,7 +218,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Each blocker, and each to-do that this one blocks, is a link to its own detail
 - [x] Each detail has an address, and going back returns to the one before
-- [x] A step can be ticked from the stepper
+- [x] A step can be reached from the stepper, and completed or reopened with the buttons above it
+- [x] Long details show their start, and open to the rest
 - [x] Its history opens as a timeline, newest first
 - [x] Its header, with the status and the priority, stays in view while the detail scrolls
 
@@ -225,7 +228,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] Browser check: follow a chain of three blockers and come back, with the keyboard only
 
 **Files likely touched:**
-- `skills/todo/assets/page/detail.ts`
+- `skills/todo/assets/page/detail-view.ts`
 - `skills/todo/assets/page/page.ts`
 - `skills/todo/assets/page/page.css`
 
@@ -280,6 +283,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Any chosen value of a submenu fits, every submenu has to fit, and one with nothing chosen limits nothing
 - [x] Done starts off, and the button says how many filters are on
+- [x] A row names each filter that is on and takes it off, also with the keyboard
 - [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
 - [x] The filters apply to every view
 
@@ -311,7 +315,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/assets/page/context-menu.ts`
-- `skills/todo/assets/page/detail.ts`
+- `skills/todo/assets/page/detail-view.ts`
 - `skills/todo/assets/page/page.ts`
 
 **Scope:** S

@@ -42,7 +42,6 @@ describe("values", () => {
     ["due", "2030-02-31", "T-002: due is 2030-02-31; use YYYY-MM-DD"],
     ["tags", ["#later"], "T-002: tag #later is not one of this list's tags"],
     ["title", " ", "T-002: the title is blank"],
-    ["notes", "two\nlines", "T-002: notes has a line break"],
     ["waitingOn", "a\nb", "T-002: waiting on has a line break"],
     ["links", [{ text: "Shop", url: "javascript:alert(1)" }], "T-002: link Shop needs a web address"],
     ["title", "two\nlines", "T-002: the title has a line break"],
@@ -113,7 +112,7 @@ describe("History", () => {
     (id) => expect(problemsAfter((list) => (list.history[0].id = id))).toContain(`History: ${id} is not an ID, or IDs with commas`),
   );
   test("accepts older rows out of order, because History is never edited", () => {
-    const row = (date: string) => ({ date, id: "T-001", change: "Notes changed" });
+    const row = (date: string) => ({ date, id: "T-001", change: "Details changed" });
     expect(
       problemsAfter((list) => list.history.unshift(row("2030-06-03"), row("2030-06-01"), row("2030-06-02"))),
     ).toEqual([]);

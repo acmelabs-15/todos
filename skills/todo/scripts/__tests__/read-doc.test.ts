@@ -24,9 +24,16 @@ describe("reading the doc back", () => {
   test("gives a person's own words back, whatever characters they hold", async () => {
     const odd = "Choose *red* | blue <b> \\ [x](y) snake_case {{title}} $& `code`";
     const list = linked();
-    Object.assign(list.todos[1]!, { title: odd, notes: odd, waitingOn: odd });
+    Object.assign(list.todos[1]!, { title: odd, details: odd, waitingOn: odd });
     list.todos[1]!.steps[0]!.text = `${odd} (and a dog)`;
     list.history[0]!.change = odd;
+    expect(readDoc(await markdownOf(list))).toEqual(list);
+  });
+
+  test("gives details back with their paragraphs, lists and links", async () => {
+    const details = "The **sunny** side.\n\nBuy:\n\n- 8 boards from [the shop](https://example.com/x)\n- Screws\n\n- [ ] T-001.9 Not a step\n### T-009: Not a to-do\n## History";
+    const list = linked();
+    list.todos[0]!.details = details;
     expect(readDoc(await markdownOf(list))).toEqual(list);
   });
 
@@ -59,7 +66,7 @@ describe("reading the doc back", () => {
     ["- [ ] T-003.1 Fill the can", "Fill the can tomorrow"],
   ])("names a line it cannot read: %p written as %p", async (right, wrong) => {
     const markdown = (await markdownOf()).replace(`${right}\n`, `${wrong}\n`);
-    expect(() => readDoc(markdown)).toThrow(`T-003 has a line that is not a fact or a step: ${wrong}`);
+    expect(() => readDoc(markdown)).toThrow(`T-003 has a line that is not a fact, a detail or a step: ${wrong}`);
   });
 
   test("names a fact that stands twice", async () => {

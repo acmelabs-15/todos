@@ -33,7 +33,7 @@ export interface Todo {
   waitingOn: string;
   blockedBy: string[];
   links: Link[];
-  notes: string;
+  details: string;
   /** At least one. */
   steps: Step[];
 }

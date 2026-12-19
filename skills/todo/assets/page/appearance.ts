@@ -17,6 +17,7 @@ function applyAppearance() {
   const automatic = root.dataset.theme ?? (systemDark.matches ? "dark" : "light");
   const shown = appearance === "auto" ? automatic : appearance;
   if (root.dataset.acmeAppearance !== shown) root.dataset.acmeAppearance = shown;
+  document.getElementById("theme")!.setAttribute("appearance", shown);
   for (const switcher of themeSwitchers) switcher.value = appearance;
 }
 function chooseAppearance(event: Event) {
