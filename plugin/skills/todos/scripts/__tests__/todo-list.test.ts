@@ -381,3 +381,9 @@ test("read makes the same database again from a JSON export, and says when one i
   ).file;
   expect((await run(["read", part])).err).toContain("left some to-dos out");
 });
+
+test("help prints every command", async () => {
+  const { exitCode, out } = await run(["help"]);
+  expect(exitCode).toBe(0);
+  expect(out).toContain("restore <folder>");
+});

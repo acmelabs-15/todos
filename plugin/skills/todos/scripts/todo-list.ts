@@ -24,7 +24,7 @@ const USAGE = `usage: bun todo-list.ts <command> ...
   change  <changes> <folder> <saved>...         prepares the writes for some changes, with their History entries and backups
   restore <folder> <saved>... [<ID>...]         prepares the writes that bring back what is damaged or gone;
                                                 with an ID, the version before the one that is there
-  export  <csv or json> <folder> <address of the page> <list> [<ID>...]
+  export  <csv or json> <folder> <slug of the page> <list> [<ID>...]
                                                 writes the file that the page exports, with every to-do or with those
   read    <list>                                prints it as one list in JSON
   page    <list in JSON> <folder> [<name>]      writes the page and its data; <name> is who made the list (Claude if left out)
@@ -50,12 +50,20 @@ function need(isRight: unknown): asserts isRight {
 
 const inside = (folder: string) => (folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`);
 
+async function writeFile(path: string, text: string) {
+  try {
+    await Bun.write(path, text);
+  } catch (error) {
+    throw new CallError(`cannot write ${path}: ${(error as Error).message}`);
+  }
+}
+
 /** Writes each document into a file, and says what to hand to the database. */
 async function writeFiles(folder: string, writes: Write[]) {
   return await Promise.all(
     writes.map(async ({ data, ...write }) => {
       const file_path = `${inside(folder)}/data/${write.path}.json`;
-      await Bun.write(file_path, JSON.stringify(data));
+      await writeFile(file_path, JSON.stringify(data));
       return { ...write, file_path };
     }),
   );
@@ -194,7 +202,7 @@ async function exportList(format?: string, folder?: string, address?: string, ..
     format,
   );
   const file = `${inside(folder)}/${filename}`;
-  await Bun.write(file, data);
+  await writeFile(file, data);
   print({ file, todos: chosen.length });
   return 0;
 }
@@ -214,7 +222,7 @@ async function page(path?: string, folder?: string, name?: string) {
   need(path && folder);
   const list = await readRightList([path]);
   const html = `${inside(folder)}/index.html`;
-  await Bun.write(html, await buildPage(list));
+  await writeFile(html, await buildPage(list));
   const documents = Object.entries(listDocuments(list, { by: name }));
   const writes = [
     ...documents,
@@ -240,8 +248,12 @@ const COMMANDS: Record<string, (...args: string[]) => Promise<number>> = {
 try {
   const [name = "", ...args] = Bun.argv.slice(2);
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
-  need(command && args.length);
-  process.exitCode = await command(...args);
+  if (name === "help") {
+    console.log(USAGE);
+  } else {
+    need(command && args.length);
+    process.exitCode = await command(...args);
+  }
 } catch (error) {
   // Anything else is a fault in here, so it keeps its stack.
   console.error(error instanceof CallError ? error.message : error);

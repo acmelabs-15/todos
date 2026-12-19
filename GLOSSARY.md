@@ -24,6 +24,14 @@ _Avoid_: Doc, record, file
 Said of a to-do or a list that the page can't read in full, because a value, a time or an ID has a form that can't be. Only a repair may break the rules for it.
 _Avoid_: Broken, corrupt, invalid
 
+**Backup**:
+The last versions of a to-do, or of the list itself, in the same database. Each is as it was right after a change. Whoever makes the change makes the backup.
+_Avoid_: Copy, snapshot
+
+**Restore**:
+To put a damaged or missing to-do back as its backup has it, in the same page. It is not an action, so it has no entry.
+_Avoid_: Recover, roll back
+
 **View**:
 One way the page shows the same to-dos: List, Status or Deps.
 _Avoid_: Tab, mode, board
@@ -118,19 +126,15 @@ _Avoid_: Tick, edit
 
 **Revert**:
 An action that gives facts back the values they had before an earlier action. Nothing is taken out of the History.
-_Avoid_: Rollback, restore
+_Avoid_: Rollback, undo
 
 **Export**:
-A file that a person saves from the page, with the to-dos that they select: CSV with the columns of Jira, or JSON with everything.
+A file with to-dos from a list, which a person saves from the page or Claude makes: CSV with the columns of Jira, or JSON with everything. A JSON file with every to-do can become the same list again.
 _Avoid_: Backup, copy, download
 
 **Suggestion**:
 What an agent thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment
-
-**Review**:
-What the page leaves on a to-do when the person opens it, or a step of it, again: the to-dos that it blocks. The next agent tells the person what to check on them and takes it away.
-_Avoid_: Check, follow-up
 
 **Blocker**:
 A to-do or a step that has to be done before another one can be done. Something outside the list, such as an order, gets a to-do of its own.
@@ -151,7 +155,3 @@ _Avoid_: Message, update
 **Notice**:
 What a list tells an agent that has not loaded the skill.
 _Avoid_: Banner, warning
-
-**Copy**:
-A list in a file, made from its database. A new page can be made from it.
-_Avoid_: Backup, export

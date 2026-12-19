@@ -12,12 +12,12 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - **Status** shows where everything stands: a column for each status, which you can collapse, and lanes by category, priority or due date, or none.
 - **Deps** draws everything that is still in the way, and lists what you can do at any time.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
-- Click a to-do's status or priority to change it. Blocked asks what has to be done first, and a to-do stays Blocked until all of that is done. When you open a done to-do again, the page asks whether what it blocks and you already worked on starts over too, and Claude suggests what to check.
+- Click a to-do's status or priority to change it. Blocked asks what has to be done first, and a to-do stays Blocked until all of that is done. When you open a done to-do again, the page asks whether what it blocks and you already worked on starts over too. What else follows from a change is for Claude to look at, and it suggests what to do.
 - The search finds a to-do by its words, and the categories beside the list narrow every view to one area. **Filters** narrows List and Status by priority and tag, and List also by status, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, give it another status or copy its ID and title for Claude.
 - In Status, drag a to-do to another status. In another lane it also gets that category or priority.
 - Open a to-do to see its steps, its details, its whole history as a timeline, what blocks it and what it blocks. You can add to the last two, open each to-do there, change it, or take it out.
-- The arrows in the header export your to-dos. Select the ones you want, and save them as a CSV file with the columns of Jira, or as a JSON file with everything in it.
+- The arrows in the header export your to-dos. Select the ones you want, and save them as a CSV file with the columns of Jira, or as a JSON file with everything in it. Claude can make the same file when you ask.
 - The clock in the header opens the history of the whole list, and the question mark opens the help, with every key.
 - Revert an action from its place in the history. The page first says what goes back, what stays as it is and why, and what is blocked again.
 
@@ -31,7 +31,9 @@ You can ask for any change that way: a new to-do, another date, a step to add, a
 
 Every action adds an entry to the to-do's history, in the same write, also when Claude makes it. The entry has who did it, and the old and the new value of everything that changed.
 
-The database lives as long as the page. When you delete the page, its list is gone too. Ask Claude for a copy when you want one: it is a file, and the skill can make a new page from it.
+Every change is also backed up, by the page for yours and by Claude for its own. The last three versions of each to-do stand in the same database. When something goes wrong, ask Claude to restore the list: it stays on the same page, with the same link.
+
+The database lives as long as the page. When you delete the page, its list and its backups are gone too. A JSON export of every to-do brings them back: Claude can make a new page from it, with the same to-dos and the same history.
 
 ## Install
 
@@ -95,6 +97,7 @@ The skill is in [`plugin/skills/todos/`](plugin/skills/todos/). Its main script 
 ```
 bun plugin/skills/todos/scripts/todo-list.ts check <list>   # what breaks the format
 bun plugin/skills/todos/scripts/todo-list.ts status <list>   # what to do next, in order
+bun plugin/skills/todos/scripts/todo-list.ts help             # every other command
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.
