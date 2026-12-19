@@ -14,12 +14,15 @@ decided: 2026-12-18 by Peter
 
 The status and the priority on a card and in the detail view are badges with an arrow at their end. Each opens a menu with its values, and that is how a person changes them. Done finishes every step that is left. To do takes every step back. In progress on a new to-do says that somebody started (DEC-024). Nobody can pick Blocked, because only blockers decide it, and a blocked to-do can at most become Done. Everywhere else the same badges are plain, with no arrow and no menu.
 
-A to-do's steps have two joined arrows in their heading. Next completes the step that the heading names and moves on, and on the last step it shows a check and finishes the to-do. Previous goes back a step, which is then no longer done. The name of the step is cut with an ellipsis when it is too long, and the stepper under it has it in full. On a phone the arrows stand under the heading.
+A to-do's steps have two joined arrows in their heading. Next completes the step that the heading names and moves on, and on the last step it shows a check and finishes the to-do. Previous goes back a step, which is then no longer done. The name of the step is cut with an ellipsis when it is too long, and the stepper under it has it in full. The arrows stand at the right, before the arrow that opens the section. There they have the same place on every card and stay there when the name of the step changes, so a person can press Next twice without looking for it.
+
+On a phone they are two buttons with words, "Previous step" and "Next step", side by side under the heading, and under the steps when those are open. Fingers need more room than a mouse, and a phone shows no tooltip. The last step's button says "Complete".
 
 Peter asked for each of these. This replaces DEC-015, whose Previous and Next only looked, and whose Complete step button stood apart from them.
 
 ## Considered options
 
+- The arrows right after the name of the step: closer to the words they act on, but they move with the length of every name.
 - A Complete button on each card beside the menu: one click less, and one more thing on every card. Peter took it out.
 - The badge itself as the thing to click: the design system keeps badges static, so a menu button holds the badge.
 - Arrows that only look at a step: they need a third button to do something, and nobody could tell which step was the real one.

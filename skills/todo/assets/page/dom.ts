@@ -12,6 +12,10 @@ export function h(tag: string, attributes: Record<string, string | boolean> = {}
   return element;
 }
 
+/** The width of a phone, the same as in the styles. */
+export const PHONE = "(max-width: 37.4375rem)";
+export const isPhone = () => matchMedia(PHONE).matches;
+
 /** Sets an element's words when they are new. Writing the same ones again costs a layout. */
 export function setText(element: Element, text: string) {
   if (element.textContent !== text) element.textContent = text;

@@ -21,9 +21,11 @@ A change is a document in the page's `changes` collection: `{id, fact, value, at
 | `suggestion` | blank | Take the to-do's Suggestion line away. | `Suggestion dismissed` |
 | `review` | IDs, or blank | Nothing yet. This is for step 4. | Nothing |
 
+When you can't do a step, the run failed. Delete no change that is not in the doc, so that nothing is lost. Merge `failedAt` into `meta/sync`, with the time now in UTC, such as 2030-06-01T09:30:00.000Z, and stop. The page then says so and lets the person try again.
+
 1. Read all changes, with their versions. Then read the doc.
 2. Bring in each change, oldest first. When the doc already says the same, or has no line with that ID, leave it as it is. Otherwise edit it, and add a row at the top of the History table in the same edit: today's date in {{timeZone}}, the ID, and what the table above says. IDs that change the same way share one row, separated by commas.
-3. Read the doc again. Go on when every line and History row from 2 stands there. If an edit failed, try it once more. If it fails again, stop here and delete no change, so that nothing is lost.
+3. Read the doc again. Go on when every line and History row from 2 stands there. If an edit failed, try it once more. If it fails again, the run failed.
 4. For each `review` with IDs, a to-do is open again that was done, and the to-dos in `value` wait for it. Work done on them may no longer fit.
    - Read the to-do with the review's ID, the ones in `value`, and every History row about any of them or their steps.
    - For each one in `value`, think about what a person should check, redo or change now. Use only what the doc says. You don't know why the to-do was opened again, so suggest and don't decide.

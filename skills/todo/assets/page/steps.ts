@@ -5,7 +5,7 @@
  */
 import { keyOf, type WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./card";
-import { fill, h, setAttribute, setText } from "./dom";
+import { fill, h, isPhone, setAttribute, setText } from "./dom";
 import { inWords, linkToTodo } from "./marks";
 import { activeStep, jump, next, previous } from "./moves";
 
@@ -13,26 +13,46 @@ type Button = HTMLElement & { disabled: boolean; loading: boolean };
 
 /** The to-do that each section shows now. Its buttons stay while it changes. */
 const shows = new WeakMap<HTMLElement, WorkedTodo>();
+const placers = new WeakMap<HTMLElement, () => void>();
 
-/** In the detail view the steps start open, and a step says what blocks it. A card leaves that to its badge. */
-export function createSteps(actions: TodoActions, inDetail: boolean) {
-  const now = () => shows.get(root)!;
-  const mover = (name: string, label: string, icon: string, move: typeof next) => {
-    const button = h("acme-icon-button", { class: name, variant: "secondary", size: "small", "aria-label": label }, h(icon));
-    button.addEventListener("click", () => actions.move(now().id, move(now()) ?? []));
+/** Two joined arrows beside the heading's own, or on a phone two buttons with words, which fingers find more easily. */
+function createMovers(move: (which: typeof next) => void) {
+  const listen = (button: HTMLElement, which: typeof next) => {
+    button.addEventListener("click", () => move(which));
     return button;
   };
+  if (isPhone()) {
+    const button = (name: string) => h("acme-button", { class: name, variant: "secondary", "full-width": true });
+    return h("div", { class: "movers" }, listen(button("previous"), previous), listen(button("next"), next));
+  }
+  const arrow = (name: string) => h("acme-icon-button", { class: name, variant: "secondary", size: "small" });
   // A group joins only its own children, so one tooltip serves both buttons and takes the words of the one that is meant.
   const movers = h("acme-tooltip", { class: "movers", side: "bottom" },
-    h("acme-group", { attached: true },
-      mover("previous", "Go back a step", "acme-chevron-left-icon", previous), mover("next", "Complete this step", "acme-chevron-right-icon", next)));
+    h("acme-group", { attached: true }, listen(arrow("previous"), previous), listen(arrow("next"), next)));
   for (const kind of ["pointerover", "focusin"]) {
     movers.addEventListener(kind, (event) => {
       const label = (event.target as Element).closest("acme-icon-button")?.getAttribute("aria-label");
       if (label) setAttribute(movers, "content", label);
     }, { capture: true });
   }
+  return movers;
+}
 
+/** Puts the buttons where they belong: over the heading, or on a phone at the end of the steps. */
+function placeMovers(root: HTMLElement, actions: TodoActions) {
+  const old = root.querySelector(".movers");
+  if (old && (old.localName === "div") === isPhone()) return;
+  old?.remove();
+  const movers = createMovers((which) => {
+    const todo = shows.get(root)!;
+    actions.move(todo.id, which(todo) ?? []);
+  });
+  (isPhone() ? root : root.querySelector(".steps-head")!).append(movers);
+}
+
+/** In the detail view the steps start open, and a step says what blocks it. A card leaves that to its badge. */
+export function createSteps(actions: TodoActions, inDetail: boolean) {
+  const now = () => shows.get(root)!;
   const stepper = h("acme-steps", { orientation: "vertical", "aria-label": "Steps" });
   // The list decides which step is active, so the stepper only asks.
   stepper.addEventListener("acme-request", (event) => {
@@ -43,16 +63,16 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
   });
 
   const root = h("acme-collapsible", { class: "steps", expanded: inDetail },
-    // A button can't hold others, so the two stand over the heading, beside its arrow.
+    // A button can't hold others, so the arrows stand over the heading, not in it.
     h("div", { class: "steps-head" },
       h("acme-collapsible-trigger", {},
-        h("acme-text", { as: "span", truncate: true, class: "step-line" }, h("span", { class: "section-name" }), " ", h("span", { class: "text" }))),
-      movers),
+        h("acme-text", { as: "span", truncate: true, class: "step-line" }, h("span", { class: "section-name" }), " ", h("span", { class: "text" })))),
     inDetail && h("acme-text", { class: "why", color: "var(--text-2)" }),
     h("acme-collapsible-content", {}, stepper),
   );
   // Most cards stay closed, so the stepper is drawn only while it is open.
   root.addEventListener("acme-expanded-change", actions.draw);
+  placers.set(root, () => placeMovers(root, actions));
   return root;
 }
 
@@ -88,6 +108,7 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
     fill(why, [openBlockers, openBlockers.map((id) => context.names.get(id))], "Blocked by ", ...inWords(openBlockers.map((id) => linkToTodo(id, context.names))));
   }
 
+  placers.get(root)!();
   // Until a step is saved, a second click would also take the one after it.
   const saving = todo.steps.filter(({ id }) => context.saving.has(keyOf({ id, fact: "done" })));
   const buttons = { previous: find(".previous"), next: find(".next") };
@@ -97,9 +118,15 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   buttons.next.loading = saving.some(({ done }) => done);
   // The last step finishes the to-do, and the button says so before it does.
   const isLast = todo.steps.filter((each) => !each.done).length === 1;
-  const label = isLast ? "Complete the last step" : "Complete this step";
-  fill(buttons.next, isLast, h(isLast ? "acme-check-icon" : "acme-chevron-right-icon"));
-  setAttribute(buttons.next, "aria-label", label);
+  if (isPhone()) {
+    setText(buttons.previous, "Previous step");
+    setText(buttons.next, isLast ? "Complete" : "Next step");
+  } else {
+    fill(buttons.previous, "back", h("acme-chevron-left-icon"));
+    setAttribute(buttons.previous, "aria-label", "Go back a step");
+    fill(buttons.next, isLast, h(isLast ? "acme-check-icon" : "acme-chevron-right-icon"));
+    setAttribute(buttons.next, "aria-label", isLast ? "Complete the last step" : "Complete this step");
+  }
   // A button that turns off under the focus hands it on, but never to the one that takes the last click back.
   if (buttons.next.disabled && buttons.next === document.activeElement) find("acme-collapsible-trigger").focus();
   if (buttons.previous.disabled && buttons.previous === document.activeElement) (buttons.next.disabled ? find("acme-collapsible-trigger") : buttons.next).focus();

@@ -17,6 +17,8 @@ export interface SyncFacts {
   startedAt: string;
   /** When a run last finished, or blank. */
   syncedAt: string;
+  /** When a run last said that it could not do its work, or blank. */
+  failedAt: string;
   /** The last attempt to start a run failed. */
   failed: boolean;
   /** The viewer lets this page start runs, and the list has a sync task. */
@@ -38,9 +40,9 @@ const time = (iso: string) => (iso ? Date.parse(iso) : 0);
 /** A time that is wrong, or that is still to come, counts as long ago. Otherwise its change would look new to every run. */
 const madeAt = ({ at }: SavedChange, now: number) => (time(at) <= now + 60_000 ? time(at) : 0);
 
-export function syncState({ changes, startedAt, syncedAt, failed, canStart, madeHere }: SyncFacts, now: number): SyncState {
+export function syncState({ changes, startedAt, syncedAt, failedAt, failed, canStart, madeHere }: SyncFacts, now: number): SyncState {
   const started = time(startedAt);
-  const finished = started <= time(syncedAt);
+  const finished = started <= Math.max(time(syncedAt), time(failedAt));
   if (!finished && now < started + RUN_LIMIT_MS) return { name: "syncing", wakeAt: started + RUN_LIMIT_MS };
   if (!changes.length) return { name: "synced" };
   const newest = Math.max(...changes.map((change) => madeAt(change, now)));

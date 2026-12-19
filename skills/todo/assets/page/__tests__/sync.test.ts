@@ -6,7 +6,7 @@ const now = (seconds: number) => Date.parse(at(seconds));
 const change = (seconds: number, id = "T-001.1") => ({ id, fact: "done", value: true, at: at(seconds) }) as const;
 
 /** The page's state with nothing going on. Each test changes what it is about. */
-const quiet = { changes: [], startedAt: "", syncedAt: at(0), failed: false, canStart: true, madeHere: true };
+const quiet = { changes: [], startedAt: "", syncedAt: at(0), failedAt: "", failed: false, canStart: true, madeHere: true };
 
 describe("when the page starts a sync run", () => {
   test("it has nothing to do without changes", () => {
@@ -42,6 +42,11 @@ describe("when changes can't reach the doc by themselves", () => {
   test("so does a run that never finished", () => {
     expect(syncState({ ...quiet, changes: [change(100)], startedAt: at(120) }, now(120) + 300_000)).toEqual({ name: "stuck" });
   });
+  test("so does a run that says it failed, long before the page would stop waiting for it", () => {
+    const run = { ...quiet, changes: [change(100)], startedAt: at(120) };
+    expect(syncState({ ...run, failedAt: at(150) }, now(151))).toEqual({ name: "stuck" });
+    expect(syncState({ ...run, failedAt: at(90) }, now(151)).name).toBe("syncing");
+  });
   test("a run that finished without a change is not started again for it", () => {
     const left = { ...quiet, changes: [change(100)], startedAt: at(120), syncedAt: at(140) };
     expect(syncState(left, now(200))).toEqual({ name: "stuck" });
@@ -76,5 +81,5 @@ describe("a click on a checkbox", () => {
 
 test.each(["not a time", "2040-01-01T00:00:00.000Z"])("a change made at %p starts no run by itself, so that it cannot start them without end", (at) => {
   const changes = [{ id: "T-001.1", fact: "done", value: true, at } as const];
-  expect(syncState({ changes, startedAt: "", syncedAt: "", failed: false, canStart: true, madeHere: true }, Date.parse("2030-06-01T12:00:00Z"))).toEqual({ name: "stuck" });
+  expect(syncState({ changes, startedAt: "", syncedAt: "", failedAt: "", failed: false, canStart: true, madeHere: true }, Date.parse("2030-06-01T12:00:00Z"))).toEqual({ name: "stuck" });
 });

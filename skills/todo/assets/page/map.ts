@@ -1,7 +1,7 @@
 /** The Deps view, a map: an arrow from each blocker to what it blocks. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { related } from "./arrange";
-import { h, keyed, setText } from "./dom";
+import { h, isPhone, keyed, setText } from "./dom";
 import { createPriority, createStatus, updateMarks } from "./marks";
 
 type Diagram = HTMLElement & {
@@ -45,7 +45,7 @@ export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: strin
   const shows = JSON.stringify([linked.map((todo) => [todo.id, todo.title]), edges]);
   if (diagram.dataset.shows === shows) return;
   diagram.dataset.shows = shows;
-  diagram.direction = innerWidth < 600 ? "down" : "right";
+  diagram.direction = isPhone() ? "down" : "right";
   diagram.nodes = linked.map((todo) => ({ id: todo.id, label: todo.title, width: 220 }));
   diagram.edges = edges;
 }

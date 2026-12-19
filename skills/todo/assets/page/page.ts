@@ -8,7 +8,7 @@ import { drawBoard } from "./board";
 import { drawCards, type DrawContext, type TodoActions } from "./card";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
-import { fill, h, setText } from "./dom";
+import { fill, h, isPhone, PHONE, setText } from "./dom";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readChanges, readTodos } from "./documents";
@@ -39,6 +39,7 @@ const store = {
   /** Changes on their way to the database. `undefined` takes one away. */
   unsaved: new Map<string, SavedChange | undefined>(),
   startedAt: "",
+  failedAt: "",
 };
 type View = "list" | "status" | "deps";
 const VIEWS: Record<View, { name: string; icon: string }> = {
@@ -87,6 +88,7 @@ function sync(): SyncState {
       madeHere: changes.every((change) => change.at <= look.madeAt),
       startedAt: store.startedAt,
       syncedAt: store.list?.syncedAt ?? "",
+      failedAt: store.failedAt,
       failed: look.failed,
       canStart: connectors !== null && Boolean(store.list?.syncTaskId),
     },
@@ -119,7 +121,7 @@ function syncLook(state: SyncState): SyncLook {
   if (look.saving.size) return { kind: "busy", text: "Saving", facts, note: "" };
   if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing", facts, note: "Claude is bringing your changes into the doc. This takes about a minute." };
   if (state.name === "waiting") return { kind: "info", text: `${changes} to sync`, facts, note: "This goes into the doc by itself in a moment.", action: "Sync now" };
-  if (state.name === "stuck") return { kind: "warning", text: `${changes} not synced`, facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
+  if (state.name === "stuck") return { kind: "error", text: "Sync failed", facts, note: "Your changes are saved here, but they are not in the doc yet.", action: tryAgain() };
   return { kind: "success", text: "Synced", facts, note: "" };
 }
 
@@ -132,7 +134,7 @@ function drawMessages(state: SyncState) {
     return drawNotice(notice, { variant: "error", heading: "Your last change was not saved", text: "Check your connection, then try it again." });
   }
   if (state.name === "stuck" && !look.starting) {
-    return drawNotice(notice, { variant: "warning", heading: "Your changes are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
+    return drawNotice(notice, { variant: "error", heading: "The sync failed", text: "Your changes are saved here, but they are not in the doc yet. Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow.", action: tryAgain() && { label: "Try again", run: startRun } });
   }
   if (store.damaged.length) {
     return drawNotice(notice, { variant: "warning", heading: "Part of this page is damaged", text: `The doc is fine. Ask Claude to repair the page's copy of ${store.damaged.join(", ")}.` });
@@ -162,7 +164,7 @@ function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
   const { groups, page, count } = pageOf(cards, look.page ?? pageWith(cards, look.detail));
   look.page = page;
   drawCards(root, groups, context, actions);
-  Object.assign($("pages"), { page, count, pageSize: PAGE_SIZE, variant: innerWidth < 600 ? "compact" : "numbered" });
+  Object.assign($("pages"), { page, count, pageSize: PAGE_SIZE, variant: isPhone() ? "compact" : "numbered" });
   $("pages").hidden = count <= PAGE_SIZE;
 }
 
@@ -276,6 +278,7 @@ function followAddress() {
   if (!wasOpen && before !== undefined && look.page !== before) scrollTo({ top: 0 });
 }
 addEventListener("hashchange", followAddress);
+matchMedia(PHONE).addEventListener("change", () => draw());
 $("detail").addEventListener("acme-open-change", (event) => {
   if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = listAddress();
 });
@@ -485,7 +488,8 @@ async function start() {
     draw();
   }, failed);
   db.doc("meta/sync").onSnapshot((snapshot) => {
-    if (snapshot.exists) store.startedAt = String(snapshot.data().startedAt ?? "");
+    const { startedAt = "", failedAt = "" } = snapshot.exists ? snapshot.data() : {};
+    Object.assign(store, { startedAt: String(startedAt), failedAt: String(failedAt) });
     draw();
   }, failed);
   let built = {};

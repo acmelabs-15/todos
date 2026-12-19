@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, RES-001, RES-002, RES-003, RES-004, RES-005]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006]
 ---
 # SPEC-001: The todo skill
 
@@ -27,7 +27,7 @@ A page cannot edit a doc that exists, so it starts a Claude session that can (DE
 
 A sync run writes the page's database, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
-When the sync task is missing, refused or fails, the changes stay saved and the page says so. The next sync run, or the next session that opens the list, brings them in first.
+When the sync task is missing, refused or fails, the changes stay saved. The header then says "Sync failed", and its panel and a message over the list have a button to try again. A run that can't do its work says so in the page's database, so the page knows at once. The next sync run, or the next session that opens the list, brings them in first.
 
 ### The doc template
 
@@ -46,13 +46,13 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
-  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. A list of more than 25 has pages, and the address holds the page (DEC-026).
+  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. A list of more than 25 has pages for now, and the address holds the page. How a long list is drawn is still open (DEC-026).
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
 - A card shows what matters at a glance: its title, status and priority, then its category, due date and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
 - The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
-- Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. The heading opens a stepper with all of them. A to-do can have no steps.
+- Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
 - Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
 - What Claude suggests stands over the list and in the to-do's detail view, until the person dismisses it.
 - Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They stand only in the detail view, and start open. History has the same heading, and starts closed. An external blocker stands in Blocked by with a badge, and opens its link in a new window (DEC-017).
