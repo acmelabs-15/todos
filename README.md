@@ -12,7 +12,7 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - **Status** shows where everything stands: a column for each status, and lanes by category, priority or due date.
 - **Deps** draws everything that is still in the way, and lists what you can do at any time.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
-- Click a to-do's status or priority to change it. Blocked asks what has to be done first. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
+- Click a to-do's status or priority to change it. Blocked asks what has to be done first, and a to-do stays Blocked until all of that is done. When you open a done to-do again, the page asks what else has to start over, and Claude suggests what to check.
 - **Filters** narrows List and Status by priority and tag, and List also by status, from one menu that shows every choice.
 - Right-click a to-do, or hold it on a phone, to open it, give it another status or copy its ID for Claude.
 - Drag a to-do to another status in the Status view.
@@ -93,7 +93,7 @@ The skill is in [`plugin/skills/todos/`](plugin/skills/todos/). Its main script 
 
 ```
 bun plugin/skills/todos/scripts/todo-list.ts check <list>   # what breaks the format
-bun plugin/skills/todos/scripts/todo-list.ts status <list>   # status, priority, due date, next step and blockers, in order
+bun plugin/skills/todos/scripts/todo-list.ts status <list>   # what to do next, in order
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.
