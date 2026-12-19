@@ -30,8 +30,9 @@ A spec for the import and the export that Peter confirmed.
   - Claude recommends: the list is an epic, with the link of the page in its description. Our IDs stay, and the file has a number made from each, such as 4000 for T-004 and 4002 for T-004.2, because Jira gives each issue a new key anyway (RES-011). The history stays out: Jira's own XML export leaves it out too, and the link in the epic leads to the page that has it.
 - When a to-do is left out that blocks one which goes along, the file can't hold that blocker. The dialog says so.
 - Peter said on 2026-12-19 that the epic has the name of the list, as the header of the page shows it, and that there are two formats, CSV and JSON.
-- He then sent three pages of his own that draw an epic with its stories, sub-tasks and blockers from a nested JSON: `key`, `title`, `status`, `blockedBy`, `stories` and `subtasks`. Claude recommends that form for our JSON file, with the details, dates, links and the History added, because the CSV file is there for Jira already.
-- Pending question: whether those pages show the form of the JSON file, or a look for the Deps view.
+- The JSON file, as Claude recommends it: the epic with its tasks in it, each with its sub-tasks, and all that the list has, also the History. It is for other tools, because the CSV file is there for Jira.
+- The ID of the epic is the ID of the artifact, as Peter proposed on 2026-12-19. In the CSV file the rows are connected by numbers, and the ID of the artifact stands in the column with our own IDs. Open: whether the page can read the ID of its artifact.
+- Pending question: Peter's yes to this intent, and to building it.
 
 ## Map
 | # | Question | Type | Status | Blocked by | Result |
