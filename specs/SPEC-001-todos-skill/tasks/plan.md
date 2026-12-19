@@ -109,11 +109,20 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 37 | Group the Status view | task | resolved | 35 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; each grouping and each kind of drag tried in Chrome |
 | 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
-| 40 | Export the to-dos from the page | task | in-progress | 39 | — |
-| 41 | Say in the skill how to make a list from another tracker | task | open | 40 | — |
+| 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
+| 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40 | — |
 
 ## Parallel waves
-No open rows: every row is resolved or superseded.
+| Wave | Rows |
+|---|---|
+| 1 | 40 |
+| 2 | 41 |
+
+Critical path, 2 rows: 40, 41.
+
+Files that more than one task in a wave touches: none.
+
+Phases that share a wave: none.
 
 ## Risks
 | Risk | Impact | Mitigation |
