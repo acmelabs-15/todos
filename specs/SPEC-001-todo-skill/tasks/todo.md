@@ -27,15 +27,16 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** One script reads a list as JSON. It reports what breaks the format, and works out each to-do's status, next step and blockers.
 
 **Acceptance criteria:**
-- [ ] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
-- [ ] Gives each to-do its status, next step and open blockers
+- [x] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
+- [x] Gives each to-do its status, next step and open blockers
 
 **Verification:**
-- [ ] `bun test tests/rules.test.ts` passes, and each test failed first
-- [ ] The script runs with Bun and with Node
+- [x] `bun test` passes, and each test failed first
+- [x] The script runs with Bun and with Node
 
 **Files likely touched:**
-- `skills/todo/scripts/todo-rules.js`
+- `skills/todo/scripts/todo-rules.mjs`
+- `skills/todo/scripts/list-problems.mjs`
 - `skills/todo/scripts/todo-list.mjs`
 - `skills/todo/scripts/todo-list.sh`
 - `tests/rules.test.ts`
@@ -57,7 +58,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/doc-template.md`
 - `skills/todo/references/doc-format.md`
-- `skills/todo/scripts/build-doc.js`
+- `skills/todo/scripts/build-doc.mjs`
 - `tests/doc.test.ts`
 
 **Scope:** M
@@ -77,7 +78,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/page-template.html`
 - `skills/todo/references/page-data.md`
-- `skills/todo/scripts/build-page.js`
+- `skills/todo/scripts/build-page.mjs`
 - `tests/page.test.ts`
 
 **Scope:** M
@@ -98,7 +99,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/page-template.html`
 - `skills/todo/references/sync.md`
-- `skills/todo/scripts/build-sync-task.js`
+- `skills/todo/scripts/build-sync-task.mjs`
 - `tests/sync.test.ts`
 
 **Scope:** M

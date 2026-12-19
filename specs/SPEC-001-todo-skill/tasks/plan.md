@@ -19,7 +19,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | # | Task | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
 | 01 | Prove the sync with a throwaway pair | task | resolved | — | ff46fe24181bfb7b0aec65f51e85f95f1c2d538d; read back the test doc and page database: tick applied and cleared |
-| 02 | Check a list and work out its state | task | open | 01 | — |
+| 02 | Check a list and work out its state | task | resolved | 01 | bf75fc9e519336d2afbe534c30c4ac3776ca189f; `bun test`: 41 pass |
 | 03 | Create a list's doc | task | open | 02 | — |
 | 04 | Show a list on the page | task | open | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
@@ -34,17 +34,16 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 02 |
-| 2 | 03, 04 |
-| 3 | 05 |
-| 4 | 06 (checkpoint) |
-| 5 | 07 |
-| 6 | 08, 09 |
-| 7 | 10 (checkpoint) |
-| 8 | 11 |
-| 9 | 12 |
+| 1 | 03, 04 |
+| 2 | 05 |
+| 3 | 06 (checkpoint) |
+| 4 | 07 |
+| 5 | 08, 09 |
+| 6 | 10 (checkpoint) |
+| 7 | 11 |
+| 8 | 12 |
 
-Critical path, 9 rows: 02, 03, 05, 06, 07, 08, 10, 11, 12.
+Critical path, 8 rows: 03, 05, 06, 07, 08, 10, 11, 12.
 
 Files that more than one task in a wave touches: none.
 
