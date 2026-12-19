@@ -20,7 +20,7 @@ import { drawDetail } from "./detail-view";
 import { redrawDialogs } from "./dialog";
 import { follow } from "./documents";
 import type { About } from "./documents";
-import { $, part, PHONE, setText } from "./dom";
+import { $, focusTodo, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
 import { effectsOf } from "./effects";
 import { exportRows } from "./export-rows";
@@ -403,6 +403,11 @@ function followPerson() {
   $("detail").addEventListener("acme-open-change", (event) => {
     if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) {
       location.hash = categoryAddress(look.filter.category);
+    }
+  });
+  $("detail").addEventListener("acme-after-close", ({ target }) => {
+    if (target === $("detail")) {
+      focusTodo($("detail").dataset.todo ?? "");
     }
   });
   const historySearch = $<HTMLElement & { value: string }>("history-search");

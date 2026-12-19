@@ -1,4 +1,4 @@
-import { $, linkOf, mapTitleOf } from "./dom";
+import { $, focusTodo, linkOf, mapTitleOf } from "./dom";
 import type { Openable } from "./dom";
 /** A dialog that asks one question. */
 import { hushTooltip } from "./tooltips";
@@ -8,12 +8,17 @@ import { hushTooltip } from "./tooltips";
  * back to the item, because the menu is closed by then. A to-do is named and not
  * kept, because it gets another card when the answer moves it.
  */
-function cameFrom(): HTMLElement | string | undefined {
+function meantTodo() {
   const item = document.activeElement;
   // The context menu stands around the list, so a badge in a card asks for that card first.
-  const meant =
+  return (
     item?.closest<HTMLElement>("#list [data-todo]")?.dataset.todo ??
-    item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant;
+    item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant
+  );
+}
+function cameFrom(): HTMLElement | string | undefined {
+  const item = document.activeElement;
+  const meant = meantTodo();
   return (
     (meant && (mapTitleOf(meant) ?? linkOf(meant))) ||
     item?.closest("acme-menu")?.querySelector<HTMLElement>("acme-menu-trigger") ||
@@ -74,6 +79,21 @@ export function askDialog(id: string, ended?: () => void) {
         questions.set(id, { end, ...(draw && { redraw: draw }) });
         // The focus comes back to this button, and its tooltip must not come with it.
         opener = document.activeElement?.closest<HTMLElement>("acme-tooltip acme-icon-button");
+        const meant = meantTodo();
+        if (meant) {
+          // In Deps the answer can move it from the table to the map, or back.
+          const back = new AbortController();
+          dialog.addEventListener(
+            "acme-after-close",
+            ({ target }) => {
+              if (target === dialog) {
+                back.abort();
+                focusTodo(meant);
+              }
+            },
+            { signal: back.signal },
+          );
+        }
         dialog.returnFocus = cameFrom();
         dialog.open = true;
       }

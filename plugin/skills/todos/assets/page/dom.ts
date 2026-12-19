@@ -181,7 +181,9 @@ export const mapTitleOf = (id: string) =>
 
 /** Puts the focus on a to-do of the list, unless something else has it. */
 export function focusTodo(id: string) {
-  if (document.activeElement === document.body) {
+  const { activeElement } = document;
+  // A dialog or a drawer that closed keeps the focus when what it came from is gone.
+  if (activeElement === document.body || activeElement?.matches("acme-dialog, acme-drawer")) {
     const title = document.querySelector<HTMLElement>(linkOf(id)) ?? mapTitleOf(id);
     title?.focus({ preventScroll: true });
   }

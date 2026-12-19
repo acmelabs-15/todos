@@ -127,7 +127,7 @@ function valueProblems(todo: Todo, { categories, tags }: List) {
     add("the suggestion has a line break");
   }
   if (todo.steps.length === 1) {
-    add("one step alone is the to-do itself; leave it out, or add the others");
+    add("one step alone is the to-do itself; add the others, or leave it out of a new list");
   }
   if (todo.done && todo.steps.length) {
     add("done is only for a to-do without steps; check its steps instead");

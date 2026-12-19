@@ -210,3 +210,29 @@ test.each([
   expect(out).toBe("");
   expect(exitCode).toBe(2);
 });
+
+test("status says that a to-do which is done is not free to do", async () => {
+  const list = picnicList();
+  list.todos[1]!.steps[0]!.done = true;
+  const { out } = await run(["status", await saved("one-done.json", list)]);
+  expect(
+    (JSON.parse(out) as { id: string; isFree: boolean }[]).map(({ id, isFree }) => [id, isFree]),
+  ).toEqual([
+    ["T-003", true],
+    ["T-001", true],
+    ["T-002", false],
+  ]);
+});
+
+test("read keeps a to-do with a wrong ID, and check names it", async () => {
+  const documents = listDocuments(picnicList());
+  const meta = await saved("wrong-meta.txt", savedBy(documents, "meta"));
+  const todos = await saved(
+    "wrong-todos.txt",
+    savedBy(documents, "todos").replace('"id":"T-003"', '"id":"todo-3"'),
+  );
+  const { out } = await run(["read", meta, todos]);
+  const checked = await run(["check", await saved("wrong-id.json", out)]);
+  expect(checked.exitCode).toBe(1);
+  expect(checked.out).toContain("todo-3");
+});

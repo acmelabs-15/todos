@@ -83,7 +83,7 @@ A to-do's ID is `T-` and three digits or more, and a step's is the same with its
 None of them is ever written, because they follow from the facts. A to-do is the first of these that fits:
 
 - **Done:** every step is done, or `done` is true when it has none.
-- **Blocked:** something in another to-do that blocks it, or one of its steps, is still open, also when that one is itself Blocked. When `blockedBy` names a step, only that step counts and not the rest of its to-do. Steps that nothing blocks can still be completed, and a blocked one can't.
+- **Blocked:** something in another to-do that blocks it, or one of its steps, is still open, also when that one is itself Blocked. When `blockedBy` names a step, only that step counts and not the rest of its to-do. Steps that nothing blocks can still be completed. A blocked one can't, unless the to-do is dropped.
 - **In progress:** a step is done, or it is started.
 - **To do:** none of these.
 
@@ -284,8 +284,11 @@ The page says which to-dos are damaged, and `check` names what is wrong. Nothing
 | `check` says | Repair |
 |---|---|
 | A category, a tag or a blocker that the list doesn't have | Change it like any other fact, with an entry |
-| A value of the wrong kind, such as priority `P5` | Put back the last one that the History has, or ask. This write has no entry, because the wrong value can't stand in one |
-| It changed "with no entry for that" | Add the missing entry, with the two values that `check` names and `unknown` as `by`, one second after the entry that it names. A later time doesn't close the gap |
-| An entry has a wrong time or value | Show the person what is wrong. With their yes, write the entry again as it should be, and take the broken one out: `{"history": {"<its time>": {"__delete__": true}}}`. No other entry is ever touched |
-| One step stands alone | Ask what else the to-do takes, and add that as a step |
+| A value of the wrong kind, such as priority `P5` | Put back the last one that the History has, or ask. This write has no entry, because the wrong value can't stand in one. When the person names another value than the History has, `check` then asks for the missing entry: add it as in the next row |
+| It changed "with no entry for that" | Add the missing entry, with the two values that `check` names and `unknown` as `by`, one millisecond after the entry that it names, such as `09:00:00.001Z` after `09:00:00Z`. A later time can come after the next entry, and then the gap stays |
+| An entry that can't be read, because its time or a value has the wrong form | Show the person what is wrong, and repair it only with their yes. **Wrong time:** write the entry under the right time and take the broken one out, in one write: `{"history": {"<right time>": {…}, "<wrong time>": {"__delete__": true}}}`. An entry that has the wrong time in `reverts` gets the right one there. **Wrong value:** keep the time, and write only the value: `{"history": {"<its time>": {"changed": {"T-004": {"priority": ["P2", "P0"]}}}}}`. When the entry set a value that can't be, such as `P5`, take it out. No other entry is touched |
+| An ID of the wrong form | With the person's yes, write the to-do again under the next unused ID, also in its History, and take the old document out |
+| One step stands alone | Ask what else the to-do takes, and add that as a step. When there is nothing else, add what the to-do itself says as the second step. The lone step stays, because nothing is deleted |
 | Blockers go in a circle | Ask which one is not needed, and take it away |
+
+In a list file, `steps` and `history` are lists, and an entry has its time as `at`. Change or take out the entry itself there.

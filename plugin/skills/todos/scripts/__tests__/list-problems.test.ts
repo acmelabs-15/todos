@@ -69,7 +69,7 @@ describe("values", () => {
     [
       "steps",
       [{ id: "T-002.1", text: "Order one online", done: false, blockedBy: [], order: 1 }],
-      "T-002: one step alone is the to-do itself; leave it out, or add the others",
+      "T-002: one step alone is the to-do itself; add the others, or leave it out of a new list",
     ],
     [
       "steps",

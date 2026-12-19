@@ -139,7 +139,8 @@ export function readDocuments(documents: Stored[]): Parts {
   return {
     ...(about && readListDocument(about.data)),
     todos: documents
-      .filter(({ id }) => id.startsWith("T-"))
+      // One with a wrong ID comes along, so that the checks can name it.
+      .filter(({ id }) => id !== "list")
       .toSorted((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))
       .map(({ id, data }) => readTodoDocument(id, data)),
   };
