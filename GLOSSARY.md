@@ -20,16 +20,20 @@ _Avoid_: App, dashboard, human artifact
 One thing to get done, with an ID such as T-001.
 _Avoid_: Task, item, ticket
 
+**Fact**:
+Something the doc says about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
+_Avoid_: Field, property, column
+
 **Step**:
-One part of a to-do, with an ID such as T-001.2.
+One concrete action of a to-do, with an ID such as T-001.2. Every to-do has at least one.
 _Avoid_: Subtask, checklist item
 
 **Tick**:
-A person's change to one step or to-do on the page, done or not done, that is not in the doc yet.
+A person's change to one step on the page, done or not done, that is not in the doc yet.
 _Avoid_: Check, update, event
 
 **Blocker**:
-A to-do or step that has to be done before another one can start.
+A to-do or step that has to be done before another one can start. What a to-do waits for outside the list is not a blocker; the doc says that under Waiting on.
 _Avoid_: Dependency, prerequisite
 
 **Sync task**:

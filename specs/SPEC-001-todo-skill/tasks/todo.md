@@ -48,19 +48,18 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The doc template, the script that fills it from a checked list, and the script that reads a list back out of an exported doc.
 
 **Acceptance criteria:**
-- [x] Keeps the sections, the 12 columns and the rules the spec names
+- [x] Holds facts only, with each to-do in one section
 - [x] Carries the agent notice, the page's link and the sync task's ID at the top
-- [x] Reads a list back out of a doc that Claude Docs exported, including a doc made before this skill
+- [x] Reads a list back out of a doc that Claude Docs exported
 
 **Verification:**
-- [x] `bun test tests/doc.test.ts tests/read-doc.test.ts` passes
+- [x] `bun test tests/doc.test.ts` passes
 - [x] A real doc made from the template reads back with the same to-dos
 
 **Files likely touched:**
 - `skills/todo/assets/doc-template.md`
 - `skills/todo/scripts/build-doc.ts`
 - `skills/todo/scripts/read-doc.ts`
-- `skills/todo/scripts/doc-tables.ts`
 - `tests/doc.test.ts`
 
 **Scope:** M
@@ -113,7 +112,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 07: Write the skill
 
-**Description:** `SKILL.md` carries the workflow: create a list, change it, sync it, and give an existing doc a page.
+**Description:** `SKILL.md` carries the workflow: create a list, change it, sync it, and build a lost page again.
 
 **Acceptance criteria:**
 - [ ] Has the agent-skills sections, under 500 lines, with references one level deep

@@ -13,23 +13,22 @@
   "tags": [
     "#quick",
     "#claude-can-do",
-    "#waiting",
     "#this-week",
     "#outside"
   ],
   "todos": [
     {
       "id": "T-001",
-      "task": "Build two raised beds",
+      "title": "Build two raised beds",
       "category": "Garden",
+      "priority": "P1",
+      "due": "2026-12-21",
       "tags": [
         "#outside",
         "#this-week"
       ],
-      "priority": "P1",
-      "status": "In progress",
-      "due": "2026-12-21",
-      "nextStep": "T-001.3 Screw the frames together",
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [
         {
           "text": "Bed plan",
@@ -37,7 +36,6 @@
         }
       ],
       "notes": "The sunny side of the yard, away from the maple.",
-      "blockedBy": [],
       "steps": [
         {
           "id": "T-001.1",
@@ -70,34 +68,51 @@
     },
     {
       "id": "T-002",
-      "task": "Get a soil delivery",
+      "title": "Get a soil delivery",
       "category": "Garden",
-      "tags": [
-        "#waiting"
-      ],
       "priority": "P1",
-      "status": "Waiting",
       "due": "2026-12-23",
-      "nextStep": "Hear back about the delivery window",
-      "links": [],
-      "notes": "Asked for two cubic yards.",
+      "tags": [],
+      "waitingOn": "The garden center, for a delivery window",
       "blockedBy": [],
-      "steps": []
+      "links": [],
+      "notes": "Two cubic yards.",
+      "steps": [
+        {
+          "id": "T-002.1",
+          "text": "Ask for a quote",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-002.2",
+          "text": "Agree on a delivery window",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-002.3",
+          "text": "Clear the driveway for the truck",
+          "done": false,
+          "blockedBy": [
+            "T-002.2"
+          ]
+        }
+      ]
     },
     {
       "id": "T-003",
-      "task": "Plan the block party",
+      "title": "Plan the block party",
       "category": "Block party",
+      "priority": "P1",
+      "due": "2027-01-16",
       "tags": [
         "#claude-can-do"
       ],
-      "priority": "P1",
-      "status": "In progress",
-      "due": "2027-01-16",
-      "nextStep": "T-003.2 Ask the neighbors what they can bring",
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [],
       "notes": "",
-      "blockedBy": [],
       "steps": [
         {
           "id": "T-003.1",
@@ -137,15 +152,15 @@
     },
     {
       "id": "T-004",
-      "task": "Fix the dripping kitchen tap",
+      "title": "Fix the dripping kitchen tap",
       "category": "House",
+      "priority": "P0",
+      "due": "2026-12-17",
       "tags": [
         "#quick"
       ],
-      "priority": "P0",
-      "status": "To do",
-      "due": "2026-12-17",
-      "nextStep": "Turn off the water and take the handle off",
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [
         {
           "text": "How-to",
@@ -157,56 +172,79 @@
         }
       ],
       "notes": "",
-      "blockedBy": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "T-004.1",
+          "text": "Replace the washer",
+          "done": false,
+          "blockedBy": []
+        }
+      ]
     },
     {
       "id": "T-005",
-      "task": "Return the library books",
+      "title": "Return the library books",
       "category": "Errands",
+      "priority": "P2",
+      "due": "2026-12-20",
       "tags": [
         "#quick",
         "#this-week"
       ],
-      "priority": "P2",
-      "status": "To do",
-      "due": "2026-12-20",
-      "nextStep": "Put the books in the car",
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [],
       "notes": "",
-      "blockedBy": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "T-005.1",
+          "text": "Drop them at the branch on Pine Street",
+          "done": false,
+          "blockedBy": []
+        }
+      ]
     },
     {
       "id": "T-006",
-      "task": "Plant the spring seeds",
+      "title": "Plant the spring seeds",
       "category": "Garden",
+      "priority": "P2",
+      "due": "",
       "tags": [
         "#outside"
       ],
-      "priority": "P2",
-      "status": "To do",
-      "due": "",
-      "nextStep": "Sort the seed packets by month (blocked by T-001)",
-      "links": [],
-      "notes": "",
+      "waitingOn": "",
       "blockedBy": [
         "T-001"
       ],
-      "steps": []
+      "links": [],
+      "notes": "",
+      "steps": [
+        {
+          "id": "T-006.1",
+          "text": "Sort the seed packets by month",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-006.2",
+          "text": "Sow the peas and radishes",
+          "done": false,
+          "blockedBy": []
+        }
+      ]
     },
     {
       "id": "T-007",
-      "task": "Paint the hallway",
+      "title": "Paint the hallway",
       "category": "House",
-      "tags": [],
       "priority": "P3",
-      "status": "To do",
       "due": "",
-      "nextStep": "T-007.1 Choose a color",
+      "tags": [],
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [],
       "notes": "",
-      "blockedBy": [],
       "steps": [
         {
           "id": "T-007.1",
@@ -234,41 +272,52 @@
     },
     {
       "id": "T-008",
-      "task": "Replace the smoke alarm battery",
+      "title": "Replace the smoke alarm battery",
       "category": "House",
+      "priority": "P1",
+      "due": "2026-12-15",
       "tags": [
         "#quick"
       ],
-      "priority": "P1",
-      "status": "Done",
-      "due": "2026-12-15",
-      "nextStep": "",
+      "waitingOn": "",
+      "blockedBy": [],
       "links": [],
       "notes": "",
-      "blockedBy": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "T-008.1",
+          "text": "Put in a new 9-volt battery",
+          "done": true,
+          "blockedBy": []
+        }
+      ]
     }
   ],
   "history": [
     {
       "date": "2026-12-16",
       "id": "T-003.1",
-      "change": "Step checked. Status: To do → In progress"
+      "change": "Checked"
+    },
+    {
+      "date": "2026-12-16",
+      "id": "T-002",
+      "change": "Waiting on: blank → The garden center, for a delivery window"
     },
     {
       "date": "2026-12-15",
-      "id": "T-008",
-      "change": "Status: To do → Done. Next step: Buy a 9-volt battery → blank"
+      "id": "T-008.1",
+      "change": "Checked"
     },
     {
       "date": "2026-12-14",
-      "id": "T-001.2",
-      "change": "Step checked. Next step: T-001.2 Order cedar boards → T-001.3 Screw the frames together"
+      "id": "T-001.2, T-002.1",
+      "change": "Checked"
     },
     {
       "date": "2026-12-13",
       "id": "T-001.1",
-      "change": "Step checked. Status: To do → In progress"
+      "change": "Checked"
     },
     {
       "date": "2026-12-12",

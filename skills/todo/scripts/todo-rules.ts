@@ -1,53 +1,39 @@
 /**
- * The rules that turn a list's stored cells into its state.
- *
- * One copy serves both sides: the scripts import this file, and the page
- * carries it inline. It uses nothing but the language itself.
+ * What follows from a list's facts. One copy serves both sides: the scripts
+ * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Status, Step, Tick, Todo } from "./list";
+import type { Step, Tick, Todo } from "./list";
+
+export type Status = "To do" | "In progress" | "Waiting" | "Blocked" | "Done";
 
 export interface WorkedStep extends Step {
+  /** Its own blockers and its to-do's, without the ones that are done. */
   openBlockers: string[];
 }
 
 export interface WorkedTodo extends Todo {
-  openBlockers: string[];
+  status: Status;
   steps: WorkedStep[];
+  openBlockers: string[];
+  /** The first open step that nothing blocks, or else the first open step. */
+  nextStep: WorkedStep | undefined;
 }
 
-/** Removes the note that names a next step's blockers. */
-const withoutBlockers = (text: string) => text.replace(/\s*\(blocked by [^)]*\)\s*$/, "");
+const isDone = (todo: Todo) => todo.steps.length > 0 && todo.steps.every((step) => step.done);
 
-const withBlockers = (text: string, blockers: string[]) =>
-  blockers.length ? `${text} (blocked by ${blockers.join(", ")})` : text;
-
-/** The status a to-do's steps give it. Waiting is set by hand, so it stays until all steps are done. */
-function rollUp(todo: Todo): Status {
-  if (!todo.steps.length) return todo.status;
-  const done = todo.steps.filter((step) => step.done).length;
-  if (done === todo.steps.length) return "Done";
-  if (todo.status === "Waiting") return "Waiting";
-  return done ? "In progress" : "To do";
-}
-
-function findNextStep(todo: WorkedTodo): string {
-  if (todo.status === "Done") return "";
-  const open = todo.steps.filter((step) => !step.done);
-  const next = open.find((step) => !step.openBlockers.length) ?? open[0];
-  if (next) return withBlockers(`${next.id} ${next.text}`, next.openBlockers);
-  const text = withoutBlockers(todo.nextStep);
-  return text && withBlockers(text, todo.openBlockers);
-}
-
-/** Puts ticks on a copy of the to-dos. A to-do without steps is ticked by its own ID. */
 function applyTicks(todos: Todo[], ticks: Tick[]): Todo[] {
-  const done = new Map(ticks.map((tick) => [tick.id, tick.done]));
-  return todos.map((todo) => {
-    const steps = todo.steps.map((step) => ({ ...step, done: done.get(step.id) ?? step.done }));
-    if (steps.length || !done.has(todo.id)) return { ...todo, steps };
-    if (done.get(todo.id)) return { ...todo, steps, status: "Done" };
-    return { ...todo, steps, status: todo.status === "Done" ? "To do" : todo.status };
-  });
+  const ticked = new Map(ticks.map((tick) => [tick.id, tick.done]));
+  return todos.map((todo) => ({
+    ...todo,
+    steps: todo.steps.map((step) => ({ ...step, done: ticked.get(step.id) ?? step.done })),
+  }));
+}
+
+function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
+  if (isDone(todo)) return "Done";
+  if (todo.waitingOn) return "Waiting";
+  if (nextStep?.openBlockers.length) return "Blocked";
+  return todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 
 /**
@@ -55,21 +41,22 @@ function applyTicks(todos: Todo[], ticks: Tick[]): Todo[] {
  * that wait to be synced already applied. Returns new to-dos, in the same order.
  */
 export function workOut(todos: Todo[], ticks: Tick[] = []): WorkedTodo[] {
-  const ticked = applyTicks(todos, ticks).map((todo) => ({ ...todo, status: rollUp(todo) }));
+  const current = applyTicks(todos, ticks);
   const finished = new Set(
-    ticked.flatMap((todo) => [
-      ...(todo.status === "Done" ? [todo.id] : []),
+    current.flatMap((todo) => [
+      ...(isDone(todo) ? [todo.id] : []),
       ...todo.steps.filter((step) => step.done).map((step) => step.id),
     ]),
   );
   const stillOpen = (ids: string[]) => [...new Set(ids)].filter((id) => !finished.has(id));
-  return ticked.map((todo) => {
+  return current.map((todo) => {
     const steps = todo.steps.map((step) => ({
       ...step,
       openBlockers: step.done ? [] : stillOpen([...todo.blockedBy, ...step.blockedBy]),
     }));
-    const openBlockers = todo.status === "Done" ? [] : stillOpen(todo.blockedBy);
-    const worked = { ...todo, steps, openBlockers };
-    return { ...worked, nextStep: findNextStep(worked) };
+    const open = steps.filter((step) => !step.done);
+    const nextStep = open.find((step) => !step.openBlockers.length) ?? open[0];
+    const openBlockers = isDone(todo) ? [] : stillOpen(todo.blockedBy);
+    return { ...todo, steps, openBlockers, nextStep, status: statusOf(todo, nextStep) };
   });
 }

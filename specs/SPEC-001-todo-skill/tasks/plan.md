@@ -13,6 +13,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-002: Both artifacts tell an agent to load the skill first
 - DEC-003: The skill has its own public repository, installable from its link
 - DEC-004: Everything is written for Bun
+- DEC-005: The doc holds facts only, one section for each to-do
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.

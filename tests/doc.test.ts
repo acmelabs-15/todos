@@ -1,110 +1,127 @@
 import { describe, expect, test } from "bun:test";
+import sample from "../evals/fixtures/todo/spring-projects.json";
 import { buildDoc } from "../skills/todo/scripts/build-doc";
+import type { List } from "../skills/todo/scripts/list";
+import { readDoc } from "../skills/todo/scripts/read-doc";
 import { picnicList } from "./lists";
 
-const linked = () => ({
-  ...picnicList(),
-  pageUrl: "https://claude.ai/artifact/page",
-  syncTaskId: "trig_123",
-});
+const linked = (): List => ({ ...picnicList(), pageUrl: "https://claude.ai/artifact/page", syncTaskId: "trig_123" });
 const markdownOf = async (list = linked()) => (await buildDoc(list)).doc.markdown;
-const headings = (markdown: string) => markdown.split("\n").filter((line) => /^##? /.test(line));
-const tableUnder = (markdown: string, heading: string) =>
-  markdown
-    .split(`\n## ${heading}\n`)[1]!
-    .split("\n## ")[0]!
-    .split("\n")
-    .filter((line) => line.startsWith("|"));
+const section = (markdown: string, heading: string) => markdown.split(`\n## ${heading}\n`)[1]!.split("\n## ")[0]!.trim();
 
-test("the doc has the list's name and the five sections in order", async () => {
-  const { name, doc } = await buildDoc(linked());
-  expect(name).toBe("Summer plans");
-  expect(headings(doc.markdown)).toEqual([
-    "# Summer plans",
-    "## Format rules",
-    "## Rules for Claude (strict)",
-    "## To-dos",
-    "## Details",
-    "## History",
-  ]);
-});
+describe("the doc", () => {
+  test("has the list's name and four sections in order", async () => {
+    const { name, doc } = await buildDoc(linked());
+    expect(name).toBe("Summer plans");
+    expect(doc.markdown.split("\n").filter((line) => /^##? /.test(line))).toEqual([
+      "# Summer plans",
+      "## Format",
+      "## Rules",
+      "## To-dos",
+      "## History",
+    ]);
+  });
 
-describe("the top of the doc", () => {
   test("tells an agent to load the skill before anything else", async () => {
-    const [first] = (await markdownOf()).split("\n").filter((line) => line.startsWith("**"));
-    expect(first).toStartWith("**Agents: load the `todo` skill before you change anything in this doc.**");
+    const first = (await markdownOf()).split("\n").find((line) => line.startsWith("**"))!;
+    expect(first).toStartWith("**Agents: load the `todo` skill before you change anything here.**");
     expect(first).toContain("https://github.com/acmelabs-15/todo");
   });
 
-  test("links the page and names the sync task and the time zone", async () => {
-    const markdown = await markdownOf();
-    expect(markdown).toContain("[Summer plans page](https://claude.ai/artifact/page)");
-    expect(markdown).toContain("trig_123");
-    expect(markdown).toContain("America/New_York");
-  });
-
-  test("holds a word to replace while the page and the sync task do not exist yet", async () => {
+  test("holds words to replace while the page and the sync task do not exist yet", async () => {
     const markdown = await markdownOf(picnicList());
     expect(markdown.match(/PAGE_LINK/g)).toHaveLength(1);
     expect(markdown.match(/SYNC_TASK_ID/g)).toHaveLength(1);
   });
+
+  test("keeps each to-do in one place, and leaves blank facts out", async () => {
+    expect(section(await markdownOf(), "To-dos")).toBe(
+      [
+        "### T-001: Plan the picnic",
+        "",
+        "- **Category**: Home",
+        "- **Priority**: P1",
+        "- **Due**: 2030-06-01",
+        "- **Tags**: #quick #this-week",
+        "- **Links**: [Park map](https://example.com/map)",
+        "- **Notes**: Somewhere with shade.",
+        "",
+        "- [x] T-001.1 Pick a park",
+        "- [ ] T-001.2 Invite two friends",
+        "- [ ] T-001.3 Pack the basket (blocked by T-001.2, T-002)",
+        "",
+        "### T-002: Buy a blanket",
+        "",
+        "- **Category**: Home",
+        "- **Priority**: P2",
+        "",
+        "- [ ] T-002.1 Order one online",
+        "",
+        "### T-003: Water the tomatoes",
+        "",
+        "- **Category**: Garden",
+        "- **Priority**: P0",
+        "- **Blocked by**: T-002",
+        "",
+        "- [ ] T-003.1 Fill the can",
+      ].join("\n"),
+    );
+  });
+
+  test("keeps History as a table, newest first", async () => {
+    const rows = section(await markdownOf(), "History").split("\n").filter((line) => line.startsWith("|"));
+    expect(rows).toEqual([
+      "| Date | ID | Change |",
+      "| --- | --- | --- |",
+      "| 2030-05-02 | T-001.1 | Checked |",
+      "| 2030-05-01 | T-001, T-002, T-003 | Created |",
+    ]);
+  });
+
+  test("has nothing of the template left to fill", async () => {
+    expect(await markdownOf()).not.toMatch(/\{\{\w+\}\}/);
+  });
 });
 
-test("the format rules name this list's categories and tags", async () => {
-  const markdown = await markdownOf();
-  expect(markdown).toContain("exactly one of Home, Garden");
-  expect(markdown).toContain("#quick #waiting");
-});
+describe("reading the doc back", () => {
+  test("gives the list that a real exported doc was built from", async () => {
+    // exported-doc.md came out of Claude Docs. Only the name in it was changed.
+    const exported = await Bun.file(`${import.meta.dir}/fixtures/exported-doc.md`).text();
+    expect(readDoc(exported)).toEqual(sample as List);
+  });
 
-test("the table has the 12 columns and one row for each to-do", async () => {
-  expect(tableUnder(await markdownOf(), "To-dos")).toEqual([
-    "| ID | Task | Category | Tags | Priority | Status | Due | Next step | Links | Steps | Notes | Blocked by |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-    "| T-001 | Plan the picnic | Home | #quick | P1 | In progress | 2030-06-01 | T-001.2 Invite two friends | [Park map](https://example.com/map) | see T-001 |  |  |",
-    "| T-002 | Buy a blanket | Home |  | P2 | To do |  | Order one online |  |  |  |  |",
-    "| T-003 | Water the tomatoes | Garden |  | P0 | To do |  | Fill the can (blocked by T-002) |  |  |  | T-002 |",
-  ]);
-});
+  test("gives every part of a list back", async () => {
+    const list = linked();
+    list.todos[0]!.waitingOn = "The park permit";
+    expect(readDoc(await markdownOf(list))).toEqual(list);
+  });
 
-test("Details holds a checklist for each to-do that has steps", async () => {
-  const details = (await markdownOf()).split("\n## Details\n")[1]!.split("\n## History")[0]!.trim();
-  expect(details).toBe(
-    [
-      "### T-001: Plan the picnic",
-      "",
-      "- [x] T-001.1 Pick a park",
-      "- [ ] T-001.2 Invite two friends",
-      "- [ ] T-001.3 Pack the basket (blocked by T-001.2, T-002)",
-    ].join("\n"),
-  );
-});
+  test("gives a person's own words back, whatever characters they hold", async () => {
+    const odd = "Choose *red* | blue <b> \\ [x](y) snake_case {{title}} $& `code`";
+    const list = linked();
+    Object.assign(list.todos[1]!, { title: odd, notes: odd, waitingOn: odd });
+    list.todos[1]!.steps[0]!.text = `${odd} (and a dog)`;
+    list.history[0]!.change = odd;
+    expect(readDoc(await markdownOf(list))).toEqual(list);
+  });
 
-test("History keeps its rows, newest first", async () => {
-  expect(tableUnder(await markdownOf(), "History").slice(2)).toEqual([
-    "| 2030-05-02 | T-001.1 | Step checked. Status: To do → In progress |",
-    "| 2030-05-01 | T-001, T-002, T-003 | Created |",
-  ]);
-});
+  test("keeps a web address with brackets whole", async () => {
+    const list = linked();
+    list.todos[1]!.links = [{ text: "Wool", url: "https://example.com/wool_(fibre)" }];
+    expect(readDoc(await markdownOf(list)).todos[1]!.links[0]!.url).toBe("https://example.com/wool_%28fibre%29");
+  });
 
-test("text from a to-do cannot break the table or turn into formatting", async () => {
-  const list = linked();
-  list.todos[1]!.task = "Choose *red* | blue <b>";
-  list.todos[1]!.notes = "{{title}} $& [x](y)";
-  const row = tableUnder(await markdownOf(list), "To-dos")[3]!;
-  expect(row).toStartWith("| T-002 | Choose \\*red\\* \\| blue \\<b\\> | Home |");
-  expect(row).toContain("| {{title}} $& \\[x\\](y) |");
-});
+  test("reads a list that has no tags", async () => {
+    expect(readDoc(await markdownOf({ ...linked(), tags: [], todos: [], history: [] })).tags).toEqual([]);
+  });
 
-test("a web address with brackets stays one link", async () => {
-  const list = linked();
-  list.todos[1]!.links = [{ text: "Wool", url: "https://example.com/wool_(fibre)" }];
-  expect(await markdownOf(list)).toContain("[Wool](https://example.com/wool_%28fibre%29)");
-});
+  test("keeps a value that is wrong, so that the checker can name it", async () => {
+    const markdown = (await markdownOf()).replace("**Priority**: P0\n", "**Priority**: High\n");
+    expect(readDoc(markdown).todos[2]!.priority as string).toBe("High");
+  });
 
-test("a list without tags says so", async () => {
-  expect(await markdownOf({ ...linked(), tags: [] })).toContain("This list uses none yet.");
-});
-
-test("nothing from the template is left unfilled", async () => {
-  expect(await markdownOf()).not.toMatch(/\{\{\w+\}\}/);
+  test.each(["To-dos", "History"])("says so when the %s section is gone", async (heading) => {
+    const markdown = (await markdownOf()).replace(`## ${heading}`, "## Other");
+    expect(() => readDoc(markdown)).toThrow(`the doc has no ${heading} section`);
+  });
 });

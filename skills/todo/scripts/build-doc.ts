@@ -1,40 +1,39 @@
-import { HISTORY_COLUMNS, TODO_COLUMNS } from "./doc-tables";
-import type { List, Step, Todo } from "./list";
+import type { HistoryRow, List, Step, Todo } from "./list";
 
 const TEMPLATE = `${import.meta.dir}/../assets/doc-template.md`;
 
-/** Keeps a person's words as words: nothing in them can become formatting or a new cell. */
+/** Keeps a person's words as words: nothing in them can turn into formatting or a new cell. */
 const plain = (text: string) => text.replace(/[\\`*_[\]<>|~]/g, "\\$&").replace(/\s+/g, " ").trim();
 
 /** Brackets in an address would end the markdown link early. */
-const address = (url: string) => url.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("|", "%7C");
+const address = (url: string) => url.replaceAll("(", "%28").replaceAll(")", "%29");
 
-const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
+const link = (text: string, url: string) => `[${plain(text)}](${address(url)})`;
 
-const table = (columns: string[], rows: string[][]) =>
-  [row(columns), row(columns.map(() => "---")), ...rows.map(row)].join("\n");
+const stepLine = ({ id, text, done, blockedBy }: Step) =>
+  `- [${done ? "x" : " "}] ${id} ${plain(text)}${blockedBy.length ? ` (blocked by ${blockedBy.join(", ")})` : ""}`;
 
-const todoCells = (todo: Todo) => [
-  todo.id,
-  plain(todo.task),
-  plain(todo.category),
-  todo.tags.map(plain).join(" "),
-  todo.priority,
-  todo.status,
-  todo.due,
-  plain(todo.nextStep),
-  todo.links.map((link) => `[${plain(link.text)}](${address(link.url)})`).join(" "),
-  todo.steps.length ? `see ${todo.id}` : "",
-  plain(todo.notes),
-  todo.blockedBy.join(", "),
-];
+function todoSection(todo: Todo) {
+  const facts = {
+    Category: plain(todo.category),
+    Priority: todo.priority,
+    Due: todo.due,
+    Tags: todo.tags.map(plain).join(" "),
+    "Waiting on": plain(todo.waitingOn),
+    "Blocked by": todo.blockedBy.join(", "),
+    Links: todo.links.map(({ text, url }) => link(text, url)).join(" "),
+    Notes: plain(todo.notes),
+  };
+  return [
+    `### ${todo.id}: ${plain(todo.title)}`,
+    "",
+    ...Object.entries(facts).filter(([, value]) => value).map(([name, value]) => `- **${name}**: ${value}`),
+    "",
+    ...todo.steps.map(stepLine),
+  ].join("\n");
+}
 
-const stepLine = (step: Step) => {
-  const blockers = step.blockedBy.length ? ` (blocked by ${step.blockedBy.join(", ")})` : "";
-  return `- [${step.done ? "x" : " "}] ${step.id} ${plain(step.text)}${blockers}`;
-};
-
-const checklist = (todo: Todo) => [`### ${todo.id}: ${plain(todo.task)}`, "", ...todo.steps.map(stepLine)].join("\n");
+const historyRow = ({ date, id, change }: HistoryRow) => `| ${date} | ${id} | ${plain(change)} |`;
 
 const today = (timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
 
@@ -46,14 +45,13 @@ const today = (timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone 
 export async function buildDoc(list: List) {
   const parts: Record<string, string> = {
     title: plain(list.title),
-    page: list.pageUrl ? `[${plain(list.title)} page](${list.pageUrl})` : "PAGE_LINK",
+    page: list.pageUrl ? link(`${list.title} page`, list.pageUrl) : "PAGE_LINK",
     syncTask: list.syncTaskId ? `\`${list.syncTaskId}\`` : "SYNC_TASK_ID",
-    timeZone: list.timeZone,
+    timeZone: plain(list.timeZone),
     categories: list.categories.map(plain).join(", "),
     tags: list.tags.map(plain).join(" ") || "none yet",
-    todos: table(TODO_COLUMNS, list.todos.map(todoCells)),
-    details: list.todos.filter((todo) => todo.steps.length).map(checklist).join("\n\n"),
-    history: table(HISTORY_COLUMNS, list.history.map((entry) => [entry.date, entry.id, plain(entry.change)])),
+    todos: list.todos.map(todoSection).join("\n\n"),
+    history: ["| Date | ID | Change |", "| --- | --- | --- |", ...list.history.map(historyRow)].join("\n"),
   };
   const template = await Bun.file(TEMPLATE).text();
   return {

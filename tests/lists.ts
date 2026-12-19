@@ -1,41 +1,45 @@
-import type { List } from "../skills/todo/scripts/list";
+import type { List, Step, Todo } from "../skills/todo/scripts/list";
 
-/** An invented list. Every test copies it, then changes what it needs. */
-export function picnicList(): List {
-  return {
-    title: "Summer plans",
-    timeZone: "America/New_York",
-    docUrl: "",
-    pageUrl: "",
-    syncTaskId: "",
-    categories: ["Home", "Garden"],
-    tags: ["#quick", "#waiting"],
-    todos: [
-      {
-        id: "T-001", task: "Plan the picnic", category: "Home", tags: ["#quick"], priority: "P1",
-        status: "In progress", due: "2030-06-01", nextStep: "T-001.2 Invite two friends",
-        links: [{ text: "Park map", url: "https://example.com/map" }], notes: "", blockedBy: [],
-        steps: [
-          { id: "T-001.1", text: "Pick a park", done: true, blockedBy: [] },
-          { id: "T-001.2", text: "Invite two friends", done: false, blockedBy: [] },
-          { id: "T-001.3", text: "Pack the basket", done: false, blockedBy: ["T-001.2", "T-002"] },
-        ],
-      },
-      {
-        id: "T-002", task: "Buy a blanket", category: "Home", tags: [], priority: "P2",
-        status: "To do", due: "", nextStep: "Order one online", links: [], notes: "", blockedBy: [], steps: [],
-      },
-      {
-        id: "T-003", task: "Water the tomatoes", category: "Garden", tags: [], priority: "P0",
-        status: "To do", due: "", nextStep: "Fill the can (blocked by T-002)", links: [], notes: "",
-        blockedBy: ["T-002"], steps: [],
-      },
-    ],
-    history: [
-      { date: "2030-05-02", id: "T-001.1", change: "Step checked. Status: To do → In progress" },
-      { date: "2030-05-01", id: "T-001, T-002, T-003", change: "Created" },
-    ],
-  };
-}
+const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({ id, text, done, blockedBy });
+
+const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
+  id, title, category: "Home", priority: "P2", due: "", tags: [], waitingOn: "", blockedBy: [], links: [], notes: "", steps: [], ...parts,
+});
+
+/** An invented list. It is new on every call, so a test can change what it needs. */
+export const picnicList = (): List => ({
+  title: "Summer plans",
+  timeZone: "America/New_York",
+  docUrl: "",
+  pageUrl: "",
+  syncTaskId: "",
+  categories: ["Home", "Garden"],
+  tags: ["#quick", "#this-week"],
+  todos: [
+    todo("T-001", "Plan the picnic", {
+      priority: "P1",
+      due: "2030-06-01",
+      tags: ["#quick", "#this-week"],
+      links: [{ text: "Park map", url: "https://example.com/map" }],
+      notes: "Somewhere with shade.",
+      steps: [
+        step("T-001.1", "Pick a park", true),
+        step("T-001.2", "Invite two friends"),
+        step("T-001.3", "Pack the basket", false, ["T-001.2", "T-002"]),
+      ],
+    }),
+    todo("T-002", "Buy a blanket", { steps: [step("T-002.1", "Order one online")] }),
+    todo("T-003", "Water the tomatoes", {
+      category: "Garden",
+      priority: "P0",
+      blockedBy: ["T-002"],
+      steps: [step("T-003.1", "Fill the can")],
+    }),
+  ],
+  history: [
+    { date: "2030-05-02", id: "T-001.1", change: "Checked" },
+    { date: "2030-05-01", id: "T-001, T-002, T-003", change: "Created" },
+  ],
+});
 
 export const byId = <T extends { id: string }>(items: T[], id: string) => items.find((item) => item.id === id)!;

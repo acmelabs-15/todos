@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, RES-001]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, RES-001]
 ---
 # SPEC-001: The todo skill
 
@@ -21,24 +21,26 @@ A page cannot edit a doc that exists, so it starts a Claude session that can (DE
 
 1. Peter ticks a step. The page saves the tick in its own database, shows it at once, and says "Syncing".
 2. After 20 seconds with no more ticks, the page runs the list's sync task.
-3. The sync run edits the doc: the step, the status, the next step, the blockers and a History row.
+3. The sync run checks the step in the doc and adds a History row.
 4. It then updates the page's copy and deletes the ticks it applied. The open page shows "Synced" by itself.
 
 When the sync task is missing, refused or fails, the ticks stay saved and the page says so. The next sync run, or the next session that opens the list, applies them first.
 
 ### The doc template
 
-It keeps the sections, the 12 columns, the IDs, the status roll-up, the dependency chains and the mandatory History row of Peter's current To-dos doc. It changes three things:
+It is made for agents (DEC-005):
 
-- A notice for agents, the page's link and the sync task's ID stand at the top.
-- The categories are set for each list.
-- The rule "never create a second to-do doc" covers one list, because there can be several lists.
+- At the top: the notice for agents, the page's link, the sync task's ID and the time zone.
+- Format: what each to-do holds, with this list's categories and tags.
+- Rules: what an agent does when it changes the list.
+- To-dos: one section for each, with its facts and at least one step. A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
+- History: one row for each change, newest first, never edited.
 
 ### The page template
 
 - A sticky app header: the list's name, the sync state, a link to the doc, a theme switcher.
 - Categories with open counts in a sidebar, which is a drawer on a phone.
-- To-dos in order of priority, then due date. Each shows its status, due date, tags, blockers, next step, links, notes and steps.
+- To-dos in order of priority, then due date. Each shows its status, due date, tags, what it waits on, blockers, next step, links, notes and steps.
 - Search, a tag filter, show done, and recent History.
 - A blocked step cannot be ticked, and names its blocker.
 
@@ -79,11 +81,12 @@ specs/, docs/                         brain's records
 Plain functions over a list, named in the glossary's words. No classes and no packages in the skill.
 
 ```ts
-/** The status a to-do's steps give it: none done, some done, or all done. */
-export function rollUp(steps: Step[]): Status {
-  const done = steps.filter((step) => step.done).length;
-  if (done === 0) return "To do";
-  return done === steps.length ? "Done" : "In progress";
+/** The status a to-do's facts give it. */
+function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
+  if (isDone(todo)) return "Done";
+  if (todo.waitingOn) return "Waiting";
+  if (nextStep?.openBlockers.length) return "Blocked";
+  return todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 ```
 
@@ -115,7 +118,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18:
 10. As Peter, I want the page to work on my phone, so that I can tick things off anywhere.
 11. As Peter, I want to open the doc from the page and the page from the doc, so that I never hunt for a link.
 12. As Peter, I want several lists, so that a project can have its own.
-13. As Peter, I want to give an existing doc a page, so that I keep the list I have.
+13. As Peter, I want a lost page built again from its doc, so that losing the page costs nothing.
 14. As an agent, I want a notice in both artifacts, so that I load the skill before I edit.
 15. As an agent without the skill, I want the rules in the doc, so that I still edit it correctly.
 16. As an agent, I want one template for each artifact, so that every list comes out the same.
@@ -128,7 +131,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18:
 - Adding or editing to-dos on the page. Ask Claude for those.
 - Sharing a list with other people.
 - Reminders and notifications.
-- Moving Peter's current To-dos doc to the new page, until he asks.
+- Peter's current To-dos doc. He decides later how to move it over.
 
 ## Prior-art tests
 
