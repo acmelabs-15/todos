@@ -29,12 +29,13 @@ Not settled. Nothing that claude.ai offers a page does it. What may do it is a t
 - A claude.ai chat runs Claude Code 2.1.353 and the hooks of installed plugins. Its shell can't reach claude.ai (403), so a script there can't read the list. Source: `claude --version`, the session start hook of brain, and a request from the shell, checked 2026-12-19.
 - What runs in the background of a claude.ai chat is usually stopped a few minutes after the last answer, so a hook can't wait there for long. Source: the instructions of the chat's workspace, checked 2026-12-19.
 - A channel is a server that pushes messages into a running Claude Code session, which has to be started with `--channels`. While it is a preview, only servers on Anthropic's list are taken, or one's own with a flag for development. It doesn't help a claude.ai chat, and the page would still have to reach that server. Source: https://code.claude.com/docs/en/channels.md, checked 2026-12-19.
+- Claude can watch the list for a person in a call, and the call speaks the answer. Peter asked aloud to wait 30 seconds and then look. He opened two to-dos again meanwhile, and heard both named, with what depends on them and nothing to approve. Source: the sample page's History and Peter's words in the call, checked 2026-12-19.
+- The call has a timer of its own and speaks when it ends. Source: a timer of 30 seconds in Peter's call, checked 2026-12-19.
 - In a voice call, Claude tells the results of work that was asked for in the call. Source: https://support.claude.com/en/articles/11101966-use-voice-mode, checked 2026-12-19.
 
 ## Follow-ups
 
 - Does a call speak when something other than a message wakes the chat? A reminder that Peter asks for in the call shows that without building anything. Without it, no hook or task helps in a call.
-- Does a call speak the answer of a turn that watched the list and was started by voice?
 - What does watching for half an hour cost?
 - Peter wants to set it up once instead of asking each time. An instruction in the skill can do that. Does a call still speak an answer when Claude goes on watching after it in the same turn?
 
