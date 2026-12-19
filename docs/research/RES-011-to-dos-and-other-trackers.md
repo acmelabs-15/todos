@@ -31,10 +31,16 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 - An epic can be the parent of tasks, and a task of sub-tasks, in one file. The rows go from the top level down. Source: https://support.atlassian.com/jira/kb/keep-issue-parent-child-mapping-during-csv-import-to-jira-cloud/, checked 2026-12-19.
 - No column of a CSV file fills in the history of an issue. Jira's import of a JSON file has a `history` with the author, the time, and the old and the new value. That is documented for Jira on a server of one's own; whether Jira Cloud takes it is open. Source: https://support.atlassian.com/jira-cloud-administration/docs/import-data-from-a-csv-file/ and https://confluence.atlassian.com/adminjiraserver102/importing-data-from-json-1473877096.html, checked 2026-12-19.
 - A comment in the file gets the reporter and the time of the import, unless it names an Atlassian account ID and a time. Source: https://confluence.atlassian.com/jirakb/how-to-import-comments-with-author-and-date-using-the-csv-importer-1489144944.html, checked 2026-12-19.
+- Jira gives an issue two IDs: a key to read, such as ABC-2, and a plain number, such as 10038. Parents, links and sub-tasks name both. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- A link of the type Blocks stands under the issue as "blocks", with the issues that it blocks. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- A status has a category beside its name: the one of In Progress is `indeterminate`. So an import can go by the category, also when a project has statuses with names of its own. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- The XML export has no history, although the issue has one on its page. It names the sub-tasks only by their IDs, and not by their titles. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- The type of the issue is Story and not Task. It has facts that a to-do has no place for: a reporter, an assignee, a sprint, a start date, story points, a fix version and an attachment. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- The description is HTML there. A to-do has Markdown. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
 
 ## Follow-ups
 
-None.
+- Which form does Jira's CSV import want for a description with lists and bold words? It has to be tried.
 
 ## Next action
 

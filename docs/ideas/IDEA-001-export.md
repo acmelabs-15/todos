@@ -27,9 +27,9 @@ A spec for the import and the export that Peter confirmed.
   - That button closes the dialog. The button in the header shows a spinner until it is finished.
   - Then a message says that it worked or failed. The person closes it. After a failure it has a button to try again.
 - Row 03, partial. Peter wants a to-do to be a task and a step a sub-task, the list itself to be their parent, and what blocks what as Jira's own links. He pointed out that Jira has a history too.
-  - Claude recommends: the list is an epic, with the link of the page in its description. Our IDs stay, and the file has a number made from each, such as 4000 for T-004 and 4002 for T-004.2, because Jira gives each issue a new key anyway (RES-011). The history of a to-do goes along as one comment.
+  - Claude recommends: the list is an epic, with the link of the page in its description. Our IDs stay, and the file has a number made from each, such as 4000 for T-004 and 4002 for T-004.2, because Jira gives each issue a new key anyway (RES-011). The history stays out: Jira's own XML export leaves it out too, and the link in the epic leads to the page that has it.
 - When a to-do is left out that blocks one which goes along, the file can't hold that blocker. The dialog says so.
-- Pending question: whether our own IDs change, and whether the history goes along as a comment.
+- Pending question: whether our own IDs stay, whether the history stays out, and whether Claude may export the test project from Jira as CSV through Peter's Chrome, for the exact columns.
 
 ## Map
 | # | Question | Type | Status | Blocked by | Result |
