@@ -54,9 +54,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-043: A column of the Status view collapses, and no filter hides it
 - DEC-044: A click anywhere on a to-do opens it
 - DEC-045: The lanes of the Status view group by what a person chooses
-- DEC-048: A list can come from another tracker, and go into one
-- DEC-049: Sync with another tracker is automatic or manual, and the page does it
-- DEC-050: A list syncs only with the source that it came from
+- DEC-051: The skill imports from other trackers, and the page exports a CSV file
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 

@@ -10,17 +10,21 @@ date: 2026-12-19
 
 ## Question
 
-Which facts of a to-do have a match in Jira, GitHub issues, a brain spec and a brain idea, in both directions, and what gets lost? The answer is enough when each fact of the list format has its match or its loss for all four, and when it is known how Claude reads and writes each one.
+How does each fact of a Jira issue, a GitHub issue, a brain spec and a brain idea become a fact of a to-do, and which columns does a CSV file need so that Jira can take it? The answer is enough when each fact of the list format has its match or its loss for all four sources, and for the file.
 
 ## Answer
 
-Partial. All four have a title, a state and blockers. How Claude writes each one, and what gets lost, is not complete.
+Partial. All four have a title, a state and blockers. The file can have a row for each to-do and each step, with the columns that Jira's own guide names. The comparison fact by fact is not complete.
 
 ## Findings
 
 - GitHub's REST API can view, add and remove what an issue is blocked by. Source: https://docs.github.com/en/rest/issues/issue-dependencies, checked 2026-12-19.
 - Atlassian's MCP server lets Claude search, create and edit Jira issues, move them to another status, and link two of them. Source: https://developer.atlassian.com/cloud/rovo-mcp/preview/tools/ and https://support.atlassian.com/atlassian-rovo-mcp-server/docs/supported-tools/, checked 2026-12-19.
-- In Jira Cloud, a CSV import can keep parents and children. Links between issues, such as "blocks", are reported to need a Jira admin. So a file loses the blockers for most people, and a connector doesn't. Source: https://support.atlassian.com/jira/kb/keep-issue-parent-child-mapping-during-csv-import-to-jira-cloud/ and https://jira.atlassian.com/browse/JRACLOUD-61726, checked 2026-12-19.
+- Jira takes a CSV file with one row for each issue. Only the column `Summary` has to be there. `Work item ID`, `Work type` and `Parent` make sub-tasks, and a parent stands before its children. Something with several values, such as labels, has one column for each value, all with the same name. The person says in the import which form the dates have. Source: https://support.atlassian.com/jira-cloud-administration/docs/import-data-from-a-csv-file/, checked 2026-12-19.
+- A status in the file can only become one that the Jira project has. A priority can be made new. Source: https://support.atlassian.com/jira-cloud-administration/docs/import-data-from-a-csv-file/, checked 2026-12-19.
+- Jira's new import takes links such as "is blocked by" when the file has a column for the work item ID. It needs an administrator. Source: https://support.atlassian.com/jira-software-cloud/docs/mapping-csv-data-to-jira-fields/, checked 2026-12-19.
+- Somebody who is no administrator can import a CSV file too, but is reported to get no links, unless the project's screen for new issues has them. Source: https://jira.atlassian.com/browse/JRACLOUD-61726 and https://community.atlassian.com/forums/Jira-questions/CSV-Import-but-no-option-of-issue-key-or-issue-ID-to-map-issues/qaq-p/2903124, checked 2026-12-19.
+- A CSV file that Jira exports has columns such as `Summary`, `Issue key`, `Issue id`, `Issue Type`, `Status` and `Priority`, and one column `Outward issue link (Blocks)` for each link. So the names differ from the ones that the guide for the import has now. Source: https://jira.atlassian.com/browse/JRACLOUD-61244 and https://community.atlassian.com/t5/Jira-questions/When-exporting-JIRA-search-results-to-csv-linked-issues-column/qaq-p/643231, checked 2026-12-19.
 - A brain spec has its tasks as rows in `tasks/plan.md`, with a status and what blocks each, and one block per task in `tasks/todo.md` with the acceptance criteria as a checklist. Source: `specs/SPEC-001-todos-skill/tasks/`, checked 2026-12-19.
 - A brain idea has its questions as rows of a map, with a status, what blocks each, and a result. Source: `docs/ideas/IDEA-001-export.md`, checked 2026-12-19.
 

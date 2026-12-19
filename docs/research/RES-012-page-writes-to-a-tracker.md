@@ -3,7 +3,7 @@ id: RES-012
 status: in-progress
 outcome: partial
 kind: research
-from: IDEA-001#08
+from: IDEA-003#01
 date: 2026-12-19
 ---
 # RES-012: Whether the page can change a Jira or a GitHub issue itself
@@ -43,4 +43,4 @@ By the documentation, yes. The page calls the connector of whoever looks at it. 
 
 ## Next action
 
-Once Peter has connected GitHub, try it with a throwaway page and a throwaway issue: change the issue, its state and what blocks it, and count the approvals.
+Wait until Peter takes IDEA-003 up again. Once he has connected GitHub, try it with a throwaway page and a throwaway issue: change the issue, its state and what blocks it, and count the approvals.
