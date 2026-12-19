@@ -1,7 +1,7 @@
 ---
 spec: SPEC-001
 ---
-# SPEC-001 todo: The todo skill
+# SPEC-001 todo: The todos skill
 
 One block per row of `plan.md`, under the row's number. The row in `plan.md` holds the status and the rows that block it.
 
@@ -343,5 +343,138 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `plugin/skills/todo/assets/page/context-menu.ts`
 - `plugin/skills/todo/assets/page/detail-view.ts`
 - `plugin/skills/todo/assets/page/page.ts`
+
+**Scope:** S
+
+## Task 18: Prove one write from the page
+
+**Description:** A throwaway page shows that its own `update` merges as Claude's does (RES-008), and what it hears when a write fails.
+
+**Acceptance criteria:**
+- [ ] One `update` from the page changes a priority, completes one step and adds a History row, and leaves the other steps alone
+- [ ] Two updates to different facts of one to-do, from the page and from Claude, are both kept
+- [ ] It is known what the page shows and hears when a write is refused and when the connection is gone
+
+**Verification:**
+- [ ] Read the throwaway page's database after each try
+- [ ] RES-008 has the findings
+
+**Files likely touched:**
+- `docs/research/RES-008-page-database.md`
+
+**Scope:** S
+
+## Task 19: Rename the skill to todos
+
+**Description:** The skill, its folder, its plugin, its evals and everything that names them are called `todos` (DEC-034). Nothing else changes in this task.
+
+**Acceptance criteria:**
+- [ ] The skill, the plugin and both manifests are called `todos`
+- [ ] The package is `@acmelabs/todos`, and the folders of the spec and the evals carry the new name
+- [ ] No file leads to the old name, apart from the records that tell what happened
+
+**Verification:**
+- [ ] `bun run check` and `bun run validate` pass
+- [ ] An install into an empty configuration lists `todos`
+
+**Files likely touched:**
+- the folders of the skill, the spec and the evals, `package.json`, both manifests, the checks and the guides
+
+**Scope:** M
+
+## Task 20: Hold a list in the page's database
+
+**Description:** The shape of a list's documents (DEC-033), and the scripts that write it and read it back. The doc, the sync task and their scripts go.
+
+**Acceptance criteria:**
+- [ ] `page` writes `meta/list` and one document for each to-do, with its steps under their IDs and its History in it
+- [ ] `read` turns saved documents into a list, and `page` makes the same documents from that list
+- [ ] `check` and `status` take a list file, and `check` names what breaks the format
+- [ ] The doc template, the sync prompt, their scripts and their tests are gone
+
+**Verification:**
+- [ ] `bun test` passes, and each new test failed first
+- [ ] `read` works on a real page's documents
+
+**Files likely touched:**
+- `list.ts`, `build-page.ts`, `todo-list.ts`, `list-problems.ts`, `fill-list.ts`, and a new script for the documents
+
+**Scope:** M
+
+## Task 21: Save what a person changes
+
+**Description:** Each change on the page goes into its to-do in one write with its History row. The waiting changes, the sync runs and the connector go.
+
+**Acceptance criteria:**
+- [ ] A step, a status, a priority, a blocker and a dismissed suggestion each make one write for each to-do, with the right History row
+- [ ] Undo is a change of its own, with its own row
+- [ ] Writes to one to-do go one after another, and the last click wins
+- [ ] A change that was not saved is taken back, and a message says so
+- [ ] A to-do that is opened again keeps a `review` with what waits for it
+
+**Verification:**
+- [ ] `bun test` passes, with a test for each kind of change and its row
+- [ ] In a published page: change each of them and read the database
+
+**Files likely touched:**
+- `changes.ts`, `documents.ts`, `claude.ts`, `page.ts`, and the preview's stand-in for Claude
+
+**Scope:** M
+
+## Task 22: Show the whole History and no sync
+
+**Description:** The header loses the sync state and the link to the doc. The History reads from the to-dos, with nothing left out.
+
+**Acceptance criteria:**
+- [ ] The header has the name, the recent History and the appearance, and looks right at 360 and 1440 px
+- [ ] The detail view shows every row of its to-do, and the drawer the newest of the whole list, also its own changes
+- [ ] A change that Claude makes shows on the open page, and what the person has open or types stays as it is
+- [ ] No text on the page names a doc or a sync
+
+**Verification:**
+- [ ] `bun test` passes
+- [ ] Browser check at 360 and 1440 px, light and dark, with a change from Claude while a detail view is open
+- [ ] Memory stays flat with 300 to-dos, as in RES-006
+
+**Files likely touched:**
+- `page.html`, `page.css`, `messages.ts`, `history.ts`, `detail-view.ts`
+
+**Scope:** M
+
+## Task 23: Rewrite the skill for one live list
+
+**Description:** `SKILL.md`, its reference, the notice and the evals describe one artifact and one write for each change. A voice call needs few steps.
+
+**Acceptance criteria:**
+- [ ] Making a list takes three steps: write it, publish the page, hand it over
+- [ ] Changing a to-do takes a read and one write, with no script, and the reference shows that write
+- [ ] The notice in the list says how to make one change without the skill
+- [ ] The skill looks at each `review`, and it can copy a list into a file and make a page from it
+- [ ] README, AGENTS, GLOSSARY and the decisions that name the doc or the sync say what is true now
+
+**Verification:**
+- [ ] `bun run check` passes, and `todos` ranks first for its prompts
+- [ ] Test runs with the skill meet their expectations
+
+**Files likely touched:**
+- `SKILL.md`, `list-format.md`, `agent-notice.ts`, the evals, and the guides
+
+**Scope:** M
+
+## Task 25: Review, release and clean up
+
+**Description:** The review, a release with the new name, and nothing left of the old form.
+
+**Acceptance criteria:**
+- [ ] The review's findings are fixed
+- [ ] `todos@acmelabs` and `todos@todos` install from the public repositories, and `todo` is gone from the marketplace
+- [ ] The sample doc, the two sync tasks and the throwaway pair are deleted, after Peter says yes
+
+**Verification:**
+- [ ] CI is green, and the release reached both places
+- [ ] The folder on Peter's Mac is at the released commit
+
+**Files likely touched:**
+- `.changeset/`, and the entry in acmelabs-15/marketplace
 
 **Scope:** S

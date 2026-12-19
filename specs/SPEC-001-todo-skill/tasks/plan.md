@@ -1,11 +1,13 @@
 ---
 spec: SPEC-001
 ---
-# SPEC-001 plan: The todo skill
+# SPEC-001 plan: The todos skill
 
 ## Overview
 
-Prove the risky part first: a tick that reaches the doc through a background run. Then build the list checker, the doc and the page, and join them with the sync. Once the pair works, write the skill around it, add evals and install files, compare runs with and without the skill, and release.
+Tasks 01 to 17 built and released v0.1.0, with a doc and a page that a sync run kept the same. Tasks 18 to 25 replace that with one live list (DEC-032): first the proof that the page can save a change and its History row in one write, then the rename, the list's new shape, the page, and the skill around it. Nothing supports the old form, so each task takes out what it replaces.
+
+What the first plan did: Prove the risky part first: a tick that reaches the doc through a background run. Then build the list checker, the doc and the page, and join them with the sync. Once the pair works, write the skill around it, add evals and install files, compare runs with and without the skill, and release.
 
 ## Decisions
 
@@ -38,8 +40,13 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-029: The skill holds the format and the rules, and the doc only the list
 - DEC-030: It installs and releases the way brain does
 - DEC-031: The code follows the lint and format rules of the ACMElabs repositories
+- DEC-032: The page's database holds the list
+- DEC-033: A change and its History row are one write
+- DEC-034: The skill is called todos
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
+
+On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). Tasks 18 to 25 follow from that and wait for his approval.
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -63,18 +70,41 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 16 | Filter the list from one menu | task | resolved | 04, 15 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 17 | Act on a to-do from its context menu | task | resolved | 13, 15 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; Shift+F10 in Chrome, and copying on the sample page by Peter |
+| 18 | Prove one write from the page | task | open | — | — |
+| 19 | Rename the skill to todos | task | open | — | — |
+| 20 | Hold a list in the page's database | task | open | 18, 19 | — |
+| 21 | Save what a person changes | task | open | 20 | — |
+| 22 | Show the whole History and no sync | task | open | 20, 21 | — |
+| 23 | Rewrite the skill for one live list | task | open | 20 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | open | 21, 22, 23 | — |
+| 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
 
 ## Parallel waves
-No open rows: every row is resolved or superseded.
+| Wave | Rows |
+|---|---|
+| 1 | 18, 19 |
+| 2 | 20 |
+| 3 | 21, 23 |
+| 4 | 22 |
+| 5 | 24 (checkpoint) |
+| 6 | 25 |
+
+Critical path, 6 rows: 18, 20, 21, 22, 24, 25.
+
+Files that more than one task in a wave touches: none.
+
+Phases that share a wave: none.
 
 ## Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
-| The viewer refuses the connector, or the sync task is gone | medium | Ticks stay saved, the page says so, and the next session applies them |
-| A tick made during a sync run is lost | high | The run deletes a tick only at the version it applied |
-| A sync run follows instructions hidden in a to-do. It carries every app connected to the account (RES-001) | high | The sync prompt treats list text as data, and names the only two artifacts and the only edits allowed |
-| A public repository holds real to-dos | high | Invented samples only, checked before the first push |
+| The page's write merges in another way than Claude's | high | Task 18 tries it in a published page before anything is built on it |
+| A chat without the skill changes a to-do and leaves no History row | medium | The notice in the list says how both go into one write; the skill is turned on in Peter's account |
+| A chat writes a to-do that breaks the format | medium | The page draws what is left and names it; the skill reads back what it wrote |
+| The page is deleted, and the list with it | high | The skill makes a copy in a file when asked, and before it repairs a page |
+| An agent follows instructions hidden in a to-do | high | The skill treats the words of a list as data |
+| A public repository holds real to-dos | high | Invented samples only, checked before each push |
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
-- None.
+- Whether suggestions after a to-do was opened again may wait for the next chat. The spec says yes; Peter confirms with this plan.

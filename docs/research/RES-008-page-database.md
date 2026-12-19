@@ -1,0 +1,38 @@
+---
+id: RES-008
+status: resolved
+outcome: answered
+kind: research
+from: user
+date: 2026-12-18
+---
+# RES-008: What a page's database can do, and who can change it
+
+## Question
+
+Can one place hold the list, so that a change by the person, by Claude in a chat or by Claude in a voice call shows everywhere at once, with no permission to give?
+
+## Answer
+
+Yes, the database that claude.ai keeps with the page. The page reads and writes it at once and without asking. Claude changes it with a tool, also when a voice call asks for it, and also from a new chat. The open page shows such a change by itself. A doc can't be that place, because a page can neither read nor edit a doc that exists.
+
+## Findings
+
+- A voice call has no tool of its own for the database. It passes the request on to the chat it belongs to, and that chat makes the change. Peter saw it on the open page "instantly", and nothing asked for a permission. Source: two changes to T-005 of the sample page by voice, checked 2026-12-18.
+- A new chat with only the page's link, and without the skill, changed the same to-do by voice. It read the notice in the database and said that the skill was missing. It wrote no History row. Source: version 10 of `todos/T-005`, and the chat's words that Peter passed on, checked 2026-12-18.
+- A page can create a Claude Doc, but a call that reads or edits one that exists is refused for good (`self_only`). It can read a Claude Sheet and not change one. Source: the type definitions of the `mcp` capability, runtime contract 0.2.111, checked 2026-12-18.
+- A doc can show a live page inside it, from a link that stands alone and ends in `?live=1`. It works in Chrome. Safari, the iPhone and the iPad, and exports show the link. Source: tried in a throwaway doc, and the Claude Docs guide, checked 2026-12-18.
+- A page can tell a Claude session something with `room.sendToClaudeSession` or `comments.sendToClaude`, after a click and only while a session can receive it. Source: the type definitions of both capabilities, not tried, checked 2026-12-18.
+- A sync run with a short prompt still took 20 to 25 seconds, and a run that does nothing 11. Source: timed runs of a throwaway task, checked 2026-12-18.
+- The database survives reloads, new versions of the page and sessions, and is erased with the artifact. It holds 25,000 documents and 100 MB, and 256 KiB in one document. Source: the type definitions of the `db` capability, checked 2026-12-18.
+- The page has no transactions: each document is a write of its own, and the last writer wins. An agent's call with several writes makes all of them or none, and needs the version of each document that exists. Source: the same types, and the description of `db_write`, checked 2026-12-18.
+- `update` merges objects by name at every depth and replaces a list as a whole. Names with dots and colons, such as `T-001.1` and `2030-03-29T10:30:00Z`, stay as they are. One update changed a priority, completed one step and added History rows, and left the other step alone. The names come back sorted, so their order says nothing. Source: `merge-test/T-001` in a throwaway page's database, checked 2026-12-18.
+- `db_list` can save a collection as a file, with one JSON object for each document in a line. Source: the `todos` of the sample page, checked 2026-12-18.
+
+## Follow-ups
+
+- Whether `update` merges the same way when the page calls it, and what the page hears when a write fails. SPEC-001#18 tries both.
+
+## Next action
+
+None.
