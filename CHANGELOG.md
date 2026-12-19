@@ -1,5 +1,17 @@
 # @acmelabs/todos
 
+## 0.2.0
+
+### Minor Changes
+
+- [#2](https://github.com/acmelabs-15/todos/pull/2) [`a1a13ca`](https://github.com/acmelabs-15/todos/commit/a1a13ca94facc3f4d4a0b79f94fdd5778248f9b3) - A list is now one page, and the skill is called `todos`. What you change on the page counts at once, and so does what Claude changes, in any chat or in a voice call. There is no doc, no sync and no permission any more. History is kept in full and shown in full. Lists made with 0.1.0 don't carry over. The plugin has a new name too, so install todos, and remove todo.
+  
+  The skill has the exact write for every kind of change. The page tells the chat beside it what you did last, and the skill says what to make of it. A due date that is close has the warning color. Something outside the list, such as an order, is a to-do of its own now. Deps shows which step is blocked, and a table of what depends on nothing. A long history has a search.
+  
+  The history has one entry for each action, with who did it and the old and the new values, and it shows what else an action did: the steps it completed and the to-dos it blocked or unblocked, with links. An action can be reverted, on the page or by asking Claude. What it added stays, because nothing is ever deleted.
+  
+  A to-do is Blocked as long as something open blocks it or a single step of it. It has no steps or at least two, because one step alone is the to-do itself. In the Status view a to-do can be dragged to another status. One that it can't have is refused, with the reason, and the card and the column are marked in red until the message is closed. The steps open on the card, the priority changes there, and a column collapses to a strip that still takes a card. In Deps the status and the priority change on each to-do. A click anywhere on a to-do opens it. The list also sorts by status, in ascending or descending order, and each group has a label. The Status view groups by category, priority or due date, and a card dragged to another group gets its category or its priority. The detail view can add what a to-do blocks, as well as what blocks it.
+
 ## 0.1.0
 
 ### Minor Changes
