@@ -16,7 +16,7 @@ import {
   placesOf,
   related,
   shownIn,
-  sortName,
+  sortSays,
 } from "./arrange";
 import type { Filter, Grouping, Place, Sort, View } from "./arrange";
 import { arrowsOf } from "./arrows";
@@ -74,12 +74,15 @@ const store = {
   isSlow: false,
 };
 
+/** The order to do things in. */
+const FIRST_SORT: Sort = { by: "priority", order: "ascending" };
+
 /** What the person looks at. */
 const look = {
   /** The components are here, or the page has waited long enough for them. */
   ready: false,
   view: "list" as View,
-  sort: "priority" as Sort,
+  sort: FIRST_SORT,
   /** What the lanes of the Status view are, and which of them the person closed. */
   grouping: "category" as Grouping,
   closed: new Set<string>(),
@@ -218,9 +221,9 @@ function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   $("sort").hidden = look.view !== "list";
   $("group").hidden = look.view !== "status";
   $("filters").hidden = look.view === "deps";
-  drawChoiceMenu($("sort"), look.sort, `Sorted by ${sortName(look.sort)}`);
-  drawChoiceMenu($("group"), look.grouping, groupingSays[look.grouping]);
-  drawChoiceMenu($("view-menu"), look.view, `View: ${VIEW_NAMES[look.view]}`);
+  drawChoiceMenu($("sort"), sortSays(look.sort), look.sort.by, look.sort.order);
+  drawChoiceMenu($("group"), groupingSays[look.grouping], look.grouping);
+  drawChoiceMenu($("view-menu"), `View: ${VIEW_NAMES[look.view]}`, look.view);
   const used = new Set(todos.flatMap((todo) => todo.tags));
   if (look.view !== "deps") {
     drawFilterMenu(
@@ -311,7 +314,7 @@ function draw() {
   const placed = new Set(look.places.map(({ id }) => id));
   if (look.placedOn !== today() || todos.some(({ id }) => !placed.has(id))) {
     // Only the List view has the button to sort.
-    look.places = placesOf(todos, look.view === "list" ? look.sort : "priority", today());
+    look.places = placesOf(todos, look.view === "list" ? look.sort : FIRST_SORT, today());
     look.placedOn = today();
   }
   const names = namesOf(todos);
@@ -385,8 +388,11 @@ function followPerson() {
   followToasts();
   followSidebar();
   followFilterMenu($("filters"));
-  followChoiceMenu($("sort"), (sort) => {
-    look.sort = sort as Sort;
+  followChoiceMenu($("sort"), (chosen) => {
+    look.sort =
+      chosen === "ascending" || chosen === "descending"
+        ? { ...look.sort, order: chosen }
+        : { ...look.sort, by: chosen as Sort["by"] };
     narrow({});
   });
   followChoiceMenu($("group"), (grouping) => {

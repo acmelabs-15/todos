@@ -652,6 +652,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] Each of the four sorts has a label over every group, and Done comes last
+- [x] Each goes in ascending and descending order, and the button's tooltip says which when it is descending
 - [x] A to-do keeps its place and its label while the person works
 - [x] On a phone, the button for the views has one icon that looks like a layout, whatever the view
 

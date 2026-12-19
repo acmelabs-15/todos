@@ -262,7 +262,10 @@ export const latest = (todos: WorkedTodo[], count: number) =>
   todos.toSorted((a, b) => changedAt(b) - changedAt(a)).slice(0, count);
 
 /** How the List view sorts its cards. */
-export type Sort = "priority" | "status" | "due" | "title";
+export type Sort = {
+  by: "priority" | "status" | "due" | "title";
+  order: "ascending" | "descending";
+};
 
 /** Where a to-do stands in a view, and the label that it stands under in the List view. */
 export type Place = { id: string; label: string };
@@ -275,54 +278,67 @@ const letterOf = ({ title }: WorkedTodo) =>
     .match(/^\p{Letter}/u)?.[0]
     .toUpperCase() ?? "#";
 
-/** Each name follows "Sorted by". What has the same place in a sort stays in the order to do things in. */
+type Sorting = {
+  label: (todo: WorkedTodo) => string;
+  compare: (a: WorkedTodo, b: WorkedTodo) => number;
+};
+
 const SORTS: Record<
-  Sort,
-  {
-    name: string;
-    labels: (todos: WorkedTodo[], today: string) => (todo: WorkedTodo) => string;
-    compare?: (a: WorkedTodo, b: WorkedTodo) => number;
-  }
+  Sort["by"],
+  { name: string; with: (todos: WorkedTodo[], today: string) => Sorting }
 > = {
   priority: {
     name: "priority",
-    labels(todos) {
+    with(todos) {
       const counted = countedAs(todos);
-      return ({ id, priority }) => PRIORITY_MARKS[counted.get(id) ?? priority].label;
+      const priorityOf = ({ id, priority }: WorkedTodo) => counted.get(id) ?? priority;
+      return {
+        label: (todo) => PRIORITY_MARKS[priorityOf(todo)].label,
+        compare: (a, b) => priorityOf(a).localeCompare(priorityOf(b)),
+      };
     },
   },
   status: {
     name: "status",
-    labels:
-      () =>
-      ({ status }) =>
-        status,
-    compare: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
+    with: () => ({
+      label: ({ status }) => status,
+      compare: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
+    }),
   },
   due: {
     name: "due date",
-    labels: (_, today) => (todo) => dueLabel(todo, today),
-    // The ones without a date come last.
-    compare: (a, b) => (a.due || "9999").localeCompare(b.due || "9999"),
+    with: (_, today) => ({
+      label: (todo) => dueLabel(todo, today),
+      compare: (a, b) => a.due.localeCompare(b.due),
+    }),
   },
   title: {
     name: "title",
-    labels: () => letterOf,
-    compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }),
+    with: () => ({
+      label: letterOf,
+      compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }),
+    }),
   },
 };
-export const sortName = (sort: Sort) => SORTS[sort].name;
+export const sortSays = ({ by, order }: Sort) =>
+  `Sorted by ${SORTS[by].name}${order === "descending" ? ", descending" : ""}`;
 
-/** Gives every to-do its place. The page keeps the places while a person works, so that no card moves under the pointer. */
-export function placesOf(todos: WorkedTodo[], sort: Sort, today: string): Place[] {
-  const { labels, compare } = SORTS[sort];
+/**
+ * Gives every to-do its place. The page keeps the places while a person works, so
+ * that no card moves under the pointer. What is the same in a sort stays in the
+ * order to do things in, whichever way the sort goes.
+ */
+export function placesOf(todos: WorkedTodo[], { by, order }: Sort, today: string): Place[] {
+  const { label, compare } = SORTS[by].with(todos, today);
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
-  const inOrder = orderOf(todos).flatMap((id) => byId.get(id) ?? []);
-  const labelOf = labels(todos, today);
-  return (compare ? inOrder.toSorted(compare) : inOrder).map((todo) => ({
-    id: todo.id,
-    label: labelOf(todo),
-  }));
+  const way = order === "descending" ? -1 : 1;
+  /** Nobody looks for these first, so they come last in both orders. */
+  const isLast = ({ status, due }: WorkedTodo) =>
+    Number(status === "Done") * 2 + Number(by === "due" && !due);
+  return orderOf(todos)
+    .flatMap((id) => byId.get(id) ?? [])
+    .toSorted((a, b) => isLast(a) - isLast(b) || way * compare(a, b))
+    .map((todo) => ({ id: todo.id, label: label(todo) }));
 }
 
 /** The cards of the List view under their labels. What is done comes last, however the rest is sorted. */

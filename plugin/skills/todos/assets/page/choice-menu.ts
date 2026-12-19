@@ -84,9 +84,12 @@ export const onChoice = (root: HTMLElement, choose: (value: string) => void) =>
     { capture: true },
   );
 
-export function markChoice(root: HTMLElement, value: string) {
+/** A menu with several sections has a choice in each. */
+export function markChoice(root: HTMLElement, ...values: string[]) {
   for (const item of root.querySelectorAll("acme-menu-item")) {
-    (item as HTMLElement & { checked: boolean }).checked = item.getAttribute("value") === value;
+    (item as HTMLElement & { checked: boolean }).checked = values.includes(
+      item.getAttribute("value") ?? "",
+    );
   }
 }
 
@@ -96,8 +99,8 @@ export function followChoiceMenu(root: HTMLElement, choose: (value: string) => v
 }
 
 /** Marks what is chosen, and says it in the tooltip. */
-export function drawChoiceMenu(root: HTMLElement, value: string, says: string) {
-  markChoice(root, value);
+export function drawChoiceMenu(root: HTMLElement, says: string, ...values: string[]) {
+  markChoice(root, ...values);
   setAttribute(part(root, "acme-tooltip"), "content", says);
   setAttribute(part(root, "acme-menu-trigger"), "aria-label", says);
 }

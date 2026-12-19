@@ -16,6 +16,7 @@ import {
   placesOf,
   related,
   shownIn,
+  sortSays,
 } from "../arrange";
 import type { Due, Filter, Grouping, Sort, View } from "../arrange";
 
@@ -55,9 +56,14 @@ describe("what a to-do's detail links to", () => {
 });
 
 describe("the list", () => {
-  const groups = (sort: Sort, filter: Partial<Filter> = {}, change?: Change) => {
+  const groups = (
+    by: Sort["by"],
+    filter: Partial<Filter> = {},
+    change?: Change,
+    order: Sort["order"] = "ascending",
+  ) => {
     const todos = worked(change);
-    const places = placesOf(todos, sort, "2030-05-30");
+    const places = placesOf(todos, { by, order }, "2030-05-30");
     return cardGroups(arrange(todos, places, { ...everything, ...filter }), places).map((group) => [
       group.label,
       ...ids(group.todos),
@@ -120,8 +126,34 @@ describe("the list", () => {
     }
     expect(groups("title", { query: "zzz" })).toEqual([]);
   });
+  test("turns around in descending order, and has what is done and what has no date still at the end", () => {
+    const down = (by: Sort["by"], filter: Partial<Filter> = {}, change?: Change) =>
+      groups(by, filter, change, "descending");
+    // A blocker still stands before what waits for it.
+    expect(down("priority")).toEqual([
+      ["Now", "T-001"],
+      ["Today", "T-002", "T-003"],
+    ]);
+    expect(down("status").map(([label]) => label)).toEqual(["Blocked", "In progress", "To do"]);
+    expect(down("due", {}, dates("", "2030-05-29", "2030-06-30"))).toEqual([
+      ["Later", "T-003"],
+      ["Late", "T-002"],
+      ["No due date", "T-001"],
+    ]);
+    expect(down("title", {}, titles("9 cups", "Air the tent", "10 cups"))).toEqual([
+      ["A", "T-002"],
+      ["#", "T-003", "T-001"],
+    ]);
+    for (const by of ["priority", "status", "due", "title"] as const) {
+      expect(down(by, { statuses: [] }, finishBlanket).at(-1)).toEqual(["Done", "T-002"]);
+    }
+  });
+  test("says what it is sorted by, and the order when it is not the usual one", () => {
+    expect(sortSays({ by: "due", order: "ascending" })).toBe("Sorted by due date");
+    expect(sortSays({ by: "due", order: "descending" })).toBe("Sorted by due date, descending");
+  });
   test("keeps a to-do where it is while the person works", () => {
-    const before = placesOf(worked(), "status", "2030-05-30");
+    const before = placesOf(worked(), { by: "status", order: "ascending" }, "2030-05-30");
     const filter = { ...everything, keep: new Set(["T-002"]) };
     expect(
       cardGroups(arrange(worked(finishBlanket), before, filter), before).map(({ label, todos }) => [

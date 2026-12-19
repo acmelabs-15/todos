@@ -39,7 +39,7 @@ function applyAppearance() {
   switcher.value = appearance;
   const { name, icon } = CHOICES[appearance] ?? AUTO;
   fill(part(menu, ".now"), icon, h(icon));
-  drawChoiceMenu(menu, appearance, `Appearance: ${name}`);
+  drawChoiceMenu(menu, `Appearance: ${name}`, appearance);
 }
 function chooseAppearance(value: string) {
   appearance = value;
