@@ -157,9 +157,7 @@ try {
   }
   process.exitCode = await command.run(...args);
 } catch (error) {
-  if (!(error instanceof CallError)) {
-    throw error;
-  }
-  console.error(error.message);
+  // Anything else is a fault in here, so it keeps its stack.
+  console.error(error instanceof CallError ? error.message : error);
   process.exitCode = 2;
 }

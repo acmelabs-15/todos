@@ -165,6 +165,17 @@ test("page writes the page and its data, and prints the database calls", async (
   expect(exitCode).toBe(0);
 });
 
+test("page says with its own exit code that it can't write, so it isn't taken for a wrong list", async () => {
+  const inTheWay = await saved("in-the-way", "a file");
+  const { exitCode, out } = await run([
+    "page",
+    await saved("right.json", picnicList()),
+    `${inTheWay}/built`,
+  ]);
+  expect(out).toBe("");
+  expect(exitCode).toBe(2);
+});
+
 test("page refuses a list with problems", async () => {
   const { exitCode, out, err } = await run([
     "page",
