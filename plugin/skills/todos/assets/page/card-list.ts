@@ -17,7 +17,7 @@ import { clearCards, drawCards, headingId } from "./card";
 import type { DrawContext, TodoActions } from "./context";
 import { isPhone, part } from "./dom";
 
-/** What stands in the list from top to bottom: the cards, and the heading of each group that shows one. */
+/** What stands in the list from top to bottom: the label of each group, and its cards. */
 export type Entry = {
   key: string;
   todo?: WorkedTodo;
@@ -27,9 +27,8 @@ export type Entry = {
 };
 
 export const entriesOf = (groups: CardGroup[]): Entry[] =>
-  groups.flatMap(({ key, todos }) => [
-    // The first group's heading is only for screen readers, and takes no room.
-    ...(key === "open" ? [] : [{ key: headingId(key), place: 0, of: todos.length }]),
+  groups.flatMap(({ label, todos }) => [
+    { key: headingId(label), place: 0, of: todos.length },
     ...todos.map((todo, index) => ({ key: todo.id, todo, place: index + 1, of: todos.length })),
   ]);
 

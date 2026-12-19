@@ -82,7 +82,7 @@ export function setAttribute(element: Element, name: string, value: string) {
 /** Makes a parent hold one child for each item, in order, and keeps the ones it already has. `removed` gets the ones it takes out. */
 export function keyed<T>(
   parent: Element,
-  items: T[],
+  items: readonly T[],
   key: (item: T, index: number) => string,
   create: (item: T, name: string) => HTMLElement,
   update?: (element: HTMLElement, item: T) => void,
@@ -132,7 +132,7 @@ const parts = new WeakMap<Element, Map<string, HTMLElement>>();
 /** Like `keyed`, for the parts inside an element: one that was taken out comes back when its key does. */
 export function keyedParts<T>(
   parent: Element,
-  items: T[],
+  items: readonly T[],
   key: (item: T, index: number) => string,
   create: (item: T) => HTMLElement,
   update?: (element: HTMLElement, item: T) => void,

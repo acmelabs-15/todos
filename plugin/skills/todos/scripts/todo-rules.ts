@@ -2,7 +2,7 @@
  * What follows from a list's facts. One copy serves both sides: the scripts
  * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Change, Step, Todo } from "./list";
+import type { Change, Priority, Step, Todo } from "./list";
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -152,11 +152,8 @@ export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
   return waiting;
 }
 
-/**
- * The order to do things in: the most urgent first, and whatever blocks a to-do
- * before it. A blocker is as urgent as the most urgent to-do that it blocks.
- */
-export function orderOf(todos: WorkedTodo[]): string[] {
+/** How urgent each to-do is, as text that sorts: its priority, then its due date. A blocker is as urgent as the most urgent to-do that it blocks. */
+function urgenciesOf(todos: WorkedTodo[]) {
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
   const waiting = neededFor(todos);
 
@@ -175,15 +172,25 @@ export function orderOf(todos: WorkedTodo[]): string[] {
     }
     return most;
   };
-  const left = todos
-    .map((todo) => ({ todo, urgency: urgency(todo.id) }))
-    .toSorted((a, b) => a.urgency.localeCompare(b.urgency) || a.todo.id.localeCompare(b.todo.id))
-    .map(({ todo }) => todo);
+  return new Map(todos.map(({ id }) => [id, urgency(id)]));
+}
+
+/** The priority that each to-do counts with in the order. */
+export const countedAs = (todos: WorkedTodo[]) =>
+  new Map([...urgenciesOf(todos)].map(([id, urgency]) => [id, urgency.slice(0, 2) as Priority]));
+
+/** The order to do things in: the most urgent first, and whatever blocks a to-do before it. */
+export function orderOf(todos: WorkedTodo[]): string[] {
+  const urgencies = urgenciesOf(todos);
+  const urgency = ({ id }: WorkedTodo) => urgencies.get(id) ?? "~";
+  const left = todos.toSorted(
+    (a, b) => urgency(a).localeCompare(urgency(b)) || a.id.localeCompare(b.id),
+  );
 
   const order: string[] = [];
   while (left.length) {
     const isFree = (todo: WorkedTodo) =>
-      [...openBlockersOf(todo)].every((id) => order.includes(id) || !byId.has(id));
+      [...openBlockersOf(todo)].every((id) => order.includes(id) || !urgencies.has(id));
     // Two to-dos can each need one step of the other. Then the more urgent one goes first.
     const next = left.findIndex(isFree);
     order.push(...left.splice(Math.max(next, 0), 1).map((todo) => todo.id));

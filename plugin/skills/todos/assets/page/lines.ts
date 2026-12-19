@@ -104,7 +104,8 @@ export function fillLines(root: Element, lines: Line[], pool: Pool) {
         h(
           "span",
           { "data-acme-list-part": "marker", "aria-hidden": "true", class: `marker ${icon}` },
-          pool.take(icon, () => h(ICONS[icon], { size: "16" })),
+          // By the name of its element, because an icon and a badge can stand for the same fact.
+          pool.take(ICONS[icon], () => h(ICONS[icon], { size: "16" })),
         ),
         h("span", { class: "said" }, ...pieces.map((piece) => drawPiece(piece, pool))),
       ),

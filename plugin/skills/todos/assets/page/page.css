@@ -247,13 +247,16 @@ acme-drawer:not(:defined) {
   overflow-anchor: none;
 }
 #list[data-virtual] .todo,
-#list[data-virtual] .group > acme-heading:not(.sr) {
+#list[data-virtual] .group > acme-heading {
   position: absolute;
   inset-inline: 0;
 }
 #list[data-virtual] .group > acme-heading {
   margin: 0;
-  padding-block-start: 20px;
+  padding-block-start: 12px;
+}
+#list[data-virtual] .group:first-child > acme-heading {
+  padding-block-start: 0;
 }
 .todo acme-card {
   display: block;
@@ -299,16 +302,41 @@ acme-drawer:not(:defined) {
 [data-acme-appearance="dark"] :is(.status-menu, .priority-menu) acme-menu-trigger:hover acme-badge {
   filter: brightness(1.25);
 }
-.title a,
+.todo-link,
+.todo-link:hover,
 acme-timeline-item acme-heading a {
   color: inherit;
   text-decoration: none;
 }
-.title a:hover,
+/* A click anywhere on a card opens the detail view, because its link lies over all of it. What has a use of its own lies over the link. */
+.todo-link::after,
+acme-flow-node::part(label)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+[data-todo] acme-card::part(root),
+acme-flow-node::part(node) {
+  position: relative;
+  isolation: isolate;
+}
+[data-todo]
+  acme-card
+  :is(.badge-menus, .priority-menu, acme-collapsible-trigger, acme-show-more, acme-steps, .movers),
+.node :is(.status-menu, .priority-menu) {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) {
+  [data-todo]:hover acme-card::part(root),
+  acme-flow-node:hover::part(node) {
+    background: var(--ds-gray-100);
+  }
+}
 acme-timeline-item acme-heading a:hover {
   text-decoration: underline;
 }
-.title a:focus-visible,
+.todo-link:focus-visible,
 .lines a:focus-visible,
 acme-timeline-item acme-heading a:focus-visible,
 .rows a:focus-visible {
@@ -465,6 +493,9 @@ acme-steps::part(root) {
   --column: 15.125rem;
   /* Three of these fill the row. With fewer, a card keeps the size of a card. */
   --widest-column: 20.5rem;
+  /* A collapsed column: room for its count. */
+  --strip: 3rem;
+  --strips: calc(var(--collapsed) * (var(--strip) + 8px) + 8px);
   margin-inline: -8px;
 }
 .board-scroller {
@@ -477,8 +508,8 @@ acme-steps::part(root) {
 }
 .board table {
   width: 100%;
-  min-width: calc(var(--columns) * (var(--column) + 8px) + 8px);
-  max-width: calc(var(--columns) * (var(--widest-column) + 8px) + 8px);
+  min-width: calc(var(--open) * (var(--column) + 8px) + var(--strips));
+  max-width: calc(var(--open) * (var(--widest-column) + 8px) + var(--strips));
   table-layout: fixed;
   border-spacing: 8px 0;
   font-size: 0.875rem;
@@ -493,20 +524,47 @@ acme-steps::part(root) {
 }
 .board-head > div {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 8px;
   box-sizing: border-box;
-  min-width: calc(var(--columns) * (var(--column) + 8px) + 8px);
-  max-width: calc(var(--columns) * (var(--widest-column) + 8px) + 8px);
+  min-width: calc(var(--open) * (var(--column) + 8px) + var(--strips));
+  max-width: calc(var(--open) * (var(--widest-column) + 8px) + var(--strips));
   padding: 0 8px 4px;
 }
 .board-head > div > div {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  justify-content: space-between;
+  height: 40px;
+  padding-inline: 12px 4px;
   background: var(--ds-background-200);
   border-radius: 6px;
+}
+.board-head [aria-hidden] {
+  display: flex;
+  gap: 6px;
+}
+/* The icon has its arrows on top of each other, and a column gets narrower from the sides. */
+.board-head acme-unfold-less-icon {
+  display: inline-flex;
+  transform: rotate(90deg);
+}
+.board-head > div > [data-collapsed] {
+  justify-content: center;
+  padding-inline: 0;
+}
+.board-head > div > [data-collapsed] > [aria-hidden],
+.board-head > div > [data-collapsed] acme-unfold-less-icon,
+.board-head > div > :not([data-collapsed]) acme-button acme-badge {
+  display: none;
+}
+.board-head > div > [data-collapsed] acme-button::part(root) {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 999px;
+}
+.board col[data-collapsed] {
+  width: var(--strip);
 }
 .count {
   font-variant-numeric: tabular-nums;
@@ -546,6 +604,28 @@ acme-steps::part(root) {
   outline-offset: -2px;
   transition: outline-color 0.1s;
 }
+.board td[data-collapsed] {
+  cursor: pointer;
+}
+.board td[data-collapsed]:hover {
+  background: var(--ds-gray-100);
+}
+.board td:not([data-collapsed]) .strip {
+  display: none;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  color: var(--text-2);
+  text-transform: capitalize;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+.strip .count {
+  writing-mode: horizontal-tb;
+}
 /* Where the card can go while somebody drags it, and whether it can stay there. */
 [data-dragging] td {
   outline: 1px dashed var(--ds-gray-500);
@@ -559,9 +639,6 @@ acme-steps::part(root) {
 }
 [data-dragging] td[data-over="no"] {
   outline-color: var(--ds-red-700);
-}
-.board li[draggable="true"] {
-  cursor: grab;
 }
 .board li[data-dragged] {
   opacity: 0.4;
@@ -584,22 +661,9 @@ acme-steps::part(root) {
 .board acme-card {
   --acme-card-padding: 16px;
 }
-.board acme-card::part(root) {
-  position: relative;
-}
-.board li a {
-  color: var(--text);
+.board .todo-link {
   font-weight: 500;
-  text-decoration: none;
   overflow-wrap: anywhere;
-}
-.board li a:hover {
-  text-decoration: underline;
-}
-.board li a:focus-visible {
-  outline: none;
-  border-radius: 2px;
-  box-shadow: var(--ds-focus-ring);
 }
 /* The due date has a line of its own over the steps, and the priority stands at the end of the last line. */
 .board-card-facts {

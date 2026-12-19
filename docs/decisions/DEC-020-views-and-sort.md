@@ -12,9 +12,11 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-020: Three views, and a menu that sorts the list
 
-The views are List, Status and Deps. They were Order, Board and Map, and Peter asked for names that say what each one shows. Dates is gone: it was the same list, sorted another way. List now has a Sort button beside the Filters button, with Priority, Due date and Title. Priority is the order of DEC-007. Each is one list with no heading over it, because the button says how it is sorted. Headings such as Next 7 days looked like a filter that hid the rest.
+The views are List, Status and Deps. They were Order, Board and Map, and Peter asked for names that say what each one shows. Dates is gone: it was the same list, sorted another way. List now has a Sort button beside the Filters button, with Priority, Status, Due date and Title. Priority is the order of DEC-007.
 
-A button stands only in a view that uses it. Sort is in List, and Filters in List and Status. Deps shows everything that is still in the way, so only the category and the search narrow it. In Status the menu's statuses are the columns, with a choice of their own (DEC-042). A filter that was set stays set, and works again in the other two. A button that a view has no use for leaves no gap: the views and the buttons stay together at the end of the toolbar.
+Each group of cards has a label over it: the priority, the status, when it is due, or the first letter. Peter asked for that, in the look of the labels in a menu. At first there was none, because the single heading Next 7 days had looked like a filter that hid the rest. With a label over every group, nobody can take one for a filter. A blocker stands under the priority of what it holds up, because it counts as urgent as that (DEC-007). What is done stands last under Done in every sort. A to-do keeps its place and its label while a person works, also when a change would move it.
+
+A button stands only in a view that uses it. Sort is in List, and Filters in List and Status. Deps shows everything that is still in the way, so only the category and the search narrow it. In Status the menu has no statuses, because each has a column that can be collapsed (DEC-043). A filter that was set stays set, and works again in the other two. A button that a view has no use for leaves no gap: the views and the buttons stay together at the end of the toolbar.
 
 This replaces the names of the views in DEC-008 and DEC-012, and the Dates view of DEC-008.
 

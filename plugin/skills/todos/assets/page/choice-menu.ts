@@ -2,34 +2,58 @@
 
 import { part, setAttribute } from "./dom";
 
-/** Keeps a menu's tooltip away while the menu is open, because it would stand behind it. */
-export function hideTooltipWhileOpen(root: HTMLElement) {
-  const menu = part(root, "acme-menu");
-  menu.addEventListener("acme-open-change", (event) => {
-    // The tooltip sends the same event, so only the menu's own counts.
-    if (event.target !== menu) {
-      return;
-    }
-    (root.querySelector("acme-tooltip") as HTMLElement & { disabled: boolean }).disabled = (
-      event as CustomEvent<{ open: boolean }>
-    ).detail.open;
-  });
-}
+type Tooltip = HTMLElement & { disabled: boolean };
+const tooltipOf = (button: HTMLElement) => button.closest("acme-tooltip") as Tooltip;
+
+/** Where the pointer is. A browser also says that it enters a button when only something over the button went away. */
+let pointer = "";
+const placeOf = ({ screenX, screenY }: MouseEvent) => `${screenX} ${screenY}`;
+export const followPointer = () =>
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      pointer = placeOf(event);
+    },
+    { capture: true, passive: true },
+  );
 
 /** Keeps a button's tooltip away when the page gives it the focus. It is back once a person points at the button or leaves it. */
 export function hushTooltip(button: HTMLElement) {
-  const tooltip = button.closest("acme-tooltip") as HTMLElement & { disabled: boolean };
+  const tooltip = tooltipOf(button);
+  const hush = new AbortController();
   tooltip.disabled = true;
-  for (const kind of ["pointerenter", "focusout"]) {
-    button.addEventListener(
-      kind,
-      () => {
-        tooltip.disabled = false;
-      },
-      { once: true },
-    );
-  }
+  const end = (event: Event) => {
+    if (event instanceof PointerEvent && placeOf(event) === pointer) {
+      return;
+    }
+    hush.abort();
+    tooltip.disabled = false;
+  };
+  // Before the tooltip hears of it, so that it shows for this very pointer.
+  const options = { signal: hush.signal, capture: true };
+  tooltip.addEventListener("pointerenter", end, options);
+  tooltip.addEventListener("focusout", end, options);
+  return hush;
 }
+
+/** Keeps a button's tooltip away while what it opens is open, and when that closes and the focus comes back to the button. */
+export function hushWhileOpen(button: HTMLElement, opened: HTMLElement) {
+  let hush: AbortController | undefined;
+  opened.addEventListener("acme-open-change", (event) => {
+    // The tooltips inside send the same event, so only its own counts.
+    if (event.target !== opened) {
+      return;
+    }
+    hush?.abort();
+    if ((event as CustomEvent<{ open: boolean }>).detail.open) {
+      tooltipOf(button).disabled = true;
+    } else {
+      hush = hushTooltip(button);
+    }
+  });
+}
+export const hushMenu = (root: HTMLElement) =>
+  hushWhileOpen(part(root, "acme-menu-trigger"), part(root, "acme-menu"));
 
 /** One tooltip for several buttons that stand together: it says what the one under the pointer or with the focus does. */
 export function tellPointed(
@@ -67,7 +91,7 @@ export function markChoice(root: HTMLElement, value: string) {
 }
 
 export function followChoiceMenu(root: HTMLElement, choose: (value: string) => void) {
-  hideTooltipWhileOpen(root);
+  hushMenu(root);
   onChoice(root, choose);
 }
 

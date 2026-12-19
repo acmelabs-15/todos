@@ -90,6 +90,7 @@ const COMPONENTS = [
   "sidebar",
   "sidebar-content",
   "skeleton",
+  "sort-icon",
   "spinner",
   "step",
   "step-trigger",
@@ -109,9 +110,9 @@ const COMPONENTS = [
   "toc",
   "tooltip",
   "undo-icon",
+  "unfold-less-icon",
   "v-stack",
-  "view-kanban-icon",
-  "view-list-icon",
+  "view-quilt-icon",
   "warning-icon",
 ];
 

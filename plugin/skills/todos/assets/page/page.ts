@@ -1,7 +1,7 @@
 /** The page: it holds what it read and what the person chose, and draws the list from both. */
 import { asTodo, isTodoId } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
-import { namesOf, orderOf, todoOf, workOut } from "../../scripts/todo-rules";
+import { namesOf, todoOf, workOut } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { createActions } from "./actions";
 import { followAppearance } from "./appearance";
@@ -11,18 +11,18 @@ import {
   byLane,
   cardGroups,
   cleared,
-  columnsOf,
   everything,
+  placesOf,
   related,
   shownIn,
   sortName,
 } from "./arrange";
-import type { Filter, Sort, View } from "./arrange";
+import type { Filter, Place, Sort, View } from "./arrange";
 import { arrowsOf } from "./arrows";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
-import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
+import { drawChoiceMenu, followChoiceMenu, followPointer, hushWhileOpen } from "./choice-menu";
 import { findDatabase, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
@@ -30,7 +30,7 @@ import { drawDetail } from "./detail-view";
 import { redrawDialogs } from "./dialog";
 import { follow } from "./documents";
 import type { About } from "./documents";
-import { $, fill, h, part, PHONE, setText } from "./dom";
+import { $, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
 import { effectsOf } from "./effects";
 import { exportRows } from "./export-rows";
@@ -61,11 +61,7 @@ const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
 const COMPONENTS_LIMIT_MS = 4000;
 
-const VIEWS: Record<View, { name: string; icon: string }> = {
-  list: { name: "List", icon: "acme-view-list-icon" },
-  status: { name: "Status", icon: "acme-view-kanban-icon" },
-  deps: { name: "Deps", icon: "acme-account-tree-icon" },
-};
+const VIEW_NAMES: Record<View, string> = { list: "List", status: "Status", deps: "Deps" };
 
 /** What the page read. */
 const store = {
@@ -85,13 +81,16 @@ const look = {
   sort: "priority" as Sort,
   /** The categories of the Status view that the person closed. */
   closed: new Set<string>(),
+  /** The columns of the Status view that the person collapsed. */
+  collapsed: new Set<Status>(),
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
   /** The to-do that was refused a status, while the message about it is open, and how to close that. */
   refused: undefined as { id: string; status: Status; close: () => void } | undefined,
-  /** Set once and kept while the person works, so that no card moves under the pointer. */
-  order: [] as string[],
+  /** Worked out once for a day and kept while the person works, so that no card moves under the pointer. */
+  places: [] as Place[],
+  placedOn: "",
 };
 
 const note = createNote();
@@ -106,7 +105,7 @@ const actions = createActions({
   todos: worked,
   after: worked,
   save(made, reverts) {
-    const inSight = new Set(arrange(worked(), look.order, shownFilter()).open.map(({ id }) => id));
+    const inSight = new Set(arrange(worked(), look.places, shownFilter()).open.map(({ id }) => id));
     for (const { id } of made) {
       if (inSight.has(todoOf(id))) {
         look.filter.keep.add(todoOf(id));
@@ -133,6 +132,7 @@ const actions = createActions({
 const cards = createCardList($("list"), actions);
 const board = createBoard($("list"), {
   closed: look.closed,
+  collapsed: look.collapsed,
   whole: new Set(),
   can: (id, status) => {
     const todo = worked().find((each) => each.id === id);
@@ -159,13 +159,11 @@ const today = () =>
 
 function drawView(shown: ReturnType<typeof arrange>, categories: string[], context: DrawContext) {
   if (look.view === "list") {
-    return cards.draw(cardGroups(shown, look.sort, look.filter.category), context);
+    return cards.draw(cardGroups(shown, look.places), context);
   }
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") {
-    const columns = columnsOf(look.filter);
-    const lanes = byLane(all, categories, columns);
-    return lanes.length ? board.draw(lanes, columns, context) : drawNoMatches();
+    return board.draw(byLane(all, categories), context);
   }
   const found = arrowsOf(worked(), all);
   if (found.arrows.length) {
@@ -177,21 +175,15 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
 
 /** The list in the view that is chosen, or why it is empty. */
 function drawList({ categories }: About, todos: WorkedTodo[], context: DrawContext) {
-  const shown = arrange(todos, look.order, shownFilter());
+  const shown = arrange(todos, look.places, shownFilter());
   if (shown.open.length + shown.done.length) {
     return drawView(shown, categories, context);
   }
   leaveView();
-  if (!todos.length) {
-    return drawEmpty($("list"), NO_TODOS);
-  }
-  drawNoMatches();
-}
-
-/** Says why the view shows no to-do, and offers to change that. */
-function drawNoMatches() {
-  leaveView();
   const root = $("list");
+  if (!todos.length) {
+    return drawEmpty(root, NO_TODOS);
+  }
   const hasSearch = Boolean(look.filter.query.trim());
   const hasFilters = Boolean(look.filter.category || activeFilters(look.filter, look.view).length);
   if (hasSearch || hasFilters) {
@@ -215,9 +207,7 @@ function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   $("sort").hidden = look.view !== "list";
   $("filters").hidden = look.view === "deps";
   drawChoiceMenu($("sort"), look.sort, `Sorted by ${sortName(look.sort)}`);
-  const { name, icon } = VIEWS[look.view];
-  fill(part($("view-menu"), ".now"), icon, h(icon));
-  drawChoiceMenu($("view-menu"), look.view, `View: ${name}`);
+  drawChoiceMenu($("view-menu"), look.view, `View: ${VIEW_NAMES[look.view]}`);
   const used = new Set(todos.flatMap((todo) => todo.tags));
   if (look.view !== "deps") {
     drawFilterMenu(
@@ -305,9 +295,11 @@ function draw() {
     setText(heading, list.title || heading.textContent);
   }
 
-  const placed = new Set(look.order);
-  if (todos.some((todo) => !placed.has(todo.id))) {
-    look.order = orderOf(todos);
+  const placed = new Set(look.places.map(({ id }) => id));
+  if (look.placedOn !== today() || todos.some(({ id }) => !placed.has(id))) {
+    // Only the List view has the button to sort.
+    look.places = placesOf(todos, look.view === "list" ? look.sort : "priority", today());
+    look.placedOn = today();
   }
   const names = namesOf(todos);
   const context: DrawContext = {
@@ -333,7 +325,7 @@ const shownFilter = () => shownIn(look.view, look.filter);
 function narrow(filter: Partial<Filter>) {
   // Changed to-dos stay in place only while the person looks at the same list.
   look.filter = { ...look.filter, ...filter, keep: new Set() };
-  look.order = [];
+  look.places = [];
   toTop();
   closeSidebar();
   if (!look.detail) {
@@ -354,6 +346,7 @@ function chooseView(view: View) {
   // A message is about what the person did in the view that they leave.
   clearToasts();
   look.view = view;
+  look.places = [];
   $<HTMLElement & { value: string }>("view").value = view;
   leaveView();
   $("list").replaceChildren();
@@ -374,14 +367,14 @@ function followAddress() {
 }
 
 function followPerson() {
+  followPointer();
   followAppearance();
   followToasts();
   followSidebar();
   followFilterMenu($("filters"));
   followChoiceMenu($("sort"), (sort) => {
     look.sort = sort as Sort;
-    toTop();
-    draw();
+    narrow({});
   });
   followChoiceMenu($("view-menu"), (view) => chooseView(view as View));
   followContextMenu($("context") as HTMLElement & { disabled: boolean }, {
@@ -419,10 +412,12 @@ function followPerson() {
     $<Openable>("history").open = true;
     draw();
   });
+  hushWhileOpen($("show-history"), $("history"));
   const help = $<Openable>("help");
   $("show-help").addEventListener("click", () => {
     help.open = true;
   });
+  hushWhileOpen($("show-help"), help);
   addEventListener("claude:export", (event) =>
     (event as CustomEvent<{ setRows: (selector: string, rows: object[]) => void }>).detail.setRows(
       "#list",

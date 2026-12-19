@@ -1,8 +1,10 @@
 /** The Status view, a board: a table with a column for each status and a lane for each category. */
+import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { dueOf, latest } from "./arrange";
 import type { Lane } from "./arrange";
 import { createPriorityMenu, updatePriorityMenu } from "./badge-menus";
+import { hushTooltip } from "./choice-menu";
 import type { DrawContext, TodoActions } from "./context";
 import {
   createSpares,
@@ -64,7 +66,7 @@ function createBoardCard(actions: TodoActions) {
         "acme-card-body",
         {},
         // The browser would drag the link by itself, and not the card.
-        h("a", { draggable: "false" }),
+        h("a", { class: "todo-link", draggable: "false" }),
         facts,
       ),
     ),
@@ -94,6 +96,8 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
 type BoardActions = {
   /** Which lanes a person closed. */
   closed: Set<string>;
+  /** Which columns a person collapsed. They stay as a strip that still takes a card. */
+  collapsed: Set<Status>;
   /** In which lanes a person wants to see all that is done. */
   whole: Set<string>;
 } & Dropping &
@@ -102,7 +106,7 @@ type BoardActions = {
 /** What is done piles up, so a lane shows only this many of it at first. */
 const MOST_DONE = 10;
 
-const turn = (names: Set<string>, name: string) => names.delete(name) || names.add(name);
+const turn = <T>(names: Set<T>, name: T) => names.delete(name) || names.add(name);
 
 function createLane(name: string, { closed, draw }: BoardActions) {
   const toggle = h(
@@ -130,27 +134,42 @@ function createCell(lane: string, status: Status, actions: BoardActions) {
     turn(actions.whole, lane);
     actions.draw();
   });
-  const cell = h("td", { "data-status": status }, h("ul"), status === "Done" && more);
+  const cell = h(
+    "td",
+    { "data-status": status },
+    h("ul"),
+    status === "Done" && more,
+    h("div", { class: "strip" }, h("span", {}, status), createCount()),
+  );
   letDrop(cell, actions);
+  // For the mouse only. The button in the column's head does the same.
+  cell.addEventListener("click", () => {
+    if (actions.collapsed.delete(status)) {
+      actions.draw();
+    }
+  });
   return cell;
 }
 
 function updateCell(
   cell: HTMLElement,
-  { lane, todos: all }: { lane: string; todos: WorkedTodo[] },
+  { lane, status, todos: all }: { lane: string; status: Status; todos: WorkedTodo[] },
   context: DrawContext,
   actions: BoardActions,
 ) {
+  const isCollapsed = actions.collapsed.has(status);
+  cell.toggleAttribute("data-collapsed", isCollapsed);
+  setText(part(cell, ".strip .count"), String(all.length));
   const isWhole = actions.whole.has(lane);
   const more = cell.querySelector<HTMLElement>(".more");
   const todos = more ? latest(all, isWhole ? all.length : MOST_DONE) : all;
   if (more) {
-    more.hidden = all.length <= MOST_DONE;
+    more.hidden = isCollapsed || all.length <= MOST_DONE;
     setText(more, isWhole ? "Show fewer" : `Show ${all.length - MOST_DONE} more`);
   }
   keyed(
     part(cell, "ul"),
-    todos,
+    isCollapsed ? [] : todos,
     (todo) => todo.id,
     () => spares.take(() => createBoardCard(actions)),
     (card, todo) => updateBoardCard(card, todo, context),
@@ -189,7 +208,7 @@ function updateLane(
     ({ status }) => createCell(name, status, actions),
     (cell, { status, todos }) => {
       cell.toggleAttribute("data-refused", hasRefused && status === context.refused?.status);
-      updateCell(cell, { lane: name, todos }, context, actions);
+      updateCell(cell, { lane: name, status, todos }, context, actions);
     },
   );
 }
@@ -200,53 +219,112 @@ function updateLane(
  * scrolls stand in a bar over it. The table has them for a screen reader.
  */
 function createFrame() {
-  const bar = h("div", { class: "board-head", "aria-hidden": "true" }, h("div"));
+  const bar = h("div", { class: "board-head" }, h("div"));
   const scroller = h(
     "div",
     { class: "board-scroller", role: "region", "aria-label": "To-dos by status", tabindex: "0" },
-    h("table", {}, h("thead", { class: "sr" }, h("tr"))),
+    h(
+      "table",
+      {},
+      h("colgroup", { "data-key": "colgroup" }),
+      h("thead", { "data-key": "thead", class: "sr" }, h("tr")),
+    ),
   );
   scroller.addEventListener("scroll", () => {
     bar.scrollLeft = scroller.scrollLeft;
   });
+  // The focus on a button that is out of sight scrolls the bar.
+  bar.addEventListener("scroll", () => {
+    scroller.scrollLeft = bar.scrollLeft;
+  });
   return h("section", { class: "board" }, bar, scroller);
+}
+
+/** The name of a column, and the button that collapses it. Collapsed, only the button is left, with the count in the color of the status. */
+function createColumnHead(status: Status, { collapsed, draw }: BoardActions) {
+  const toggle = h(
+    "acme-button",
+    { variant: "tertiary", size: "small", shape: "square" },
+    h("acme-unfold-less-icon"),
+    statusMark(status),
+  );
+  toggle.addEventListener("click", () => {
+    hushTooltip(toggle);
+    turn(collapsed, status);
+    draw();
+  });
+  return h(
+    "div",
+    {},
+    h("div", { "aria-hidden": "true" }, statusMark(status), createCount()),
+    h("acme-tooltip", { side: "bottom" }, toggle),
+  );
+}
+
+function updateColumnHead(
+  head: HTMLElement,
+  { status, count, isCollapsed }: { status: Status; count: number; isCollapsed: boolean },
+) {
+  head.toggleAttribute("data-collapsed", isCollapsed);
+  setText(part(head, ".count"), String(count));
+  setText(part(head, "acme-button .words"), String(count));
+  const toggle = part(head, "acme-button");
+  setAttribute(toggle, "aria-expanded", String(!isCollapsed));
+  setAttribute(toggle, "aria-label", `${status}, ${count}`);
+  setAttribute(
+    part(head, "acme-tooltip"),
+    "content",
+    `${isCollapsed ? "Expand" : "Collapse"} ${status}`,
+  );
 }
 
 function updateBoard(
   board: HTMLElement,
-  { lanes, columns }: { lanes: Lane[]; columns: Status[] },
+  lanes: Lane[],
   context: DrawContext,
   actions: BoardActions,
 ) {
-  board.style.setProperty("--columns", String(columns.length));
-  const table = part<HTMLTableElement>(board, "table");
+  const { collapsed } = actions;
+  board.style.setProperty("--collapsed", String(collapsed.size));
+  board.style.setProperty("--open", String(STATUSES.length - collapsed.size));
+  const heads = part(board, ".board-head > div");
+  heads.style.gridTemplateColumns = STATUSES.map((status) =>
+    collapsed.has(status) ? "var(--strip)" : "minmax(0, 1fr)",
+  ).join(" ");
   keyedParts(
-    part(board, ".board-head > div"),
-    columns.map((status) => ({
+    heads,
+    STATUSES.map((status) => ({
       status,
       count: lanes.flatMap(({ cells }) => cells.find((cell) => cell.status === status)?.todos ?? [])
         .length,
+      isCollapsed: collapsed.has(status),
     })),
     ({ status }) => status,
-    ({ status }) => h("div", {}, statusMark(status), createCount()),
-    (column, { count }) => setText(part(column, ".count"), String(count)),
+    ({ status }) => createColumnHead(status, actions),
+    updateColumnHead,
   );
-  const head = table.tHead as HTMLElement;
+  const table = part<HTMLTableElement>(board, "table");
   keyedParts(
-    part(head, "tr"),
-    columns,
+    part(table, "colgroup"),
+    STATUSES,
+    (status) => status,
+    () => h("col"),
+    (column, status) => column.toggleAttribute("data-collapsed", collapsed.has(status)),
+  );
+  keyedParts(
+    part(table, "thead tr"),
+    STATUSES,
     (status) => status,
     (status) => h("th", { scope: "col" }, status),
   );
-  head.dataset.key = "head";
-  keyedParts<Lane | undefined>(
+  keyedParts<Lane | HTMLElement>(
     table,
-    [undefined, ...lanes],
-    (lane) => (lane ? `lane ${lane.name}` : "head"),
-    (lane) => (lane ? createLane(lane.name, actions) : head),
-    (body, lane) => {
-      if (lane) {
-        updateLane(body, lane, context, actions);
+    [part(table, "colgroup"), part(table, "thead"), ...lanes],
+    (each) => (each instanceof HTMLElement ? each.localName : `lane ${each.name}`),
+    (each) => (each instanceof HTMLElement ? each : createLane(each.name, actions)),
+    (body, each) => {
+      if (!(each instanceof HTMLElement)) {
+        updateLane(body, each, context, actions);
       }
     },
   );
@@ -256,13 +334,13 @@ function updateBoard(
 export function createBoard(root: HTMLElement, actions: BoardActions) {
   let board: HTMLElement | undefined;
   return {
-    draw(lanes: Lane[], columns: Status[], context: DrawContext) {
+    draw(lanes: Lane[], context: DrawContext) {
       board ??= createFrame();
       if (!board.isConnected) {
         root.replaceChildren(board);
       }
       const held = document.activeElement?.closest<HTMLElement>(".board li")?.dataset.todo;
-      updateBoard(board, { lanes, columns }, context, actions);
+      updateBoard(board, lanes, context, actions);
       // In another column, a to-do gets another card, and the focus goes with it.
       if (held) {
         focusTodo(held);

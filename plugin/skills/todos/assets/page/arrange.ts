@@ -1,17 +1,15 @@
 /** Which to-dos the page shows, and how a view groups them. */
 
 import type { Priority } from "../../scripts/list";
-import { blockersOf, same, STATUSES } from "../../scripts/todo-rules";
+import { blockersOf, countedAs, orderOf, same, STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
+import { PRIORITY_MARKS } from "./marks";
 
 /** A list of values fits a to-do with any of them. An empty list fits every to-do. */
 export type Filter = {
   /** Blank shows every category. */
   category: string;
-  /** The ones that the List view shows. */
   statuses: Status[];
-  /** The ones that have a column in the Status view. */
-  columns: Status[];
   priorities: Priority[];
   tags: string[];
   query: string;
@@ -21,11 +19,10 @@ export type Filter = {
 
 const NOT_DONE = STATUSES.filter((status) => status !== "Done");
 
-/** How the page starts: everything that is not done, and in the Status view a column for each status. */
+/** How the page starts: everything that is not done. */
 export const everything: Filter = {
   category: "",
   statuses: NOT_DONE,
-  columns: [...STATUSES],
   priorities: [],
   tags: [],
   query: "",
@@ -34,9 +31,6 @@ export const everything: Filter = {
 
 /** What the page shows the to-dos as. */
 export type View = "list" | "status" | "deps";
-
-/** Each view with a menu has a choice of statuses of its own. */
-export const STATUS_FILTER = { list: "statuses", status: "columns" } as const;
 
 export type ActiveFilter = {
   name: "Status" | "Priority" | "Tags";
@@ -50,9 +44,8 @@ export function activeFilters(filter: Filter, view: View): ActiveFilter[] {
     return [];
   }
   const { priorities, tags } = filter;
-  const key = STATUS_FILTER[view];
-  const statuses = STATUSES.filter((status) => filter[key].includes(status));
-  const startsSo = same(statuses, everything[key]);
+  const statuses = STATUSES.filter((status) => filter.statuses.includes(status));
+  const startsSo = view === "status" || same(statuses, NOT_DONE);
   const isAny = statuses.length === STATUSES.length;
   return [
     ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : statuses }]),
@@ -98,9 +91,9 @@ function matches(todo: WorkedTodo, filter: Filter) {
   );
 }
 
-/** Picks the to-dos to show. `order` is the result of `orderOf`, perhaps from before the last changes. */
-export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
-  const place = new Map(order.map((id, index) => [id, index]));
+/** Picks the to-dos to show, in their places, which can be from before the last changes. */
+export function arrange(todos: WorkedTodo[], places: Place[], filter: Filter) {
+  const place = new Map(places.map(({ id }, index) => [id, index]));
   const shown = todos
     .filter((todo) => matches(todo, filter))
     .toSorted((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity));
@@ -174,16 +167,12 @@ export type Lane = {
   cells: { status: Status; todos: WorkedTodo[] }[];
 };
 
-/** The columns of the Status view, all of them when none is chosen. */
-export const columnsOf = ({ columns }: Filter): Status[] =>
-  STATUSES.filter((status) => fits(columns, [status]));
-
-/** Puts to-dos on a board: a lane for each category that has any in these columns. A column is where a card can go, so it is there also when it is empty. */
-export const byLane = (todos: WorkedTodo[], categories: string[], columns: Status[]): Lane[] =>
+/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. A column is where a card can go, so it is there also when it is empty. */
+export const byLane = (todos: WorkedTodo[], categories: string[]): Lane[] =>
   categories
     .map((name) => ({
       name,
-      cells: columns.map((status) => ({
+      cells: STATUSES.map((status) => ({
         status,
         todos: todos.filter((todo) => todo.category === name && todo.status === status),
       })),
@@ -197,47 +186,101 @@ export const latest = (todos: WorkedTodo[], count: number) =>
   todos.toSorted((a, b) => changedAt(b) - changedAt(a)).slice(0, count);
 
 /** How the List view sorts its cards. */
-export type Sort = "priority" | "due" | "title";
+export type Sort = "priority" | "status" | "due" | "title";
 
-export type CardGroup = {
-  /** Stays the same when the name counts something. */
-  key: string;
-  name: string;
-  todos: WorkedTodo[];
-};
+/** Where a to-do stands in a view, and the label that it stands under in the List view. */
+export type Place = { id: string; label: string };
 
-const SORTS: Record<Sort, { name: string; compare?: (a: WorkedTodo, b: WorkedTodo) => number }> = {
-  // What `arrange` gives is sorted by priority.
-  priority: { name: "priority" },
-  // The ones without a date come last.
-  due: { name: "due date", compare: (a, b) => (a.due || "9999").localeCompare(b.due || "9999") },
+/** When a to-do is due, as a label over the ones that are due about then. */
+function dueLabel({ due }: WorkedTodo, today: string) {
+  if (!due) {
+    return "No due date";
+  }
+  const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
+  if (days < 0) {
+    return "Late";
+  }
+  if (days > 7) {
+    return "Later";
+  }
+  return ["Today", "Tomorrow"][days] ?? "In the next 7 days";
+}
+
+/** The first letter without its accent, so that it fits the order. Whatever starts without a letter comes before all of them. */
+const letterOf = ({ title }: WorkedTodo) =>
+  title
+    .trim()
+    .normalize("NFD")
+    .match(/^\p{Letter}/u)?.[0]
+    .toUpperCase() ?? "#";
+
+/** Each name follows "Sorted by". What has the same place in a sort stays in the order to do things in. */
+const SORTS: Record<
+  Sort,
+  {
+    name: string;
+    labels: (todos: WorkedTodo[], today: string) => (todo: WorkedTodo) => string;
+    compare?: (a: WorkedTodo, b: WorkedTodo) => number;
+  }
+> = {
+  priority: {
+    name: "priority",
+    labels(todos) {
+      const counted = countedAs(todos);
+      return ({ id, priority }) => PRIORITY_MARKS[counted.get(id) ?? priority].label;
+    },
+  },
+  status: {
+    name: "status",
+    labels:
+      () =>
+      ({ status }) =>
+        status,
+    compare: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
+  },
+  due: {
+    name: "due date",
+    labels: (_, today) => (todo) => dueLabel(todo, today),
+    // The ones without a date come last.
+    compare: (a, b) => (a.due || "9999").localeCompare(b.due || "9999"),
+  },
   title: {
     name: "title",
+    labels: () => letterOf,
     compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }),
   },
 };
 export const sortName = (sort: Sort) => SORTS[sort].name;
 
-/** Sorts what `arrange` found for the List view: first what there is to do, then what is done. */
-export function cardGroups(
-  { open, done }: ReturnType<typeof arrange>,
-  sort: Sort,
-  category: string,
-): CardGroup[] {
-  const { name, compare } = SORTS[sort];
-  const sorted = (todos: WorkedTodo[]) => (compare ? todos.toSorted(compare) : todos);
-  const left = open.filter((todo) => todo.status !== "Done").length;
-  return [
-    {
-      key: "open",
-      name: `${left} to do${category && ` in ${category}`}, by ${name}`,
-      todos: sorted(open),
-    },
-    { key: "done", name: `${done.length} done`, todos: sorted(done) },
-  ].filter(({ todos }) => todos.length);
+/** Gives every to-do its place. The page keeps the places while a person works, so that no card moves under the pointer. */
+export function placesOf(todos: WorkedTodo[], sort: Sort, today: string): Place[] {
+  const { labels, compare } = SORTS[sort];
+  const byId = new Map(todos.map((todo) => [todo.id, todo]));
+  const inOrder = orderOf(todos).flatMap((id) => byId.get(id) ?? []);
+  const labelOf = labels(todos, today);
+  return (compare ? inOrder.toSorted(compare) : inOrder).map((todo) => ({
+    id: todo.id,
+    label: labelOf(todo),
+  }));
 }
 
-/** A filter counts only in a view that has the button to change it. In the Status view it hides a column and no cards. */
+/** The cards of the List view under their labels. What is done comes last, however the rest is sorted. */
+export type CardGroup = { label: string; todos: WorkedTodo[] };
+
+export function cardGroups(
+  { open, done }: ReturnType<typeof arrange>,
+  places: Place[],
+): CardGroup[] {
+  const labels = new Map(places.map(({ id, label }) => [id, label]));
+  const isDone = new Set(done);
+  const groups = Map.groupBy(
+    [...open, ...done],
+    (todo) => (isDone.has(todo) ? "Done" : labels.get(todo.id)) ?? "",
+  );
+  return [...groups].map(([label, todos]) => ({ label, todos }));
+}
+
+/** A filter counts only in a view that can change it. The Status view has a column for each status, so there is none to choose. */
 export function shownIn(view: View, filter: Filter): Filter {
   const { category, query, keep } = filter;
   if (view === "deps") {
@@ -246,11 +289,10 @@ export function shownIn(view: View, filter: Filter): Filter {
   return view === "status" ? { ...filter, statuses: [] } : filter;
 }
 
-/** Nothing that narrows a view any more. What it doesn't show stays as the person left it in the other one. */
+/** Nothing that narrows a view any more. What the view doesn't have stays as the person left it. */
 export function cleared(filter: Filter, view: View): Filter {
   if (view === "deps") {
     return { ...filter, category: "", query: "" };
   }
-  const other = STATUS_FILTER[view === "list" ? "status" : "list"];
-  return { ...everything, [other]: filter[other] };
+  return view === "status" ? { ...everything, statuses: filter.statuses } : everything;
 }

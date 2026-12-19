@@ -609,21 +609,58 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 34: Work on a to-do in the Status and the Deps view
 
-**Description:** What a person can do on a card of the List view, they can also do in the other two, and the Status view hides the columns that they don't want to see (DEC-042).
+**Description:** What a person can do on a card of the List view, they can also do in the other two (DEC-042).
 
 **Acceptance criteria:**
 - [x] "1 of 3 steps" opens the steps on a card, with the buttons to go back and on under them, and nothing of it shows while it is closed
 - [x] The priority on a Status card, and the status and the priority in Deps, are menus, and a choice changes that to-do and nothing else
-- [x] The Filters menu of the Status view has the statuses, all on at first, and one that is turned off hides its column
 - [x] Going to another view closes the messages and takes the red marks away
 - [x] 300 to-dos open in both views as fast as before
 
 **Verification:**
-- [x] `bun test` passes, with tests for the columns and for what each view clears
-- [x] Browser check at 390 and 1440 px: each menu, the steps to the end and back, each combination of columns, and every drag again
+- [x] `bun test` passes, with a test for what each view clears
+- [x] Browser check at 390 and 1440 px: each menu, the steps to the end and back, and every drag again
 
 **Files likely touched:**
 - `board.ts`, `steps.ts`, `map.ts`, `filters.ts`, `arrange.ts`, a new `near.ts`, `context-menu.ts`
+
+**Scope:** M
+
+## Task 35: Collapse a column, and open a to-do with a click anywhere
+
+**Description:** The Status view gets Jira's narrow columns in place of its Status filter (DEC-043), and a to-do opens in the same way in all views (DEC-044).
+
+**Acceptance criteria:**
+- [x] A column collapses to a strip with its name and its counts, takes a card there, and opens again with a click, with the keyboard too
+- [x] The Filters menu of the Status view has only priority and tags, and the one of the List view keeps the statuses
+- [x] A click anywhere on a card opens its detail view, and the menus, the steps and dragging work as before
+- [x] The History draws every entry while it scrolls, and stops at the last one
+- [x] A tooltip stays away when the menu, the drawer or the dialog of its button closes
+
+**Verification:**
+- [x] `bun test` passes, with a test for a History row that is used again
+- [x] Browser check at 390, 900 and 1440 px, light and dark: each combination of columns, every drag, each control on a card, and each way to close a menu
+
+**Files likely touched:**
+- `board.ts`, `filters.ts`, `arrange.ts`, `choice-menu.ts`, `lines.ts`, `card.ts`, `page.css`
+
+**Scope:** M
+
+## Task 36: Sort by status, and label each group
+
+**Description:** The List view sorts by status too, and says over each group of cards what they have in common (DEC-020).
+
+**Acceptance criteria:**
+- [x] Each of the four sorts has a label over every group, and Done comes last
+- [x] A to-do keeps its place and its label while the person works
+- [x] Sort and, on a phone, the views have the usual icons for them
+
+**Verification:**
+- [x] `bun test` passes, with a test for the labels of each sort
+- [x] Browser check at 390 and 1440 px, with 9 and 300 to-dos
+
+**Files likely touched:**
+- `arrange.ts`, `card.ts`, `card-list.ts`, `page.ts`, `todo-rules.ts`
 
 **Scope:** M
 

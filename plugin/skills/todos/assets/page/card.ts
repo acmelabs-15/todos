@@ -24,7 +24,11 @@ const createTodo = (actions: TodoActions) =>
           h(
             "div",
             { class: "title" },
-            h("acme-heading", { as: "h3", class: "text-heading-16" }, h("a")),
+            h(
+              "acme-heading",
+              { as: "h3", class: "text-heading-16" },
+              h("a", { class: "todo-link" }),
+            ),
             createBadgeMenus(actions),
           ),
           // What blocks it, what it blocks and its links are only in the detail view.
@@ -70,12 +74,10 @@ export function clearCards(root: HTMLElement) {
   root.replaceChildren();
 }
 
-export const headingId = (key: string) => `group-${key}`;
+/** An address can't have a space in it. */
+export const headingId = (label: string) => `group-${label.replaceAll(" ", "-")}`;
 
-/**
- * The first group needs no heading to look at: the toolbar says how it is sorted.
- * A screen reader still gets one. With `onlyNew`, the cards that are there stay as they are.
- */
+/** Draws each group under its label. With `onlyNew`, the cards that are there stay as they are. */
 export function drawCards(
   root: HTMLElement,
   groups: CardGroup[],
@@ -86,23 +88,22 @@ export function drawCards(
   keyed(
     root,
     groups,
-    (group) => group.key,
-    (group) =>
+    ({ label }) => label,
+    ({ label }) =>
       h(
         "section",
-        { class: "group", "aria-labelledby": headingId(group.key) },
-        h("acme-heading", {
-          id: headingId(group.key),
-          "data-entry": headingId(group.key),
-          class: group.key === "open" ? "sr" : "text-heading-14",
-        }),
+        { class: "group", "aria-labelledby": headingId(label) },
+        h(
+          "acme-heading",
+          { id: headingId(label), "data-entry": headingId(label), class: "text-heading-14" },
+          label,
+        ),
         h("ol", { class: "todos" }),
       ),
-    (section, group) => {
-      setText(part(section, "acme-heading"), group.name);
+    (section, { todos }) => {
       keyed(
         part(section, ".todos"),
-        group.todos,
+        todos,
         (todo) => todo.id,
         () => spares.take(() => createTodo(actions)),
         (element, todo) => {

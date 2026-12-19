@@ -1,10 +1,9 @@
 /** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
-import type { Status } from "../../scripts/todo-rules";
-import { activeFilters, STATUS_FILTER } from "./arrange";
+import { activeFilters } from "./arrange";
 import type { Filter, View } from "./arrange";
-import { hideTooltipWhileOpen } from "./choice-menu";
+import { hushMenu } from "./choice-menu";
 import { h, isNew, keyed, part, setAttribute, setText } from "./dom";
 import { PRIORITY_MARKS, tagName } from "./marks";
 
@@ -96,13 +95,17 @@ type Section = {
   chosen: string[];
   choices: { value: string; label: string }[];
   choose: (chosen: string[]) => void;
+  isHidden?: boolean;
 };
 
 /** What a choice in each section does now. */
 const choosers = new WeakMap<Element, (value: string, checked: boolean) => void>();
 
-function updateSection(section: HTMLElement, { name, chosen, choices, choose }: Section) {
-  section.hidden = !choices.length;
+function updateSection(
+  section: HTMLElement,
+  { name, chosen, choices, choose, isHidden = !choices.length }: Section,
+) {
+  section.hidden = isHidden;
   keyed(
     section,
     choices,
@@ -122,7 +125,7 @@ function updateSection(section: HTMLElement, { name, chosen, choices, choose }: 
 export function followFilterMenu(root: HTMLElement) {
   const menu = root.querySelector("acme-menu") as HTMLElement & { closeOnSelect: boolean };
   menu.closeOnSelect = false;
-  hideTooltipWhileOpen(root);
+  hushMenu(root);
   menu.addEventListener(
     "acme-change",
     (event) => {
@@ -139,7 +142,7 @@ export function followFilterMenu(root: HTMLElement) {
 const labelOf = (value: string) =>
   PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
 
-/** The menu of filters. In the Status view the statuses are its columns. */
+/** The menu of filters. The Status view has a column for each status, which a person can collapse. */
 export function drawFilterMenu(
   root: HTMLElement,
   filter: Filter,
@@ -153,7 +156,12 @@ export function drawFilterMenu(
   const says = active
     .map(({ name, chosen }) => `${name}: ${chosen.map(labelOf).join(", ") || "Any"}`)
     .join(" · ");
-  setAttribute(part(root, "acme-tooltip"), "content", says || "Filter by status, priority or tag");
+  const hasStatuses = view === "list";
+  setAttribute(
+    part(root, "acme-tooltip"),
+    "content",
+    says || `Filter by ${hasStatuses ? "status, " : ""}priority or tag`,
+  );
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
@@ -162,9 +170,11 @@ export function drawFilterMenu(
   const sections = [
     {
       name: "Status",
-      chosen: filter[STATUS_FILTER[view]],
+      chosen: filter.statuses,
+      // Its choices stay in the menu, because the design system would keep the old ones in memory (RES-006).
+      isHidden: !hasStatuses,
       choices: choices(STATUSES),
-      choose: (statuses) => narrow({ [STATUS_FILTER[view]]: statuses as Status[] }),
+      choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }),
     },
     {
       name: "Priority",

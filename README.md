@@ -8,7 +8,7 @@ It is one page. You click on it, Claude changes it when you ask, in any chat or 
 
 An interactive claude.ai artifact, built with the ACMElabs design system.
 
-- **List** shows your to-dos as cards, sorted by priority, due date or title. A due date turns amber when it is close, and red on the day. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
+- **List** shows your to-dos as cards, sorted by priority, status, due date or title, with a label over each group. A due date turns amber when it is close, and red on the day. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
 - **Status** shows where everything stands: a column for each status, a lane for each category.
 - **Deps** draws everything that is still in the way, and lists what you can do at any time.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.

@@ -9,15 +9,15 @@ import {
   byLane,
   cardGroups,
   cleared,
-  columnsOf,
   activeFilters,
   dueOf,
   everything,
   latest,
+  placesOf,
   related,
   shownIn,
 } from "../arrange";
-import type { Due, Filter, View } from "../arrange";
+import type { Due, Filter, Sort, View } from "../arrange";
 
 const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
 type Change = (todos: List["todos"]) => void;
@@ -31,10 +31,8 @@ const finishBlanket: Change = (todos) => {
 };
 
 function shown(filter: Partial<Filter> = {}, change?: Change) {
-  const { open, done } = arrange(worked(change), ["T-001", "T-002", "T-003"], {
-    ...everything,
-    ...filter,
-  });
+  const places = ["T-001", "T-002", "T-003"].map((id) => ({ id, label: "" }));
+  const { open, done } = arrange(worked(change), places, { ...everything, ...filter });
   return { open: ids(open), done: ids(done) };
 }
 
@@ -57,44 +55,80 @@ describe("what a to-do's detail links to", () => {
 });
 
 describe("the list", () => {
-  const groups = (
-    sort: "priority" | "due" | "title",
-    filter: Partial<Filter> = {},
-    change?: Change,
-  ) =>
-    cardGroups(
-      arrange(worked(change), ["T-002", "T-001", "T-003"], { ...everything, ...filter }),
-      sort,
-      filter.category ?? "",
-    ).map(({ name, todos }) => [name, ...ids(todos)]);
-  const titles: Change = (todos) => {
-    for (const [index, title] of ["Wash 10 cups", "Wash 9 cups", "Air the tent"].entries()) {
-      todos[index]!.title = title;
-    }
-  };
-  test("keeps the order it is given, by priority, under one heading", () => {
-    expect(groups("priority")).toEqual([["3 to do, by priority", "T-002", "T-001", "T-003"]]);
-    expect(groups("priority", { category: "Home" })).toEqual([
-      ["2 to do in Home, by priority", "T-002", "T-001"],
+  const groups = (sort: Sort, filter: Partial<Filter> = {}, change?: Change) => {
+    const todos = worked(change);
+    const places = placesOf(todos, sort, "2030-05-30");
+    return cardGroups(arrange(todos, places, { ...everything, ...filter }), places).map((group) => [
+      group.label,
+      ...ids(group.todos),
     ]);
-  });
-  test("sorts by title the way a person does, with 9 before 10", () => {
-    expect(groups("title", {}, titles)).toEqual([["3 to do, by title", "T-003", "T-002", "T-001"]]);
-  });
-  test("sorts by due date in one list, with the ones that have none at the end", () => {
-    const dates: Change = (todos) => {
-      for (const [index, due] of ["2030-07-01", "", "2030-05-30"].entries()) {
-        todos[index]!.due = due;
+  };
+  const dates =
+    (...due: string[]): Change =>
+    (todos) => {
+      for (const [index, todo] of todos.entries()) {
+        todo.due = due[index]!;
       }
     };
-    expect(groups("due", {}, dates)).toEqual([["3 to do, by due date", "T-003", "T-001", "T-002"]]);
-  });
-  test("puts what is done at the end, and leaves empty groups out", () => {
-    expect(groups("due", { statuses: [] }, finishBlanket)).toEqual([
-      ["2 to do, by due date", "T-001", "T-003"],
-      ["1 done", "T-002"],
+  const titles =
+    (...all: string[]): Change =>
+    (todos) => {
+      for (const [index, todo] of todos.entries()) {
+        todo.title = all[index]!;
+      }
+    };
+
+  test("stands under the priorities, and a blocker under the one of what it holds up", () => {
+    // The blanket is only P2, but the P0 tomatoes wait for it.
+    expect(groups("priority")).toEqual([
+      ["Today", "T-002", "T-003"],
+      ["Now", "T-001"],
     ]);
+  });
+  test("sorts by status, with the most urgent first in each", () => {
+    expect(groups("status")).toEqual([
+      ["To do", "T-002"],
+      ["In progress", "T-001"],
+      ["Blocked", "T-003"],
+    ]);
+  });
+  test("sorts by due date, with a label for when that is", () => {
+    expect(groups("due", {}, dates("2030-06-06", "2030-05-29", "2030-05-30"))).toEqual([
+      ["Late", "T-002"],
+      ["Today", "T-003"],
+      ["In the next 7 days", "T-001"],
+    ]);
+    expect(groups("due", {}, dates("2030-06-07", "", "2030-05-31"))).toEqual([
+      ["Tomorrow", "T-003"],
+      ["Later", "T-001"],
+      ["No due date", "T-002"],
+    ]);
+  });
+  test("sorts by title the way a person does, with 9 before 10, under the first letters", () => {
+    expect(groups("title", {}, titles("10 cups", "Éclairs", "9 cups"))).toEqual([
+      ["#", "T-003", "T-001"],
+      ["E", "T-002"],
+    ]);
+    expect(groups("title", {}, titles("wash up", "Warm the pot", "air the tent"))).toEqual([
+      ["A", "T-003"],
+      ["W", "T-002", "T-001"],
+    ]);
+  });
+  test("has what is done at the end, however it is sorted", () => {
+    for (const sort of ["priority", "status", "due", "title"] as const) {
+      expect(groups(sort, { statuses: [] }, finishBlanket).at(-1)).toEqual(["Done", "T-002"]);
+    }
     expect(groups("title", { query: "zzz" })).toEqual([]);
+  });
+  test("keeps a to-do where it is while the person works", () => {
+    const before = placesOf(worked(), "status", "2030-05-30");
+    const filter = { ...everything, keep: new Set(["T-002"]) };
+    expect(
+      cardGroups(arrange(worked(finishBlanket), before, filter), before).map(({ label, todos }) => [
+        label,
+        ...ids(todos),
+      ]),
+    ).toContainEqual(["To do", "T-002"]);
   });
 });
 
@@ -111,12 +145,8 @@ test("the Deps view has no menu, so only the category and the search count there
 });
 
 describe("the board", () => {
-  const lanes = (change?: Change, columns?: Status[]) =>
-    byLane(
-      worked(change),
-      ["Garden", "Home", "Errands"],
-      columnsOf({ ...everything, ...(columns && { columns }) }),
-    ).map(({ name, cells }) => [
+  const lanes = (change?: Change) =>
+    byLane(worked(change), ["Garden", "Home", "Errands"]).map(({ name, cells }) => [
       name,
       ...cells
         .filter(({ todos }) => todos.length)
@@ -130,7 +160,7 @@ describe("the board", () => {
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
   test("has a column for every status in every lane, because a card can go there", () => {
-    for (const { cells } of byLane(worked(), ["Garden", "Home"], columnsOf(everything))) {
+    for (const { cells } of byLane(worked(), ["Garden", "Home"])) {
       expect(cells.map(({ status }) => status)).toEqual([
         "To do",
         "In progress",
@@ -138,16 +168,6 @@ describe("the board", () => {
         "Done",
       ]);
     }
-  });
-  test("hides the columns of the other statuses, and a lane with nothing in the ones that are left", () => {
-    expect(lanes(finishBlanket, ["Done", "In progress"])).toEqual([
-      ["Home", "In progress: T-001", "Done: T-002"],
-    ]);
-    expect(lanes(finishBlanket, ["Done"])).toEqual([["Home", "Done: T-002"]]);
-  });
-  test("has its columns in the order of the statuses, and all of them when none is chosen", () => {
-    expect(columnsOf({ ...everything, columns: ["Done", "To do"] })).toEqual(["To do", "Done"]);
-    expect(columnsOf({ ...everything, columns: [] })).toEqual(columnsOf(everything));
   });
   test("leaves what the List view filters by status to that view", () => {
     const filter: Filter = { ...everything, statuses: ["Blocked"], priorities: ["P1"] };
@@ -233,23 +253,15 @@ describe("the filters that are on", () => {
   const on = (filter: Partial<Filter>, view: View = "list") =>
     activeFilters({ ...everything, ...filter }, view);
 
-  test("are the view's own: List starts without Done, and Status with a column for each", () => {
-    expect(on({ columns: ["To do"] })).toEqual([]);
-    expect(on({ statuses: ["To do"] }, "status")).toEqual([]);
-    expect(on({ columns: ["Blocked", "To do"] }, "status")).toEqual([
-      { name: "Status", chosen: ["To do", "Blocked"] },
-    ]);
-    expect(on({ priorities: ["P1"], statuses: ["Done"] }, "deps")).toEqual([]);
+  test("are only the ones that the view has: Status has a column for each status, and Deps no menu", () => {
+    const filter: Partial<Filter> = { priorities: ["P1"], statuses: ["Done"] };
+    expect(on(filter, "status")).toEqual([{ name: "Priority", chosen: ["P1"] }]);
+    expect(on(filter, "deps")).toEqual([]);
   });
 
-  test("are gone in one view after it was cleared, and stay in the other", () => {
-    const filter: Filter = {
-      ...everything,
-      statuses: ["Done"],
-      columns: ["Done"],
-      tags: ["#quick"],
-    };
-    expect(cleared(filter, "list")).toEqual({ ...everything, columns: ["Done"] });
+  test("are gone after a view was cleared, but for the ones that it doesn't have", () => {
+    const filter: Filter = { ...everything, statuses: ["Done"], tags: ["#quick"] };
+    expect(cleared(filter, "list")).toEqual(everything);
     expect(cleared(filter, "status")).toEqual({ ...everything, statuses: ["Done"] });
     expect(cleared({ ...filter, category: "Home", query: "tent" }, "deps")).toEqual(filter);
   });

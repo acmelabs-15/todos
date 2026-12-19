@@ -102,7 +102,7 @@ document.getElementById("toasts").store = createToastStore();
           <div id="view-menu">
             <acme-menu placement="bottom-end">
               <acme-tooltip slot="trigger" side="bottom" align="end">
-                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="View"><span class="now"></span></acme-menu-trigger>
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="View"><acme-view-quilt-icon></acme-view-quilt-icon></acme-menu-trigger>
               </acme-tooltip>
               <acme-menu-content aria-label="View">
                 <acme-menu-item type="radio" name="view" value="list">List</acme-menu-item>
@@ -114,11 +114,12 @@ document.getElementById("toasts").store = createToastStore();
           <div id="sort">
             <acme-menu placement="bottom-end">
               <acme-tooltip slot="trigger" side="bottom" align="end">
-                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Sort"><acme-swap-vert-icon></acme-swap-vert-icon></acme-menu-trigger>
+                <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Sort"><acme-sort-icon></acme-sort-icon></acme-menu-trigger>
               </acme-tooltip>
               <acme-menu-content aria-label="Sort by">
                 <acme-menu-section heading="Sort by">
                   <acme-menu-item type="radio" name="sort" value="priority">Priority</acme-menu-item>
+                  <acme-menu-item type="radio" name="sort" value="status">Status</acme-menu-item>
                   <acme-menu-item type="radio" name="sort" value="due">Due date</acme-menu-item>
                   <acme-menu-item type="radio" name="sort" value="title">Title</acme-menu-item>
                 </acme-menu-section>
@@ -154,6 +155,7 @@ document.getElementById("toasts").store = createToastStore();
     <div id="list">
       <div class="skeleton-list" aria-hidden="true">
         <div class="todos">
+        <acme-skeleton width="3rem" height="1.25rem"></acme-skeleton>
         {{skeletons}}
         </div>
       </div>
