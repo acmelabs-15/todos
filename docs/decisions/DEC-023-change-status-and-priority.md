@@ -16,7 +16,7 @@ The status and the priority on a card and in the detail view are badges with an 
 
 A to-do's steps have two joined arrows in their heading. Next completes the step that the heading names and moves on, and on the last step it shows a check and finishes the to-do. Previous goes back a step, which is then no longer done. The name of the step is cut with an ellipsis when it is too long, and the stepper under it has it in full. The arrows stand at the right, before the arrow that opens the section. There they have the same place on every card and stay there when the name of the step changes, so a person can press Next twice without looking for it.
 
-On a phone they are two buttons with words, "Previous step" and "Next step", side by side under the heading, and under the steps when those are open. Fingers need more room than a mouse, and a phone shows no tooltip. The last step's button says "Complete".
+On a phone they are two buttons with words, "Previous step" and "Next step", side by side under the heading, and under the steps when those are open. Fingers need more room than a mouse, and a phone shows no tooltip. The last step's button says "Complete to-do", and the tooltip of its arrow says that it completes the to-do too.
 
 Peter asked for each of these. This replaces DEC-015, whose Previous and Next only looked, and whose Complete step button stood apart from them.
 

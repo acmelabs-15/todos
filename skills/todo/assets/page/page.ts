@@ -7,7 +7,7 @@ import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, re
 import { drawBoard } from "./board";
 import type { DrawContext, TodoActions } from "./card";
 import { createCardList, loadVirtual } from "./card-list";
-import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
+import { drawChoiceMenu, followChoiceMenu, hushTooltip } from "./choice-menu";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { fill, h, isPhone, PHONE, setText } from "./dom";
 import { followContextMenu } from "./context-menu";
@@ -257,7 +257,17 @@ function change(filter: Partial<Filter>) {
   draw();
 }
 
-const closeSidebar = () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false);
+type Sidebar = HTMLElement & { mobileOpen: boolean };
+
+/** The drawer is closing, and the focus is on its way back to the button that opened it. */
+let returning = false;
+
+function closeSidebar() {
+  const sidebar = $("sidebar") as Sidebar;
+  if (!sidebar.mobileOpen) return;
+  returning = true;
+  sidebar.mobileOpen = false;
+}
 
 function clearFilters() {
   ($("search") as HTMLElement & { value: string }).value = "";
@@ -441,7 +451,22 @@ $("show-recent").addEventListener("click", () => {
   ($("recent") as Drawer).open = true;
   draw();
 });
-$("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));
+$("menu-close").addEventListener("click", closeSidebar);
+$("menu").addEventListener("click", () => {
+  hushTooltip($("menu-close"));
+  ($("sidebar") as Sidebar).mobileOpen = true;
+});
+$("sidebar").addEventListener("acme-open-change", () => void (returning = !($("sidebar") as Sidebar).mobileOpen));
+$("menu").addEventListener("focusin", () => {
+  if (returning) hushTooltip($("menu"));
+  returning = false;
+});
+// A drawer that was not opened with the focus on the button gives it to one of its own that nobody sees.
+$("sidebar").addEventListener("focusin", () => {
+  if (!isPhone() || ($("sidebar") as Sidebar).mobileOpen) return;
+  returning = true;
+  $("menu").focus();
+});
 // Leaving the page should not leave changes behind.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && look.madeAt && sync().name === "waiting") void startRun();

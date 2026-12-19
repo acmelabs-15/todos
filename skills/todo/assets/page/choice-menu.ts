@@ -12,6 +12,13 @@ export function hideTooltipWhileOpen(root: HTMLElement) {
   });
 }
 
+/** Keeps a button's tooltip away when the page gives it the focus. It is back once a person points at the button or leaves it. */
+export function hushTooltip(button: HTMLElement) {
+  const tooltip = button.closest("acme-tooltip") as HTMLElement & { disabled: boolean };
+  tooltip.disabled = true;
+  for (const kind of ["pointerenter", "focusout"]) button.addEventListener(kind, () => void (tooltip.disabled = false), { once: true });
+}
+
 /** One tooltip for several buttons that stand together: it says what the one under the pointer or with the focus does. */
 export function tellPointed(tooltip: HTMLElement, says: (path: Element[]) => string | null | undefined) {
   for (const kind of ["pointerover", "focusin"]) {

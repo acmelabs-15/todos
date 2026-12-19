@@ -20,7 +20,7 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
 .identity acme-heading { min-width: 0; overflow: hidden; white-space: nowrap; }
-#menu-tip, #appearance-menu, #view-menu { display: none; }
+#menu-tip, #appearance-menu, #view-menu, .drawer-header { display: none; }
 .now { display: contents; }
 /* The dot has the color of the sync state. */
 #sync { flex: none; }
@@ -246,6 +246,8 @@ footer a { color: inherit; text-decoration: underline; }
   #appearance-menu { display: block; flex: none; }
   .filters { padding: 20px 8px 0; }
   .identity, .tools { gap: 8px; }
+  .drawer-header { display: flex; box-sizing: border-box; height: var(--bar-h); padding-inline: 12px; border-bottom: 1px solid var(--hair); }
+  #sidebar::part(surface) { inline-size: min(18rem, calc(100vw - 48px)); }
   /* The dot or the spinner is enough here, and leaves the room to the list's name. The panel has the words. */
   .sync-state .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 16px; }

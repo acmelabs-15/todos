@@ -83,6 +83,14 @@ document.getElementById("toasts").store = createToastStore();
 <div class="layout">
   <acme-sidebar id="sidebar" aria-label="Categories" collapsible="false" width="13rem">
     <acme-sidebar-content>
+      <!-- On a phone the sidebar is a drawer. Its header is the one of the page, at the same place. -->
+      <div class="drawer-header identity">
+        <acme-tooltip content="Hide the categories" side="bottom" align="start">
+          <acme-icon-button id="menu-close" variant="tertiary" size="small" aria-label="Hide categories"><acme-thumbnail-bar-icon></acme-thumbnail-bar-icon></acme-icon-button>
+        </acme-tooltip>
+        <acme-icon-tile class="logo" size="1.75rem"><acme-checklist-icon size="18"></acme-checklist-icon></acme-icon-tile>
+        <acme-heading as="h2" class="text-heading-16" truncate>{{title}}</acme-heading>
+      </div>
       <div id="categories" class="filters">
         <div class="bones" aria-hidden="true">
           <acme-skeleton width="80%" height="1.25rem"></acme-skeleton>

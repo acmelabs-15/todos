@@ -44,7 +44,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 ### The page template
 
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, as every icon button on the page has, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
-- Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). A side panel icon in the header opens it.
+- Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). The drawer has the header of the page at the same place, with the same button, which closes it. A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.

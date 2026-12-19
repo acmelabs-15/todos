@@ -123,12 +123,12 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   const isLast = todo.steps.filter((each) => !each.done).length === 1;
   if (isPhone()) {
     setText(buttons.previous, "Previous step");
-    setText(buttons.next, isLast ? "Complete" : "Next step");
+    setText(buttons.next, isLast ? "Complete to-do" : "Next step");
   } else {
     fill(buttons.previous, "back", h("acme-chevron-left-icon"));
     setAttribute(buttons.previous, "aria-label", "Go back a step");
     fill(buttons.next, isLast, h(isLast ? "acme-check-icon" : "acme-chevron-right-icon"));
-    setAttribute(buttons.next, "aria-label", isLast ? "Complete the last step" : "Complete this step");
+    setAttribute(buttons.next, "aria-label", isLast ? "Complete this step and the to-do" : "Complete this step");
   }
   // A button that turns off under the focus hands it on, but never to the one that takes the last click back.
   if (buttons.next.disabled && buttons.next === document.activeElement) find("acme-collapsible-trigger").focus();
