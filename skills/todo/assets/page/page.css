@@ -186,8 +186,12 @@ acme-timeline time { font-size: .875rem; color: var(--text-2); }
 footer { padding: 16px 24px; border-top: 1px solid var(--hair); }
 footer a { color: inherit; text-decoration: underline; }
 
-/* The toolbar takes two rows here, and nothing that gets the focus may stand behind it. */
-@media (max-width: 48rem) { html { scroll-padding-top: calc(var(--bar-h) + 112px); } }
+/* The toolbar takes two rows here: the search, then the views at one end and the filters at the other. */
+@media (max-width: 48rem) {
+  #search, .view-tools { flex: 1 0 100%; max-width: none; }
+  /* Nothing that gets the focus may stand behind the second row. */
+  html { scroll-padding-top: calc(var(--bar-h) + 112px); }
+}
 
 /* The sidebar is a drawer below this width, which is the design system's own threshold. */
 @media (max-width: 37.4375rem) {
@@ -207,5 +211,4 @@ footer a { color: inherit; text-decoration: underline; }
     /* Two rows here. The search scrolls away under the header, and the views stay. */
   .toolbar { top: calc(var(--bar-h) - 52px); }
   .board table { min-width: calc(var(--columns) * 13rem); }
-  #search, .view-tools { flex: 1 0 100%; max-width: none; }
 }
