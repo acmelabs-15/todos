@@ -308,7 +308,7 @@ What `check` says decides the repair:
 
 Show the person what is wrong, and repair it only with their yes. No other entry is touched.
 
-- **The time has the wrong form.** Write the entry under the right time and take the broken one out, in one write: `{"history": {"<right time>": {…}, "<wrong time>": {"__delete__": true}}}`. An entry that has the wrong time in `reverts` gets the right one there.
+- **The time has the wrong form.** Write the entry under the right time and take out the one under the wrong time, in one write: `{"history": {"<right time>": {…}, "<wrong time>": {"__delete__": true}}}`. An entry that has the wrong time in `reverts` gets the right one there.
 - **A value has the wrong form.** Keep the time, and write only the value: `{"history": {"<its time>": {"changed": {"T-004": {"priority": ["P2", "P0"]}}}}}`.
 - **The entry set a value that can't be,** such as `P5`. Take that value out of it. Was it the only one? Then take the whole entry out, as with a wrong time.
 - **Its time is still to come.** The page doesn't read it until then. Move it to the time right after the entry before it, in one write as above.

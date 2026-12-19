@@ -11,7 +11,7 @@ export const AGENT_NOTICE =
 
 /**
  * The database says more, because that is where a chat without the skill makes its
- * change, such as a voice call. This is all it needs for a small one.
+ * change. This is all it needs for a small one.
  */
 export const LIST_NOTICE =
   `${AGENT_NOTICE} If you can't, and the person still wants something changed, make each change ` +

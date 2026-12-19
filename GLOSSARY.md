@@ -20,6 +20,14 @@ _Avoid_: Storage, backend, sheet
 One entry of the database: one to-do, or what is true for the whole list.
 _Avoid_: Doc, record, file
 
+**Collection**:
+One named part of the database: `meta` for the list itself, `todos` for its to-dos, and `backups`.
+_Avoid_: Table, folder
+
+**Write**:
+What one action puts into one document: the new values and the entry, in one piece. Either all of it is saved or nothing.
+_Avoid_: Save, request
+
 **Damaged**:
 Said of a to-do or a list that the page can't read in full, because a value, a time or an ID has a form that can't be. Only a repair may break the rules for it.
 _Avoid_: Broken, corrupt, invalid
@@ -28,9 +36,17 @@ _Avoid_: Broken, corrupt, invalid
 The last versions of a to-do, or of the list itself, in the same database. Each is as it was right after a change. Whoever makes the change makes the backup.
 _Avoid_: Copy, snapshot
 
+**Version**:
+How a to-do, or the list itself, was right after one action. A backup holds the last three.
+_Avoid_: Revision, state
+
 **Restore**:
 To put a damaged or missing to-do back as its backup has it, in the same page. It is not an action, so it has no entry.
 _Avoid_: Recover, roll back
+
+**Repair**:
+To put right by hand, with the person, what no backup can restore.
+_Avoid_: Fix, clean up
 
 **View**:
 One way the page shows the same to-dos: List, Status or Deps.
@@ -124,6 +140,14 @@ _Avoid_: Event, transaction, update
 One fact that got another value. An action has one or more.
 _Avoid_: Tick, edit
 
+**Drop**:
+To complete a to-do that nobody will do any more, with the reason at the start of its details. It stays in the list.
+_Avoid_: Delete, cancel
+
+**Start over**:
+To open every step of a to-do again, because something that it waited for was opened again.
+_Avoid_: Reset, redo
+
 **Revert**:
 An action that gives facts back the values they had before an earlier action. Nothing is taken out of the History.
 _Avoid_: Rollback, undo
@@ -134,7 +158,11 @@ _Avoid_: Backup, copy, download
 
 **Tracker**:
 A tool outside the list where tasks stand already, such as Jira or GitHub issues. A list can start from one, and does not follow it afterwards.
-_Avoid_: Source, backlog
+_Avoid_: Backlog, board
+
+**Source**:
+What a list was made from: a tracker, an export of one, a spec, an idea or somebody's notes.
+_Avoid_: Original, input
 
 **Suggestion**:
 What an agent thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
