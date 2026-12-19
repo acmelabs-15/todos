@@ -229,4 +229,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-- What to check after a to-do was opened again waits until the person next writes or speaks to Claude. Peter wants Claude to bring it up at once, in the conversation. IDEA-002 looks for a way.
+None.
