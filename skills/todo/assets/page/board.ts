@@ -60,14 +60,10 @@ function updateLane(body: HTMLElement, { name, cells }: Lane, context: DrawConte
     keyed(cell.querySelector("ul")!, todos, (todo) => todo.id, () => spares.take(createBoardCard), (card, todo) => updateBoardCard(card, todo, context), spares.putAside));
 }
 
-export function drawBoard(root: HTMLElement, lanes: Lane[], context: DrawContext, about: Lanes) {
-  if (!root.querySelector(".board")) {
-    root.replaceChildren(
-      h("section", { class: "board", "aria-label": "To-dos by status", tabindex: "0" },
-        h("table", {}, h("thead", {}, h("tr")))),
-    );
-  }
-  const table = root.querySelector("table")!;
+const createFrame = () => h("section", { class: "board", "aria-label": "To-dos by status", tabindex: "0" }, h("table", {}, h("thead", {}, h("tr"))));
+
+function updateBoard(board: HTMLElement, lanes: Lane[], context: DrawContext, about: Lanes) {
+  const table = board.querySelector("table")!;
   const columns = (lanes[0]?.cells ?? []).map(({ status }) => ({
     status,
     count: lanes.flatMap((lane) => lane.cells).filter((cell) => cell.status === status).flatMap((cell) => cell.todos).length,
@@ -81,4 +77,18 @@ export function drawBoard(root: HTMLElement, lanes: Lane[], context: DrawContext
   keyed<Lane | undefined>(table, [undefined, ...lanes], (lane) => (lane ? `lane ${lane.name}` : "head"), () => createLane(about), (body, lane) => {
     if (lane) updateLane(body, lane, context, about.closed.has(lane.name));
   });
+}
+
+/** The board is made once and comes back, because the design system would keep every one that is thrown away in memory (RES-006). */
+export function createBoard(root: HTMLElement, about: Lanes) {
+  let board: HTMLElement | undefined;
+  return {
+    draw(lanes: Lane[], context: DrawContext) {
+      board ??= createFrame();
+      if (!board.isConnected) root.replaceChildren(board);
+      updateBoard(board, lanes, context, about);
+    },
+    /** Hands the place over to another view or a message. */
+    leave: () => board?.remove(),
+  };
 }

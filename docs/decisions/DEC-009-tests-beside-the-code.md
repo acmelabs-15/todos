@@ -16,5 +16,5 @@ A test lives in a `__tests__` folder next to the file it tests, with the same na
 
 ## Consequences
 
-- The skill's folder holds its tests. They are left out when the skill is packaged, so that people install only what runs.
+- The skill's folder holds its tests. A plugin install copies the whole repository, so it brings them along, unread and unused. A packaged `.skill` file leaves them out.
 - What several tests share stands in `skills/todo/scripts/__tests__/fixtures/`.

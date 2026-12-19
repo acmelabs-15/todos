@@ -14,7 +14,7 @@ const COMMIT = "57d90c8b288b6d87787e6451f24af6e095ef4488";
 const ROOT = new URL("..", import.meta.url).pathname;
 const CATALOG = `${ROOT}.cache/agent-skills`;
 
-/** What goes into the catalog: the skill as people install it, without its tests, and its evals. */
+/** What goes into the catalog: the skill without its tests, and its evals. */
 const PARTS = ["skills/todo", "evals/cases/todo.json", "evals/fixtures/todo"];
 const isShipped = (path: string) => !path.includes("/__tests__");
 

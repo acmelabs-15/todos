@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "acme-design-system": {
-      "command": "bun",
-      "args": ["node_modules/@acmelabs/design-system-mcp/dist/cli.js"]
-    }
-  }
-}

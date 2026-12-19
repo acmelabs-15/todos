@@ -20,6 +20,7 @@ async function page({ refuses = "", connector = true } = {}) {
   let now = START;
   const db: Database = {
     doc: (path) => ({
+      get: async () => ({ id: path, exists: written.has(path), data: () => ({ ...written.get(path) }) }),
       async set(data) {
         if (refuses === "write") throw new Error("refused");
         order.push(`set ${path}`);

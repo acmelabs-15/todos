@@ -16,6 +16,7 @@ type Unsubscribe = () => void;
 
 export interface Database {
   doc(path: string): {
+    get(): Promise<Snapshot>;
     set(data: object): Promise<void>;
     delete(): Promise<void>;
     onSnapshot(next: (snapshot: Snapshot) => void, failed: (error: Error) => void): Unsubscribe;

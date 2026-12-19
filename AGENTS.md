@@ -12,7 +12,8 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 | The tests of a file | `__tests__/` beside it, under the same name with `.test.ts` |
 | The page with sample to-dos | `scripts/preview/` |
 | Sample lists and the evals | `evals/` |
-| The manifest that makes the repository installable | `.claude-plugin/` |
+| The manifests: this repository is a plugin, and a marketplace that holds it | `.claude-plugin/` |
+| How a version goes out | `.changeset/README.md`, `.github/workflows/` |
 | The spec, plan and tasks | `specs/SPEC-001-todo-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
 | The words this project uses | `GLOSSARY.md` |
@@ -27,7 +28,10 @@ bun run vendor       # puts a new version of TanStack Virtual into the skill
 bun run check:records  # finds records that have fallen behind the code
 bun run check:skill  # the structure and trigger checks of addyosmani/agent-skills
 bun run typecheck    # TypeScript
-bun run check        # the types, the tests, the records and the skill
+bun run check        # the types, the tests, the records, the skill and the versions
+bun run validate     # Claude Code's own check of the plugin, which needs `claude`
+bun run changeset    # notes a change for the next release
+bun run design-system  # once: gives Claude Code the design system's MCP server in this folder
 ```
 
 ## Rules
@@ -38,6 +42,8 @@ bun run check        # the types, the tests, the records and the skill
 - Record each decision when it is made, with `brain new-doc DEC`. A task is resolved only after its review (`brain:code-review-and-quality`).
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`. No Node scripts and no shell scripts (DEC-004).
+- A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
+- The repository's root is what people install. So nothing for contributors may stand where a plugin loads it from: no `.mcp.json`, `hooks/`, `agents/` or `commands/` there, and `CLAUDE.md` stands in `.claude/`.
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
 - What an agent reads stands in `SKILL.md`, or in `skills/todo/references/` when only some runs need it. `skills/todo/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
 - `skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.

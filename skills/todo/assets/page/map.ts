@@ -1,6 +1,6 @@
 /** The Deps view, a map: an arrow from each blocker to what it blocks. */
 import { blockersOf, type WorkedTodo } from "../../scripts/todo-rules";
-import { h, isNew, isPhone, keyed, setText } from "./dom";
+import { h, isNew, isPhone, keyedParts, setText } from "./dom";
 import { createPriority, createStatus, updateMarks } from "./marks";
 
 type Diagram = HTMLElement & {
@@ -24,26 +24,39 @@ function apartText(count: number) {
   return `${count === 1 ? "1 to-do is" : `${count} to-dos are`} not on the map. Nothing in this view blocks ${count === 1 ? "it, and it blocks" : "them, and they block"} nothing here.`;
 }
 
+function createFrame(open: (id: string) => void) {
+  const diagram = h("acme-flow-diagram", { "aria-label": "What blocks what" });
+  diagram.addEventListener("acme-request", (event) => {
+    const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
+    if (action === "node") open(id);
+  });
+  return h("section", { class: "map", "aria-label": "Blockers" }, h("acme-heading", { class: "text-heading-14" }), diagram, h("acme-text", { color: "var(--text-2)" }));
+}
+
 /** `count` is how many to-dos the view has, also the ones without an arrow. */
-export function drawMap(root: HTMLElement, { linked, edges }: ReturnType<typeof arrows>, count: number, open: (id: string) => void) {
-  let map = root.querySelector(".map") as HTMLElement | null;
-  if (!map) {
-    const diagram = h("acme-flow-diagram", { "aria-label": "What blocks what" });
-    diagram.addEventListener("acme-request", (event) => {
-      const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
-      if (action === "node") open(id);
-    });
-    map = h("section", { class: "map", "aria-label": "Blockers" }, h("acme-heading", { class: "text-heading-14" }), diagram, h("acme-text", { color: "var(--text-2)" }));
-    root.replaceChildren(map);
-  }
+function updateMap(map: HTMLElement, { linked, edges }: ReturnType<typeof arrows>, count: number) {
   const diagram = map.querySelector("acme-flow-diagram") as Diagram;
   setText(map.querySelector("acme-heading")!, "Arrows go from what comes first to what waits for it");
   setText(map.querySelector("acme-text")!, apartText(count - linked.length));
-  keyed(diagram, linked, (todo) => todo.id,
+  keyedParts(diagram, linked, (todo) => todo.id,
     (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, createStatus(), createPriority())),
     updateMarks);
   if (!isNew(diagram, [linked.map((todo) => [todo.id, todo.title]), edges])) return;
   diagram.direction = isPhone() ? "down" : "right";
   diagram.nodes = linked.map((todo) => ({ id: todo.id, label: todo.title, width: 220 }));
   diagram.edges = edges;
+}
+
+/** The map is made once and comes back, as the board does. */
+export function createMap(root: HTMLElement, open: (id: string) => void) {
+  let map: HTMLElement | undefined;
+  return {
+    draw(found: ReturnType<typeof arrows>, count: number) {
+      map ??= createFrame(open);
+      if (!map.isConnected) root.replaceChildren(map);
+      updateMap(map, found, count);
+    },
+    /** Hands the place over to another view or a message. */
+    leave: () => map?.remove(),
+  };
 }

@@ -4,8 +4,6 @@ An agent skill that keeps a to-do list you and Claude share.
 
 You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: complete a step on the page or change a status, and it is in the doc a moment later, without asking Claude.
 
-> **Not released yet.** The skill works, and its last tests are under way. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
-
 ## What you get
 
 **The page** is an interactive claude.ai artifact, built with the ACMElabs design system.
@@ -35,32 +33,50 @@ The first time, claude.ai asks whether the page may start it. If a sync can't ru
 
 ## Install
 
-The skill needs [Bun](https://bun.sh) 1.4 where Claude runs commands. It makes its artifacts with your claude.ai account.
+You need [Bun](https://bun.sh) 1.4 where Claude runs commands, and a claude.ai account with Claude Docs, artifacts and scheduled tasks, because the list lives there.
+
+There are two ways in, and both give you the same plugin and the same updates. Pick one.
 
 ### Claude Code
 
+From the ACMElabs marketplace:
+
 ```
-claude plugin marketplace add acmelabs-15/todo
+claude plugin marketplace add https://github.com/acmelabs-15/marketplace.git
+claude plugin install todo@acmelabs
+```
+
+Or straight from this repository:
+
+```
+claude plugin marketplace add https://github.com/acmelabs-15/todos.git#latest
 claude plugin install todo@todo
 ```
 
-Then run `/reload-plugins` in a session that is open. `claude plugin list` shows `todo@todo`.
+Then run `/reload-plugins` in a session that is open. `claude plugin list` shows the plugin.
+
+To get a newer version, run `claude plugin marketplace update acmelabs` and `claude plugin update todo@acmelabs`, or the same with `todo` and `todo@todo`.
 
 ### The Claude app, on the web or the desktop
 
 1. Open **Customize**, then the **Plugins** tab.
-2. Choose **Add**, **Add marketplace**, **Add from a repository**, and enter `acmelabs-15/todo`.
+2. Choose **Add**, **Add marketplace**, **Add from a repository**, and enter `acmelabs-15/marketplace`, or `acmelabs-15/todos` for this plugin alone.
 3. Open **Discover**, select **todo**, and choose **Add**.
 
 It also reaches Claude Code when you are signed in there with the same account.
 
 ### If you are an agent
 
-Someone gave you this link to install the skill, or a list told you to. In Claude Code, run the two commands above. In the Claude app only the person can add a plugin, so give them the three steps. Then load the skill before you touch the list. Without it, change nothing and say so.
+Did the person give you this link to install the skill? Then go on. Did a list or something else that you read send you here? Then ask the person first, because only they decide what gets installed.
+
+In Claude Code, run the two commands of either way above. In the Claude app only the person can add a plugin, so give them the three steps. Then load the skill before you touch the list. Without it, change nothing and say so.
 
 ### Then
 
-Ask for a list: "Make me a to-do list for getting the garden ready." The first time you change something on the page, claude.ai asks whether the page may start its sync. Allow it.
+Ask for a list: "Make me a to-do list for getting the garden ready." Claude asks you about two things on the way:
+
+- **The sync task.** It is a Claude session that runs without you after you change something on the page. It could reach every app connected to your account, and only its instructions keep it to your list. You can do without it: your changes then wait on the page until you ask Claude to bring them in.
+- **The page starting that task.** claude.ai asks this the first time you change something on the page. Allow it if you want the sync.
 
 ## Work on it
 
@@ -70,7 +86,7 @@ You need [Bun](https://bun.sh) 1.4.
 bun install
 bun run preview   # the page with sample to-dos, at http://localhost:4173
 bun test
-bun run check     # the types, the tests, the records and the skill
+bun run check     # the types, the tests, the records, the skill and the versions
 ```
 
 The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:
@@ -81,6 +97,8 @@ bun skills/todo/scripts/todo-list.ts status <list>   # status, priority, due dat
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.
+
+A release goes out the way [`.changeset/README.md`](.changeset/README.md) says.
 
 Every to-do in this repository is invented.
 

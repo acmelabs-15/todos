@@ -36,6 +36,7 @@ async function write(change: () => void) {
 
 const db: Database = {
   doc: (path) => ({
+    get: async () => snapshot(path),
     set: (data) => write(() => documents.set(path, structuredClone(data))),
     delete: () => write(() => documents.delete(path)),
     onSnapshot: (next) => listen(() => next(snapshot(path))),

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { workOut } from "../../../scripts/todo-rules";
 import { readList } from "../documents";
-import { moment, noticeFor, syncLook, type SyncNews } from "../messages";
+import { noMatches, moment, noticeFor, syncLook, type SyncNews } from "../messages";
 
 const now = new Date("2030-06-01T12:00:00");
 const list = readList({ syncTaskId: "trig_123", syncedAt: "2030-06-01T09:30:00" });
@@ -52,4 +52,10 @@ describe("the message over the list", () => {
     expect(opened).toEqual(["T-001"]);
     expect(notice({ todos: suggested.slice(1) })?.heading).toBe("Claude has a suggestion");
   });
+});
+
+test("an empty result says whether the search or the filters hide every to-do, and its button clears that", () => {
+  expect(noMatches(true, false).action).toBe("Clear search");
+  expect(noMatches(false, true)).toMatchObject({ icon: "acme-filter-list-icon", action: "Clear filters" });
+  expect(noMatches(true, true).action).toBe("Clear search and filters");
 });

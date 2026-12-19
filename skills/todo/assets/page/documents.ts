@@ -37,9 +37,13 @@ const readRows = (rows: unknown) => fillList({ history: rows }).list.history.fil
 
 type Added = { id: string; data: Parts };
 
-/** Puts the rows of later runs, each in a document named after its time, before the ones in `meta/history`. */
+/**
+ * Puts the rows of later runs, each in a document named after its time, before the ones in `meta/history`.
+ * `taken` names the documents whose rows are already there. Their order can't tell that, because an agent writes the name and can get the time wrong.
+ */
 export function joinHistory(built: Parts, added: Added[]): HistoryDocument {
-  const later = added.filter(({ id }) => id > String(built.until ?? "")).toSorted((a, b) => b.id.localeCompare(a.id));
+  const taken = new Set(Array.isArray(built.taken) ? built.taken : []);
+  const later = added.filter(({ id }) => !taken.has(id)).toSorted((a, b) => b.id.localeCompare(a.id));
   const rows = [...later.flatMap(({ data }) => readRows(data.rows)), ...readRows(built.rows)];
   return { rows: rows.slice(0, HISTORY_ROWS), hasOlder: built.hasOlder === true || rows.length > HISTORY_ROWS };
 }
@@ -49,12 +53,15 @@ const MOST_ADDED = 20;
 
 /** What `meta/history` is with every later row in it, or nothing while there are only a few. */
 export const foldHistory = (built: Parts, added: Added[]): HistoryDocument | undefined =>
-  added.length > MOST_ADDED ? { ...joinHistory(built, added), until: added.map(({ id }) => id).toSorted().at(-1)! } : undefined;
+  added.length > MOST_ADDED ? { ...joinHistory(built, added), taken: added.map(({ id }) => id) } : undefined;
 
 /** Takes the rows of later runs into `meta/history`. The page does this, because a sync run would have to write every row out again. */
-export async function tidyHistory(db: Database, built: Parts, added: Added[]) {
-  const folded = foldHistory(built, added);
-  if (!folded) return;
+export async function tidyHistory(db: Database, added: Added[]) {
+  if (added.length <= MOST_ADDED) return;
+  // Read after `added`: when another page has deleted some of those already, this holds their rows.
+  const snapshot = await db.doc("meta/history").get();
+  if (!snapshot.exists || snapshot.metadata?.fromCache) return;
+  const folded = foldHistory(snapshot.data(), added)!;
   await db.doc("meta/history").set(folded);
   for (const { id } of added) await db.doc(`history/${id}`).delete();
 }
@@ -107,23 +114,18 @@ export function follow(db: Database, { list, todos, changes, run, history, faile
   }, failed);
   let built: Parts = {};
   let added: Added[] = [];
-  /** What the database itself has answered. A copy from the cache can be older than what another page wrote. */
-  const answered = new Set<string>();
-  let isTidy = false;
-  const heard = (part: string, isCached = false) => {
-    history(joinHistory(built, added));
-    if (!isCached) answered.add(part);
-    if (isTidy || answered.size < 2) return;
-    isTidy = true;
-    // A viewer who may not write sees the same History, so nothing has to tell them.
-    tidyHistory(db, built, added).catch((error) => console.warn("The History could not be tidied:", error));
-  };
+  let hasTidied = false;
   db.doc("meta/history").onSnapshot((snapshot) => {
     if (snapshot.exists) built = snapshot.data();
-    heard("built", snapshot.metadata?.fromCache || !snapshot.exists);
+    history(joinHistory(built, added));
   }, failed);
   db.collection("history").onSnapshot(({ docs, metadata }) => {
     added = docs.map((doc) => ({ id: doc.id, data: doc.data() }));
-    heard("added", metadata?.fromCache);
+    history(joinHistory(built, added));
+    // Once for each visit, and not on a copy from the cache, which can be older than what another page wrote.
+    if (hasTidied || metadata?.fromCache) return;
+    hasTidied = true;
+    // A viewer who may not write sees the same History, so nothing has to tell them.
+    tidyHistory(db, added).catch((error) => console.warn("The History could not be tidied:", error));
   }, failed);
 }

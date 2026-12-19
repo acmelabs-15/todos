@@ -20,7 +20,7 @@ A change is a document in the page's `changes` collection: `{id, fact, value, at
 | `priority` | P0, P1, P2 or P3 | Write the value into the to-do's Priority line. | `Priority: P2 → P0`, with the old and the new value |
 | `blockedBy` | IDs, or blank | For a to-do, write them into its line `- **Blocked by**: T-001, T-002`, which stands after Tags and before External blocker. For a step, write them at the end of its line, as ` (blocked by T-001, T-002)`. When blank, take that line or that end away. | `Blocked by: T-001 → T-001, T-002`, with the old and the new value, and `blank` for none |
 | `suggestion` | blank | Take the to-do's Suggestion line away. | `Suggestion dismissed` |
-| `review` | IDs, or blank | Nothing yet. This is for step 4. | Nothing |
+| `review` | IDs, or blank | Nothing in the doc by itself. A sync run looks at it in its step 4. | Nothing |
 
 A document in `changes` that does not fit this table is not a change. Skip it, delete nothing for it, and name its ID in your last line.
 

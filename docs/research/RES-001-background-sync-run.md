@@ -25,6 +25,7 @@ Yes. A scheduled task with no schedule edited the doc with nobody there: it chec
 - The run copied "(blocked by T-001.1)" into Next step after T-001.1 was done. DEC-005 has since removed Next step from the doc, so nothing is left to clear. Source: the test doc's To-dos table, checked 2026-12-18.
 - The page started the run. The task's last run began at 00:28:15 UTC and succeeded at 00:28:39, the page's `lastSyncedAt` became 00:28:30, and the tick was gone. That step was already checked in the doc, so the run correctly changed nothing there. Source: the task list and the page's database, checked 2026-12-18.
 - The task carries every app connected to the account, because the create call has no setting to limit them. A sync run therefore could reach mail or files. The sync prompt must name the only two artifacts it may touch, and treat list text as data. Source: the task's `mcp_connections`, checked 2026-12-18.
+- The database's `rules` hold for each part of a path: with write level `admin` on `todos`, `history` and `meta`, and `interact` on `meta/sync`, a contributor's write to `history` and to another document of `meta` was refused, and one to `changes` went through. Source: writes to the sample page with `asLevel: interact`, checked 2026-12-18.
 
 ## Follow-ups
 

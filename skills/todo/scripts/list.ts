@@ -107,8 +107,8 @@ export interface HistoryDocument {
   rows: HistoryRow[];
   /** The doc holds more rows than these. */
   hasOlder: boolean;
-  /** The last `history/<time>` that these rows have, or nothing. One up to there is only waiting to be deleted. */
-  until?: string;
+  /** The `history/<time>` documents whose rows are in here, or nothing. The ones that still exist are only waiting to be deleted. */
+  taken?: string[];
 }
 
 /** How many rows of History the page holds. */

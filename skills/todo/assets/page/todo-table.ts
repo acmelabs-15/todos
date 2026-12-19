@@ -36,7 +36,7 @@ const createLinkRow = (link: Link) =>
 export function updateTodoTable(root: HTMLElement, rows: Row[], actions: TodoActions, remove: (id: string) => void, removeSays = "Remove this blocker") {
   const body = root.querySelector("tbody")!;
   removers.set(body, remove);
-  keyedParts(body, rows, (row) => (isTodo(row) ? row.id : `${row.text} ${row.url}`),
+  keyedParts(body, rows, (row, index) => (isTodo(row) ? row.id : `${index} ${row.text} ${row.url}`),
     (row) => (isTodo(row) ? createTodoRow(actions, removeSays) : createLinkRow(row)),
     (element, row) => {
       if (!isTodo(row)) return;

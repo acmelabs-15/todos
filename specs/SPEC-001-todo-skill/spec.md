@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030]
 ---
 # SPEC-001: The todo skill
 
@@ -64,6 +64,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 - A footer with the way to change the list and the notice for agents, in one paragraph. It stands at the bottom of the window also under a short list.
 - An export of the page holds every to-do, also the ones that a filter hides.
 - A step that another to-do blocks cannot be completed, and names that to-do in the detail view.
+- A view with nothing to show says why and what to do next, in the design system's Empty State: no to-dos yet, nothing that fits the search or the filters, all done, or nothing that depends on anything else. Its button clears what hides the to-dos.
 - Skeletons in the shape of the list while it loads. A spinner on the step's button while its change is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 
 ## Tech Stack
@@ -83,7 +84,9 @@ bun run vendor          # puts a new version of TanStack Virtual into the skill
 bun run check:records   # finds records that have fallen behind the code
 bun run check:skill     # the agent-skills structure and trigger checks
 bun run typecheck       # TypeScript
-bun run check           # the tests, the types and both checks
+bun run validate        # Claude Code's own check of the plugin
+bun run changeset       # notes a change for the next release
+bun run check           # the tests, the types, both checks and the versions
 ```
 
 ## Project Structure
@@ -101,7 +104,9 @@ evals/fixtures/todo/                  inputs for the behavior evals
 scripts/preview/                      serves the page with sample to-dos
 scripts/check-records.ts              finds records that have fallen behind the code (DEC-010)
 scripts/check-skill.ts                runs the agent-skills checks
-.claude-plugin/marketplace.json       so the repository installs directly; only the skill's folder goes along
+.claude-plugin/                       the plugin, and a marketplace file so that the repository installs directly (DEC-030)
+.changeset/, .github/workflows/       versions, checks and releases, as in brain
+scripts/version/, scripts/release/    copies the version into the manifests, and writes a release's notes
 README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use
 specs/, docs/                         brain's records
 ```
@@ -191,6 +196,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
 - An agent given only the repository's link installs the skill.
+- `todo@acmelabs` installs from the ACMElabs marketplace and `todo@todo` from this repository, and a release reaches both.
 
 ## Open Questions
 

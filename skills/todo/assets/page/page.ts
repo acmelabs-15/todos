@@ -6,7 +6,7 @@ import { createActions } from "./actions";
 import { followAppearance } from "./appearance";
 import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, sortName, withoutMenu } from "./arrange";
 import { redrawBlockDialog } from "./block-dialog";
-import { drawBoard } from "./board";
+import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
@@ -19,8 +19,8 @@ import { $, fill, h, type Openable, PHONE, setText } from "./dom";
 import { exportRows } from "./export-rows";
 import { categoryAddress, categoryIn, drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { createHistory, nameIds, updateHistory } from "./history";
-import { arrows, drawMap } from "./map";
-import { drawEmpty, drawNotice, drawSync, noticeFor, syncLook, type SyncNews, tellFailure } from "./messages";
+import { arrows, createMap } from "./map";
+import { ALL_DONE, drawEmpty, drawNotice, drawSync, NO_ARROWS, NO_TODOS, noMatches, noticeFor, syncLook, type SyncNews, tellFailure } from "./messages";
 import { closeSidebar, followSidebar } from "./sidebar";
 import { followToasts } from "./toast";
 
@@ -79,6 +79,11 @@ const actions = createActions({
   draw: () => draw(),
 });
 const cards = createCardList($("list"), actions);
+const board = createBoard($("list"), { closed: look.closed, draw: () => draw() });
+const map = createMap($("list"), open);
+
+/** Hands the place of the list over to another view or a message. */
+const leaveView = () => [cards, board, map].forEach((view) => view.leave());
 
 // Drawing
 
@@ -86,24 +91,25 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: store.list?.tim
 
 function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
   if (look.view === "list") return cards.draw(cardGroups(shown, look.sort, look.filter.category), context);
-  cards.leave();
-  const root = $("list");
   const all = [...shown.open, ...shown.done];
-  if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context, { closed: look.closed, draw });
-  const map = arrows(all);
-  if (map.edges.length) return drawMap(root, map, all.length, open);
-  drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
+  if (look.view === "status") return board.draw(byLane(all, store.list!.categories, look.filter.statuses), context);
+  const found = arrows(all);
+  if (found.edges.length) return map.draw(found, all.length);
+  leaveView();
+  drawEmpty($("list"), NO_ARROWS);
 }
 
 /** The list in the view that is chosen, or why it is empty. */
 function drawList(todos: WorkedTodo[], context: DrawContext) {
   const shown = arrange(todos, look.order, shownFilter());
   if (shown.open.length + shown.done.length) return drawView(shown, context);
-  cards.leave();
+  leaveView();
   const root = $("list");
-  if (!todos.length) return drawEmpty(root, "No to-dos yet", "Ask Claude to add the first one.");
-  if (isFiltered()) return drawEmpty(root, "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
-  drawEmpty(root, "All done", "Every to-do is finished.", { label: "Show done", run: () => narrow({ statuses: [] }) });
+  if (!todos.length) return drawEmpty(root, NO_TODOS);
+  const hasSearch = Boolean(look.filter.query.trim());
+  const hasFilters = Boolean(look.filter.category || activeFilters(shownFilter()).length);
+  if (hasSearch || hasFilters) return drawEmpty(root, noMatches(hasSearch, hasFilters), clearFilters);
+  drawEmpty(root, ALL_DONE, () => narrow({ statuses: [] }));
 }
 
 function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
@@ -191,8 +197,6 @@ function draw() {
 /** A filter counts only in a view that has the button to change it. */
 const shownFilter = () => (look.view === "deps" ? withoutMenu(look.filter) : look.filter);
 
-const isFiltered = () => Boolean(look.filter.category || activeFilters(shownFilter()).length || look.filter.query.trim());
-
 function narrow(filter: Partial<Filter>) {
   // Changed to-dos stay in place only while the person looks at the same list.
   look.filter = { ...look.filter, ...filter, keep: new Set() };
@@ -214,7 +218,7 @@ const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instan
 function chooseView(view: View) {
   look.view = view;
   $<HTMLElement & { value: string }>("view").value = view;
-  cards.leave();
+  leaveView();
   $("list").replaceChildren();
   document.body.dataset.view = look.view;
   draw();

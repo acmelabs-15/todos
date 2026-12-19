@@ -127,10 +127,45 @@ export function drawNotice(root: HTMLElement, notice?: Notice) {
     notice && h("acme-alert", { variant: notice.variant, role: notice.variant === "default" ? "status" : "alert", heading: notice.heading }, notice.text, button));
 }
 
-export function drawEmpty(root: HTMLElement, heading: string, text: string, action?: { label: string; run: () => void }) {
-  const button = action && h("acme-button", { slot: "actions", variant: "secondary", size: "small" }, action.label);
-  button?.addEventListener("click", action!.run);
-  root.replaceChildren(
-    h("acme-empty-state", {}, h("acme-heading", { slot: "heading", class: "text-heading-16" }, heading), h("acme-text", { slot: "description" }, text), button),
-  );
+/** What stands in the place of the list when a view has nothing to show: why, and what to do next. */
+export interface Empty {
+  icon: string;
+  heading: string;
+  text: string;
+  action?: string;
+}
+
+export const NO_TODOS: Empty = { icon: "acme-checklist-icon", heading: "No to-dos yet", text: "Ask Claude to add the first one." };
+export const ALL_DONE: Empty = { icon: "acme-check-icon", heading: "All done", text: "Every to-do is finished.", action: "Show done" };
+export const NO_ARROWS: Empty = { icon: "acme-account-tree-icon", heading: "Nothing depends on anything else", text: "An arrow shows here when one to-do blocks another." };
+
+/** Says which of the two hides every to-do, the search or the filters. */
+export function noMatches(hasSearch: boolean, hasFilters: boolean): Empty {
+  const heading = "No matching to-dos";
+  if (!hasSearch) return { icon: "acme-filter-list-icon", heading, text: "Change the filters to find one.", action: "Clear filters" };
+  if (!hasFilters) return { icon: "acme-search-icon", heading, text: "Change the words of your search to find one.", action: "Clear search" };
+  return { icon: "acme-search-icon", heading, text: "Change your search or the filters to find one.", action: "Clear search and filters" };
+}
+
+/** Each message is made once and comes back, as the views do. What its button does can be new each time. */
+const empties = new Map<string, { element: HTMLElement; run?: () => void }>();
+
+function createEmpty({ icon, heading, text, action }: Empty) {
+  const button = action && h("acme-button", { slot: "actions", variant: "secondary" }, action);
+  const made: { element: HTMLElement; run?: () => void } = {
+    element: h("acme-empty-state", { variant: "outline" },
+      h("acme-empty-state-indicator", { slot: "indicator" }, h(icon, { size: "32px" })),
+      h("acme-heading", { slot: "heading", as: "h2", class: "text-heading-20" }, heading),
+      h("acme-text", { slot: "description", color: "var(--text-2)" }, text), button),
+  };
+  if (button) button.addEventListener("click", () => made.run?.());
+  return made;
+}
+
+export function drawEmpty(root: HTMLElement, empty: Empty, run?: () => void) {
+  const key = empty.heading + empty.text;
+  const made = empties.get(key) ?? createEmpty(empty);
+  empties.set(key, made);
+  made.run = run;
+  if (!made.element.isConnected) root.replaceChildren(made.element);
 }

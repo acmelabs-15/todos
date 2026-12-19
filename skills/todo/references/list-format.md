@@ -49,7 +49,7 @@ The facts stand in this order, and one with no value has no line:
 | **Due** | A date, `YYYY-MM-DD` |
 | **Tags** | Any of the list's tags, separated by spaces |
 | **Blocked by** | The IDs of the to-dos or steps that have to be done first, separated by commas |
-| **External blocker** | Something outside the list that holds it up: a markdown link, or only its name when there is no page for it. Each has a line of its own, which goes once it holds nothing up |
+| **External blocker** | Something outside the list that holds it up: a markdown link, or only its name when there is no page for it. Each has a line of its own. When it is done, take its line away, because nothing else tells that it no longer holds the to-do up |
 | **Links** | Markdown links, separated by spaces |
 | **Started** | `yes`, once somebody works on it. It matters only while no step is checked |
 | **Suggestion** | What Claude suggests, in one or two sentences. A sync run writes it, and a person decides |
@@ -85,6 +85,7 @@ History is a table with one row for each change, newest first. A row has the dat
 | A checkbox | `Checked` or `Unchecked` |
 | Started | `Started` or `Not started` |
 | A suggestion | `Suggestion added` or `Suggestion dismissed` |
+| A title, the details, or the words of a step | `Title changed`, `Details changed` or `Step changed` |
 | Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0` |
 
 IDs that change the same way share one row, separated by commas.
@@ -95,7 +96,7 @@ IDs that change the same way share one row, separated by commas.
 | --- | --- |
 | `meta/list` | The list's name, categories and tags, the doc's address, the sync task's ID, and `syncedAt`, when the page last matched the doc |
 | `todos/<ID>` | One to-do, as `Todo` in `scripts/list.ts` |
-| `meta/history` | The newest 500 History rows: the ones from when the page was built, and the later ones up to the document that `until` names |
+| `meta/history` | The newest 500 History rows: the ones from when the page was built, and the later ones that the page took in. `taken` names the `history` documents that those came from |
 | `history/<time>` | Rows added since, which the page takes into `meta/history` when there are more than 20 of these, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
 | `changes/<ID>.<fact>` | What the person changed and the doc does not have yet. Only the page adds these |
 | `meta/sync` | When a run started or failed |

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "todo",
-  "description": "The todo skill, installed straight from its own repository.",
+  "description": "todo, installed straight from its own repository. The ACMElabs marketplace has it too.",
   "owner": {
     "name": "Peter Kloss",
     "url": "https://github.com/loriensleafs"
@@ -10,13 +10,9 @@
     {
       "name": "todo",
       "version": "0.1.0",
-      "source": "./skills/todo",
+      "source": "./",
       "description": "Keeps a to-do list as two linked claude.ai artifacts: a doc for agents and an interactive page for people.",
-      "license": "MIT",
-      "strict": false,
-      "skills": [
-        "./"
-      ]
+      "license": "MIT"
     }
   ]
 }

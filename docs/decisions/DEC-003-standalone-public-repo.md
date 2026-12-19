@@ -12,4 +12,4 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-003: The skill has its own public repository, installable from its link
 
-The skill lives in `acmelabs-15/todo`, a public repository of its own, not inside brain. Someone can point Claude Code or Claude Desktop at the link and have the agent install it. The repository is built with the brain plugin's lifecycle and keeps brain's records.
+The skill lives in [`acmelabs-15/todos`](https://github.com/acmelabs-15/todos), a public repository of its own, not inside brain. Someone can point Claude Code or Claude Desktop at the link and have the agent install it. The repository is built with the brain plugin's lifecycle and keeps brain's records.

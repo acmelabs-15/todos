@@ -43,7 +43,12 @@ export const statusMark = (status: Status) => {
   return mark;
 };
 
-export const createCategory = () => badge();
+/** The class keeps a category's name as the person wrote it. A badge gives other words a capital each. */
+export function createCategory() {
+  const mark = badge();
+  mark.classList.add("category-mark");
+  return mark;
+}
 export const updateCategory = (mark: Element, category: string) => updateBadge(mark, category, "gray");
 
 /** When a to-do is due. Only an urgent date gets a color. */

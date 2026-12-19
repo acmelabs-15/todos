@@ -22,7 +22,7 @@ describe("the doc", () => {
   test("tells an agent to load the skill before anything else", async () => {
     const first = (await markdownOf()).split("\n").find((line) => line.startsWith("**"))!;
     expect(first).toBe(`**${AGENT_NOTICE}**`);
-    expect(first).toContain("https://github.com/acmelabs-15/todo");
+    expect(first).toContain("https://github.com/acmelabs-15/todos");
   });
 
   test("holds words to replace while the page and the sync task do not exist yet", async () => {
