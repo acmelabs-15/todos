@@ -1,5 +1,11 @@
 # @acmelabs/todos
 
+## 0.2.1
+
+### Patch Changes
+
+- [#6](https://github.com/acmelabs-15/todos/pull/6) [`bac4a2d`](https://github.com/acmelabs-15/todos/commit/bac4a2dbf516cb14d30828a3c09b1266a0eed5ab) - The scripts of the skill need Bun 1.5. Where it is missing, Claude installs it in its own workspace, and asks first on your computer.
+
 ## 0.2.0
 
 ### Minor Changes
