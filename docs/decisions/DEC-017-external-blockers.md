@@ -16,6 +16,8 @@ A to-do can wait for something outside its list, such as an order or a reply. Th
 
 In the doc each one has a line, `- **External blocker**: [Soil order](https://…)`. On the page it stands in Blocked by with the other blockers, with a badge that says External. A click opens its link in a new window, where another to-do would open its detail view. The status Waiting is gone: such a to-do is Blocked.
 
+Every link that leads out of the list has the same icon and opens in a new window: an external blocker with an address, an entry of Links, and a web link in the details. A link to another to-do never has it.
+
 ## Considered options
 
 - Keep the status Waiting for it: it says that the next move is somebody else's, but it brings back two words for one thing. The badge says it instead.

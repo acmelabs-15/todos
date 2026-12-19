@@ -1,5 +1,6 @@
 /** The details of a to-do: markdown that can run long, so it opens in two stages. */
 import { h } from "./dom";
+import { markExternal } from "./marks";
 
 const lengths = new ResizeObserver((entries) => entries.forEach(({ target }) => measure(target.closest(".details") as HTMLElement)));
 
@@ -26,6 +27,8 @@ export function createDetails() {
   // The Tab key can reach a link in the part that is cut off.
   view.addEventListener("focusin", () => root.hasAttribute("data-cut") && open(root, true));
   lengths.observe(text);
+  // The component draws its links again with each new text.
+  new MutationObserver(() => text.querySelectorAll("a").forEach(markExternal)).observe(text, { childList: true, subtree: true });
   return root;
 }
 

@@ -195,6 +195,7 @@ acme-data-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4p
 .detail .details { margin-top: 8px; }
 /* Long details show their start, and fade out where they are cut. */
 .details-text { max-height: 9rem; overflow: hidden; font-size: .875rem; overflow-wrap: anywhere; }
+.details a acme-open-in-new-icon { color: var(--accent-ink, var(--accent)); }
 .details [data-acme-markdown-prose] { font-size: .875rem; line-height: 1.5rem; }
 .details[data-cut] .details-text { mask-image: linear-gradient(#000 60%, transparent); }
 .details[data-open] .details-text { max-height: none; }

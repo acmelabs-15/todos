@@ -57,8 +57,20 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
   updatePriority(element.querySelector(".priority")!, todo);
 }
 
+/** Whether an address leads out of the list. Only such a link gets the icon, and opens in a new tab. */
+export const isExternal = (url: string) => /^https?:\/\//.test(url);
+
+const externalIcon = () => h("acme-open-in-new-icon", { size: "14" });
+
+/** Makes a link that something else drew look and work like the other external ones. */
+export function markExternal(link: HTMLAnchorElement) {
+  if (link.target || !isExternal(link.getAttribute("href") ?? "")) return;
+  Object.assign(link, { target: "_blank", rel: "noopener" });
+  link.append("\u00a0", externalIcon());
+}
+
 /** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
 export const linkOut = ({ text, url }: Link, name: Node | string = text) =>
-  /^https?:\/\//.test(url)
-    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00a0", h("acme-open-in-new-icon", { size: "14" }))
+  isExternal(url)
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00a0", externalIcon())
     : h("span", {}, name);
