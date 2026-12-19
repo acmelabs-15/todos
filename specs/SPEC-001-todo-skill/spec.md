@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, RES-001]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, RES-001]
 ---
 # SPEC-001: The todo skill
 
@@ -46,8 +46,7 @@ It keeps the sections, the 12 columns, the IDs, the status roll-up, the dependen
 
 - Claude Docs, claude.ai artifacts (page database and connector access), Claude scheduled tasks.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
-- Skill scripts: Bash and plain JavaScript that runs on Bun or Node, with no packages.
-- Repository tools: Bun 1.4, `bun:test`.
+- Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
 
 ## Commands
 
@@ -55,7 +54,8 @@ It keeps the sections, the 12 columns, the IDs, the status roll-up, the dependen
 bun install
 bun test                # the scripts and the page's rules
 bun run check:skill     # the agent-skills structure and trigger checks
-bun run check           # both
+bun run typecheck       # TypeScript
+bun run check           # all three
 ```
 
 ## Project Structure
@@ -78,9 +78,9 @@ specs/, docs/                         brain's records
 
 Plain functions over a list, named in the glossary's words. No classes and no packages in the skill.
 
-```js
+```ts
 /** The status a to-do's steps give it: none done, some done, or all done. */
-export function rollUp(steps) {
+export function rollUp(steps: Step[]): Status {
   const done = steps.filter((step) => step.done).length;
   if (done === 0) return "To do";
   return done === steps.length ? "Done" : "In progress";

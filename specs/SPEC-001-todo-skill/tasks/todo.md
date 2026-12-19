@@ -32,13 +32,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Verification:**
 - [x] `bun test` passes, and each test failed first
-- [x] The script runs with Bun and with Node
+- [x] The script runs with Bun from a copy outside this repository
 
 **Files likely touched:**
-- `skills/todo/scripts/todo-rules.mjs`
-- `skills/todo/scripts/list-problems.mjs`
-- `skills/todo/scripts/todo-list.mjs`
-- `skills/todo/scripts/todo-list.sh`
+- `skills/todo/scripts/todo-rules.ts`
+- `skills/todo/scripts/list-problems.ts`
+- `skills/todo/scripts/todo-list.ts`
+- `skills/todo/scripts/list.ts`
 - `tests/rules.test.ts`
 
 **Scope:** M
@@ -58,7 +58,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/doc-template.md`
 - `skills/todo/references/doc-format.md`
-- `skills/todo/scripts/build-doc.mjs`
+- `skills/todo/scripts/build-doc.ts`
 - `tests/doc.test.ts`
 
 **Scope:** M
@@ -78,7 +78,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/page-template.html`
 - `skills/todo/references/page-data.md`
-- `skills/todo/scripts/build-page.mjs`
+- `skills/todo/scripts/build-page.ts`
 - `tests/page.test.ts`
 
 **Scope:** M
@@ -99,7 +99,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `skills/todo/assets/page-template.html`
 - `skills/todo/references/sync.md`
-- `skills/todo/scripts/build-sync-task.mjs`
+- `skills/todo/scripts/build-sync-task.ts`
 - `tests/sync.test.ts`
 
 **Scope:** M

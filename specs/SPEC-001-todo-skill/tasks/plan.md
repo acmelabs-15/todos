@@ -12,6 +12,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-001: The doc is the source of truth, and a tick reaches it through a background run
 - DEC-002: Both artifacts tell an agent to load the skill first
 - DEC-003: The skill has its own public repository, installable from its link
+- DEC-004: Everything is written for Bun
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -19,7 +20,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | # | Task | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
 | 01 | Prove the sync with a throwaway pair | task | resolved | — | ff46fe24181bfb7b0aec65f51e85f95f1c2d538d; read back the test doc and page database: tick applied and cleared |
-| 02 | Check a list and work out its state | task | resolved | 01 | bf75fc9e519336d2afbe534c30c4ac3776ca189f; `bun test`: 41 pass |
+| 02 | Check a list and work out its state | task | resolved | 01 | f945c1100200a956e340bd2de86117a37c4b41dc; `bun run typecheck` is clean and `bun test`: 40 pass |
 | 03 | Create a list's doc | task | open | 02 | — |
 | 04 | Show a list on the page | task | open | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
