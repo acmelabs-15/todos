@@ -81,7 +81,14 @@ Save it as `list.json`, in the shape of [`scripts/list.ts`](scripts/list.ts). Pa
 ### Step 2: Publish the page
 
 1. Run `page`. It writes `index.html` and the data files, and prints `{html, files}`.
-2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare a database, `{"db": {}}`, and nothing else: the page needs no connector and asks for no permission.
+2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare only its database: the page needs no connector and asks for no permission. The rules matter when the page is shared. People who may contribute can then change to-dos, and not the notice that agents follow.
+
+   ```json
+   { "db": { "rules": [
+     { "path": "meta", "read": "view", "write": "admin" },
+     { "path": "todos", "read": "view", "write": "interact" }
+   ] } }
+   ```
 3. Write every entry of `files` to the database, at most 50 in one call.
 
 *Done when* the page's database holds `meta/list` and one `todos` document for each to-do.
