@@ -123,11 +123,11 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
 | 41 | Say in the skill how to make a list from another tracker | task | resolved | 24, 39 | c39912f4b3e79cfae40ae84194523acf27964a2e; DEC-060, and evals 12 and 13 |
-| 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 85d0474d750539cf9cc45ca1cb372a1ae1ce1682; RES-013, with each example found by a script |
-| 43 | Audit the skill against that list | task | in-progress | 24, 42 | — |
-| 44 | Fix what the audit found | task | in-progress | 24, 43 | — |
-| 45 | Audit the finished skill again, and run all evals | task | open | 24, 41, 44, 47, 48, 49, 50, 51, 52 | — |
-| 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
+| 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 74c54aa537258477336a10b923aaf75b843892aa; RES-013: 63 rules and 59 patterns, each with its source, found by a script |
+| 43 | Audit the skill against that list | task | resolved | 24, 42 | 2afcef8216c337639bb973df01150c312c9438f5; RES-014: 9 fails, all about patterns |
+| 44 | Fix what the audit found | task | resolved | 24, 43 | 969ab463ea9a30a8a3f16cb940754ce531f89522; `bun run check`: 530 pass; every fail, fact and passage of RES-014 fixed |
+| 45 | Audit the finished skill again, and run all evals | task | resolved | 24, 41, 44, 47, 48, 49, 50, 51, 52 | 969ab463ea9a30a8a3f16cb940754ce531f89522; RES-014: no item fails; RES-009: all 15 cases held; `check:skill` passes |
+| 46 | Bring the rest of the repository in line with the skill | task | resolved | 24, 45 | 969ab463ea9a30a8a3f16cb940754ce531f89522; every tracked file compared, `bun run check` and `brain check` without a finding |
 | 47 | Let Claude make the same export as the page | task | resolved | 24, 52 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-054, one test compares both files, and eval 11 |
 | 48 | Let Claude work out what follows from the History | task | resolved | 24, 39 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-055, and evals 5 and 9 |
 | 49 | Let the script prepare a change | task | resolved | 24, 48 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-059, and a change written to a real page |
@@ -138,12 +138,9 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 43 |
-| 2 | 44 |
-| 3 | 45 |
-| 4 | 46 |
+| 1 | 40 |
 
-Critical path, 4 rows: 43, 44, 45, 46.
+Critical path, 1 row: 40.
 
 Files that more than one task in a wave touches: none.
 

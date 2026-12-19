@@ -793,11 +793,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Every fail is fixed, and what reads worse than the examples is written anew. What the skill does stays the same.
 
 **Acceptance criteria:**
-- [ ] No fail is left
-- [ ] Peter decided each change of behavior before it was made
+- [x] No fail is left
+- [x] Peter decided each change of behavior before it was made
 
 **Verification:**
-- [ ] `bun run check` passes
+- [x] `bun run check` passes
 
 **Files likely touched:**
 - `SKILL.md`, `list-format.md`, `plugin/skills/todos/scripts/`, `evals/`
@@ -809,11 +809,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** An agent that made none of the edits audits the finished files from scratch.
 
 **Acceptance criteria:**
-- [ ] The second audit has no fail
-- [ ] The structural, the trigger and the behavioral evals pass
+- [x] The second audit has no fail
+- [x] The structural, the trigger and the behavioral evals pass
 
 **Verification:**
-- [ ] `bun run check:skill` passes, and `bun scripts/check-skill.ts --behavioral` meets every expectation
+- [x] `bun run check:skill` passes, and a fresh agent for each behavior case meets every expectation (RES-009)
 
 **Files likely touched:**
 - `docs/research/`, `evals/cases/todos.json`
@@ -825,11 +825,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Every other tracked file is compared with the finished skill.
 
 **Acceptance criteria:**
-- [ ] Every tracked file has been checked, and no stale reference is left
-- [ ] `GLOSSARY.md` has every term that the skill uses, and the skill uses it in that sense
+- [x] Every tracked file has been checked, and no stale reference is left
+- [x] `GLOSSARY.md` has every term that the skill uses, and the skill uses it in that sense
 
 **Verification:**
-- [ ] `bun run check` and `brain check` pass
+- [x] `bun run check` and `brain check` pass
 
 **Files likely touched:**
 - `README.md`, `AGENTS.md`, `GLOSSARY.md`, `scripts/`, `specs/`, `docs/`, `plugin/`, `.changeset/`
