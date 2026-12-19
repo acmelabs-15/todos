@@ -47,6 +47,14 @@ test("doc prints the call that creates the doc", async () => {
   expect(exitCode).toBe(0);
 });
 
+test("status with a number prints only that many, and none that is done", async () => {
+  const list = picnicList();
+  const path = await saved("some.json", { ...list, todos: list.todos.map((todo) => (todo.id === "T-002" ? { ...todo, steps: todo.steps.map((step) => ({ ...step, done: true })) } : todo)) });
+  const { out } = await run(["status", path, "1"]);
+  expect((out as unknown as { id: string }[]).map(({ id }) => id)).toEqual(["T-003"]);
+  expect((await run(["status", path, "some"])).exitCode).toBe(2);
+});
+
 test("status prints each to-do's status, next step and blockers, in the order to do them", async () => {
   const { exitCode, out } = await run(["status", await saved("right.json", picnicList())]);
   expect(JSON.parse(out)).toEqual([
@@ -97,9 +105,9 @@ test("doc refuses a list with problems", async () => {
 test.each([
   [["check", "missing.json"], "cannot read missing.json"],
   [["check", await saved("broken.json", "{ not json")], "cannot read broken.json as a list"],
-  [["check", "right.json", "other.json"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
-  [["page", "right.json"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
-  [["tidy"], "usage: bun todo-list.ts <command> <list> [<folder>]"],
+  [["check", "right.json", "other.json"], "usage: bun todo-list.ts <command> <list> [<folder> or <how many>]"],
+  [["page", "right.json"], "usage: bun todo-list.ts <command> <list> [<folder> or <how many>]"],
+  [["tidy"], "usage: bun todo-list.ts <command> <list> [<folder> or <how many>]"],
 ])("says what went wrong for %p", async (args, message) => {
   const { exitCode, out, err } = await run(args);
   expect(err).toContain(message);

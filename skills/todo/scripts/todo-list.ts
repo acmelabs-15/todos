@@ -8,9 +8,10 @@ import { checkList } from "./list-problems";
 import { readDoc } from "./read-doc";
 import { orderOf, workOut } from "./todo-rules";
 
-const USAGE = `usage: bun todo-list.ts <command> <list> [<folder>]
+const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>]
   check  names everything that breaks the format
-  status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them
+  status prints each to-do's status, priority, due date, next step and open blockers, in the order to do them;
+         with a number, only that many, and none that is done
   read   prints the list as JSON
   doc    prints the doc, ready for the Claude Docs batch call
   page   writes the page and its data into <folder>, and prints where they are
@@ -48,12 +49,15 @@ async function readRightList(path?: string): Promise<List> {
   return list;
 }
 
-async function status(path?: string) {
+async function status(path?: string, most?: string) {
+  if (most !== undefined && !/^[1-9]\d*$/.test(most)) throw new CallError(USAGE);
   const todos = workOut((await readRightList(path)).todos);
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
+  const ordered = orderOf(todos).map((id) => byId.get(id)!);
+  // The order of a long list says what is next in its first lines, and the rest is a lot to read.
+  const shown = most ? ordered.filter((todo) => todo.status !== "Done").slice(0, Number(most)) : ordered;
   print(
-    orderOf(todos).map((id) => {
-      const { title, nextStep, ...todo } = byId.get(id)!;
+    shown.map(({ id, title, nextStep, ...todo }) => {
       return { id, title, status: todo.status, priority: todo.priority, due: todo.due, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? todo.openBlockers, suggestion: todo.suggestion };
     }),
   );
@@ -90,12 +94,12 @@ async function sync(path?: string) {
   return 0;
 }
 
-const commands: Record<string, (path?: string, folder?: string) => Promise<number>> = { check, status, read, doc, page, sync };
+const commands: Record<string, (path?: string, extra?: string) => Promise<number>> = { check, status, read, doc, page, sync };
 
 try {
-  const [name = "", path, folder, ...more] = Bun.argv.slice(2);
-  if (!Object.hasOwn(commands, name) || more.length || (folder && name !== "page")) throw new CallError(USAGE);
-  process.exitCode = await commands[name]!(path, folder);
+  const [name = "", path, extra, ...more] = Bun.argv.slice(2);
+  if (!Object.hasOwn(commands, name) || more.length || (extra && !["page", "status"].includes(name))) throw new CallError(USAGE);
+  process.exitCode = await commands[name]!(path, extra);
 } catch (error) {
   if (!(error instanceof CallError)) throw error;
   console.error(error.message);

@@ -74,7 +74,7 @@ function updateBoard(board: HTMLElement, lanes: Lane[], context: DrawContext, ab
   table.style.setProperty("--columns", String(columns.length));
   const head = table.tHead as HTMLElement;
   head.dataset.key = "head";
-  keyed<Lane | undefined>(table, [undefined, ...lanes], (lane) => (lane ? `lane ${lane.name}` : "head"), () => createLane(about), (body, lane) => {
+  keyedParts<Lane | undefined>(table, [undefined, ...lanes], (lane) => (lane ? `lane ${lane.name}` : "head"), () => createLane(about), (body, lane) => {
     if (lane) updateLane(body, lane, context, about.closed.has(lane.name));
   });
 }

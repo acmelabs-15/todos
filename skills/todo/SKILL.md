@@ -63,6 +63,7 @@ They are written for Bun and need no packages. `<skill>` is the folder of this f
 ```
 bun <skill>/scripts/todo-list.ts check <list>           # every problem, by name
 bun <skill>/scripts/todo-list.ts status <list>          # status, priority, due date, next step and blockers, in the order to do them
+bun <skill>/scripts/todo-list.ts status <list> 10       # only the first 10 that are still open
 bun <skill>/scripts/todo-list.ts read <doc.md>          # an exported doc as a list in JSON
 bun <skill>/scripts/todo-list.ts doc <list>             # what to create the doc with
 bun <skill>/scripts/todo-list.ts page <list> <folder>   # the page, and its data as files
@@ -171,7 +172,7 @@ Keep it short, and call the to-dos by their titles. Pass on any Suggestion that 
 
 ## Answer a question
 
-For a question such as "what should I do next?", do steps 1 to 3 of [Change a list](#change-a-list), export the doc and read `status`. Its first open to-do that isn't blocked is the answer, unless its next step doesn't fit the time they have. Give one or two, with the reason, not the whole list. Pass on a Suggestion only when it is about one of those.
+For a question such as "what should I do next?", do steps 1 to 3 of [Change a list](#change-a-list), export the doc and read `status` with a number such as 10. The first to-do there that isn't blocked is the answer, unless its next step doesn't fit the time they have. Give one or two, with the reason, not the whole list. Pass on a Suggestion only when it is about one of those.
 
 ## Repair a list
 
@@ -215,7 +216,7 @@ The page is one HTML file without any to-dos. They stand in the artifact's datab
 
 ### Update the page
 
-1. Export the doc, run `read`, and add the doc's address as `docUrl`. Run `page` on that, into a new folder.
+1. Export the doc, run `read` into a file, and add the doc's address as `docUrl`. Run `page` on that, into a new folder.
 2. Read the versions of the documents you are about to replace. Write each with its version:
    - `todos/<ID>` for each to-do that you changed or added, from the files;
    - one new `history/<time>` with only your new rows, newest first. Leave `meta/history` alone, or they show twice;
