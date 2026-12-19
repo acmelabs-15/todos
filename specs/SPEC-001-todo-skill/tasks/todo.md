@@ -179,13 +179,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A manifest, and install steps in the README that an agent can follow in Claude Code and in the Claude app. The README itself exists since Peter asked for it on 2026-12-18.
 
 **Acceptance criteria:**
-- [ ] An agent given only the link finds the steps for its host
+- [x] An agent given only the link finds the steps for its host
 - [x] The skill runs from an installed copy, without this repository's tools
 
 **Verification:**
 - [x] Install in Claude Code from a clean copy, then list the skill
 
 **Files likely touched:**
+- `plugin/.claude-plugin/plugin.json`
 - `.claude-plugin/marketplace.json`
 - `README.md`
 - `CHANGELOG.md`
@@ -193,19 +194,19 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Scope:** M
 
 ## Checkpoint 10: The skill installs and triggers
-- [ ] `bun run check` passes
-- [ ] A clean install lists the `todo` skill
+- [x] `bun run check` passes
+- [x] A clean install lists the `todo` skill
 
 ## Task 11: Compare runs with and without the skill
 
 **Description:** skill-creator's test runs, graded and shown in its viewer for Peter to review.
 
 **Acceptance criteria:**
-- [ ] Each test prompt runs once with the skill and once without it
-- [ ] Peter's feedback is applied or answered
+- [x] Each test prompt runs once with the skill and once without it
+- [x] Peter's feedback is applied or answered
 
 **Verification:**
-- [ ] The benchmark shows the expectations met by each side
+- [x] The benchmark shows the expectations met by each side
 
 **Files likely touched:**
 - `plugin/skills/todo/SKILL.md`
@@ -215,16 +216,17 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 12: Review and release
 
-**Description:** The five-axis review, the private-data check, the public repository and the packaged skill.
+**Description:** The five-axis review, the private-data check, the public repository with its releases, and the entry in the ACMElabs marketplace (DEC-030).
 
 **Acceptance criteria:**
-- [ ] No required or critical finding is open
-- [ ] No real to-do, account or address is in the history
-- [ ] The README, AGENTS.md, the spec and the plan say what the code does
+- [x] No required or critical finding is open
+- [x] No real to-do, account or address is in the history
+- [x] The README, AGENTS.md, the spec and the plan say what the code does
 
 **Verification:**
 - [ ] `bun run check` passes on the pushed commit
 - [ ] An install from the public link works
+- [ ] An install from the ACMElabs marketplace works
 
 **Files likely touched:**
 - `README.md`

@@ -51,12 +51,12 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 04 | Show a list on the page | task | resolved | 02 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 05 | Tick on the page and sync to the doc | task | resolved | 03, 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; a real run brought changes into the doc |
 | 06 | Checkpoint: the doc and page work as a pair | checkpoint | resolved | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | e8ea4f3b2be626d21b2acf05a98b8051d92953d9; `bun run check`: 310 pass; approved by Peter on 2026-12-18, after the review |
-| 07 | Write the skill | task | in-progress | 03, 05, 06 | — |
-| 08 | Evals for triggers and behavior | task | in-progress | 06, 07 | — |
-| 09 | Install from the repository's link | task | in-progress | 06, 07 | — |
-| 10 | Checkpoint: the skill installs and triggers | checkpoint | open | 07, 08, 09 | — |
-| 11 | Compare runs with and without the skill | task | open | 06, 08, 10 | — |
-| 12 | Review and release | task | open | 06, 09, 10, 11 | — |
+| 07 | Write the skill | task | resolved | 03, 05, 06 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `bun run check`: 328 pass; structure check clean |
+| 08 | Evals for triggers and behavior | task | resolved | 06, 07 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `bun run check:skill`: todo ranks first for all 6 prompts |
+| 09 | Install from the repository's link | task | resolved | 06, 07 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `claude plugin install` into an empty configuration lists the skill, 660 KB |
+| 10 | Checkpoint: the skill installs and triggers | checkpoint | resolved | 07, 08, 09 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; `bun run check`: 328 pass; a clean install lists the skill |
+| 11 | Compare runs with and without the skill | task | resolved | 06, 08, 10 | 84dfb5a10ef36a17bb1c99dd3e9345c35c4926b0; 20 of 20 expectations with the skill, 14 of 20 without it; Peter was done reviewing on 2026-12-18 |
+| 12 | Review and release | task | in-progress | 06, 09, 10, 11 | — |
 | 13 | Open a to-do in detail | task | resolved | 04 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 14 | See the list as a map and sorted | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
 | 15 | See the list on a board | task | resolved | 04, 13 | 19ca68a47cdc0c8fc41fdaaa8774460c67b7ea3e; `bun run check`: 309 pass; seen in Chrome |
@@ -66,13 +66,9 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 07 |
-| 2 | 08, 09 |
-| 3 | 10 (checkpoint) |
-| 4 | 11 |
-| 5 | 12 |
+| 1 | 12 |
 
-Critical path, 5 rows: 07, 08, 10, 11, 12.
+Critical path, 1 row: 12.
 
 Files that more than one task in a wave touches: none.
 
