@@ -7,7 +7,7 @@ import { type Connectors, type Database, findConnectors, findDatabase } from "./
 import { drawDetail } from "./detail";
 import { arrows, drawMap } from "./map";
 import { nextTick, type SavedTick, type SyncState, syncState } from "./sync";
-import { drawEmpty, drawFilters, drawHistory, drawNotice, drawSync, type SyncLook } from "./view";
+import { drawEmpty, drawFilters, drawHistory, drawNotice, drawSync, nameIds, type SyncLook } from "./view";
 
 const LOAD_LIMIT_MS = 10_000;
 
@@ -25,6 +25,7 @@ const store = {
   list: undefined as ListFacts | undefined,
   todos: undefined as Todo[] | undefined,
   history: [] as HistoryRow[],
+  hasOlder: false,
   /** Ticks in the database, by step. */
   ticks: new Map<string, SavedTick>(),
   /** Ticks on their way to the database. `undefined` takes a tick away. */
@@ -131,7 +132,7 @@ function drawOpenDetail(todos: WorkedTodo[], view: TodoView) {
     const { blockedBy, blocks } = related(todos, todo.id);
     const cameFrom = view.names.get(look.trail.at(-1) ?? "") ?? "";
     const history = store.history.filter((row) => own.test(row.id));
-    drawDetail(drawer, { ...view, todo, blockedBy, blocks, history, cameFrom }, { tick, back: () => window.history.back() });
+    drawDetail(drawer, { ...view, todo, blockedBy, blocks, history, hasOlder: store.hasOlder, cameFrom }, { tick, back: () => window.history.back() });
   }
   if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
 }
@@ -174,7 +175,7 @@ function draw() {
     category: (name) => change({ category: name }),
     tag: (name, chosen) => change({ tags: chosen ? [...look.filter.tags, name] : look.filter.tags.filter((tag) => tag !== name) }),
   });
-  drawHistory($("history"), store.history, names);
+  drawHistory($("history"), store.history.slice(0, 50), "Recent history", (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
   clearTimeout(timer);
@@ -391,7 +392,10 @@ async function start() {
     draw();
   }, failed);
   db.doc("meta/history").onSnapshot((snapshot) => {
-    if (snapshot.exists) store.history = (snapshot.data().rows ?? []) as HistoryRow[];
+    if (!snapshot.exists) return;
+    const { rows = [], hasOlder = false } = snapshot.data();
+    store.history = rows as HistoryRow[];
+    store.hasOlder = Boolean(hasOlder);
     draw();
   }, failed);
   connectors = await findConnectors();

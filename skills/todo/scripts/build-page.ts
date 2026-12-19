@@ -3,15 +3,15 @@ import type { List } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
-const HISTORY_ROWS = 50;
+const HISTORY_ROWS = 500;
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
-  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "collapsible",
+  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "close-icon", "collapsible",
   "collapsible-content", "collapsible-trigger", "data-list", "description-icon", "drawer", "drawer-close",
   "empty-state", "flow-diagram", "flow-node", "icon-button", "link", "menu-icon", "schedule-icon", "search",
   "segmented-control", "segmented-control-item", "sidebar", "sidebar-content", "skeleton", "spinner", "status", "step",
-  "step-content", "step-trigger", "steps", "switch", "tag", "theme-switcher", "toggle-button",
+  "step-content", "step-trigger", "steps", "switch", "tag", "timeline", "timeline-item", "theme-switcher", "toggle-button",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts and its next step. */
@@ -62,7 +62,7 @@ export function pageDocuments(list: List, now = new Date().toISOString()): Recor
       title, timeZone, docUrl, syncTaskId, categories, tags,
       syncedAt: now,
     },
-    "meta/history": { rows: list.history.slice(0, HISTORY_ROWS) },
+    "meta/history": { rows: list.history.slice(0, HISTORY_ROWS), hasOlder: list.history.length > HISTORY_ROWS },
     ...Object.fromEntries(list.todos.map((todo) => [`todos/${todo.id}`, todo])),
   };
 }

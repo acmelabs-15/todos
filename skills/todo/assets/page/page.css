@@ -57,6 +57,10 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 .step acme-checkbox { min-width: 0; overflow-wrap: anywhere; }
 .step[data-done] acme-checkbox { color: var(--text-2); }
 .step acme-spinner { flex: none; color: var(--text-2); }
+/* Open, the section shows the next step among the others. */
+.all-steps[expanded]:not([hidden]) + .now { display: none; }
+.all-steps { margin-top: 4px; }
+acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content) { padding-inline: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: .875rem; }
 .links:empty { display: none; }
 /* Held and done cards step back a little. */
@@ -67,12 +71,19 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 .map p { font-size: .875rem; color: var(--text-2); }
 .node { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); }
 
-#detail::part(header) { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+#detail::part(header) {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 16px;
+  padding-block: 16px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
+}
+#detail h2:focus { outline: none; }
 #detail h2 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
 .detail { display: grid; gap: 24px; }
 .detail h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
 .detail .back { justify-self: start; margin-inline-start: -12px; }
 .detail .state { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+/* Names stay beside their facts on a phone too, where the component would stack them. */
+#detail acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
+#detail acme-data-list > dl > div > dd { grid-column: 2; }
 .detail dd { overflow-wrap: anywhere; }
 .detail dd > * + * { margin-inline-start: 8px; }
 .detail .text { margin: 0 0 8px; }
@@ -86,10 +97,9 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 .skeleton-list .bone-step { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; gap: 8px; min-height: 36px; }
 
 #history { margin-top: 32px; }
-.rows { list-style: none; margin: 8px 0 0; padding: 0; font-size: .875rem; }
-.rows li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; padding-block: 8px; border-top: 1px solid var(--hair); }
-.rows time { color: var(--text-2); }
-.rows span { overflow-wrap: anywhere; }
+acme-timeline h3 { margin: 0; font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }
+acme-timeline time, acme-timeline [slot="description"] { font-size: .875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.older { margin: 8px 0 0; font-size: .875rem; color: var(--text-2); }
 footer { margin-top: 32px; padding-block: 16px; border-top: 1px solid var(--hair); font-size: .8125rem; line-height: 1.5; color: var(--text-2); }
 footer a { color: inherit; text-decoration: underline; }
 footer .agents { display: block; }
@@ -101,6 +111,8 @@ footer .agents { display: block; }
   .filters { padding: 20px 8px 0; }
   .appearance { display: block; padding: 24px 20px; }
   .identity, .tools { gap: 8px; }
+  /* The button says enough next to the dot. The words are still there for a screen reader. */
+  #sync:has(+ #retry:not([hidden])) acme-status::part(label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 16px; }
   #sidebar { position: static; max-height: none; }
   .toolbar { flex-wrap: wrap; gap: 8px 16px; }

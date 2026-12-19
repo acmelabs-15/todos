@@ -71,6 +71,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [ ] The header stays in view while scrolling
 - [ ] A blocker stands before what it blocks, and is as urgent as what it holds up
+- [ ] A card with several steps opens to show them all, and each one can be ticked there
 - [ ] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
@@ -214,6 +215,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] Each blocker, and each to-do that this one blocks, is a link to its own detail
 - [ ] Each detail has an address, and going back returns to the one before
 - [ ] A step can be ticked from the stepper
+- [ ] Its history opens as a timeline, newest first
+- [ ] Its header stays in view while the detail scrolls
 
 **Verification:**
 - [ ] `bun test arrange map` passes

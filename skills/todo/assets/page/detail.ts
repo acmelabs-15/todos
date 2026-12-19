@@ -4,13 +4,15 @@ import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 import { dueText } from "./arrange";
 import { createBadge, linkOut, linksToTodos, type TodoActions, type TodoView, updateBadge } from "./card";
 import { fill, h, keyed } from "./dom";
-import { historyRows } from "./view";
+import { drawHistory, nameIds } from "./view";
 
 export interface DetailView extends TodoView {
   todo: WorkedTodo;
   blockedBy: WorkedTodo[];
   blocks: WorkedTodo[];
   history: HistoryRow[];
+  /** The doc holds more History than the page. */
+  hasOlder: boolean;
   /** The title of the to-do that a link was followed from, or blank. */
   cameFrom: string;
 }
@@ -18,6 +20,8 @@ export interface DetailView extends TodoView {
 export interface DetailActions extends TodoActions {
   back(): void;
 }
+
+const sentence = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
 type Steps = HTMLElement & { value: number };
 
@@ -34,7 +38,7 @@ function createDetail(actions: DetailActions) {
     section("steps-section", "Steps", h("acme-steps", { orientation: "vertical", "aria-label": "Steps" }, h("p", { slot: "completed" }, "Every step is done."))),
     section("blocked-by", "Blocked by", h("ul", { class: "related" })),
     section("blocks", "Blocks", h("ul", { class: "related" })),
-    section("past", "History", h("ul", { class: "rows" })),
+    h("section", { class: "past", "aria-label": "History" }),
   ];
 }
 
@@ -107,7 +111,11 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   const find = (selector: string) => body.querySelector(selector) as HTMLElement;
   const { todo } = view;
 
-  drawer.querySelector('[slot="heading"]')!.textContent = todo.title;
+  const heading = drawer.querySelector('[slot="heading"]') as HTMLElement;
+  heading.textContent = todo.title;
+  // The link that was followed is gone, so the focus would be lost with it.
+  if (drawer.dataset.todo !== todo.id && (drawer as HTMLElement & { open: boolean }).open) heading.focus();
+  drawer.dataset.todo = todo.id;
   const back = find(".back");
   back.hidden = !view.cameFrom;
   back.textContent = `Back to ${view.cameFrom}`;
@@ -117,7 +125,7 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   const due = todo.due && dueText(todo.due, view.today);
   const facts: [string, (Node | string)[]][] = [
     ["Category", [todo.category]],
-    ["Due", due ? [todo.status === "Done" ? todo.due : `${due.text}${due.text.includes("late") ? `, ${todo.due}` : ""}`] : []],
+    ["Due", due ? [todo.status === "Done" ? todo.due : `${sentence(due.text.replace(/^Due /, ""))}${due.text.includes("late") ? ` (${todo.due})` : ""}`] : []],
     ["Tags", todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag))],
     ["Waiting on", todo.waitingOn ? [todo.waitingOn] : []],
     ["Links", todo.links.map(linkOut)],
@@ -129,6 +137,7 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   updateSteps(find("acme-steps") as Steps, view, actions);
   updateRelated(find(".blocked-by"), view.blockedBy);
   updateRelated(find(".blocks"), view.blocks);
-  find(".past").hidden = !view.history.length;
-  fill(find(".rows"), view.history, ...historyRows(view.history, view.names));
+  const ownSteps = (row: HistoryRow) => row.id.split(/,\s*/).filter((id) => id.startsWith(`${todo.id}.`));
+  const changes = view.history.length === 1 ? "1 change" : `${view.history.length} changes`;
+  drawHistory(find(".past"), view.history, `History, ${changes}`, (row) => nameIds(ownSteps(row).join(", "), view.names), view.hasOlder);
 }

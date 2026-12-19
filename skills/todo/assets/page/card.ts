@@ -69,6 +69,15 @@ function updateStep(element: HTMLElement, step: WorkedStep, todo: WorkedTodo, vi
   else if (!spinner) element.append(h("acme-spinner", { size: "small", label: "Saving" }));
 }
 
+/** The steps of a card. A to-do with more than one step gets a section that opens to show them all. */
+const createSteps = () => [
+  h("acme-collapsible", { class: "all-steps" },
+    h("acme-collapsible-trigger"),
+    h("acme-collapsible-content", {}, h("ul", { class: "steps" })),
+  ),
+  h("ul", { class: "steps now" }),
+];
+
 const createTodo = () =>
   h("li", { class: "todo" },
     h("acme-card", { as: "article" },
@@ -77,7 +86,7 @@ const createTodo = () =>
         h("div", { class: "facts" }),
         h("p", { class: "held" }),
         h("p", { class: "needed" }),
-        h("ul", { class: "steps" }),
+        ...createSteps(),
         h("div", { class: "links" }),
       ),
     ),
@@ -95,12 +104,9 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, view: TodoView, acti
   updateBadge(find("acme-badge"), todo);
 
   const due = todo.due && !isDone ? dueText(todo.due, view.today) : undefined;
-  const doneSteps = todo.steps.filter((step) => step.done).length;
-  const progress = todo.steps.length > 1 && !isDone && `${doneSteps} of ${todo.steps.length} steps done`;
-  fill(find(".facts"), [todo.category, todo.tags, due, progress],
+  fill(find(".facts"), [todo.category, todo.tags, due],
     due && h("span", { class: due.urgent ? "urgent" : "" }, due.text),
     h("span", {}, todo.category),
-    progress && h("span", {}, progress),
     ...todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag)),
   );
 
@@ -117,7 +123,13 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, view: TodoView, acti
   fill(needed, [waiting, waiting.map((id) => view.names.get(id))], "Needed for: ", ...linksToTodos(waiting, view.names));
 
   const inSight = todo.steps.filter((step) => step === todo.nextStep || view.touched.has(step.id));
-  keyed(find(".steps"), inSight, (step) => step.id, (step) => createStep(step, actions), (row, step) => updateStep(row, step, todo, view));
+  const drawSteps = (list: HTMLElement, steps: WorkedStep[]) =>
+    keyed(list, steps, (step) => step.id, (step) => createStep(step, actions), (row, step) => updateStep(row, step, todo, view));
+  drawSteps(find(".now"), inSight);
+  const all = find(".all-steps");
+  all.hidden = todo.steps.length < 2;
+  find("acme-collapsible-trigger").textContent = `${todo.steps.filter((step) => step.done).length} of ${todo.steps.length} steps done`;
+  if (!all.hidden) drawSteps(all.querySelector(".steps")!, todo.steps);
 
   fill(find(".links"), todo.links, ...todo.links.map(linkOut));
 }

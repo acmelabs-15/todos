@@ -19,6 +19,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-008: Each to-do has a detail view, and the list has three views
 - DEC-009: Tests stand beside the code they test
 - DEC-010: Records change together with the code
+- DEC-011: A card opens to all its steps, and a detail to its history
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008).
 

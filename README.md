@@ -13,7 +13,8 @@ You work on a page. Claude works in a doc. The skill makes both, and keeps them 
 - **Order** shows your to-dos as cards. The most urgent comes first, and whatever blocks a to-do stands before it.
 - **Map** draws what blocks what.
 - **Dates** groups the cards by when they are due.
-- Open a to-do to see its steps, its history, what blocks it and what it blocks. Each of those is a link to the next one.
+- A card shows the next step, and opens to show them all.
+- Open a to-do to see its steps, its history as a timeline, what blocks it and what it blocks. Each of those is a link to the next one.
 - The header always shows whether the page and the doc are the same.
 
 **The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its steps, the rules for changing it, and a History of every change. Any agent that opens it can follow it, even without the skill.

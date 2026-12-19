@@ -51,7 +51,7 @@ describe("the page's database", () => {
     const documents = pageDocuments(list, "2030-05-02T12:00:00.000Z");
     expect(Object.keys(documents)).toEqual(["meta/list", "meta/history", "todos/T-001", "todos/T-002", "todos/T-003"]);
     expect(documents["todos/T-001"]).toEqual(list.todos[0]!);
-    expect(documents["meta/history"]).toEqual({ rows: list.history });
+    expect(documents["meta/history"]).toEqual({ rows: list.history, hasOlder: false });
     expect(documents["meta/list"]).toEqual({
       notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
       title: "Summer plans",
@@ -64,9 +64,10 @@ describe("the page's database", () => {
     });
   });
 
-  test("keeps the newest 50 rows of a long History", () => {
-    const history = Array.from({ length: 80 }, (_, index) => ({ date: "2030-05-01", id: "T-001", change: `Change ${index}` }));
-    const { rows } = pageDocuments({ ...linked(), history }, "")["meta/history"] as { rows: unknown[] };
-    expect(rows).toEqual(history.slice(0, 50));
+  test("keeps the newest 500 rows of a long History, and says that there are older ones", () => {
+    const history = Array.from({ length: 800 }, (_, index) => ({ date: "2030-05-01", id: "T-001", change: `Change ${index}` }));
+    const { rows, hasOlder } = pageDocuments({ ...linked(), history }, "")["meta/history"] as { rows: unknown[]; hasOlder: boolean };
+    expect(rows).toEqual(history.slice(0, 500));
+    expect(hasOlder).toBe(true);
   });
 });
