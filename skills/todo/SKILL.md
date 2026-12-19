@@ -9,18 +9,44 @@ compatibility: Needs Bun 1.4 and tools for Claude Docs, claude.ai artifacts with
 
 ## Overview
 
-A list is two claude.ai artifacts. The **doc** is a Claude Doc for agents and the source of truth. The **page** is for the person, who ticks steps and changes statuses, priorities and blockers there. A **sync task** carries those changes from the page into the doc without anyone asking.
+A to-do list that an agent keeps in a chat is gone with the chat, and one that it keeps in a file is hard to use on a phone. This skill keeps one list in two places: a **doc** that agents edit, which is the source of truth, and a **page** where the person works. A **sync task** brings what they change on the page into the doc.
 
-The scripts check a list and build both artifacts from one template, so every list comes out the same. You decide what the to-dos say. The scripts decide how they are written.
+Two copies of a list drift apart as soon as one change skips a step, and the person finds out when something they did is gone. So every change follows the order below, and scripts check and build each part, so that every list comes out alike.
 
 ## When to Use
 
-- Someone wants a to-do list, or has notes to turn into one.
-- Someone adds, changes, finishes, reopens or drops a to-do, or asks what is next, due or blocked.
-- You opened a doc or a page whose notice names this skill.
-- The page is lost, or it says that a sync failed.
+Apply this skill when:
 
-**When NOT to use:** your own checklist while you work, TODO comments in code, a spec or an implementation plan, or a reminder at a set time.
+- Someone wants a to-do list, or has notes to turn into one
+- Someone adds, changes, finishes, reopens or drops a to-do
+- Someone asks what is next, due or blocked
+- You opened a doc or a page whose notice names this skill
+- The page is lost, or it says that a sync failed
+
+**When NOT to use:**
+
+- Your own checklist while you work
+- TODO comments in code
+- A spec or an implementation plan, which belongs beside the code
+- A reminder at a set time, which is a calendar event or a scheduled task
+
+## Loading Constraints
+
+- **The list lives on claude.ai.** A new list, or a change to one, needs tools for Claude Docs, for artifacts with a database, and for scheduled tasks. Look for them before you start. When one is missing, say which, prepare what you can as files, and stop before the step that needs it. Don't keep the list somewhere else instead, because that copy looks finished and nothing updates it.
+- **The scripts need Bun.** No Bun on the machine? Ask before you install it.
+- **A sync run doesn't load this skill.** Its prompt holds all that it needs.
+
+## Which workflow
+
+```
+Is there a list already?
+├── No, or they want another one ──→ Create a list
+├── Yes
+│   ├── They want something changed ──→ Change a list
+│   ├── They ask what is next, due or blocked ──→ Answer a question
+│   └── The page is lost, or a sync failed ──→ Repair a list
+└── Not sure ──→ Search for a doc that names this skill, then ask
+```
 
 ## Rules that hold everywhere
 
@@ -31,7 +57,7 @@ The scripts check a list and build both artifacts from one template, so every li
 
 ## The scripts
 
-Run them with Bun from any folder. `<skill>` is the folder of this file.
+They are written for Bun and need no packages. `<skill>` is the folder of this file, `skills/todo` in its repository. Results go to stdout as JSON, messages to stderr.
 
 ```
 bun <skill>/scripts/todo-list.ts check <list>           # every problem, by name
@@ -42,49 +68,164 @@ bun <skill>/scripts/todo-list.ts page <list> <folder>   # the page, and its data
 bun <skill>/scripts/todo-list.ts sync <list>            # the sync task's name and prompt
 ```
 
-`<list>` is a list in JSON, or a doc exported as markdown. Exit code 0 is right, 1 means that the list has problems, 2 means that the call was wrong. No Bun on the machine? Ask before you install it.
+`<list>` is a list in JSON, or a doc exported as markdown. Exit code 0 is right, 1 means that the list has problems, 2 means that the call was wrong.
 
 ## Create a list
 
 Follow the steps in order, because each one needs an address from the one before.
 
-1. **Gather the to-dos.** Use what the person already said or gave you. Ask only for what you can't work out and what changes the list. Leave a fact out when you don't know it: a made-up due date is worse than none.
-   *Done when* every to-do has a title, a category and a priority that you can defend from their words.
-2. **Write the list** as `list.json` in the shape of [`scripts/list.ts`](scripts/list.ts). Parts with no value can be left out. [Writing good to-dos](#writing-good-to-dos) has the rest.
-   *Done when* `check` prints `"ok":true`.
-3. **Create the doc.** Send the output of `doc` as the `create` part of the Claude Docs batch call that makes a doc. Put the doc's address into `list.json` as `docUrl`.
-   *Done when* the new doc opens and begins with the notice.
-4. **Create the page.** Run `page`, then follow [Create the page](references/page.md#create-the-page): publish `index.html` with its two capabilities, then write the data files. Put its address into `list.json` as `pageUrl`.
-   *Done when* the page's database holds one `todos` document for each to-do.
-5. **Create the sync task.** Follow [Create the sync task](references/sync.md#create-the-sync-task). Put its ID into `list.json` as `syncTaskId`.
-   *Done when* the task exists, has no schedule, and is on.
-6. **Connect the three.** In the doc, replace `PAGE_LINK` with a link to the page and `SYNC_TASK_ID` with the ID. Run `page` again and write the new `meta/list`.
-   *Done when* an export of the doc passes `check`, and neither word is left in it.
-7. **Hand it over.** Give the person the page's link and, in one sentence, what they can do there. Say that claude.ai asks once whether the page may start the sync, and that they should allow it. Point out what you guessed.
+### Step 1: Gather the to-dos
+
+Use what the person already said or gave you. Ask only for what you can't work out and what changes the list. Leave a fact out when you don't know it: a made-up due date is worse than none.
+
+*Done when* every to-do has a title, a category and a priority that you can defend from their words.
+
+### Step 2: Write the list
+
+Save it as `list.json`, in the shape of [`scripts/list.ts`](scripts/list.ts). Parts with no value can be left out. [Writing good to-dos](#writing-good-to-dos) has the rest.
+
+*Done when* `check` prints `"ok":true`.
+
+### Step 3: Create the doc
+
+Create a Claude Doc with the output of `doc`, which is the whole `create` value of that call. Put the doc's address into `list.json` as `docUrl`.
+
+*Done when* the new doc opens and begins with the notice.
+
+### Step 4: Create the page
+
+Run `page`, then do what [Publish the page](#publish-the-page) says. Put its address into `list.json` as `pageUrl`.
+
+*Done when* the page's database holds one `todos` document for each to-do.
+
+### Step 5: Create the sync task
+
+Do what [Make the sync task](#make-the-sync-task) says. Put its ID into `list.json` as `syncTaskId`.
+
+*Done when* the task exists, has no schedule, and is on.
+
+### Step 6: Connect the three
+
+In the doc, replace `PAGE_LINK` with a link to the page and `SYNC_TASK_ID` with the ID. Run `page` again and write the new `meta/list`.
+
+*Done when* an export of the doc passes `check`, and neither word is left in it.
+
+### Step 7: Hand it over
+
+Give the person the page's link and, in one sentence, what they can do there. Say that claude.ai asks once whether the page may start the sync, and that they should allow it. Point out what you guessed.
 
 ## Change a list
 
-1. **Find it.** The person's link, the page's link in the doc, or a search of their artifacts for a doc with the notice. Several lists fit? Ask which one.
-2. **Read the doc now**, also when you read it a minute ago. A sync run or the person may have changed it. Its Format and Rules sections are the full rules for editing it.
-3. **Bring in what waits on the page** before your own change. Read the page's `changes` collection and follow [Bring in waiting changes](references/sync.md#bring-in-waiting-changes).
-   *Done when* `changes` is empty, or holds only what you could not bring in and will tell the person.
-4. **Edit the doc**, and add the History rows in the same edit. Change only what was asked. Ask before you add a category or a tag, or split a to-do into more steps.
-5. **Check it.** Export the doc as markdown and run `check` on it.
-   *Done when* it prints `"ok":true`. Otherwise fix the doc, not the export.
-6. **Bring the page up to date** with [Update the page](references/page.md#update-the-page).
-   *Done when* the page shows the change.
-7. **Say what changed**, in a sentence or two, by title. Pass on any Suggestion that the doc holds and ask what they decide.
+### Step 1: Find it
 
-To answer a question such as "what should I do next?", do steps 1 to 3, export the doc and read `status`. Its first open to-do that isn't blocked is the answer. Give one or two, with the reason, not the whole list.
+Use the person's link, the doc's link on the page, or a search of their artifacts for a doc with the notice. Several lists fit? Ask which one.
+
+### Step 2: Read the doc now
+
+Read it again even when you read it a minute ago, because a sync run or the person may have changed it. Its Format and Rules sections are the full rules for editing it.
+
+### Step 3: Bring in what waits on the page
+
+This comes before your own change. Read the page's `changes` collection and do what [Bring in waiting changes](#bring-in-waiting-changes) says.
+
+*Done when* `changes` is empty, or holds only what you could not bring in and will tell the person.
+
+### Step 4: Edit the doc
+
+Make the change and add its History rows in the same edit. Change only what was asked. Ask before you add a category or a tag, or split a to-do into more steps.
+
+### Step 5: Check it
+
+Export the doc as markdown and run `check` on it.
+
+*Done when* it prints `"ok":true`. Otherwise fix the doc, not the export.
+
+### Step 6: Bring the page up to date
+
+Do what [Update the page](#update-the-page) says.
+
+*Done when* the page shows the change.
+
+### Step 7: Say what changed
+
+Take a sentence or two, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide.
+
+## Answer a question
+
+For a question such as "what should I do next?", do steps 1 to 3 of [Change a list](#change-a-list), export the doc and read `status`. Its first open to-do that isn't blocked is the answer. Give one or two, with the reason, not the whole list.
 
 ## Repair a list
 
-| What happened | What to do |
+**The page is gone.** Export the doc, run `read`, and add the doc's address as `docUrl`. Publish the page again, put its link into the doc, and replace the sync task's prompt with a new one from `sync`, because the old one names the old page. Changes that waited in the old page are gone with it, so ask the person to look over what they did last.
+
+**A sync failed, or the doc is behind.** The changes are safe: they wait on the page. Bring them in first, then look for the reason.
+
+| What you find | What to do |
 | --- | --- |
-| The page is gone | [Build a lost page again](references/page.md#build-a-lost-page-again) |
-| "Sync failed", or the doc is behind | [When a sync fails](references/sync.md#when-a-sync-fails) |
-| `check` or `read` names a line in the doc | Compare it with the doc's Format section and correct the line. When its meaning isn't clear, ask. |
-| The doc is gone | Tell the person first. The page's database still holds a copy of every to-do and recent History, so a new doc can be made from it. |
+| No task with the ID in the doc | Make it again. Put the new ID into the doc and into `meta/list` |
+| The task is off | Ask whether to turn it on |
+| `meta/sync` has `failedAt`, or the last run failed | Compare the two addresses in its prompt with the doc's and the page's own, and replace the prompt with a new one from `sync` |
+| The task never ran | The page may not start it yet. The person presses Resync on the page, and allows it |
+| A run waits for approval | The person sets the task to approve automatically, in its own settings |
+
+**`check` or `read` names a line in the doc.** Correct it by the doc's Format section. Ask when its meaning isn't clear.
+
+**The doc is gone.** Tell the person before anything else. The page's database still holds every to-do and recent History, so a new doc can be made from it.
+
+## The page
+
+The page is one HTML file without any to-dos. They stand in the artifact's database, which the page reads live:
+
+| Document | Holds |
+| --- | --- |
+| `meta/list` | The list's name, categories and tags, the doc's address, the sync task's ID, and `syncedAt`, when the page last matched the doc |
+| `todos/<ID>` | One to-do, as `Todo` in [`scripts/list.ts`](scripts/list.ts) |
+| `meta/history` | The newest 500 History rows when the page was built |
+| `history/<time>` | Rows added since, as `{rows: [{date, id, change}]}`. The name is the time in UTC as digits, such as `20300601093000` |
+| `changes/<ID>.<fact>` | What the person changed and the doc does not have yet. Only the page adds these |
+| `meta/sync` | When a run started or failed |
+
+### Publish the page
+
+1. Run `page`. It writes `index.html` and the data files, and prints `{html, files}`.
+2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare a database, and the one connector tool that starts the sync task:
+
+   ```json
+   { "db": {}, "mcp": { "servers": [{ "server": "Claude Code Remote", "tools": ["fire_trigger"] }] } }
+   ```
+3. Write every entry of `files` to the database, at most 50 in one call.
+
+### Update the page
+
+1. Export the doc, run `read`, and add the doc's address as `docUrl`. Run `page` on that, into a new folder.
+2. Read the versions of the documents you are about to replace. Write each with its version:
+   - `todos/<ID>` for each to-do that you changed or added, from the files;
+   - one new `history/<time>` with only your new rows, newest first. Leave `meta/history` alone, or they show twice;
+   - `meta/list` last, from its file.
+3. More than about 50 documents in `history`? Write `meta/history` from its file, and delete them all in the same call.
+
+Publish the HTML again only when this skill has a newer page: over the same artifact, with the same capabilities.
+
+## The sync
+
+A sync run is a session of its own that the page starts 20 seconds after the last change. It can reach every app of the account, so its prompt limits it to this one doc and this one page.
+
+### Make the sync task
+
+1. Run `sync`. It needs `docUrl` and `pageUrl` in the list, and prints `{name, prompt}`.
+2. Create a scheduled task with that name and that prompt, word for word. Give it no schedule and no start time, a new session for each run, and no need for the person's computer.
+3. Look at its approval setting in the answer. Nobody is there to approve a step, so when it isn't automatic, tell the person to change that in the task's settings.
+
+### Bring in waiting changes
+
+A change is `{id, fact, value, at}`. The table in [`assets/sync-prompt.md`](assets/sync-prompt.md) says what each `fact` does to the doc, and what History says about it.
+
+1. Read all of `changes` with their versions, then the doc.
+2. Make each change in the doc, oldest first, with its History row in the same edit. Leave it when the doc already says so.
+3. Update the page.
+4. Delete each change that you brought in, at the version you read. Has the version changed? Then the person changed it again, so leave it.
+
+A `review` change asks whether other to-dos still fit, because the one it names is open again. Tell the person what you would change, and change nothing until they agree.
 
 ## Writing good to-dos
 
@@ -126,7 +267,9 @@ To answer a question such as "what should I do next?", do steps 1 to 3, export t
 | "A History row for this is overkill" | It is how the person finds out what you did, and what the sync run reads to advise them. |
 | "I'll build the page by hand, it's only HTML" | The page, its data and the sync task fit together. A page made by hand can't sync. |
 | "They'll want a due date, so I'll pick one" | It then shows up as late. Leave it blank, or ask. |
-| "The sync task can wait" | Without it the page keeps every change to itself, and the doc falls behind from the first tick. |
+| "The page has some changes waiting, the next sync gets them" | Your edit stands on an older list than the one they see. What they just did can end up overwritten or out of order. |
+| "The doc is right, the page can catch up later" | Nothing catches up by itself. The person looks at the page, and it would still show the old list. |
+| "The sync task can wait" | Without it the page keeps every change to itself, and the doc falls behind from the first change. |
 
 ## Red Flags
 
@@ -139,9 +282,11 @@ To answer a question such as "what should I do next?", do steps 1 to 3, export t
 
 ## Verification
 
-- [ ] An export of the doc passes `check`.
-- [ ] Every change you made has a History row with today's date in the list's time zone.
-- [ ] The page's database matches the doc: each changed to-do, its History rows, and `syncedAt` in `meta/list`.
-- [ ] `changes` is empty, or you told the person what is left.
-- [ ] The doc names the page and the sync task, and the page's `meta/list` names the doc and the task.
-- [ ] The person has the page's link, and knows what you guessed.
+After creating, changing or repairing a list, show the evidence for each one. "It should be fine" is not evidence.
+
+- [ ] The doc follows the format: `check` on a fresh export prints `"ok":true`.
+- [ ] Every change has its History row: the top rows of that export name each one, with today's date in the list's time zone.
+- [ ] The page matches the doc: the documents you wrote, read back, say what the export says, and `syncedAt` is from now.
+- [ ] Nothing of the person's is lost: `changes`, read again, is empty, or your reply names what is left.
+- [ ] The three belong together: the doc names the page and the task, `meta/list` names the doc and the task, and the task's prompt names the doc and the page.
+- [ ] The person knows: your reply has the page's link after a new list, what changed, and what you guessed.

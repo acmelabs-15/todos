@@ -93,7 +93,6 @@ skills/todo/SKILL.md                  the workflow, under 500 lines
 skills/todo/assets/doc-template.md    the doc template
 skills/todo/assets/sync-prompt.md     what a sync run is told
 skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
-skills/todo/references/               the page and its data, the sync
 skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page
 **/__tests__/                         the tests of the files beside them
 evals/cases/todo.json                 trigger and behavior evals

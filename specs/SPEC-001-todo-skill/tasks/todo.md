@@ -143,7 +143,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** `SKILL.md` carries the workflow: create a list, change it, sync it, and build a lost page again.
 
 **Acceptance criteria:**
-- [ ] Has the agent-skills sections, under 500 lines, with references one level deep
+- [ ] Follows every rule of the skill anatomy, read line by line: its sections, under 500 lines, and no file beside `SKILL.md` for less than 100 lines of reference
+- [ ] Has the shape the other skills of that repository share: the problem first in the Overview, both kinds of "when" as bullets, what it needs before it starts, and steps with their own headings
 - [ ] Each step ends in a condition that can be checked
 
 **Verification:**
@@ -151,8 +152,6 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/SKILL.md`
-- `skills/todo/references/page.md`
-- `skills/todo/references/sync.md`
 
 **Scope:** S
 
