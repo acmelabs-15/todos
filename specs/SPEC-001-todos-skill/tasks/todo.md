@@ -777,11 +777,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Each file of the skill gets a result for each item that is for it.
 
 **Acceptance criteria:**
-- [ ] Each item has pass, fail or not applicable for each file, with the line or the reason
-- [ ] Each deviation and its reason stand in a decision record
+- [x] Each item has pass, fail or not applicable for each file, with the line or the reason
+- [x] Each deviation and its reason stand in a decision record
 
 **Verification:**
-- [ ] A script finds no item without a result
+- [x] A script finds no item without a result
 
 **Files likely touched:**
 - `docs/research/`, `docs/decisions/`
@@ -835,6 +835,23 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `README.md`, `AGENTS.md`, `GLOSSARY.md`, `scripts/`, `specs/`, `docs/`, `plugin/`, `.changeset/`
 
 **Scope:** M
+
+## Task 47: Let Claude make the same export as the page
+
+**Description:** The script makes the CSV and the JSON file from a copy of the list, with the code that the page uses (DEC-054).
+
+**Acceptance criteria:**
+- [ ] The file is the same as the one that the page saves for the same list and the same selection
+- [ ] The skill says when Claude makes it, and when the button is quicker for the person
+
+**Verification:**
+- [ ] `bun test` passes, with a test that compares both files
+- [ ] An eval asks for a file for Jira
+
+**Files likely touched:**
+- `todo-list.ts`, `export-file.ts`, `SKILL.md`, `evals/`
+
+**Scope:** S
 
 ## Checkpoint 24: The page and Claude change the same list
 

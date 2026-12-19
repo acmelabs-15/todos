@@ -56,6 +56,8 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-045: The lanes of the Status view group by what a person chooses
 - DEC-051: The skill imports from other trackers, and the page exports a CSV or a JSON file
 - DEC-052: A sync button opens the export, and both files give each to-do a number and a key
+- DEC-053: Where the skill differs from agent-skills, and why
+- DEC-054: Claude can make the same export as the page
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
@@ -65,7 +67,7 @@ On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers b
 
 After v0.2.0 he asked for an export, and for lists that start from another tracker (DEC-051). He decided the dialog and the files on 2026-12-19 (DEC-052), and wanted to try the export on a copy of the sample first (tasks 40 and 41).
 
-On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). That comes before the guidance for other trackers (task 41). He also asked whether that guidance needs references or scripts of its own, which task 41 settles.
+On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). That comes before the guidance for other trackers (task 41). He also asked whether that guidance needs references or scripts of its own, which task 41 settles. Then he asked that Claude can make the same export as the page (DEC-054, task 47).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -113,23 +115,23 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
 | 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40, 46 | — |
-| 42 | Write down what agent-skills asks of a skill | task | in-progress | 24, 39 | — |
-| 43 | Audit the skill against that list | task | open | 24, 42 | — |
+| 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 85d0474d750539cf9cc45ca1cb372a1ae1ce1682; RES-013, with each example found by a script |
+| 43 | Audit the skill against that list | task | in-progress | 24, 42 | — |
 | 44 | Fix what the audit found | task | open | 24, 43 | — |
 | 45 | Audit the finished skill again, and run all evals | task | open | 24, 44 | — |
 | 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
+| 47 | Let Claude make the same export as the page | task | open | 24, 46 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 42 |
-| 2 | 43 |
-| 3 | 44 |
-| 4 | 45 |
-| 5 | 46 |
-| 6 | 41 |
+| 1 | 40, 43 |
+| 2 | 44 |
+| 3 | 45 |
+| 4 | 46 |
+| 5 | 41, 47 |
 
-Critical path, 6 rows: 42, 43, 44, 45, 46, 41.
+Critical path, 5 rows: 43, 44, 45, 46, 41.
 
 Files that more than one task in a wave touches: none.
 
