@@ -15,7 +15,9 @@
       { "prompt": "Undo the last change you made to my to-do list", "top_k": 1 },
       { "prompt": "The page says part of my to-do list is damaged", "top_k": 1 },
       { "prompt": "Put the dentist on my list for Thursday", "top_k": 1 },
-      { "prompt": "I've got an hour, what's the best thing on my list to get done?", "top_k": 1 }
+      { "prompt": "I've got an hour, what's the best thing on my list to get done?", "top_k": 1 },
+      { "prompt": "Can you get my to-dos into Jira?", "top_k": 1 },
+      { "prompt": "I need my to-do list as a spreadsheet for a meeting", "top_k": 1 }
     ],
     "negative": [
       {
@@ -23,12 +25,12 @@
         "owner": "planning-and-task-breakdown"
       },
       {
-        "prompt": "Write a failing test for the rounding bug before you fix it",
-        "owner": "test-driven-development"
+        "prompt": "What still has to be done before we ship this to production?",
+        "owner": "shipping-and-launch"
       },
       {
-        "prompt": "Write the architecture decision record for moving to Postgres",
-        "owner": "documentation-and-adrs"
+        "prompt": "Build a responsive to-do app with React components",
+        "owner": "frontend-ui-engineering"
       }
     ]
   },

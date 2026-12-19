@@ -16,7 +16,7 @@ const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>]
          with a number, only that many, and none that is done
   page   writes the page and its data into <folder>, and prints where they are;
          <name> is who made the list, in the first History entry of each to-do (Claude if left out)
-  read   prints a list in JSON from files that db_list saved: bun todo-list.ts read <meta file> <todos file>...
+  read   prints a list in JSON from the saved collections meta and todos: bun todo-list.ts read <meta file> <todos file>...
 <list> is a list in JSON.`;
 
 /** Something the agent can fix in its own call, so it gets a message and no stack. */
@@ -95,7 +95,7 @@ async function status(path?: string, most?: string) {
   return 0;
 }
 
-/** A file from db_list has one document in each line, beside its id and its version. */
+/** A saved collection has one document in each line, beside its id and its version. */
 async function readSaved(path: string): Promise<Stored[]> {
   const text = await textOf(path);
   const lines = text.split("\n").filter((line) => line.trim());
