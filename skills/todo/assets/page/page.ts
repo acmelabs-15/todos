@@ -6,7 +6,7 @@ import { followAppearance } from "./appearance";
 import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, sortName, withoutMenu } from "./arrange";
 import { drawBoard } from "./board";
 import type { DrawContext, TodoActions } from "./card";
-import { createCardList, loadVirtual } from "./card-list";
+import { createCardList } from "./card-list";
 import { drawChoiceMenu, followChoiceMenu, hushTooltip } from "./choice-menu";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { fill, h, isPhone, PHONE, setText } from "./dom";
@@ -494,10 +494,7 @@ addEventListener("claude:export", (event) => {
 async function componentsReady() {
   const missing = new Set([...document.querySelectorAll(":not(:defined)")].map((element) => element.localName));
   const defined = [...missing, "acme-button", "acme-badge"].map((name) => customElements.whenDefined(name));
-  const loaded = loadVirtual();
-  // When it comes late, the list changes over to it then.
-  void loaded.then(draw);
-  await Promise.race([Promise.all([...defined, loaded]), new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
+  await Promise.race([Promise.all(defined), new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
   look.ready = true;
   draw();
 }

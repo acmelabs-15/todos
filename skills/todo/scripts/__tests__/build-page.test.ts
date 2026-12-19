@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
-import { devDependencies } from "../../../../package.json";
-import { buildPage, pageDocuments, VIRTUAL } from "../build-page";
+import { buildPage, pageDocuments } from "../build-page";
 import type { List } from "../list";
 import { picnicList } from "./fixtures/lists";
 
@@ -29,11 +28,11 @@ describe("the page's HTML", () => {
     expect(versions.length).toBeGreaterThan(10);
   });
 
-  test("loads TanStack Virtual from the CDN, at the version that is tested here", async () => {
-    expect(VIRTUAL).toContain(`@tanstack/virtual-core@${devDependencies["@tanstack/virtual-core"]}/`);
+  test("loads nothing but the design system and its font, and brings TanStack Virtual with it", async () => {
     const html = await buildPage(linked());
-    expect(html).toContain(`import("${VIRTUAL}")`);
     expect(html).not.toContain('"@tanstack/virtual-core"');
+    const hosts = [...html.matchAll(/(?:from|import)\s*\(?"(https:[^"]+)"/g)].map(([, url]) => url!);
+    expect(hosts.filter((url) => !url.startsWith("https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3/"))).toEqual([]);
   });
 
   test("defines every design system element that it uses", async () => {

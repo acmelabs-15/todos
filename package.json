@@ -12,6 +12,7 @@
     "test": "bun test",
     "check:records": "bun scripts/check-records.ts",
     "preview": "bun scripts/preview/preview.ts",
+    "vendor": "bun scripts/vendor.ts",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun test && bun run check:records"
   },

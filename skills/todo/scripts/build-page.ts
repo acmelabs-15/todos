@@ -4,8 +4,6 @@ import { HISTORY_ROWS, type HistoryDocument, type List, type ListDocument } from
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
-/** The package that keeps a long list fast, as one file. Its version is the one in package.json. */
-export const VIRTUAL = "https://cdn.jsdelivr.net/npm/@tanstack/virtual-core@3.22.2/+esm";
 /** The file that lays out the map. Its name changes with the design system's version. */
 const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 
@@ -35,14 +33,14 @@ const SKELETONS = [
   skeleton("34%", "36%", "44%"),
 ].join("\n        ");
 
-/** The page loads the package from the same place as the design system, because an installed skill has no packages of its own. */
-const fromCdn: Bun.BunPlugin = {
-  name: "from-cdn",
-  setup: (build) => void build.onResolve({ filter: /^@tanstack\/virtual-core$/ }, () => ({ path: VIRTUAL, external: true })),
+/** An installed skill has no packages, so it brings the one that the page uses (`bun run vendor`). */
+const vendored: Bun.BunPlugin = {
+  name: "vendored",
+  setup: (build) => void build.onResolve({ filter: /^@tanstack\/virtual-core$/ }, () => ({ path: Bun.resolveSync("./vendor/virtual-core.js", PAGE) })),
 };
 
 async function buildScript() {
-  const { outputs } = await Bun.build({ entrypoints: [`${PAGE}/page.ts`], target: "browser", plugins: [fromCdn] });
+  const { outputs } = await Bun.build({ entrypoints: [`${PAGE}/page.ts`], target: "browser", plugins: [vendored], minify: true });
   // A closing tag inside the code would end the script element early.
   return (await outputs[0]!.text()).replaceAll("</script", "<\\/script");
 }

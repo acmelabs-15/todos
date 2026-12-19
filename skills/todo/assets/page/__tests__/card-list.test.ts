@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { workOut } from "../../../scripts/todo-rules";
-import { rowsOf, withFocused } from "../card-list";
+import { entriesOf, withFocused } from "../card-list";
 
 const [one, two, three] = workOut(picnicList().todos);
 const group = (key: string, ...todos: typeof one[]) => ({ key, name: key, todos: todos.map((todo) => todo!) });
-const places = (...groups: ReturnType<typeof group>[]) => rowsOf(groups).map(({ key, place, of }) => [key, place, of]);
+const places = (...groups: ReturnType<typeof group>[]) => entriesOf(groups).map(({ key, place, of }) => [key, place, of]);
 
 describe("what stands in the list", () => {
   test("is every card, with its place in its group", () => {
