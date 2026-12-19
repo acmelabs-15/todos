@@ -9,8 +9,6 @@ export type Problem = {
   problem: string;
 };
 
-const NOT_HERE = ", which is not in the list";
-
 const isWebAddress = (text: string) =>
   /^https?:\/\/[^\s<>"\\|]+$/u.test(text) && URL.canParse(text);
 
@@ -211,9 +209,11 @@ function findCircles(needs: Map<string, string[]>) {
   return circles;
 }
 
-/** Whether a problem is only that a blocker is missing. The to-do itself can be right then. */
-export const isMissingBlocker = (problem: string) =>
-  problem.startsWith("blocked by ") && problem.endsWith(NOT_HERE);
+const circleProblems = (needs: Map<string, string[]>) =>
+  findCircles(needs).map((circle) => ({
+    id: circle[0],
+    problem: `blockers go in a circle: ${circle.join(" → ")}`,
+  }));
 
 /** What is wrong between to-dos. Each can look right by itself. */
 export function blockerProblems(todos: Todo[]) {
@@ -223,13 +223,9 @@ export function blockerProblems(todos: Todo[]) {
     .flatMap(({ id, blockedBy }) =>
       blockedBy
         .filter((blocker) => !needs.has(blocker))
-        .map((blocker) => ({ id, problem: `blocked by ${blocker}${NOT_HERE}` })),
+        .map((blocker) => ({ id, problem: `blocked by ${blocker}, which is not in the list` })),
     );
-  const circles = findCircles(needs).map((circle) => ({
-    id: circle[0],
-    problem: `blockers go in a circle: ${circle.join(" → ")}`,
-  }));
-  return [...unknown, ...circles];
+  return [...unknown, ...circleProblems(needs)];
 }
 
 /** A chat can guess the time wrong by some hours. One that is more than a day ahead would stand before all that really comes after it. */
@@ -259,7 +255,7 @@ function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>, 
       add(`is about ${id}, which is not here; nothing is ever deleted`);
     }
     if (because && because !== "list" && !todoIds.has(because)) {
-      add(`is because of ${because}${NOT_HERE}`);
+      add(`is because of ${because}, which is not in the list`);
     }
     if (reverts && !times.has(reverts)) {
       add(`reverts one at ${reverts}, which is not here`);
@@ -279,8 +275,8 @@ const gapProblems = (todo: Todo) =>
       ),
   );
 
-function historyProblems({ todos, ...about }: List, now: number): Problem[] {
-  const todoIds = new Set(todos.map(({ id }) => id));
+function historyProblems({ todos, ...about }: List, now: number, others: string[] = []): Problem[] {
+  const todoIds = new Set([...todos.map(({ id }) => id), ...others]);
   return [asTodo(about), ...todos].flatMap((each) => {
     const known = [each.id, ...each.steps.map((step) => step.id)];
     const problems = [...entryProblems(each.history, known, todoIds, now), ...gapProblems(each)];
@@ -308,4 +304,27 @@ export function checkList(value: unknown, now = Date.now()): { list: List; probl
       ...historyProblems(list, now),
     ],
   };
+}
+
+/**
+ * What is wrong with each to-do, or with the list, by itself. What it names in another
+ * one counts as right: a category, a tag, a blocker, or the to-do where an action started.
+ */
+export function checkEachAlone(value: unknown, now = Date.now()): Problem[] {
+  const { list, problems } = fillList(value);
+  const named = list.todos.flatMap(({ history }) => history.map(({ because }) => because ?? ""));
+  return [
+    ...problems,
+    ...partProblems(list),
+    ...idProblems(list.todos),
+    ...list.todos.flatMap((todo) =>
+      valueProblems(todo, {
+        ...list,
+        categories: [todo.category].filter(Boolean),
+        tags: todo.tags,
+      }),
+    ),
+    ...list.todos.flatMap((todo) => circleProblems(needsById([todo]))),
+    ...historyProblems(list, now, named),
+  ];
 }

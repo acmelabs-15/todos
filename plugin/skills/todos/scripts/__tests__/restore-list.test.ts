@@ -93,9 +93,11 @@ describe("what comes back", () => {
     dataOf(held, "T-001").steps = "none";
     const { cant, writes } = restoreList(held, [], NOW);
     expect(cant).toEqual([]);
-    expect(writes).toMatchObject([{ path: "todos/T-002" }, { path: "todos/T-001" }]);
     // Its newest version, and not an older one from before it waited for that step.
-    expect(writes[0]!.data).toMatchObject({ blockedBy: ["T-001.2"] });
+    expect(writes).toMatchObject([
+      { path: "todos/T-001" },
+      { path: "todos/T-002", data: { blockedBy: ["T-001.2"] } },
+    ]);
   });
 
   test("is the list itself", () => {
@@ -250,10 +252,125 @@ test("says what it can't bring back", () => {
   // One that is gone has nothing of its own any more, so its name and its problems come from the backup.
   held.documents = held.documents.filter(({ id }) => id !== "T-003");
   Object.assign(held.backups.find(({ id }) => id === "T-003")!.data, {
-    versions: { "1": [{ ...picnicDocument("T-003"), category: "Work" }] },
+    versions: { "1": [{ ...picnicDocument("T-003"), priority: "Low" }] },
   });
   expect(restoreList(held, [], NOW).cant).toMatchObject([
-    { id: "T-003", title: "Water the tomatoes", problems: [expect.stringContaining("Work")] },
+    { id: "T-003", title: "Water the tomatoes", problems: [expect.stringContaining("Low")] },
     { id: "T-002" },
   ]);
+});
+
+describe("a version is judged by itself", () => {
+  const actOn = (held: Database, what: unknown) => write(held, changeList(held, what, NOW).writes);
+  const without = (all: Database["documents"], ...ids: string[]) =>
+    all.filter(({ id }) => !ids.includes(id));
+  const idsOf = (all: { id: string }[]) => all.map(({ id }) => id);
+
+  test("a list that lost a category comes back, also when every to-do in it was overwritten", () => {
+    const held = database();
+    actOn(held, { "T-002": { category: "Garden" } });
+    const right = structuredClone(held.documents);
+    dataOf(held, "list").categories = ["Home"];
+    for (const id of ["T-002", "T-003"]) {
+      held.documents.find((each) => each.id === id)!.data = { title: "Oops" };
+    }
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    write(held, writes);
+    expect(held.documents).toEqual(right);
+  });
+
+  test("what newer versions had is named as lost, when only an older one is right", () => {
+    const held = database();
+    actOn(held, { "T-002": { priority: "P3" } });
+    const { versions } = held.backups.find(({ id }) => id === "T-002")!.data as {
+      versions: Record<string, [Parts]>;
+    };
+    const newest = Object.values(versions).find(([{ priority }]) => priority === "P3")!;
+    newest[0].title = 7;
+    held.documents = without(held.documents, "T-002");
+    const { restored } = restoreList(held, [], NOW);
+    expect(restored).toMatchObject([
+      { id: "T-002", lost: [{ changed: { "T-002": { priority: ["P2", "P3"] } } }] },
+    ]);
+  });
+
+  test("an entry because of a to-do that can't come back costs nothing", () => {
+    const held = database();
+    actOn(held, { "T-002": { priority: "P3" }, "T-003": { priority: "P1" } });
+    const right = structuredClone(dataOf(held, "T-003"));
+    dataOf(held, "T-003").title = 7;
+    held.documents = without(held.documents, "T-002");
+    held.backups = without(held.backups, "T-002");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(writes).toMatchObject([{ path: "todos/T-003", data: right }]);
+    expect(idsOf(cant).toSorted()).toEqual(["T-001", "T-003"]);
+  });
+
+  test("whatever still has a problem afterwards is named, also the list", () => {
+    const held = database();
+    held.documents = without(held.documents, "list");
+    held.backups = without(held.backups, "list");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(writes).toEqual([]);
+    expect(idsOf(cant)).toEqual(["list", "T-001", "T-002", "T-003"]);
+  });
+
+  test("a right to-do keeps a category that the list can't get back", () => {
+    const held = database();
+    actOn(held, { "T-002": { category: "Garden" } });
+    dataOf(held, "list").categories = ["Home"];
+    held.backups = without(held.backups, "list");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(writes).toEqual([]);
+    expect(idsOf(cant)).toEqual(["T-002", "T-003"]);
+  });
+
+  test("a circle is undone where somebody made it without an entry", () => {
+    const held = database();
+    dataOf(held, "T-002").blockedBy = ["T-001"];
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toMatchObject([{ path: "todos/T-002" }]);
+  });
+
+  test("a change with an entry stays, also before it has a backup", () => {
+    const held = database();
+    const { writes } = changeList(held, { "T-002": { category: "Garden" } }, NOW);
+    write(
+      held,
+      writes.filter(({ path }) => path.startsWith("todos")),
+    );
+    dataOf(held, "list").categories = ["Home"];
+    held.backups = without(held.backups, "list");
+    expect(restoreList(held, [], NOW).writes).toEqual([]);
+  });
+});
+
+describe("by name", () => {
+  test("a to-do that is gone comes back in its newest version, also without its blocker", () => {
+    const held = database();
+    const right = dataOf(held, "T-003");
+    held.documents = held.documents.filter(({ id }) => id !== "T-003" && id !== "T-002");
+    const { cant, writes } = restoreList(held, ["T-003"], NOW);
+    expect(writes).toEqual([{ op: "set", path: "todos/T-003", data: right }]);
+    expect(cant).toMatchObject([{ id: "T-003" }]);
+  });
+
+  test("the same to-do twice is one write", () => {
+    const held = database();
+    write(held, changeList(held, { "T-002": { priority: "P3" } }, NOW).writes);
+    const { writes } = restoreList(held, ["T-002", "T-002"], NOW);
+    expect(writes.map(({ path }) => path)).toEqual(["todos/T-002", "backups/T-002"]);
+  });
+
+  test("says when there is no backup, and when one can't be read", () => {
+    const held = database();
+    held.documents = held.documents.filter(({ id }) => id !== "T-003");
+    held.backups.find(({ id }) => id === "T-003")!.data = { versions: "none" };
+    expect(restoreList(held, ["T-077", "T-003"], NOW).cant).toEqual([
+      { id: "T-077", title: "", problems: ["it has no backup"] },
+      { id: "T-003", title: "", problems: ["its backup can't be read"] },
+    ]);
+  });
 });

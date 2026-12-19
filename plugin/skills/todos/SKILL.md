@@ -239,7 +239,7 @@ Every to-do, and the list itself, has its last three versions in `backups`, each
    - `replaced` has the values that no action explains, as `[what it says now, what it gets]`. Some are the damage itself.
 4. Hand `files` to `db_write_files`, without the ones of a to-do that waits for an answer. Then save the collections again, and run `check`.
 5. Make your own change again when it was you who did the damage, as in [Change a List](#change-a-list).
-6. Repair what `cant` lists [by hand](references/list-format.md#repair-a-to-do), with the person. It has no version that is right, or it waits for a to-do that can't come back.
+6. Repair what `cant` lists [by hand](references/list-format.md#repair-a-to-do), with the person. It has no version that is right, or it names something that can't come back, such as a blocker or a category.
 
 *Done when* `check` prints `"ok":true` on what the database holds now, or names only a to-do that waits for their answer, and they know what came back, what is lost, and what you repaired.
 
