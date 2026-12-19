@@ -24,6 +24,8 @@ const STATUS_VARIANTS = { "To do": "gray", "In progress": "blue", Waiting: "ambe
 export const statusMark = (status: Status) =>
   h("acme-badge", { size: "small", contrast: "low", variant: STATUS_VARIANTS[status] }, h("span", { slot: "start", class: "dot" }), status);
 
+export const categoryMark = (category: string) => h("acme-badge", { size: "small", contrast: "low" }, category);
+
 /** When a to-do is due. Only an urgent date gets a color. */
 export const dueMark = ({ text, urgent }: { text: string; urgent: boolean }) =>
   h("acme-badge", { size: "small", contrast: "low", variant: urgent ? "red" : "gray" }, h("acme-event-icon", { slot: "start" }), text);
@@ -48,4 +50,4 @@ export function updateMarks(element: Element, todo: WorkedTodo) {
 
 /** A link to somewhere else, with the icon that says so. An address that is not a web address gets no link. */
 export const linkOut = ({ text, url }: Link) =>
-  h("acme-link", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { slot: "end", size: "14" }));
+  h("a", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text, h("acme-open-in-new-icon", { size: "14" }));

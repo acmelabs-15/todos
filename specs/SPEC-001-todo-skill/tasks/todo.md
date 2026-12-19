@@ -74,11 +74,11 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] A blocker stands before what it blocks, and is as urgent as what it holds up
 - [x] A card with several steps opens to show them all
 - [x] The same buttons complete, reopen and move through the steps on a closed card, an open one and in the detail view
-- [x] A blocked step names its blocker, and what blocks a to-do and what it blocks open as lists
+- [x] A blocked step names its blocker, and what blocks a to-do, what it blocks and its links open as lists
 - [x] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
-- [x] `bun test todo-rules arrange steps build-page` passes
+- [x] `bun test todo-rules arrange steps sections build-page` passes
 - [x] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
@@ -88,7 +88,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/documents.ts`
 - `skills/todo/assets/page/card.ts`
 - `skills/todo/assets/page/steps.ts`
-- `skills/todo/assets/page/related.ts`
+- `skills/todo/assets/page/sections.ts`
 - `skills/todo/assets/page/marks.ts`
 - `skills/todo/scripts/build-page.ts`
 
@@ -283,12 +283,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 16: Filter the list from one menu
 
-**Description:** A Filters button in the toolbar replaces Show done. Its menu has submenus for status, priority and tags.
+**Description:** A Filters button in the toolbar replaces Show done. Its menu has a section each for status, priority and tags.
 
 **Acceptance criteria:**
-- [x] Any chosen value of a submenu fits, every submenu has to fit, and one with nothing chosen limits nothing
+- [x] Any chosen value of a section fits, every section has to fit, and one with nothing chosen limits nothing
 - [x] Done starts off, and the button says how many filters are on
-- [x] A row names each filter that is on and takes it off, also with the keyboard
+- [x] One menu shows every choice in sections, and the list's heading names the chosen category
 - [x] The menu stays open while a person chooses, and works with the keyboard alone and on a phone
 - [x] The filters apply to every view
 

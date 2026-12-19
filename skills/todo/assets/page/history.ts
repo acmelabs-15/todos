@@ -1,7 +1,8 @@
 /** History as a timeline. */
 import { ids } from "../../scripts/doc-format";
 import type { HistoryRow } from "../../scripts/list";
-import { fill, h, setText } from "./dom";
+import { fill, h } from "./dom";
+import { createSection, updateCount } from "./sections";
 
 const shortDate = (date: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -24,14 +25,9 @@ const event = ({ date, change }: HistoryRow, about: string) =>
 export function drawHistory(root: HTMLElement, rows: HistoryRow[], name: string, aboutOf: (row: HistoryRow) => string, hasOlder: boolean) {
   root.hidden = !rows.length;
   if (!root.firstElementChild) {
-    root.append(
-      h("acme-collapsible", {},
-        h("acme-collapsible-trigger"),
-        h("acme-collapsible-content", {}, h("acme-timeline"), h("p", { class: "older" }, "Older changes are in the doc.")),
-      ),
-    );
+    root.append(createSection(name, false, h("acme-timeline"), h("p", { class: "older" }, "Older changes are in the doc.")));
   }
-  setText(root.querySelector("acme-collapsible-trigger")!, name);
+  updateCount(root.firstElementChild as HTMLElement, rows.length);
   (root.querySelector(".older") as HTMLElement).hidden = !hasOlder;
   const events = rows.map((row) => ({ row, about: aboutOf(row) }));
   fill(root.querySelector("acme-timeline")!, events, ...events.map(({ row, about }) => event(row, about)));

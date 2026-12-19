@@ -46,17 +46,13 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
   border: 2px solid var(--ds-background-100); border-radius: 999px; background: var(--ds-gray-1000); color: var(--ds-background-100); font-size: .6875rem; font-weight: 600; line-height: 1;
 }
 #filters .count[hidden] { display: none; }
-.chosen { color: var(--text-2); }
+/* With many tags the menu scrolls, and the way to clear it stays in sight. */
+#filters acme-menu-content, #filters acme-menu-content::part(root) { scroll-padding-block-end: 56px; }
+#filters .clearing { position: sticky; inset-block-end: -4px; padding-block-end: 4px; background: var(--ds-background-100); }
 .toolbar {
   position: sticky; top: var(--bar-h); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   margin: -12px 0 8px; padding-block: 12px; background: var(--ds-background-100); border-bottom: 1px solid var(--hair);
 }
-#active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px; }
-#active acme-button { max-width: 100%; }
-#active .name { color: var(--text-2); font-weight: 400; }
-/* The sidebar shows the category, where there is one. */
-#active .category { display: none; }
-#active:not(:has(> :not(.category))) { display: none; }
 #search { flex: 1; max-width: 24rem; }
 #done { flex: none; }
 #notice:not(:empty) { margin-block: 16px; }
@@ -71,7 +67,7 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .title h3 a { color: inherit; text-decoration: none; }
 .title h3 a:hover { text-decoration: underline; }
-.title h3 a:focus-visible, .related a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
+.title h3 a:focus-visible, .rows a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
 .title h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
 .todo[data-done] .title h3 { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
 .title acme-badge { flex: none; }
@@ -83,19 +79,19 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 acme-badge[variant="blue"]::part(root)::before { background-color: var(--ds-blue-200); }
 .count { color: var(--text-2); font-weight: 400; font-variant-numeric: tabular-nums; }
 .todo acme-data-list { margin-top: 8px; }
-/* Links to somewhere else stand apart, each with a small icon that sits on the line. */
-acme-link[target] { display: inline-block; margin-inline-end: 12px; }
-acme-link acme-open-in-new-icon { display: inline-flex; width: .875rem; height: .875rem; vertical-align: -2px; }
 .todo acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 .todo acme-data-list > dl > div > dd { grid-column: 2; }
 /* The steps stand the same on a card and in a detail: the shown step, its buttons, and all steps when opened. */
 .steps { margin-top: 8px; }
-.steps .step-line { font-weight: 400; overflow-wrap: anywhere; }
-.steps .place { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.steps .step-line { overflow-wrap: anywhere; }
+.steps .text { color: var(--text-2); }
 .steps .only { margin: 0; padding: 6px 8px; font-size: .875rem; line-height: 1.5rem; }
 .steps .why { margin: 0; padding: 0 8px 4px; font-size: .875rem; color: var(--text-2); }
 .step-buttons { display: flex; align-items: center; gap: 4px; padding: 2px 8px 4px; }
 .step-buttons .finish { margin-inline-end: 4px; }
+/* Every section is named the same way: its name in bold, and the rest lighter. */
+.section-name { font-weight: 600; font-variant-numeric: tabular-nums; }
+acme-collapsible-trigger { font-weight: 400; }
 /* The label lines up with the text around it, and its focus ring keeps clear of it. */
 acme-collapsible { margin-inline: -8px; }
 acme-collapsible-trigger::part(trigger) { padding-inline: 8px; }
@@ -142,9 +138,8 @@ acme-steps::part(root) { gap: 0; }
 #detail::part(description) { grid-row: 2; grid-column: 1 / -1; margin: 0; }
 #detail h2:focus { outline: none; }
 #detail h2 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
-.detail { display: grid; gap: 24px; }
+.detail { display: grid; gap: 12px; }
 .detail h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
-.detail > acme-collapsible > acme-collapsible-trigger, .past acme-collapsible-trigger { font-weight: 600; }
 .detail .back { justify-self: start; margin-inline-start: -12px; }
 .status-line { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
 /* Names stay beside their facts on a phone too, where the component would stack them. */
@@ -158,12 +153,13 @@ acme-steps::part(root) { gap: 0; }
 .details[data-cut] .details-text { mask-image: linear-gradient(#000 60%, transparent); }
 .details[data-open] .details-text { max-height: none; }
 .details acme-show-more { margin: 4px 0 0 -8px; }
-.related { list-style: none; padding: 0; }
+.rows { list-style: none; padding: 0; }
 .steps acme-steps { margin-top: 4px; }
-.related li { border-top: 1px solid var(--hair); font-size: .875rem; }
-.related acme-item::part(root) { padding-inline: 0; }
+.rows li { border-top: 1px solid var(--hair); font-size: .875rem; }
+.rows acme-item::part(root) { padding-inline: 0; }
 .marks { display: flex; align-items: center; gap: 8px; }
-.related a { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.rows acme-open-in-new-icon { display: inline-flex; width: .875rem; height: .875rem; margin-inline-start: 6px; vertical-align: -2px; color: var(--text-2); }
+.rows a { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
 .status-line .id { font-family: var(--acme-font-mono, monospace); font-size: .8125rem; }
 
 .skeleton-list .bone { display: grid; gap: 10px; min-height: 8rem; align-content: start; }
@@ -180,8 +176,6 @@ footer .agents { display: block; }
 @media (max-width: 37.4375rem) {
   #menu { display: inline-flex; }
   .wide, #header .theme { display: none; }
-  #active .category { display: inline-flex; }
-  #active:not([hidden]) { display: flex; }
   .filters { padding: 20px 8px 0; }
   /* The drawer's content fills it, so that the appearance stays at its bottom. */
   acme-sidebar-content { min-height: 100dvh; }

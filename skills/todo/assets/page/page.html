@@ -79,15 +79,16 @@ document.getElementById("toasts").store = createToastStore();
             <acme-menu-trigger variant="secondary" size="small" shape="square" aria-label="Filters"><acme-filter-list-icon></acme-filter-list-icon></acme-menu-trigger>
           </acme-tooltip>
           <acme-menu-content aria-label="Filters">
-            <div class="submenus" role="none"></div>
-            <acme-menu-separator></acme-menu-separator>
-            <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
+            <div class="sections" role="none"></div>
+            <div class="clearing" role="none">
+              <acme-menu-separator></acme-menu-separator>
+              <acme-menu-item class="clear" value="clear">Clear filters</acme-menu-item>
+            </div>
           </acme-menu-content>
         </acme-menu>
         <span class="count" aria-hidden="true" hidden></span>
       </div>
     </div>
-    <div id="active" role="group" aria-label="Filters that are on" hidden></div>
     <div id="notice"></div>
     <acme-context-menu id="context">
     <acme-menu-content slot="content" aria-label="To-do">

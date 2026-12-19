@@ -141,14 +141,12 @@ describe("the filters that are on", () => {
     expect(on({ category: "Home", query: "soil" })).toEqual([]);
   });
 
-  test("say what they hold, and how to take each one off", () => {
-    const filter = { ...everything, statuses: ["Waiting", "To do"] as Status[], priorities: ["P1", "P0"] as Filter["priorities"], tags: ["#quick"] };
-    expect(activeFilters(filter).map(({ name, chosen }) => [name, chosen])).toEqual([
-      ["Status", ["To do", "Waiting"]],
-      ["Priority", ["P0", "P1"]],
-      ["Tags", ["#quick"]],
+  test("say what they hold, in the order of the menu", () => {
+    expect(on({ statuses: ["Waiting", "To do"], priorities: ["P1", "P0"], tags: ["#quick"] })).toEqual([
+      { name: "Status", chosen: ["To do", "Waiting"] },
+      { name: "Priority", chosen: ["P0", "P1"] },
+      { name: "Tags", chosen: ["#quick"] },
     ]);
-    expect(activeFilters(activeFilters(filter).reduce((left, { off }) => ({ ...left, ...off }), filter))).toEqual([]);
   });
 
   test.each([[[]], [["To do", "In progress", "Waiting", "Blocked", "Done"]]])("statuses %p mean any status", (statuses) => {

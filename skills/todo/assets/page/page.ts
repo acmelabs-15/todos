@@ -11,7 +11,7 @@ import { setText } from "./dom";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
 import { joinHistory, readList, readTicks, readTodos } from "./documents";
-import { drawActiveFilters, drawCategories, drawFilterMenu } from "./filters";
+import { drawCategories, drawFilterMenu, followFilterMenu } from "./filters";
 import { drawHistory, nameIds } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
@@ -140,7 +140,7 @@ function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawConte
 function cardGroups(open: WorkedTodo[], today: string): CardGroup[] {
   if (look.view === "dates") return byDate(open, today).map((group) => ({ key: group.name, ...group }));
   const left = open.filter((todo) => todo.status !== "Done").length;
-  return open.length ? [{ key: "open", name: `${left} to do, in order`, todos: open }] : [];
+  return open.length ? [{ key: "open", name: `${left} to do${look.filter.category && ` in ${look.filter.category}`}, in order`, todos: open }] : [];
 }
 
 type Drawer = HTMLElement & { open: boolean };
@@ -190,7 +190,6 @@ function draw() {
   const open = (name: string) => todos.filter((todo) => todo.category === name && todo.status !== "Done").length;
   drawCategories($("categories"), store.list.categories.map((name) => ({ name, open: open(name) })), look.filter.category, change);
   drawFilterMenu($("filters"), look.filter, store.list.tags.filter((tag) => todos.some((todo) => todo.tags.includes(tag))), change);
-  drawActiveFilters($("active"), look.filter, change);
   drawHistory($("history"), store.history.slice(0, 50), "Recent history", (row) => nameIds(row.id, names), store.history.length > 50 || store.hasOlder);
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
@@ -409,6 +408,7 @@ async function start() {
 
 followAppearance();
 followToasts();
+followFilterMenu($("filters"));
 followContextMenu($("context") as HTMLElement & { disabled: boolean }, { todo: (id) => worked().find((todo) => todo.id === id), tick, open: (id) => (location.hash = id) });
 followAddress();
 void componentsReady();

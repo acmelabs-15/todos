@@ -26,7 +26,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-015: One set of buttons moves through a to-do's steps
 - DEC-016: Details are markdown, and stand in the doc as a quote
 
-Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers and the filter row while looking at the page (DEC-015, DEC-016). Those changes are in the blocks of tasks 03, 04, 13 and 16, whose rows stay in progress until their review.
+Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016). Those changes are in the blocks of tasks 03, 04, 13 and 16, whose rows stay in progress until their review.
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.

@@ -32,7 +32,7 @@ export function createSteps(actions: TodoActions, expanded: boolean) {
     const { todo, shown } = shows.get(root)!;
     actions.tick(todo.steps[shown]!.id, !todo.steps[shown]!.done);
   });
-  const line = () => h("span", { class: "step-line" }, h("span", { class: "place" }), " ", h("span", { class: "text" }));
+  const line = () => h("span", { class: "step-line" }, h("span", { class: "section-name" }), " ", h("span", { class: "text" }));
 
   const stepper = h("acme-steps", { orientation: "vertical", "aria-label": "Steps" });
   stepper.addEventListener("acme-change", (event) => actions.show(shows.get(root)!.todo.steps[(event as CustomEvent<{ value: number }>).detail.value]!.id));
@@ -72,7 +72,7 @@ export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawCo
   find("acme-collapsible-trigger").hidden = find("acme-collapsible-content").hidden = count < 2;
   find(".only").hidden = count > 1;
   const line = find(count > 1 ? "acme-collapsible-trigger" : ".only");
-  setText(line.querySelector(".place")!, `Step ${shown + 1} of ${count}${step.done ? ", done" : ""}:`);
+  setText(line.querySelector(".section-name")!, `Step ${shown + 1} of ${count}${step.done ? ", done" : ""}`);
   setText(line.querySelector(".text")!, step.text);
 
   const { openBlockers } = step;

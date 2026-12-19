@@ -12,13 +12,15 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-013: A menu of filters replaces Show done
 
-The toolbar holds the search, the views and an icon button for the filters. When filters are on, the button has a count on its corner and a firmer outline, and its tooltip names them. Blue is not the sign for that, because on this page blue means a to-do in progress or the next thing to press. It opens the design system's menu, with a submenu of checked choices each for Status, Priority and Tags. Peter asked for filters instead of the Show done switch, and for submenus. Done is one of the statuses, and starts off.
+The toolbar holds the search, the views and an icon button for the filters. It opens one menu with a section each for Status, Priority and Tags, and every choice in sight. The menu stays open while a person chooses, and Clear filters stays at its end while it scrolls. Peter asked for filters instead of the Show done switch. Done is one of the statuses, and starts off.
 
-A row under the toolbar says what is on, such as "Priority: Now, Soon", with a button for each filter that takes it off. On a phone it also names the category, because the sidebar is out of sight there. The row scrolls away with the list, and the count on the button stays.
+When filters are on, the button has a count on its corner and a firmer outline, and its tooltip names what was chosen. Blue is not the sign for that, because on this page blue means a to-do in progress or the next thing to press.
 
-One rule holds in every submenu: any of the chosen values fits, and a submenu with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are. Tags moved from the sidebar into the menu, so that no filter stands in two places.
+One rule holds in every section: any of the chosen values fits, and a section with nothing chosen limits nothing. Categories stay in the sidebar, where their counts are, and the list's heading names the chosen one, because a phone hides the sidebar. Tags stand in the menu, so that no filter stands in two places.
 
 ## Considered options
 
 - A combobox for each filter: it pays off when a list is long enough to type in. Status has five values and Priority four. Tags can move to one when lists get dozens of them.
 - A panel with every choice in sight: the design system has no popover, and three lists side by side take too much room on a phone.
+- A submenu for each filter: this is what Peter saw first. Nobody could see what was on without opening each one.
+- A row under the toolbar that names what is on: it was needed only because the submenus hid it.

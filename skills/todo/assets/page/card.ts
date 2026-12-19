@@ -2,8 +2,8 @@
 import { otherBlockers, type WorkedTodo } from "../../scripts/todo-rules";
 import { dueText } from "./arrange";
 import { fill, h, keyed, setText } from "./dom";
-import { createPriority, createStatus, dueMark, linkOut, updateMarks } from "./marks";
-import { createRelated, updateRelated } from "./related";
+import { createPriority, createStatus, categoryMark, dueMark, updateMarks } from "./marks";
+import { createListSection, updateLinks, updateTodoList } from "./sections";
 import { createSteps, updateSteps } from "./steps";
 
 /** What every view needs to draw a to-do. */
@@ -33,9 +33,10 @@ const createTodo = (actions: TodoActions) =>
       h("acme-card-body", {},
         h("div", { class: "title" }, h("h3", {}, h("a")), createPriority()),
         h("div", { class: "facts" }, createStatus(), h("span", { class: "more" })),
-        h("acme-data-list", { size: "small" }, h("dl")),
-        createRelated("Blocked by", false),
-        createRelated("Blocks", false),
+        h("acme-data-list", { size: "small" }, h("dl", {}, h("div", {}, h("dt", {}, "Waiting on"), h("dd")))),
+        createListSection("Blocked by", false),
+        createListSection("Blocks", false),
+        createListSection("Links", false),
         createSteps(actions, false),
       ),
     ),
@@ -56,22 +57,18 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   const due = todo.due && !isDone ? dueText(todo.due, context.today) : undefined;
   fill(find(".facts .more"), [todo.category, todo.tags, due],
     due && dueMark(due),
-    h("acme-tag", { size: "small" }, todo.category),
+    categoryMark(todo.category),
     ...todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag)),
   );
 
-  const told: [name: string, value: (Node | string)[]][] = [
-    ["Waiting on", todo.waitingOn && !isDone ? [todo.waitingOn] : []],
-    ["Links", todo.links.map(linkOut)],
-  ];
-  const shown = told.filter(([, value]) => value.length);
-  find("acme-data-list").hidden = !shown.length;
-  fill(find("dl"), [isDone, todo.waitingOn, todo.links], ...shown.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, ...value))));
+  find("acme-data-list").hidden = isDone || !todo.waitingOn;
+  setText(find("dd"), todo.waitingOn);
 
   updateSteps(find(".steps"), todo, context);
   const known = (ids: Iterable<string>) => [...ids].flatMap((id) => context.todos.get(id) ?? []);
-  updateRelated(find(".blocked-by"), known(otherBlockers(todo)));
-  updateRelated(find(".blocks"), known(context.neededFor.get(todo.id) ?? []));
+  updateTodoList(find(".blocked-by"), known(otherBlockers(todo)));
+  updateLinks(find(".links"), todo.links);
+  updateTodoList(find(".blocks"), known(context.neededFor.get(todo.id) ?? []));
 }
 
 export interface CardGroup {

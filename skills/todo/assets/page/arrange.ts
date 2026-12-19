@@ -24,8 +24,6 @@ export interface ActiveFilter {
   name: "Status" | "Priority" | "Tags";
   /** Nothing means that any value fits. */
   chosen: string[];
-  /** What turns this filter off. */
-  off: Partial<Filter>;
 }
 
 /** The menu's filters that are on. The category and the search show by themselves that they are. */
@@ -33,9 +31,9 @@ export function activeFilters({ statuses, priorities, tags }: Filter): ActiveFil
   const startsSo = statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
   const isAny = statuses.length === STATUSES.length;
   return [
-    ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)), off: { statuses: NOT_DONE } }]),
-    ...(priorities.length ? [{ name: "Priority" as const, chosen: priorities.toSorted(), off: { priorities: [] } }] : []),
-    ...(tags.length ? [{ name: "Tags" as const, chosen: tags, off: { tags: [] } }] : []),
+    ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)) }]),
+    ...(priorities.length ? [{ name: "Priority" as const, chosen: priorities.toSorted() }] : []),
+    ...(tags.length ? [{ name: "Tags" as const, chosen: tags }] : []),
   ];
 }
 

@@ -49,11 +49,11 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a step o
   - **Board**: a column for each status and a lane for each category. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: its status, due date, category and tags as badges and tags, its priority, what it waits on, its links, and one step. Its title opens the detail view.
-- Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4: …"), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
-- Blocked by and Blocks are sections that open to a list of links, with a count. They start closed on a card and open in the detail view.
-- A detail view for each to-do, with an address of its own. It shows every fact, its steps, its details as formatted text that opens when it is long, what blocks it, what it blocks, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
-- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has submenus for status, priority and tags. Done starts off. A row under it names each filter that is on and takes it off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
+- A card shows what matters at a glance: its status, due date and category as badges, its tags, its priority, what it waits on, and one step. Its title opens the detail view.
+- Steps work the same on a card and in the detail view: one shown step ("Step 3 of 4" and its words), with buttons to complete or reopen it and to look at the one before and after. The line opens a stepper with all of them.
+- Blocked by, Blocks and Links are sections that open to a list, each with its name in bold and a count. They start closed on a card and open in the detail view. History has the same heading, and starts closed.
+- A detail view for each to-do, with an address of its own. It shows every fact, its steps, its details as formatted text that opens when it is long, what blocks it, what it blocks, its links, and its history as a timeline. Its header stays in view, with the title, the status, the priority and an icon to close it.
+- A toolbar with the search, the views and an icon button for the Filters menu, which shows how many filters are on and has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls; on a phone the search row scrolls away.
 - A context menu on a to-do: open it, mark its next step done, copy its ID and title. A short message confirms the last two, with an Undo for a step. The detail view offers the same.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Recent History, at the end.
@@ -154,7 +154,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 23. As Peter, I want the same buttons for the steps wherever I see them, so that I never have to work out how they work.
 24. As Peter, I want to look at a step without changing it, so that looking around costs nothing.
 25. As Peter, I want details that hold more than one line, so that sizes, materials and links stand with the to-do.
-26. As Peter, I want to see which filters are on and take one off, so that I know why a to-do is missing.
+26. As Peter, I want to see every filter and what is on in one look, so that I know why a to-do is missing.
 
 ## Out of scope
 

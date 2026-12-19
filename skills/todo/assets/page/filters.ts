@@ -1,8 +1,8 @@
-/** What narrows the list: the categories in the sidebar, the Filters menu in the toolbar, and a row that says what is on. */
+/** What narrows the list: the categories in the sidebar, and the Filters menu in the toolbar. */
 import { PRIORITIES } from "../../scripts/list";
 import { STATUSES } from "../../scripts/todo-rules";
 import { activeFilters, type Filter } from "./arrange";
-import { fill, h, keyed, setText } from "./dom";
+import { h, keyed, setText } from "./dom";
 import { PRIORITY_MARKS } from "./marks";
 
 type Change = (filter: Partial<Filter>) => void;
@@ -26,80 +26,55 @@ export function drawCategories(root: HTMLElement, categories: { name: string; op
     });
 }
 
-/** What a choice in each submenu does now. */
-const choosers = new WeakMap<HTMLElement, (value: string, checked: boolean) => void>();
-
-/** One filter of the menu: an item that opens a submenu of checked choices. */
-function createSubmenu({ name }: Submenu) {
-  const submenu = h("acme-menu", { slot: "submenu" }, h("acme-menu-content", { "aria-label": name })) as HTMLElement & { closeOnSelect: boolean };
-  submenu.closeOnSelect = false;
-  const item = h("acme-menu-item", { value: name, "text-value": name }, name, h("span", { slot: "end", class: "chosen" }), submenu);
-  submenu.addEventListener("acme-change", (event) => {
-    const { value, checked } = (event as CustomEvent<{ value: string; checked: boolean }>).detail;
-    choosers.get(item)!(value, checked);
-  }, { capture: true });
-  return item;
-}
-
-interface Submenu {
+/** One filter of the menu: a section of checked choices. */
+interface Section {
   name: string;
   chosen: string[];
   choices: { value: string; label: string }[];
   choose(chosen: string[]): void;
 }
 
-function updateSubmenu(item: HTMLElement, { name, chosen, choices, choose }: Submenu) {
-  item.hidden = !choices.length;
-  const labels = choices.filter(({ value }) => chosen.includes(value)).map(({ label }) => label);
-  setText(item.querySelector(".chosen")!, labels.length === 1 ? labels[0]! : labels.length ? `${labels.length} of ${choices.length}` : "Any");
-  keyed(item.querySelector("acme-menu-content")!, choices, ({ value }) => value,
+/** What a choice in each section does now. */
+const choosers = new WeakMap<Element, (value: string, checked: boolean) => void>();
+
+function updateSection(section: HTMLElement, { name, chosen, choices, choose }: Section) {
+  section.hidden = !choices.length;
+  keyed(section, choices, ({ value }) => value,
     ({ value, label }) => h("acme-menu-item", { type: "checkbox", value, name }, label),
     (element, { value }) => {
       (element as HTMLElement & { checked: boolean }).checked = chosen.includes(value);
     });
   // Set again on each draw, so that a choice adds to what is chosen now.
-  choosers.set(item, (value, checked) => choose(checked ? [...chosen, value] : chosen.filter((each) => each !== value)));
+  choosers.set(section, (value, checked) => choose(checked ? [...chosen, value] : chosen.filter((each) => each !== value)));
+}
+
+/** Follows the choices in the menu, which stays open for more than one. */
+export function followFilterMenu(root: HTMLElement) {
+  const menu = root.querySelector("acme-menu") as HTMLElement & { closeOnSelect: boolean };
+  menu.closeOnSelect = false;
+  menu.addEventListener("acme-change", (event) => {
+    const { value, checked } = (event as CustomEvent<{ value: string; checked: boolean }>).detail;
+    choosers.get((event.target as Element).closest("acme-menu-section")!)?.(value, checked);
+  }, { capture: true });
 }
 
 export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], change: Change) {
   const active = activeFilters(filter);
+  const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value;
   const trigger = root.querySelector("acme-menu-trigger")!;
   trigger.toggleAttribute("data-on", active.length > 0);
   trigger.setAttribute("aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
-  root.querySelector("acme-tooltip")!.setAttribute("content", active.length ? `Filters on: ${active.map(({ name }) => name).join(", ")}` : "Filter by status, priority or tag");
+  const says = active.map(({ name, chosen }) => `${name}: ${chosen.map(label).join(", ") || "Any"}`).join(" · ");
+  root.querySelector("acme-tooltip")!.setAttribute("content", says || "Filter by status, priority or tag");
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
-  const submenus = [
-    { name: "Status", chosen: filter.statuses, choices: STATUSES.map((value) => ({ value, label: value })), choose: (statuses) => change({ statuses: statuses as Filter["statuses"] }) },
-    { name: "Priority", chosen: filter.priorities, choices: PRIORITIES.map((value) => ({ value, label: PRIORITY_MARKS[value].label })), choose: (priorities) => change({ priorities: priorities as Filter["priorities"] }) },
-    { name: "Tags", chosen: filter.tags, choices: tags.map((value) => ({ value, label: value })), choose: (chosen) => change({ tags: chosen }) },
-  ] satisfies Submenu[];
-  keyed(root.querySelector(".submenus")!, submenus, ({ name }) => name, createSubmenu, updateSubmenu);
+  const choices = (values: readonly string[]) => values.map((value) => ({ value, label: label(value) }));
+  const sections = [
+    { name: "Status", chosen: filter.statuses, choices: choices(STATUSES), choose: (statuses) => change({ statuses: statuses as Filter["statuses"] }) },
+    { name: "Priority", chosen: filter.priorities, choices: choices(PRIORITIES), choose: (priorities) => change({ priorities: priorities as Filter["priorities"] }) },
+    { name: "Tags", chosen: filter.tags, choices: choices(tags), choose: (chosen) => change({ tags: chosen }) },
+  ] satisfies Section[];
+  keyed(root.querySelector(".sections")!, sections, ({ name }) => name, ({ name }) => h("acme-menu-section", { heading: name }), updateSection);
   (root.querySelector(".clear") as HTMLElement & { disabled: boolean }).disabled = !active.length;
-}
-
-/** What is on, with one button to take each off. A phone hides the categories, so there the category stands here too. */
-export function drawActiveFilters(root: HTMLElement, filter: Filter, change: Change) {
-  const label = (value: string) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value;
-  const active: { name: string; chosen: string[]; off: Partial<Filter> }[] = [
-    ...(filter.category ? [{ name: "Category", chosen: [filter.category], off: { category: "" } }] : []),
-    ...activeFilters(filter),
-  ];
-  root.hidden = !active.length;
-  keyed(root, active, ({ name }) => name,
-    ({ name, off }) => {
-      const button = h("acme-button", { variant: "secondary", size: "tiny", shape: "pill", class: name.toLowerCase() }, h("span", { class: "words" }), h("acme-close-icon", { slot: "end" }));
-      button.addEventListener("click", () => {
-        change(off);
-        // The button is gone, so the focus moves to what is left to take off.
-        ([...root.querySelectorAll<HTMLElement>("acme-button")].find((left) => left.offsetWidth) ?? document.querySelector<HTMLElement>("#filters acme-menu-trigger"))!.focus();
-      });
-      return button;
-    },
-    (button, { name, chosen }) => {
-      const text = `${name}: ${chosen.map(label).join(", ") || "Any"}`;
-      button.setAttribute("aria-label", `Remove filter ${text}`);
-      fill(button.querySelector(".words")!, text, h("span", { class: "name" }, `${name}: `), chosen.map(label).join(", ") || "Any");
-    });
 }

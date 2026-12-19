@@ -12,7 +12,7 @@ decided: 2026-12-18 by Peter
 ---
 # DEC-015: One set of buttons moves through a to-do's steps
 
-A to-do shows one of its steps at a time, as "Step 3 of 4: Screw the frames together". The same three buttons stand under it on a card and in the detail view, and they act on that step: Complete step, Previous and Next. On a done step, Complete step turns into Reopen step. Completing a step moves on to the next one. Previous and Next only look, and change nothing.
+A to-do shows one of its steps at a time, as "**Step 3 of 4** Screw the frames together". The same three buttons stand under it on a card and in the detail view, and they act on that step: Complete step, Previous and Next. On a done step, Complete step turns into Reopen step. Completing a step moves on to the next one. Previous and Next only look, and change nothing.
 
 The line opens the stepper, which shows all steps and marks the shown one. A click there moves to a step, too. The buttons stay in place above it. Complete step is solid blue, because it is what a person came to do, and the other two are outlined icons with tooltips.
 

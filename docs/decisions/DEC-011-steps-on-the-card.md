@@ -14,9 +14,9 @@ decided: 2026-12-18 by Peter
 
 A to-do with more than one step shows all of them on its card, in a collapsible section that starts closed. Wherever the steps show together, they are the same stepper, on the card and in the detail view. DEC-015 says how a person moves through them. The detail view shows its to-do's history as the design system's timeline, also in a collapsible section.
 
-Status is a badge with a dot and its word. Priority is a badge without a dot, on the other side of the title. A due date is a badge too, and red only when it is today or late. Category and tags are the design system's tags. What a to-do waits on and its links stand in a small data list.
+Status is a badge with a dot and its word. Priority is a badge without a dot, on the other side of the title. The due date and the category are badges too, and a due date is red only when it is today or late. Tags stay the design system's tags, so that `#quick` never looks like a category.
 
-What blocks a to-do and what it blocks are sections with a list each, called Blocked by and Blocks, with a count. They start closed on a card and open in the detail view. A blocked step names its blocker also on a closed card, because a button that is off has to say why.
+Everything that opens looks the same: a bold name, and a count in a badge. Blocked by, Blocks and Links are lists, closed on a card and open in the detail view. A link's row also names the site it leads to. History is a timeline, and starts closed. The steps have "Step 3 of 4" as their bold name, with the step's words after it. A blocked step names its blocker also on a closed card, because a button that is off has to say why.
 
 The header of the detail view holds the title, the status and the priority. It stays in view while the detail scrolls, and closes with an icon.
 
