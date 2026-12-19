@@ -88,7 +88,7 @@ describe("the page's HTML", () => {
   });
 
   test("says in its help from when on a due date counts as close", async () => {
-    expect(await buildPage(linked())).toContain(`Amber is due within ${CLOSE_DAYS} days`);
+    expect(await buildPage(linked())).toContain(`Amber is due in the next ${CLOSE_DAYS} days`);
   });
 
   test("keeps a list's name as text", async () => {

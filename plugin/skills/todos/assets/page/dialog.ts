@@ -2,8 +2,15 @@
 import { $ } from "./dom";
 import type { Openable } from "./dom";
 
-/** Ends the question that each dialog asks now. */
-const questions = new Map<string, () => void>();
+/** The question that each dialog asks now. */
+const questions = new Map<string, { end: () => void; redraw?: () => void }>();
+
+/** Draws every open question again. Claude can change the list while a person reads it. */
+export function redrawDialogs() {
+  for (const { redraw } of questions.values()) {
+    redraw?.();
+  }
+}
 
 /**
  * Listens to a dialog for one question. Its listeners go when the question ends:
@@ -11,7 +18,7 @@ const questions = new Map<string, () => void>();
  * Another question for the same dialog takes its place.
  */
 export function askDialog(id: string, ended?: () => void) {
-  questions.get(id)?.();
+  questions.get(id)?.end();
   const dialog = $<Openable>(id);
   const asked = new AbortController();
   const { signal } = asked;
@@ -25,7 +32,7 @@ export function askDialog(id: string, ended?: () => void) {
     dialog.open = false;
     ended?.();
   };
-  questions.set(id, end);
+  questions.set(id, { end });
   dialog.addEventListener(
     "acme-open-change",
     (event) => event.target === dialog && !dialog.open && end(),
@@ -37,8 +44,13 @@ export function askDialog(id: string, ended?: () => void) {
     end,
     on: <T>(selector: string, kind: string, listen: (event: CustomEvent<T>) => void) =>
       find(selector).addEventListener(kind, (event) => listen(event as CustomEvent<T>), { signal }),
-    open: () => {
-      dialog.open = true;
+    /** Opens it. `draw` runs now, and again each time the list changes. */
+    open: (draw?: () => void) => {
+      draw?.();
+      if (!signal.aborted) {
+        questions.set(id, { end, ...(draw && { redraw: draw }) });
+        dialog.open = true;
+      }
     },
   };
 }

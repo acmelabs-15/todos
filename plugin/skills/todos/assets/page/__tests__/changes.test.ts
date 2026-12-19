@@ -75,6 +75,16 @@ describe("a change", () => {
     expect([changes.saving.size, changes.hasFailed]).toEqual([0, false]);
   });
 
+  test("stands after the newest entry of its to-do, also when that has a time ahead of the clock", () => {
+    const ahead = structuredClone(todos);
+    ahead[0]!.history.unshift({ ...ahead[0]!.history[0]!, at: "2030-06-01T09:02:00Z" });
+    const { changes, writes } = page();
+    changes.save([urgent], ahead);
+    changes.save([{ id: "T-002", fact: "due", value: "2030-06-02" }], ahead);
+    const times = writes.map(({ data }) => Object.keys((data as { history: object }).history)[0]);
+    expect(times).toEqual(["2030-06-01T09:02:00.001Z", NOW]);
+  });
+
   test("goes to the database in the order it was made, and is being saved until the last one is", async () => {
     const { changes, writes, save } = page();
     save(urgent);

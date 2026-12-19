@@ -8,7 +8,7 @@ import { isTime } from "../list-problems";
 import { added, entry, picnicList } from "./fixtures/lists";
 import { merge } from "./fixtures/merge";
 
-const NOW = "2030-06-01T09:30:00.000Z";
+const NOW = "2025-06-01T09:30:00.000Z";
 const ACT = { at: NOW, by: "person" };
 
 /** What `db_list` gives back for documents. */
@@ -51,8 +51,8 @@ describe("the documents of a list", () => {
         },
       },
       history: {
-        "2030-05-02T09:30:00Z": { by: "person", changed: { "T-001.1": { done: [false, true] } } },
-        "2030-05-01T14:00:00Z": {
+        "2025-05-02T09:30:00Z": { by: "person", changed: { "T-001.1": { done: [false, true] } } },
+        "2025-05-01T14:00:00Z": {
           by: "Claude",
           changed: { "T-001": { title: ["", "Plan the picnic"] } },
         },
@@ -78,11 +78,11 @@ describe("the documents of a list", () => {
     const list = picnicList();
     const entries = [
       entry(
-        "2030-05-03T08:00:00.500Z",
+        "2025-05-03T08:00:00.500Z",
         { "T-002": { priority: ["P1", "P2"] } },
-        { because: "T-001", reverts: "2030-05-03T08:00:00Z" },
+        { because: "T-001", reverts: "2025-05-03T08:00:00Z" },
       ),
-      entry("2030-05-03T08:00:00Z", { "T-002": { priority: ["P2", "P1"] } }),
+      entry("2025-05-03T08:00:00Z", { "T-002": { priority: ["P2", "P1"] } }),
       added("T-002", "Buy a blanket"),
     ];
     list.todos[1]!.history = entries;
@@ -183,7 +183,7 @@ describe("a change", () => {
     }));
 
   test("that takes an entry back says which one, in each to-do that has it", () => {
-    const reverts = "2030-05-02T09:30:00Z";
+    const reverts = "2025-05-02T09:30:00Z";
     const changes: Change[] = [
       { id: "T-001.1", fact: "done", value: false },
       { id: "T-002.1", fact: "done", value: true },

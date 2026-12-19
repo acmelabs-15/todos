@@ -4,8 +4,8 @@
  */
 import { isAdded } from "../../scripts/history";
 import type { Change, Fact, List, Todo } from "../../scripts/list";
-import { blockerProblems } from "../../scripts/list-problems";
-import { factOf, same, stepBlockers, todoOf, workOut } from "../../scripts/todo-rules";
+import { waitingFor } from "../../scripts/list-problems";
+import { factOf, openAmong, same, stepBlockers, todoOf, workOut } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { momentsOf } from "./moments";
 
@@ -20,17 +20,21 @@ export type Why =
   /** Two to-dos would block each other. */
   | "circle"
   /** The list no longer has the category or the tag. */
-  | "gone";
+  | "gone"
+  /** The action added it, and nothing is ever deleted. */
+  | "added";
 
 export type Stay = { id: string; fact: Fact; why: Why };
 export type Reversal = { changes: Change[]; stays: Stay[] };
 
 type Parts = { id: string; fact: Fact; from: unknown };
 
-/** The facts of an entry that can be looked at. What it added stays, because nothing is ever deleted. */
+const changedAt = (todo: Todo, at: string) =>
+  Object.entries(momentsOf(todo).find(({ entry }) => entry.at === at)?.entry.changed ?? {});
+
+/** The facts of an entry that can go back. What it added stays, because nothing is ever deleted. */
 function partsAt(todo: Todo, at: string): Parts[] {
-  const moment = momentsOf(todo).find(({ entry }) => entry.at === at);
-  return Object.entries(moment?.entry.changed ?? {}).flatMap(([id, facts]) =>
+  return changedAt(todo, at).flatMap(([id, facts]) =>
     isAdded(facts)
       ? []
       : Object.entries(facts).map(([fact, [from]]) => ({ id, fact: fact as Fact, from })),
@@ -70,17 +74,23 @@ export function revertedBy({ history }: Todo): Map<string, string> {
 /** The steps and to-dos that can't be completed, because something blocks them that stays open. */
 function blockedIn(todos: WorkedTodo[], changes: Change[]): Change[] {
   const after = workOut(todos, changes);
+  const openOf = openAmong(after);
   return changes.filter(({ id, fact, value }) => {
     const todo = after.find((each) => each.id === todoOf(id));
     const step = todo?.steps.find((each) => each.id === id);
-    const isOpen = (blocker: string) => {
-      const other = after.find((each) => each.id === todoOf(blocker));
-      return blocker === other?.id
-        ? other.status !== "Done"
-        : other?.steps.find((each) => each.id === blocker)?.done === false;
-    };
     const blockers = step && todo ? stepBlockers(todo, step) : (todo?.blockedBy ?? []);
-    return fact === "done" && value === true && blockers.some(isOpen);
+    return fact === "done" && value === true && openOf(blockers).length > 0;
+  });
+}
+
+/** The changes of blockers after which something would have to be done before itself. */
+function circlesIn(todos: WorkedTodo[], changes: Change[]): Change[] {
+  const links = changes.filter(({ fact }) => fact === "blockedBy");
+  const after = workOut(todos, links);
+  return links.filter(({ id, value }) => {
+    const steps = after.find((todo) => todo.id === id)?.steps.map((step) => step.id) ?? [];
+    const waiting = waitingFor(after, [id, ...steps]);
+    return (value as string[]).some((blocker) => waiting.has(blocker));
   });
 }
 
@@ -98,6 +108,9 @@ export function reversalOf(
   const stays: Stay[] = [];
   const stay = ({ id, fact }: Pick<Stay, "id" | "fact">, why: Why) => stays.push({ id, fact, why });
   for (const todo of [...main, ...others]) {
+    for (const [id] of changedAt(todo, at).filter(([, facts]) => isAdded(facts))) {
+      stay({ id, fact: id === todo.id ? "title" : "text" }, "added");
+    }
     for (const part of partsAt(todo, at)) {
       const { id, fact, from } = part;
       const change = { id, fact, value: from } as Change;
@@ -118,13 +131,7 @@ export function reversalOf(
     }
     changes = changes.filter((change) => !taken.includes(change));
   };
-  const links = changes.filter(({ fact }) => fact === "blockedBy");
-  if (
-    links.length &&
-    blockerProblems(workOut(todos, links)).length > blockerProblems(todos).length
-  ) {
-    without(links, "circle");
-  }
+  without(circlesIn(todos, changes), "circle");
   // One that stays open can keep the next one open.
   for (let taken = blockedIn(todos, changes); taken.length; taken = blockedIn(todos, changes)) {
     without(taken, "blocked");

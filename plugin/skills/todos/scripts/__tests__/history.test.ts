@@ -15,8 +15,8 @@ describe("playing a History back", () => {
     const moments = playBack(
       picnic(
         { priority: "P0" },
-        entry("2030-05-03T10:00:00Z", { "T-001": { priority: ["P3", "P0"] } }),
-        entry("2030-05-02T10:00:00Z", {
+        entry("2025-05-03T10:00:00Z", { "T-001": { priority: ["P3", "P0"] } }),
+        entry("2025-05-02T10:00:00Z", {
           "T-001": { priority: ["P1", "P3"], due: ["", "2030-06-01"] },
           "T-001.1": { done: [false, true] },
         }),
@@ -41,14 +41,14 @@ describe("playing a History back", () => {
 
   test("takes a step out again before the action that added it", () => {
     const [{ before, after }] = playBack(
-      picnic({}, entry("2030-05-03T10:00:00Z", { "T-001.3": { text: ["", "Pack the basket"] } })),
+      picnic({}, entry("2025-05-03T10:00:00Z", { "T-001.3": { text: ["", "Pack the basket"] } })),
     ) as [ReturnType<typeof playBack>[number]];
     expect(before.steps.map(({ id }) => id)).toEqual(["T-001.1", "T-001.2"]);
     expect(after.steps).toHaveLength(3);
   });
 
   test("puts the steps in the order that they had", () => {
-    const todo = picnic({}, entry("2030-05-03T10:00:00Z", { "T-001.1": { order: [9, 1] } }));
+    const todo = picnic({}, entry("2025-05-03T10:00:00Z", { "T-001.1": { order: [9, 1] } }));
     expect(playBack(todo)[0]!.before.steps.map(({ id }) => id)).toEqual([
       "T-001.2",
       "T-001.3",
@@ -60,10 +60,10 @@ describe("playing a History back", () => {
     const [newest, older] = playBack(
       picnic(
         { priority: "P0", due: "2030-06-09" },
-        entry("2030-05-03T10:00:00Z", {
+        entry("2025-05-03T10:00:00Z", {
           "T-001": { priority: ["P2", "P0"], due: ["", "2030-06-01"] },
         }),
-        entry("2030-05-02T10:00:00Z", { "T-001": { priority: ["P1", "P3"] } }),
+        entry("2025-05-02T10:00:00Z", { "T-001": { priority: ["P1", "P3"] } }),
       ),
     );
     expect(newest!.unexplained).toEqual([
@@ -76,7 +76,7 @@ describe("playing a History back", () => {
 
   test("goes on past an entry about something that is not here", () => {
     const moments = playBack(
-      picnic({}, entry("2030-05-03T10:00:00Z", { "T-001.9": { done: [false, true] } })),
+      picnic({}, entry("2025-05-03T10:00:00Z", { "T-001.9": { done: [false, true] } })),
     );
     expect(moments).toHaveLength(2);
     expect(moments[0]!.unexplained).toEqual([

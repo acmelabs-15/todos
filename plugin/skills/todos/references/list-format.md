@@ -1,6 +1,6 @@
 # List Format
 
-How the `todos` skill writes a list in its page's database. The skill has the steps; this file has the exact form of what they write. Open the section you need when you reach that step. It is not meant to be read top to bottom.
+How the `todos` skill writes a list in its page's database. The skill has the steps; this file has the exact form of what they write.
 
 ## Table of Contents
 
@@ -86,13 +86,13 @@ The next step is the first open step that nothing blocks, or the first open one 
 
 ## History
 
-`history` has one entry for each action, under its time in UTC, such as `2030-04-02T16:05:00Z`. An action is everything that one request changes in this to-do. No entry is ever edited or deleted, and no two have the same time.
+`history` has one entry for each action, under its time in UTC, such as `2030-04-02T16:05:00Z`. An action is everything that one request changes in this to-do. No entry is ever edited or deleted. A new one has a later time than all others in its to-do, also when that puts it a moment after the real time.
 
 | In an entry | Holds |
 | --- | --- |
 | `by` | `Claude`, or `person` for what somebody did on the page. Another agent writes its own name |
 | `changed` | Each fact that the action changed, under the ID of its to-do or step, as `[old, new]` |
-| `because` | The ID of the to-do where the action started, only when that is another one |
+| `because` | The ID of the to-do where the action started, only when that is another one. It is `list` when a change of the list itself brought it along |
 | `reverts` | The time of the entry that this one takes back, only when it does |
 
 Both values stand there as the facts themselves have them, and a value that was not there is blank: `""`, `[]` or `false`. Take the old one from what you read just now. The page makes the words from these values, and can revert the action with them, so a wrong one shows up as damage.
@@ -110,7 +110,7 @@ Every change is an `update` of one document, with the version that you read:
 }
 ```
 
-The tables below leave `history` out. Add it to each write as above, with the old and the new value of each fact that you send. Several facts that change together are one write with one entry.
+The tables below leave `history` out. Add it to each write as above, with the old and the new value of each fact that you send. Only a write of `review` alone has none. Several facts that change together are one write with one entry.
 
 An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy` or `links` when one of them does. The examples change the to-do at the top of this file.
 
@@ -167,18 +167,18 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 }
 ```
 
-**One that is dropped** is done too, and its details say why:
+**One that is dropped** is done too, and its details start with why:
 
 ```json
 {
   "steps": { "T-004.2": { "done": true } },
-  "details": "Dropped on 2030-04-03: the garden center plants them for us.",
+  "details": "Dropped on 2030-04-03: the garden center plants them for us.\n\nSun from 10 to 4. **Tomatoes** go at the back.",
   "history": {
     "2030-04-03T08:10:00Z": {
       "by": "Claude",
       "changed": {
         "T-004.2": { "done": [false, true] },
-        "T-004": { "details": ["Sun from 10 to 4. **Tomatoes** go at the back.", "Dropped on 2030-04-03: the garden center plants them for us."] }
+        "T-004": { "details": ["Sun from 10 to 4. **Tomatoes** go at the back.", "Dropped on 2030-04-03: the garden center plants them for us.\n\nSun from 10 to 4. **Tomatoes** go at the back."] }
       }
     }
   }
@@ -221,7 +221,7 @@ These go to `meta/list`, and its ID in an entry is `list`: `{"list": {"tags": [[
 | Put the categories in another order | `{"categories": ["House", "Garden"]}` |
 | Add a tag | `{"tags": ["#outside", "#quick"]}` |
 
-**Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. Each gets its own entry with the same time. Taking one out of the list works the same: give its to-dos another first.
+**Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. Each gets its own entry with the same time, and the ones in the to-dos have `"because": "list"`. Taking one out of the list works the same: give its to-dos another first.
 
 ## Revert an action
 
@@ -236,7 +236,7 @@ The person can revert an action on the page, and ask you to do it. You do the sa
 }
 ```
 
-1. **Find all of it.** An entry with the same time in another to-do, with `because` and this ID, belongs to it. Each of them gets its old values back, and `reverts` too.
+1. **Find all of it.** An entry with the same time in another to-do, with this ID as its `because`, belongs to it. For a change of the list itself that is `list`. Each of them gets its old values back, and `reverts` too.
 2. **Leave out what can't go back**, and say why: a fact that changed again later, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
 3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of [Change a list](../SKILL.md#change-a-list) says.
 

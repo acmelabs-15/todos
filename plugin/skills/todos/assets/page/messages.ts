@@ -12,6 +12,8 @@ export type Notice = {
 /** What the page knows that a person should. */
 export type News = {
   cantRead: boolean;
+  /** It read the list before, and then lost it. */
+  isOld: boolean;
   hasFailed: boolean;
   /** A change is on its way for longer than usual. */
   isSaveSlow: boolean;
@@ -23,7 +25,7 @@ export type News = {
 
 /** The most important thing to say, or nothing. */
 export function noticeFor(
-  { cantRead, hasFailed, isSaveSlow, damaged, isSlow, todos }: News,
+  { cantRead, isOld, hasFailed, isSaveSlow, damaged, isSlow, todos }: News,
   open: (id: string) => void,
 ): Notice | undefined {
   if (cantRead) {
@@ -38,6 +40,13 @@ export function noticeFor(
       variant: "error",
       heading: "Your last change was not saved",
       text: "Check your connection, then try it again.",
+    };
+  }
+  if (isOld) {
+    return {
+      variant: "error",
+      heading: "This list may be out of date",
+      text: "The page lost its connection to the list. Load it again.",
     };
   }
   if (isSaveSlow) {

@@ -1,7 +1,7 @@
 /** The page: it holds what it read and what the person chose, and draws the list from both. */
-import { isTodoId } from "../../scripts/list";
+import { asTodo, isTodoId } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
-import { orderOf, todoOf, workOut } from "../../scripts/todo-rules";
+import { namesOf, orderOf, todoOf, workOut } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { createActions } from "./actions";
 import { followAppearance } from "./appearance";
@@ -17,7 +17,6 @@ import {
 } from "./arrange";
 import type { Filter, Sort } from "./arrange";
 import { arrowsOf } from "./arrows";
-import { redrawBlockDialog } from "./block-dialog";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
@@ -26,6 +25,7 @@ import { findDatabase, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
+import { redrawDialogs } from "./dialog";
 import { follow } from "./documents";
 import type { About } from "./documents";
 import { $, fill, h, part, PHONE, setText } from "./dom";
@@ -71,6 +71,7 @@ const store = {
   todos: undefined as Todo[] | undefined,
   damaged: [] as string[],
   cantRead: false,
+  isOld: false,
   isSlow: false,
 };
 
@@ -211,10 +212,8 @@ function drawSidebar({ categories }: About, todos: WorkedTodo[]) {
 function drawHistory(about: About, todos: WorkedTodo[], context: DrawContext) {
   if ($<Openable>("history").open) {
     const { names, effects, timeZone, today: day } = context;
-    // Seen from its History, the list is a to-do without steps and with facts of its own.
-    const list = { ...about, id: "list", steps: [] } as unknown as Todo;
     updateHistory(part($("history"), ".history-rows"), {
-      items: wholeHistory(todos, list),
+      items: wholeHistory(todos, asTodo(about)),
       isWhole: true,
       owner: "list",
       names,
@@ -238,13 +237,14 @@ function draw() {
   if (!look.ready) {
     return;
   }
-  const { list, damaged, cantRead, isSlow } = store;
+  const { list, damaged, cantRead, isOld, isSlow } = store;
   const todos = worked();
   drawNotice(
     $("notice"),
     noticeFor(
       {
         cantRead,
+        isOld,
         isSlow,
         damaged,
         hasFailed: changes.hasFailed,
@@ -274,12 +274,7 @@ function draw() {
   if (todos.some((todo) => !placed.has(todo.id))) {
     look.order = orderOf(todos);
   }
-  const names = new Map(
-    todos.flatMap((todo) => [
-      [todo.id, todo.title] as const,
-      ...todo.steps.map((step) => [step.id, step.text] as const),
-    ]),
-  );
+  const names = namesOf(todos);
   const context: DrawContext = {
     names,
     today: today(),
@@ -289,7 +284,7 @@ function draw() {
   };
   drawList(list, todos, context);
   drawOpenDetail(todos, context);
-  redrawBlockDialog();
+  redrawDialogs();
   drawToolbar(list, todos);
   drawSidebar(list, todos);
   drawHistory(list, todos, context);
@@ -430,6 +425,7 @@ async function readList() {
       clearTimeout(slow);
       store.isSlow = false;
       store.cantRead = false;
+      store.isOld = false;
     }
     draw();
   };
@@ -450,7 +446,8 @@ async function readList() {
     },
     failed(error) {
       console.warn("The list could not be read:", error);
-      store.cantRead = !store.todos;
+      store.isOld = Boolean(store.list && store.todos);
+      store.cantRead = !store.isOld;
       draw();
     },
   });

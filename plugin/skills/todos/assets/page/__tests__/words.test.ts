@@ -3,11 +3,11 @@ import { describe, expect, test } from "bun:test";
 import { entry, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { playBack } from "../../../scripts/history";
 import type { Change, Entry, Todo } from "../../../scripts/list";
-import { workOut } from "../../../scripts/todo-rules";
-import { wordsOf } from "../words";
+import { namesOf, workOut } from "../../../scripts/todo-rules";
+import { linesOf, textOf } from "../words";
 
-const AT = "2030-05-03T10:00:00Z";
-const names = new Map(picnicList().todos.map(({ id, title }) => [id, title]));
+const AT = "2025-05-03T10:00:00Z";
+const names = namesOf(picnicList().todos);
 
 /** The words for changes to a to-do of the picnic, with what it is like after them. */
 function told(about: string, changes: Change[], first: Partial<Todo> = {}) {
@@ -25,8 +25,7 @@ function told(about: string, changes: Change[], first: Partial<Todo> = {}) {
   }
   const after = workOut(before, changes).find((todo) => todo.id === about)!;
   const [moment] = playBack({ ...after, history: [entry(AT, changed)] });
-  const { head, lines } = wordsOf(moment!, { names, today: "2030-05-03" });
-  return [head, ...lines.map(({ words, to }) => (to ? `${words} [${to}]` : words))];
+  return linesOf(moment!, { names, today: "2030-05-03" }).map(textOf);
 }
 const done = (id: string, value = true): Change => ({ id, fact: "done", value });
 
@@ -79,7 +78,7 @@ describe("what an entry says", () => {
     [{ id: "T-001.3", fact: "order", value: 0.5 }, ["Moved a step: Pack the basket"]],
     [
       { id: "T-001", fact: "details", value: "Near water." },
-      ["Details changed", "Before: Somewhere with shade.", "After: Near water."],
+      ["Changed the detailsBefore: Somewhere with shade.After: Near water."],
     ],
     [{ id: "T-001", fact: "tags", value: ["#quick"] }, ["Removed the tag this-week"]],
     [
@@ -98,25 +97,54 @@ describe("what an entry says", () => {
     ],
   ])("names both values: %p", (change, words) => expect(told("T-001", [change])).toEqual(words));
 
-  test("links to a blocker, under the first line", () =>
-    expect(
-      told("T-003", [
-        { id: "T-003", fact: "priority", value: "P1" },
-        { id: "T-003", fact: "blockedBy", value: [] },
-      ]),
-    ).toEqual(["Priority: Today → Now", "No longer blocked by Buy a blanket [T-002]"]));
+  test("leads to another to-do, and shows a value as it looks on a card", () => {
+    const [todo] = picnicList().todos;
+    const pieces = (changed: Entry["changed"]) =>
+      linesOf(playBack({ ...todo!, history: [entry(AT, changed)] })[0]!, {
+        names,
+        today: "2030-05-03",
+      });
+    expect(pieces({ "T-001.3": { blockedBy: [["T-001.2"], ["T-001.2", "T-002"]] } })).toEqual([
+      {
+        icon: "blocked",
+        pieces: ["Step 3 is blocked by ", { is: "todo", text: "Buy a blanket", id: "T-002" }],
+      },
+    ]);
+    expect(pieces({ "T-001": { tags: [[], ["#quick", "#this-week"]] } })).toEqual([
+      {
+        icon: "tag",
+        pieces: [
+          "Added the tags ",
+          { is: "tag", text: "quick" },
+          " ",
+          { is: "tag", text: "this-week" },
+        ],
+      },
+    ]);
+    expect(pieces({ "T-001": { priority: ["P2", "P1"] } })).toEqual([
+      {
+        icon: "priority",
+        pieces: [
+          "Priority: ",
+          { is: "priority", text: "Soon" },
+          " → ",
+          { is: "priority", text: "Now" },
+        ],
+      },
+    ]);
+  });
 
   test("is Added for something new, and names a new step", () => {
     const [todo] = picnicList().todos;
     const says = (changed: Entry["changed"]) =>
-      wordsOf(playBack({ ...todo!, history: [entry(AT, changed)] })[0]!, {
+      linesOf(playBack({ ...todo!, history: [entry(AT, changed)] })[0]!, {
         names,
         today: "2030-05-03",
-      }).head;
-    expect(says({ "T-001": { title: ["", "Plan the picnic"] } })).toBe("Added");
-    expect(says({ "T-001.3": { text: ["", "Pack the basket"] } })).toBe(
+      }).map(textOf);
+    expect(says({ "T-001": { title: ["", "Plan the picnic"] } })).toEqual(["Added"]);
+    expect(says({ "T-001.3": { text: ["", "Pack the basket"] } })).toEqual([
       "Added step 3: Pack the basket",
-    );
+    ]);
   });
 
   test("names what changed about the list itself", () => {
@@ -124,8 +152,7 @@ describe("what an entry says", () => {
     const list = { ...about, id: "list", steps: [], tags: ["#quick", "#this-week"] };
     const says = (changed: Record<string, [unknown, unknown]>) => {
       const all = { ...list, history: [entry(AT, { list: changed })] } as unknown as Todo;
-      const { head, lines } = wordsOf(playBack(all)[0]!, { names, today: "2030-05-03" });
-      return [head, ...lines.map(({ words }) => words)];
+      return linesOf(playBack(all)[0]!, { names, today: "2030-05-03" }).map(textOf);
     };
     expect(says({ tags: [["#quick"], ["#quick", "#this-week"]] })).toEqual([
       "Added the tag this-week",
@@ -137,7 +164,7 @@ describe("what an entry says", () => {
           ["Home", "Garden"],
         ],
       }),
-    ).toEqual(["Categories: Garden, Home → Home, Garden"]);
+    ).toEqual(["Moved the categories: Garden Home → Home Garden"]);
     expect(says({ title: ["Plans", "Summer plans"] })).toEqual(["Title: “Plans” → “Summer plans”"]);
   });
 });

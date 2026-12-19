@@ -8,7 +8,7 @@ const step = (id: string, text: string, done = false, blockedBy: string[] = []):
   order: Number(id.split(".")[1]),
 });
 
-const ADDED = "2030-05-01T14:00:00Z";
+const ADDED = "2025-05-01T14:00:00Z";
 /** An entry by the person on the page. */
 export const entry = (at: string, changed: Entry["changed"], more: Partial<Entry> = {}): Entry => ({
   at,
@@ -59,7 +59,7 @@ export const picnicList = (): List => ({
         step("T-001.3", "Pack the basket", false, ["T-001.2", "T-002"]),
       ],
       history: [
-        entry("2030-05-02T09:30:00Z", { "T-001.1": { done: [false, true] } }),
+        entry("2025-05-02T09:30:00Z", { "T-001.1": { done: [false, true] } }),
         added("T-001", "Plan the picnic"),
       ],
     }),

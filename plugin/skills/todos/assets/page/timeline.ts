@@ -10,25 +10,22 @@ import {
 } from "@tanstack/virtual-core";
 import type { VirtualizerOptions } from "@tanstack/virtual-core";
 
-import { fill, h, markOf, setAttribute, setText } from "./dom";
-
-/** Words, with the to-do that they lead to when they name one. */
-type Said = { words: string; to?: string | undefined };
+import { h, isNew, markOf, part, setAttribute, setText } from "./dom";
+import { createLines, createPool, fillLines } from "./lines";
+import type { Line, Piece } from "./words";
 
 /** What one row shows. */
-export type Line = {
+export type RowContent = {
   at: string;
-  day: string;
+  /** The day and the time, in words. */
+  when: string;
   /** Who did it, when that was not a person on the page. */
   by: string;
-  head: string;
-  lines: Said[];
   /** The to-do that it is about, where several stand together. */
-  about: Said | undefined;
+  about?: Piece;
+  lines: Line[];
   /** The to-do that has the entry. Nothing for what only followed from one. */
   owner?: string;
-  /** The time of the entry that this one took back. */
-  reverts?: string | undefined;
   /** The time of the entry that took this one back. */
   reverted?: string | undefined;
   canRevert?: boolean;
@@ -47,11 +44,11 @@ export type Rows = {
   owner: string;
   count: number;
   /** Asked only for a row that is drawn. */
-  lineAt: (index: number) => Line;
+  contentAt: (index: number) => RowContent;
 };
 
 /** A first guess for a row that was never drawn, in pixels. Its real height replaces it. */
-const GUESS = 81;
+const GUESS = 92;
 
 /** The element that scrolls around another one. A drawer has it in its own shadow tree. */
 export function scrollerOf(element: Element): HTMLElement | undefined {
@@ -69,8 +66,8 @@ export function scrollerOf(element: Element): HTMLElement | undefined {
 }
 
 function createRow() {
-  const day = h("time");
-  const by = h("span", { class: "by" });
+  const when = h("time");
+  const by = h("acme-badge", { class: "by", size: "small", contrast: "low", variant: "purple" });
   const badge = h(
     "button",
     { type: "button", class: "see reverted" },
@@ -86,53 +83,50 @@ function createRow() {
     { content: "Revert this", side: "bottom", align: "end" },
     revert,
   );
-  const head = h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" });
-  const lines = h("acme-text", { slot: "description", class: "lines", color: "var(--text-2)" });
+  const about = h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" });
+  const lines = createLines();
   return {
     element: h(
       "acme-timeline-item",
       {},
-      h("div", { slot: "date", class: "when" }, day, by, badge, tooltip),
-      head,
-      lines,
+      h("div", { slot: "date", class: "when" }, when, by, badge, tooltip),
+      about,
+      h("div", { slot: "description", class: "did", tabindex: "-1" }, lines),
     ),
-    day,
+    when,
     by,
     badge,
     tooltip,
-    head,
+    about,
     lines,
+    pool: createPool(),
   };
 }
 type Row = ReturnType<typeof createRow>;
 
-const said = ({ words, to }: Said) => h("span", {}, to ? h("a", { href: `#${to}` }, words) : words);
-
-function fillRow(row: Row, line: Line, index: number, count: number) {
-  const { element } = row;
-  setAttribute(row.day, "datetime", line.at);
-  setText(row.day, line.day);
-  setText(row.by, line.by);
-  row.badge.hidden = !line.reverted;
-  setAttribute(row.badge, "data-see", line.reverted ?? "");
-  row.tooltip.hidden = !line.canRevert;
-  setText(row.head, line.head);
-  const all = [...(line.about ? [line.about] : []), ...line.lines];
-  fill(
-    row.lines,
-    [all, line.reverts],
-    ...all.map(said),
-    line.reverts &&
-      h(
-        "button",
-        { type: "button", class: "see", "data-see": line.reverts },
-        "See what it reverted",
-      ),
-  );
-  row.lines.hidden = !all.length && !line.reverts;
+function fillRow(row: Row, content: RowContent, index: number, count: number) {
+  const { element, pool } = row;
+  const { at, when, by, about = "", lines, owner = "", reverted = "", canRevert } = content;
+  setAttribute(row.when, "datetime", at);
+  setText(row.when, when);
+  setText(row.by, by);
+  row.by.hidden = !by;
+  row.badge.hidden = !reverted;
+  setAttribute(row.badge, "data-see", reverted);
+  row.tooltip.hidden = !canRevert;
+  row.about.hidden = !about;
+  if (isNew(row.lines, [about, lines])) {
+    pool.startOver();
+    row.about.replaceChildren(
+      typeof about === "object" && about.is === "todo"
+        ? h("a", { href: `#${about.id}` }, about.text)
+        : String(about),
+    );
+    fillLines(row.lines, lines, pool);
+  }
   element.dataset.index = String(index);
-  element.dataset.owner = line.owner ?? "";
-  element.dataset.at = line.at;
+  element.dataset.owner = owner;
+  element.dataset.at = at;
   setAttribute(element, "aria-setsize", String(count));
   setAttribute(element, "aria-posinset", String(index + 1));
 }
@@ -148,7 +142,7 @@ export function createTimeline(box: HTMLElement, { fromTop, revert, find }: Doin
   let rows: Rows = {
     owner: "",
     count: 0,
-    lineAt: () => ({ at: "", day: "", by: "", head: "", lines: [], about: undefined }),
+    contentAt: () => ({ at: "", when: "", by: "", lines: [] }),
   };
   let virtualizer: Virtualizer<HTMLElement, HTMLElement> | undefined;
   let scroller: HTMLElement | undefined;
@@ -172,7 +166,7 @@ export function createTimeline(box: HTMLElement, { fromTop, revert, find }: Doin
     const shown = near.map(({ index }, at) => {
       const row = made[at] ?? createRow();
       made[at] = row;
-      fillRow(row, rows.lineAt(index), index, rows.count);
+      fillRow(row, rows.contentAt(index), index, rows.count);
       return row.element;
     });
     for (const [at, element] of shown.entries()) {
@@ -265,8 +259,7 @@ export function createTimeline(box: HTMLElement, { fromTop, revert, find }: Doin
         ({ element }) => element.isConnected && element.dataset.index === String(index),
       );
       if (row) {
-        row.head.tabIndex = -1;
-        row.head.focus({ preventScroll: true });
+        part(row.element, ".did").focus({ preventScroll: true });
       } else if (tries) {
         requestAnimationFrame(() => focus(tries - 1));
       }

@@ -41,15 +41,17 @@ const badge = (...children: Child[]) =>
   h("acme-badge", { size: "small", contrast: "low" }, ...children, h("span", { class: "words" }));
 
 /** Changes what a badge says. The badge itself stays, because the design system never lets go of one (RES-006). */
-function updateBadge(element: Element, text: string, variant: string) {
+export function updateBadge(element: Element, text: string, variant: string) {
   setText(part(element, ".words"), text);
   setAttribute(element, "variant", variant);
 }
 
 /** Where a to-do stands. Its badge has a dot, and the badge of the priority has none, so the two never look alike. */
+export const updateStatusMark = (mark: Element, status: Status) =>
+  updateBadge(mark, status, STATUS_VARIANTS[status]);
 export const statusMark = (status: Status) => {
   const mark = badge(h("span", { slot: "start", class: "dot" }));
-  updateBadge(mark, status, STATUS_VARIANTS[status]);
+  updateStatusMark(mark, status);
   return mark;
 };
 
@@ -102,7 +104,7 @@ export function updateStatus(mark: Element, { status }: WorkedTodo) {
     mark.append(statusMark(status));
   }
   const inside = part(mark, "acme-badge");
-  updateBadge(inside, status, STATUS_VARIANTS[status]);
+  updateStatusMark(inside, status);
   addArrow(inside);
 }
 
@@ -129,7 +131,11 @@ export function markExternal(link: HTMLAnchorElement) {
 }
 
 /** A link to somewhere else, with the icon that says so. Without a web address it is only its words. */
-export const linkOut = ({ text, url }: Link, name: Node | string = text) =>
+export const linkOut = (
+  { text, url }: Link,
+  name: Node | string = text,
+  icon: () => HTMLElement = externalIcon,
+) =>
   isExternal(url)
-    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00A0", externalIcon())
+    ? h("a", { href: url, target: "_blank", rel: "noopener" }, name, "\u00A0", icon())
     : h("span", {}, name);

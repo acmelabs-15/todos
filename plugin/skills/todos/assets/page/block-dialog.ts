@@ -10,10 +10,6 @@ import { createTodoTable, updateTodoTable } from "./todo-table";
 
 type Combobox = HTMLElement & { clear: () => void };
 
-/** Draws the open dialog again, after one of its to-dos changed. */
-let redraw: (() => void) | undefined;
-export const redrawBlockDialog = () => redraw?.();
-
 /** Asks, and hands over what it takes. Nothing happens when the person cancels. */
 export function askBlock(
   id: string,
@@ -31,7 +27,6 @@ export function askBlock(
   let picked = [...todo().blockedBy];
   const search = part<Combobox>($("block"), "acme-combobox");
   const { find, on, end, open } = askDialog("block", () => {
-    redraw = undefined;
     search.clear();
     // After Cancel the menu still has "Blocked…" chosen, and would not offer it again.
     actions.draw();
@@ -86,14 +81,12 @@ export function askBlock(
     save(changes);
   });
 
-  redraw = () => {
+  open(() => {
     // Claude can change the list meanwhile. Without its to-do the question has no answer.
     if (todos().some((each) => each.id === id)) {
       draw();
     } else {
       end();
     }
-  };
-  draw();
-  open();
+  });
 }

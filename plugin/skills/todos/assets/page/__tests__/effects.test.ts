@@ -57,6 +57,41 @@ describe("what an action blocks and unblocks", () => {
     expect(effectsOf(later)).toEqual([]);
   });
 
+  test("is also a step that Claude adds to one that was done", () => {
+    const todos = list(({ blanket }) => {
+      blanket.steps[0]!.done = true;
+      blanket.steps.push({ id: "T-002.2", text: "Wash it", done: false, blockedBy: [], order: 2 });
+      blanket.history.unshift(
+        entry(day(4), { "T-002.2": { text: ["", "Wash it"] } }),
+        entry(day(3), done("T-002.1")),
+      );
+    });
+    expect(effectsOf(todos).map(({ at, blocked }) => [at, blocked])).toEqual([
+      [day(4), true],
+      [day(3), false],
+    ]);
+  });
+
+  test("looks at an action as a whole, whichever of its to-dos comes first", () => {
+    const todos = list(({ blanket, tomatoes }) => {
+      // The blanket is opened again, and the tomatoes start over with it.
+      blanket.history.unshift(
+        entry(day(5), done("T-002.1", false)),
+        entry(day(3), done("T-002.1")),
+      );
+      tomatoes.started = false;
+      tomatoes.history.unshift(
+        entry(day(5), { "T-003": { started: [true, false] } }, { because: "T-002" }),
+        entry(day(4), { "T-003": { started: [false, true] } }),
+      );
+    });
+    expect(effectsOf(todos)).toEqual([
+      { at: day(5), todo: "T-003", by: "T-002", blocked: true },
+      { at: day(3), todo: "T-003", by: "T-002", blocked: false },
+    ]);
+    expect(effectsOf(todos.toReversed())).toEqual(effectsOf(todos));
+  });
+
   test("leaves out one that is done, and one that was not there yet", () => {
     const finished = list(({ blanket, tomatoes }) => {
       blanket.steps[0]!.done = true;

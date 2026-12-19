@@ -54,4 +54,4 @@ bun run changeset    # notes a change for the next release
 - To match a component's color, use the token that the component uses, such as `--accent` for the solid button, and not the palette's blue: the palette looks different on a screen with more colors (RES-004). A test browser doesn't show that.
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
 - How a list stands in the database is in `plugin/skills/todos/scripts/documents.ts`, for the scripts and the page alike, and in words in `plugin/skills/todos/references/list-format.md`. Change both. Tests read the examples in those words.
-- Every change is one write to one to-do, with its History row in it (DEC-033). A test checks the row of each kind of change, so add one for a new kind.
+- Every change is one write to one to-do, with its History entry in it (DEC-033). A test checks the row of each kind of change, so add one for a new kind.

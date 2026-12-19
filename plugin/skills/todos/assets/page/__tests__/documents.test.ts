@@ -35,7 +35,7 @@ describe("the to-dos of the page's database", () => {
   test("leave out an entry whose time can't be read, because it can't be drawn", () => {
     const history = {
       yesterday: { by: "Claude", changed: { "T-001": { due: ["", "2030-06-01"] } } },
-      "2030-05-01T14:00:00Z": { by: "Claude", changed: { "T-001": { title: ["", "Sweep"] } } },
+      "2025-05-01T14:00:00Z": { by: "Claude", changed: { "T-001": { title: ["", "Sweep"] } } },
     };
     const { todos } = readTodos([{ id: "T-001", data: { title: "Sweep", history } }]);
     expect(todos[0]!.history).toEqual([added("T-001", "Sweep")]);
@@ -102,4 +102,15 @@ test("a to-do that waits for something that can never be done is named", () => {
   expect(damagedBy("T-999")).toEqual(["T-002"]);
   // The tomatoes wait for the blanket already.
   expect(damagedBy("T-003")).toHaveLength(1);
+});
+
+test("an entry that is far ahead of the clock is left out, and its to-do is named", () => {
+  const [first] = todoDocuments();
+  const history = {
+    ...(first!.data.history as object),
+    "2999-01-01T00:00:00Z": { by: "Claude", changed: { "T-001": { due: ["", "2030-06-01"] } } },
+  };
+  const { todos, damaged } = readTodos([{ id: "T-001", data: { ...first!.data, history } }]);
+  expect(todos[0]!.history.map(({ at }) => at.slice(0, 4))).not.toContain("2999");
+  expect(damaged).toEqual(["T-001"]);
 });

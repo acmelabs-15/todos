@@ -8,11 +8,11 @@ import type { Effect } from "./effects";
 import { momentsOf } from "./moments";
 import { mayRevert, revertedBy } from "./revert";
 import { createTimeline } from "./timeline";
-import type { Line } from "./timeline";
-import { factName, wordsOf } from "./words";
-import type { Naming, Words } from "./words";
+import type { RowContent } from "./timeline";
+import { factName, linesOf, textOf } from "./words";
+import type { Line, Naming, Piece } from "./words";
 
-/** Making one takes long, and a search asks for the day of every entry. */
+/** Making one takes long, and a search asks for the time of every entry. */
 const formats = new Map<string, Intl.DateTimeFormat>();
 function formatOf(locale: string, options: Intl.DateTimeFormatOptions) {
   const key = `${locale} ${JSON.stringify(options)}`;
@@ -21,8 +21,8 @@ function formatOf(locale: string, options: Intl.DateTimeFormatOptions) {
   return format;
 }
 
-/** The day of an entry in the list's time zone, with the year when it is another one. */
-export function dayOf(at: string, timeZone: string, today: string) {
+/** The day and the time of an entry in the list's time zone, with the year when it is another one. */
+export function whenOf(at: string, timeZone: string, today: string) {
   const zone = { timeZone: timeZone || undefined };
   const date = formatOf("en-CA", zone).format(new Date(at));
   const isThisYear = date.slice(0, 4) === today.slice(0, 4);
@@ -31,6 +31,8 @@ export function dayOf(at: string, timeZone: string, today: string) {
     month: "short",
     day: "numeric",
     ...(!isThisYear && { year: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
   }).format(new Date(at));
 }
 
@@ -66,84 +68,84 @@ export type History = Naming & {
   owner: string;
 };
 
-const title = (names: Naming["names"], id: string) => names.get(id) ?? id;
-
-/** What stands in an entry, with the words of the one that it took back. */
-function wordsIn(todo: Todo, moment: Moment, naming: Naming): Words {
-  const own = wordsOf(moment, naming);
-  const { reverts } = moment.entry;
-  const old = reverts && momentsOf(todo).find(({ entry }) => entry.at === reverts);
+/** A line about an entry that this one took back, which leads to it. */
+function revertedLine(todo: Todo, reverts: string, naming: Naming): Line[] {
+  const momentAt = (at: string) => momentsOf(todo).find(({ entry }) => entry.at === at);
+  const old = momentAt(reverts);
   if (!old) {
-    return own;
+    return [];
   }
   // Taken back twice, it is there again.
-  const isBack = Boolean(old.entry.reverts);
-  const base = isBack
-    ? (momentsOf(todo).find(({ entry }) => entry.at === old.entry.reverts) ?? old)
-    : old;
-  return {
-    head: `${isBack ? "Brought back" : "Reverted"}: ${wordsOf(base, naming).head}`,
-    lines: [{ words: own.head }, ...own.lines],
-  };
+  const first = old.entry.reverts ? momentAt(old.entry.reverts) : undefined;
+  const [line] = linesOf(first ?? old, naming);
+  return [
+    {
+      icon: "reverted",
+      pieces: [
+        { is: "entry", text: first ? "Brought back" : "Reverted", at: reverts },
+        ": ",
+        ...(line?.pieces ?? []),
+      ],
+    },
+  ];
 }
 
-function lineOf(item: Item, history: History): Line {
-  const { names, effects, timeZone, today, isWhole } = history;
+const nameOf = ({ names }: Naming, id: string): Piece => ({
+  is: "todo",
+  text: names.get(id) ?? id,
+  id,
+});
+
+function contentOf(item: Item, history: History): RowContent {
+  const { effects, timeZone, today, isWhole } = history;
   const { at, todo, moment, effect } = item;
-  const when = { at, day: dayOf(at, timeZone, today) };
+  const shared = { at, when: whenOf(at, timeZone, today) };
   if (effect) {
+    const { blocked, by } = effect;
     return {
-      ...when,
+      ...shared,
       by: "",
-      about: undefined,
-      head: effect.blocked ? "Blocked again" : "Unblocked",
       lines: [
         {
-          words: `${title(names, effect.by)} is ${effect.blocked ? "open again" : "done"}`,
-          to: effect.by,
+          icon: blocked ? "blocked" : "unblocked",
+          pieces: [
+            blocked ? "Blocked again, because " : "Unblocked, because ",
+            nameOf(history, by),
+            blocked ? " is open again" : " is done",
+          ],
         },
       ],
     };
   }
   const { by, reverts, because } = moment.entry;
   const isList = todo.id === "list";
-  const { head, lines } = wordsIn(todo, moment, history);
   const followed = effects
     .filter((each) => each.at === at && each.by === todo.id)
-    .map((each) => ({
-      words: each.blocked
-        ? `Blocked again: ${title(names, each.todo)}`
-        : `Unblocked: ${title(names, each.todo)}`,
-      to: each.todo,
+    .map(({ blocked, todo: other }): Line => ({
+      icon: blocked ? "blocked" : "unblocked",
+      pieces: [blocked ? "Blocked again: " : "Unblocked: ", nameOf(history, other)],
     }));
-  const gaps = new Set(
-    moment.unexplained.map(
-      ({ id, fact }) => `${factName(todo, id, fact)} changed after this without an entry`,
-    ),
-  );
-  const cause = because && {
-    words: `Together with ${title(names, because)}`,
-    to: because,
-  };
+  const gaps = new Set(moment.unexplained.map(({ id, fact }) => factName(todo, id, fact)));
+  const cause: Line | undefined =
+    because && because !== "list"
+      ? { icon: "because", pieces: ["Together with ", nameOf(history, because)] }
+      : undefined;
   const reverted = isList ? undefined : revertedBy(todo).get(at);
   return {
-    ...when,
+    ...shared,
     by: by === PERSON ? "" : by,
-    about: isWhole
-      ? {
-          words: isList ? "The list itself" : title(names, todo.id),
-          to: isList ? undefined : todo.id,
-        }
-      : undefined,
-    head,
+    ...(isWhole && { about: isList ? "The list itself" : nameOf(history, todo.id) }),
     lines: [
-      ...lines,
+      ...(reverts ? revertedLine(todo, reverts, history) : []),
+      ...linesOf(moment, history),
       ...followed,
       ...(cause ? [cause] : []),
-      ...[...gaps].map((words) => ({ words })),
+      ...[...gaps].map((name): Line => ({
+        icon: "gap",
+        pieces: [`${name} changed after this without an entry`],
+      })),
     ],
     owner: todo.id,
-    reverts: reverts || undefined,
     reverted,
     canRevert: !isList && !reverted && mayRevert(todo, at),
   };
@@ -159,8 +161,8 @@ export function search(history: History, query: string): Item[] {
     return history.items;
   }
   return history.items.filter((item) => {
-    const { day, by, about, head, lines } = lineOf(item, history);
-    const text = [day, by, about?.words, head, ...lines.map((line) => line.words)]
+    const { when, by, about = "", lines } = contentOf(item, history);
+    const text = [when, by, typeof about === "string" ? about : about.text, ...lines.map(textOf)]
       .join(" ")
       .toLowerCase();
     return words.every((word) => text.includes(word));
@@ -198,14 +200,14 @@ function drawRows(root: HTMLElement) {
   none.hidden = items.length > 0;
   setText(none, query ? "No entry has these words." : "Nothing has changed yet.");
   setText(part(root, ".found"), query ? `${items.length} of ${last.items.length} entries` : "");
-  const lineAt = (index: number) => {
+  const contentAt = (index: number) => {
     const item = items[index];
     if (!item) {
       throw new Error(`The History has no entry ${index}`);
     }
-    return lineOf(item, last);
+    return contentOf(item, last);
   };
-  timeline.draw({ owner: `${last.owner} ${query}`, count: items.length, lineAt });
+  timeline.draw({ owner: `${last.owner} ${query}`, count: items.length, contentAt });
 }
 
 /** `fromTop` is for a History that has a drawer of its own. `revert` gets the to-do and the time of an entry. */

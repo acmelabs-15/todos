@@ -161,3 +161,44 @@ test("the documents of a reverted to-do read back as they were", () => {
     { at: day(3), by: "Claude", changed: { "T-001": { priority: ["P1", "P0"] } } },
   ] as never);
 });
+
+describe("what a revert can't do", () => {
+  test("says that what the action added stays", () => {
+    const list = after({ changes: [priority("P0")] });
+    const [picnic] = list.todos;
+    picnic!.history[0]!.changed["T-001.3"] = { text: ["", "Pack the basket"] };
+    expect(reversal(list, "T-001", day(3)).changes).toEqual([priority("P1")]);
+    expect(stays(list, "T-001", day(3))).toEqual(["T-001.3 text: added"]);
+  });
+
+  test("leaves out a blocker that would have to wait for the same to-do, also by way of a step", () => {
+    const list = after({ changes: [{ id: "T-002", fact: "blockedBy", value: ["T-001"] }] });
+    // Until then the blanket was blocked by the tomatoes, which now wait for it.
+    list.todos[1]!.history[0]!.changed = { "T-002": { blockedBy: [["T-003.1"], ["T-001"]] } };
+    expect(reversal(list, "T-002", day(3)).changes).toEqual([]);
+    expect(stays(list, "T-002", day(3))).toEqual(["T-002 blockedBy: circle"]);
+  });
+
+  test("leaves a step open that waits for something the list doesn't have", () => {
+    const list = after({ changes: [done("T-001.1", false)] });
+    list.todos[0]!.steps[0]!.blockedBy = ["T-099"];
+    expect(stays(list, "T-001", day(3))).toEqual(["T-001.1 done: blocked"]);
+  });
+
+  test("marks only an entry of the same action as reverted", () => {
+    const list = after({ changes: [done("T-002.1")] });
+    // At the same moment Claude changed the tomatoes, as an action of its own.
+    list.todos[2]!.priority = "P1";
+    list.todos[2]!.history.unshift(
+      entry(day(3), { "T-003": { priority: ["P0", "P1"] } }, { by: "Claude" }),
+    );
+    list.todos[2]!.started = true;
+    const changes: Change[] = [
+      done("T-002.1", false),
+      { id: "T-003", fact: "started", value: false },
+    ];
+    const writes = writesFor(list.todos, changes, { at: day(4), by: "person", reverts: day(3) });
+    expect(JSON.stringify(writes.get("T-002"))).toContain("reverts");
+    expect(JSON.stringify(writes.get("T-003"))).not.toContain("reverts");
+  });
+});

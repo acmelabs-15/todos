@@ -1,30 +1,72 @@
-/** Says in words what a History entry did. The entry itself holds only the old and the new values. */
+/** Says what a History entry did, as lines with an icon. The entry itself holds only the old and the new values. */
 import { isAdded } from "../../scripts/history";
 import type { Moment } from "../../scripts/history";
-import type { Link, Todo } from "../../scripts/list";
-import { isDone, same, todoOf } from "../../scripts/todo-rules";
+import type { FactName, Link, Todo } from "../../scripts/list";
+import { ownStatus, same, todoOf } from "../../scripts/todo-rules";
 import { dateText } from "./arrange";
 import { PRIORITY_MARKS, tagName } from "./marks";
 
-/** One thing that an action did. `to` is the to-do that it names, for a link. */
-export type Line = { words: string; to?: string };
+/** Words, or a value that looks in the page as it does on a card. Each has its text, for a search and for a screen reader. */
+export type Piece =
+  | string
+  | { is: "status" | "priority" | "due" | "category" | "tag"; text: string }
+  | { is: "link"; text: string; url: string }
+  /** A to-do, which it leads to. */
+  | { is: "todo"; text: string; id: string }
+  /** Leads to another entry of the same to-do. */
+  | { is: "entry"; text: string; at: string }
+  /** Longer words, which start a line of their own. */
+  | { is: "block"; text: string };
 
-/** The first line says what the action was, and the others what else it did. */
-export type Words = { head: string; lines: Line[] };
+/** Each type of change has an icon of its own, the same everywhere. */
+export const ICONS = {
+  status: "acme-change-circle-icon",
+  completed: "acme-check-circle-icon",
+  reopened: "acme-radio-button-unchecked-icon",
+  added: "acme-add-circle-icon",
+  words: "acme-edit-icon",
+  order: "acme-swap-vert-icon",
+  priority: "acme-flag-icon",
+  due: "acme-event-icon",
+  category: "acme-folder-icon",
+  tag: "acme-sell-icon",
+  link: "acme-link-icon",
+  details: "acme-notes-icon",
+  suggestion: "acme-lightbulb-icon",
+  timeZone: "acme-schedule-icon",
+  blocked: "acme-lock-icon",
+  unblocked: "acme-lock-open-icon",
+  because: "acme-subdirectory-arrow-right-icon",
+  reverted: "acme-undo-icon",
+  stays: "acme-remove-icon",
+  gap: "acme-warning-icon",
+} as const;
+
+/** One thing that an action did. */
+export type Line = { icon: keyof typeof ICONS; pieces: Piece[] };
+
+export const textOf = ({ pieces }: Line) =>
+  pieces.map((piece) => (typeof piece === "string" ? piece : piece.text)).join("");
 
 export type Naming = {
   /** The title of each to-do and the text of each step. */
   names: Map<string, string>;
   today: string;
+  /** Says what is still to come, for the question before it: "Reopen" and not "Reopened". */
+  isAhead?: boolean;
 };
 
-/** Where a to-do stands by itself. Whether something blocks it is not its own doing. */
-function ownStatus(todo: Todo) {
-  if (isDone(todo)) {
-    return "Done";
-  }
-  return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
-}
+const VERBS = {
+  complete: ["Completed", "Complete"],
+  reopen: ["Reopened", "Reopen"],
+  add: ["Added", "Add"],
+  remove: ["Removed", "Remove"],
+  move: ["Moved", "Move"],
+  change: ["Changed", "Change"],
+  start: ["Started", "Start"],
+  stop: ["No longer started", "Mark as not started"],
+} as const;
+const verb = (name: keyof typeof VERBS, { isAhead }: Naming) => VERBS[name][isAhead ? 1 : 0];
 
 /** Such as "step 2: Pick a park", or "steps 2 and 3" for several. */
 function stepsIn(todo: Todo, ids: string[]) {
@@ -40,7 +82,7 @@ function stepsIn(todo: Todo, ids: string[]) {
 
 const numberOf = (todo: Todo, id: string) => todo.steps.findIndex((step) => step.id === id) + 1;
 
-const NAMES: Record<string, string> = {
+const NAMES: Record<FactName, string> = {
   title: "The title",
   category: "The category",
   priority: "The priority",
@@ -50,10 +92,16 @@ const NAMES: Record<string, string> = {
   links: "The links",
   details: "The details",
   suggestion: "The suggestion",
+  started: "The status",
+  done: "The status",
+  timeZone: "The time zone",
+  categories: "The categories",
+  text: "The step",
+  order: "The order",
 };
 /** What to call a fact in a sentence about it. */
 export const factName = (todo: Todo, id: string, fact: string) =>
-  id === todo.id ? (NAMES[fact] ?? "The status") : `Step ${numberOf(todo, id)}`;
+  id === todo.id ? NAMES[fact as FactName] : `Step ${numberOf(todo, id)}`;
 
 /** Long words are cut, because an entry is read in passing. */
 const LONGEST = 200;
@@ -63,120 +111,200 @@ const texts = (value: unknown) => (Array.isArray(value) ? value.map(String) : []
 const without = <T>(values: T[], others: T[]) =>
   values.filter((value) => !others.some((other) => same(value, other)));
 
-/** What came into a list of values and what went out of it, or the whole of both when only the order changed. */
-function difference(name: string, what: string, [from, to]: [string[], string[]]): string[] {
-  const all = [
-    ...without(to, from).map((value) => `Added the ${what} ${value}`),
-    ...without(from, to).map((value) => `Removed the ${what} ${value}`),
-  ];
-  return all.length ? all : [`${name}: ${from.join(", ")} → ${to.join(", ")}`];
-}
-
 /** What the words for a fact need to know. `about` is the to-do, the step or the list that it belongs to. */
 type Telling = Naming & { moment: Moment; about: string; from: unknown; to: unknown };
 
-const say = (...words: string[]): Line[] => words.map((each) => ({ words: each }));
-
-/** The old and the new value, such as "Garden → House". One that is blank is "none". */
+/** The old and the new value, such as "Category: Garden → House". One that is blank is "none". */
 function both(
-  { from, to }: Pick<Telling, "from" | "to">,
-  show: (value: string) => string = String,
-) {
+  icon: Line["icon"],
+  name: string,
+  { from, to }: Telling,
+  show: (value: string) => Piece,
+): Line[] {
   const one = (value: unknown) => (value ? show(String(value)) : "none");
-  return `${one(from)} → ${one(to)}`;
+  return [{ icon, pieces: [`${name}: `, one(from), " → ", one(to)] }];
 }
 const quote = (value: string) => `“${short(value)}”`;
-const namesOfLinks = (value: unknown) =>
-  (Array.isArray(value) ? (value as Link[]) : []).map(({ text, url }) => text || url);
 
-function blockerLines({ moment, about, from, to, names }: Telling): Line[] {
-  const { before, after } = moment;
-  const line = (words: string) => (id: string) => {
-    const whole = `${words} ${names.get(id) ?? id}`;
-    return {
-      words:
-        about === before.id
-          ? whole.charAt(0).toUpperCase() + whole.slice(1)
-          : `Step ${numberOf(after, about)} is ${whole}`,
-      // A step of its own needs no link.
-      ...(todoOf(id) !== before.id && { to: todoOf(id) }),
-    };
-  };
+/** Puts the same thing between some pieces. */
+const between = (pieces: Piece[], what: string) =>
+  pieces.flatMap((piece, index) => (index ? [what, piece] : [piece]));
+
+/** What came into a list of values and what went out of it, or the whole of both when only the order changed. */
+function difference<T>(
+  icon: Line["icon"],
+  [name, names]: [string, string],
+  telling: Telling,
+  show: (value: T) => Piece,
+): Line[] {
+  const [from, to] = [telling.from as T[], telling.to as T[]];
+  const line = (action: "add" | "remove", values: T[]): Line[] =>
+    values.length
+      ? [
+          {
+            icon,
+            pieces: [
+              `${verb(action, telling)} the ${values.length > 1 ? names : name} `,
+              ...between(values.map(show), name === "link" ? ", " : " "),
+            ],
+          },
+        ]
+      : [];
+  const all = [...line("add", without(to, from)), ...line("remove", without(from, to))];
+  if (all.length) {
+    return all;
+  }
+  const whole = (values: T[]) => between(values.map(show), " ");
   return [
-    ...without(texts(to), texts(from)).map(line("blocked by")),
-    ...without(texts(from), texts(to)).map(line("no longer blocked by")),
+    {
+      icon,
+      pieces: [`${verb("move", telling)} the ${names}: `, ...whole(from), " → ", ...whole(to)],
+    },
   ];
 }
 
-const TELL: Record<string, (telling: Telling) => Line[]> = {
-  title: (telling) => say(`Title: ${both(telling, quote)}`),
-  text: ({ moment: { after }, about, ...telling }) =>
-    say(
-      telling.from === ""
-        ? `Added ${stepsIn(after, [about])}`
-        : `Step ${numberOf(after, about)}: ${both(telling, quote)}`,
-    ),
-  order: ({ moment: { after }, about }) =>
-    say(`Moved a step: ${after.steps.find(({ id }) => id === about)?.text ?? about}`),
+function blockerLines({ moment, about, from, to, names }: Telling): Line[] {
+  const { before, after } = moment;
+  const line = (icon: Line["icon"], words: string) => (id: string) => {
+    const start = about === before.id ? "" : `Step ${numberOf(after, about)} is `;
+    const name = names.get(id) ?? id;
+    // A step of its own needs no link.
+    const blocker: Piece =
+      todoOf(id) === before.id ? name : { is: "todo", text: name, id: todoOf(id) };
+    return {
+      icon,
+      pieces: [start + (start ? words : words.charAt(0).toUpperCase() + words.slice(1)), blocker],
+    };
+  };
+  return [
+    ...without(texts(to), texts(from)).map(line("blocked", "blocked by ")),
+    ...without(texts(from), texts(to)).map(line("unblocked", "no longer blocked by ")),
+  ];
+}
+
+const TELL: Partial<Record<FactName, (telling: Telling) => Line[]>> = {
+  title: (telling) => both("words", "Title", telling, quote),
+  text: (telling) => {
+    const { moment, about, from } = telling;
+    return from === ""
+      ? [
+          {
+            icon: "added",
+            pieces: [`${verb("add", telling)} ${stepsIn(moment.after, [about])}`],
+          },
+        ]
+      : both("words", `Step ${numberOf(moment.after, about)}`, telling, quote);
+  },
+  order: (telling) => [
+    {
+      icon: "order",
+      pieces: [
+        `${verb("move", telling)} a step: ${telling.names.get(telling.about) ?? telling.about}`,
+      ],
+    },
+  ],
   priority: (telling) =>
-    say(
-      `Priority: ${both(telling, (value) => PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value)}`,
-    ),
-  due: (telling) => say(`Due: ${both(telling, (value) => dateText(value, telling.today))}`),
-  category: (telling) => say(`Category: ${both(telling)}`),
-  timeZone: (telling) => say(`Time zone: ${both(telling)}`),
-  details: ({ from, to }) =>
-    say(
-      "Details changed",
-      `Before: ${short(String(from)) || "none"}`,
-      `After: ${short(String(to)) || "none"}`,
-    ),
-  suggestion: ({ from, to }) =>
-    say(to ? `Suggestion: ${String(to)}` : `Suggestion removed: ${String(from)}`),
-  tags: ({ from, to }) =>
-    say(...difference("Tags", "tag", [texts(from).map(tagName), texts(to).map(tagName)])),
-  categories: ({ from, to }) =>
-    say(...difference("Categories", "category", [texts(from), texts(to)])),
-  links: ({ from, to }) =>
-    say(...difference("Links", "link", [namesOfLinks(from), namesOfLinks(to)])),
+    both("priority", "Priority", telling, (value) => ({
+      is: "priority",
+      text: PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? value,
+    })),
+  due: (telling) =>
+    both("due", "Due", telling, (value) => ({ is: "due", text: dateText(value, telling.today) })),
+  category: (telling) =>
+    both("category", "Category", telling, (text) => ({ is: "category", text })),
+  timeZone: (telling) => both("timeZone", "Time zone", telling, String),
+  details: (telling) => {
+    const value = (name: string, text: unknown): Piece => ({
+      is: "block",
+      text: `${name}: ${short(String(text)) || "none"}`,
+    });
+    return [
+      {
+        icon: "details",
+        pieces: [
+          `${verb("change", telling)} the details`,
+          value("Before", telling.from),
+          value("After", telling.to),
+        ],
+      },
+    ];
+  },
+  suggestion: (telling) => {
+    const { from, to } = telling;
+    const words = to ? "Suggestion" : `${verb("remove", telling)} the suggestion`;
+    return [{ icon: "suggestion", pieces: [`${words}: ${short(String(to || from))}`] }];
+  },
+  tags: (telling) =>
+    difference<string>("tag", ["tag", "tags"], telling, (tag) => ({
+      is: "tag",
+      text: tagName(tag),
+    })),
+  categories: (telling) =>
+    difference<string>("category", ["category", "categories"], telling, (text) => ({
+      is: "category",
+      text,
+    })),
+  links: (telling) =>
+    difference<Link>("link", ["link", "links"], telling, ({ text, url }) => ({
+      is: "link",
+      text: text || url,
+      url,
+    })),
   blockedBy: blockerLines,
 };
 
-export function wordsOf(moment: Moment, naming: Naming): Words {
+/** What an action did to one to-do or to the list itself. The first line says the most. */
+export function linesOf(moment: Moment, naming: Naming): Line[] {
   const { entry, before, after } = moment;
   const { changed } = entry;
   if (isAdded(changed[after.id])) {
-    return { head: "Added", lines: [] };
+    return [{ icon: "added", pieces: [verb("add", naming)] }];
   }
   const turned = (value: boolean) =>
     Object.entries(changed).flatMap(([id, facts]) =>
       id !== after.id && facts.done?.[1] === value && !isAdded(facts) ? [id] : [],
     );
   const [completed, reopened] = [turned(true), turned(false)];
+  const steps = (icon: Line["icon"], action: "complete" | "reopen", ids: string[]): Line[] =>
+    ids.length ? [{ icon, pieces: [`${verb(action, naming)} ${stepsIn(after, ids)}`] }] : [];
   const lines: Line[] = [
-    ...(completed.length ? [{ words: `Completed ${stepsIn(after, completed)}` }] : []),
-    ...(reopened.length ? [{ words: `Reopened ${stepsIn(after, reopened)}` }] : []),
+    ...steps("completed", "complete", completed),
+    ...steps("reopened", "reopen", reopened),
     ...Object.entries(changed).flatMap(([id, facts]) =>
       Object.entries(facts)
-        .filter(([fact]) => !["done", "started"].includes(fact))
         // A new step says its place and its blockers itself.
         .filter(([fact]) => fact === "text" || id === after.id || !isAdded(facts))
         .flatMap(
-          ([fact, [from, to]]) => TELL[fact]?.({ ...naming, moment, about: id, from, to }) ?? [],
+          ([fact, [from, to]]) =>
+            TELL[fact as FactName]?.({ ...naming, moment, about: id, from, to }) ?? [],
         ),
     ),
   ];
   const [was, is] = [ownStatus(before), ownStatus(after)];
+  const { started, done } = changed[after.id] ?? {};
   // One step that gets a to-do going is more worth saying than the status that follows from it.
   const isAboutStatus =
     was !== is &&
-    (was === "Done" ||
-      is === "Done" ||
-      Boolean(changed[after.id]?.started) ||
-      completed.length + reopened.length > 1);
-  const [
-    first = { words: changed[after.id]?.started?.[1] ? "Started" : "No longer started" },
-    ...rest
-  ] = lines;
-  return isAboutStatus ? { head: `${was} → ${is}`, lines } : { head: first.words, lines: rest };
+    (was === "Done" || is === "Done" || started || completed.length + reopened.length > 1);
+  if (isAboutStatus) {
+    return [
+      { icon: "status", pieces: [{ is: "status", text: was }, " → ", { is: "status", text: is }] },
+      ...lines,
+    ];
+  }
+  if (lines.length) {
+    return lines;
+  }
+  // The status says nothing when the to-do around it is not as its History has it.
+  const turnedOn = (done ?? started)?.[1];
+  return [
+    {
+      icon: "status",
+      pieces: [
+        done
+          ? verb(turnedOn ? "complete" : "reopen", naming)
+          : verb(turnedOn ? "start" : "stop", naming),
+      ],
+    },
+  ];
 }

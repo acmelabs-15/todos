@@ -16,7 +16,16 @@ const matcher = (pattern: string) => {
 export const isTodoId = matcher(TODO_ID);
 /** Such as T-001.2. */
 export const isStepId = matcher(String.raw`${TODO_ID}\.[1-9]\d*`);
-export const isId = (text: unknown): text is string => isTodoId(text) || isStepId(text);
+
+/** A day, as YYYY-MM-DD, that the calendar has. */
+export const isDate = (text: string) => {
+  const date = new Date(`${text}T00:00:00Z`);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/u.test(text) &&
+    !Number.isNaN(date.valueOf()) &&
+    date.toISOString().startsWith(text)
+  );
+};
 
 export type Step = {
   /** Its to-do's ID and a number, such as T-001.2. */
@@ -95,24 +104,53 @@ export type List = {
 type Facts = Omit<Todo, "id" | "steps" | "history"> & Pick<Step, "text" | "order">;
 export type Fact = keyof Facts;
 
-/** The facts that an entry can name, by what it is about. */
+/** The facts that an entry can name, by what it is about, with what kind of value each one has. */
 export const FACTS = {
-  todo: [
-    "title",
-    "category",
-    "priority",
-    "due",
-    "tags",
-    "blockedBy",
-    "links",
-    "details",
-    "started",
-    "done",
-    "suggestion",
-  ],
-  step: ["text", "done", "blockedBy", "order"],
-  list: ["title", "timeZone", "categories", "tags"],
+  todo: {
+    title: "text",
+    category: "text",
+    priority: "priority",
+    due: "date",
+    tags: "texts",
+    blockedBy: "texts",
+    links: "links",
+    details: "text",
+    started: "flag",
+    done: "flag",
+    suggestion: "text",
+  },
+  step: { text: "text", done: "flag", blockedBy: "texts", order: "number" },
+  list: { title: "text", timeZone: "text", categories: "texts", tags: "texts" },
 } as const;
+
+/** The name of any fact that an entry can have. */
+export type FactName = keyof typeof FACTS.todo | keyof typeof FACTS.step | keyof typeof FACTS.list;
+export type Kind = "text" | "priority" | "date" | "texts" | "links" | "flag" | "number";
+
+/** The facts of a to-do, a step or the list, by its ID. */
+export const factsFor = (id: string): Partial<Record<string, Kind>> => {
+  if (id === "list") {
+    return FACTS.list;
+  }
+  return isStepId(id) ? FACTS.step : FACTS.todo;
+};
+
+/** The list itself as a to-do without steps, because its History is read and told in the same way. */
+export const asTodo = (about: Omit<List, "todos">): Todo & Omit<List, "todos"> => ({
+  category: "",
+  priority: "P2",
+  due: "",
+  blockedBy: [],
+  links: [],
+  details: "",
+  steps: [],
+  done: false,
+  started: false,
+  suggestion: "",
+  review: [],
+  ...about,
+  id: "list",
+});
 
 /** One fact that gets another value. */
 export type Change = { [Name in Fact]: { id: string; fact: Name; value: Facts[Name] } }[Fact];

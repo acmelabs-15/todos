@@ -63,18 +63,41 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   }));
 }
 
-function statusOf(todo: Todo, openBlockers: string[]): Status {
+/** Where a to-do stands by itself. Whether something blocks it is not its own doing. */
+export function ownStatus(todo: Todo): Exclude<Status, "Blocked"> {
   if (isDone(todo)) {
     return "Done";
-  }
-  if (openBlockers.length) {
-    return "Blocked";
   }
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 
+function statusOf(todo: Todo, openBlockers: string[]): Status {
+  const own = ownStatus(todo);
+  return openBlockers.length && own !== "Done" ? "Blocked" : own;
+}
+
 /** What has to be done before a step: its to-do's blockers and its own. */
 export const stepBlockers = (todo: Todo, step: Step) => [...todo.blockedBy, ...step.blockedBy];
+
+/** Says which of some blockers are still open. One that the list doesn't have can never be done. */
+export function openAmong(todos: Todo[]) {
+  const finished = new Set(
+    todos.flatMap((todo) => [
+      ...(isDone(todo) ? [todo.id] : []),
+      ...todo.steps.filter((step) => step.done).map((step) => step.id),
+    ]),
+  );
+  return (blockers: string[]) => [...new Set(blockers)].filter((id) => !finished.has(id));
+}
+
+/** How each to-do and each step is called. */
+export const namesOf = (todos: Todo[]) =>
+  new Map(
+    todos.flatMap((todo) => [
+      [todo.id, todo.title] as const,
+      ...todo.steps.map((step) => [step.id, step.text] as const),
+    ]),
+  );
 
 /**
  * Works out each to-do's status, next step and open blockers, with the changes
@@ -82,14 +105,7 @@ export const stepBlockers = (todo: Todo, step: Step) => [...todo.blockedBy, ...s
  */
 export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
   const current = applyChanges(todos, changes);
-  const finished = new Set(
-    current.flatMap((todo) => [
-      ...(isDone(todo) ? [todo.id] : []),
-      ...todo.steps.filter((step) => step.done).map((step) => step.id),
-    ]),
-  );
-  const stillOpen = (blockers: string[]) =>
-    [...new Set(blockers)].filter((id) => !finished.has(id));
+  const stillOpen = openAmong(current);
   return current.map((todo) => {
     const steps = todo.steps.map((step) => ({
       ...step,

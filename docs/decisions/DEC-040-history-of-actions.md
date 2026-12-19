@@ -24,7 +24,7 @@ An action on a to-do is one entry in its History. The entry stands under its tim
 }
 ```
 
-The page makes the words from that. An action that completes a to-do reads "In progress → Done", and under it the steps that it completed. A to-do or a step whose title or text was blank before is new, so it needs no fact of its own.
+The page makes lines from that, one for each thing that the action did. Each type of change has its own icon, the same everywhere, and a value looks as it does on a card: a status, a priority, a category and a due date are badges, a tag is a tag, and a link is a link. An action that completes a to-do has its old and its new status first, and then the steps that it completed. The entry says the day and the time, and has a badge when Claude did it. A to-do or a step whose title or text was blank before is new, so it needs no fact of its own.
 
 When an action changes other to-dos as well, such as one that starts over, each of them gets an entry with the same time, and `because` names the to-do where it started.
 
@@ -38,8 +38,12 @@ Peter asked for the old and the new value, and for the whole cascade of an actio
 - **Save what follows too.** The page can't write several to-dos as one, so a lost connection would leave half of it. An agent would have to work it out in a voice call. And it would go on saying "Unblocked" after somebody changes the blockers.
 - **Only the old value.** The new one is in the next entry. But then nothing shows that a change was made without an entry.
 
+- **A data list in each entry**, with a name beside each value. Many lines have no value to stand there, such as "Completed step 2", so a list with an icon for each line fits better.
+
 ## Consequences
 
+- An action has a later time than every other entry in its to-do, also when that is a moment after the real time. Claude has no clock in a voice call and can guess a time that is ahead, and a revert goes by the order. A time more than a day ahead is not read, and its to-do is named as damaged.
+- An entry has only facts that exist, with values of their kind. Anything else is named and left out, so that a revert can never write it.
 - `check` and the page compare the entries with each other and with the to-do. A value that no entry explains is named, and can't be reverted.
 - A change of long details holds them twice. A document has room for 256 KiB, which is still more than a hundred rewrites of a long text.
 - This changes what DEC-033 says about a row. One write for each to-do stays.

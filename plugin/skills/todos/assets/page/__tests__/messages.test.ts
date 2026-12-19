@@ -8,6 +8,7 @@ describe("the message over the list", () => {
   const todos = workOut(picnicList().todos);
   const quiet = {
     cantRead: false,
+    isOld: false,
     hasFailed: false,
     isSaveSlow: false,
     damaged: [],

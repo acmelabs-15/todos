@@ -51,7 +51,7 @@ function createDetail(actions: DetailActions) {
     actions.dismiss(markOf(around(dismiss, "[data-todo]"), "todo")),
   );
   return [
-    h("acme-alert", { class: "suggestion", heading: "Claude suggests" }, h("span"), dismiss),
+    h("acme-alert", { class: "suggestion", heading: "Suggestion" }, h("span"), dismiss),
     createFacts(),
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),

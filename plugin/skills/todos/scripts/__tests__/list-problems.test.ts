@@ -36,11 +36,11 @@ describe("IDs", () => {
     expect(
       problemsAfter((list) =>
         list.todos[0]!.history.push(
-          entry("2030-05-01T15:00:00Z", { "T-001.7": { text: ["", "Find a ball"] } }),
+          entry("2025-05-01T15:00:00Z", { "T-001.7": { text: ["", "Find a ball"] } }),
         ),
       ),
     ).toContain(
-      "T-001: the entry at 2030-05-01T15:00:00Z is about T-001.7, which is not here; nothing is ever deleted",
+      "T-001: the entry at 2025-05-01T15:00:00Z is about T-001.7, which is not here; nothing is ever deleted",
     ));
 });
 
@@ -113,7 +113,7 @@ describe("blockers", () => {
 });
 
 describe("History", () => {
-  const AT = "2030-05-03T08:00:00Z";
+  const AT = "2025-05-03T08:00:00Z";
   /** An entry that says what the blanket's due date was before. */
   const dated = entry(AT, { "T-002": { due: ["2030-05-20", ""] } });
   const told = (more: object, change: (list: List) => void = () => {}) =>
@@ -128,12 +128,30 @@ describe("History", () => {
     [{ by: " " }, `at ${AT} does not say who did it in by`],
     [{ changed: {} }, `at ${AT} does not say what changed`],
     [{ changed: { "T-001": { due: ["", ""] } } }, `at ${AT} is about T-001, which is not here`],
-    [{ changed: { "T-002": { color: ["", ""] } } }, `at ${AT} names color, which is not a fact`],
+    [{ at: "2999-01-01T00:00:00Z" }, "at 2999-01-01T00:00:00Z has a time that is still to come"],
     [{ because: "T-010" }, `at ${AT} is because of T-010, which is not in the list`],
-    [{ reverts: "2030-05-02T08:00:00Z" }, `at ${AT} reverts one at 2030-05-02T08:00:00Z`],
+    [{ reverts: "2025-05-02T08:00:00Z" }, `at ${AT} reverts one at 2025-05-02T08:00:00Z`],
   ])("names an entry with %p", (part, problem) =>
     expect(told(part).join("\n")).toContain(`T-002: the entry ${problem}`),
   );
+  test.each([
+    [{ "T-002": { color: ["", ""] } }, "names color, which is not a fact of T-002"],
+    [{ "T-002": { steps: [[], []] } }, "names steps, which is not a fact of T-002"],
+    [{ "T-002": { due: [null, "2030-06-01"] } }, "needs the old and the new due of T-002"],
+    [{ "T-002": { blockedBy: [3, []] } }, "needs the old and the new blockedBy of T-002"],
+    [{ "T-002": { links: [[null], []] } }, "needs the old and the new links of T-002"],
+    [{ everything: { due: ["", ""] } }, "is about everything, which is not an ID"],
+  ])("leaves out a value that nobody could show or write back: %p", (changed, problem) => {
+    const list = { ...picnicList() };
+    list.todos[1]!.history.unshift({ ...dated, changed } as never);
+    const read = checkList(list);
+    expect(read.problems.map((each) => `${each.id}: ${each.problem}`)).toContainEqual(
+      expect.stringContaining(`T-002: a History entry ${problem}`),
+    );
+    expect(read.list.todos[1]!.history[0]!.changed).toEqual({});
+  });
+  test("lets a change of the list be the cause of one in a to-do", () =>
+    expect(told({ because: "list" })).toEqual([]));
   test("names two entries with the same time, because only one of them can be kept", () =>
     expect(
       problemsAfter((list) => list.todos[1]!.history.unshift(dated, structuredClone(dated))),

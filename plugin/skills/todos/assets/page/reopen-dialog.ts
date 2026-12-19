@@ -12,7 +12,7 @@ import type { Affected } from "./moves";
 
 type Question = {
   todo: WorkedTodo;
-  todos: WorkedTodo[];
+  todos: () => WorkedTodo[];
   /** Asks for the step. Otherwise the step that `changes` gets is the last one. */
   asksStep: boolean;
   /** What it takes to open the to-do again, at a step. */
@@ -72,6 +72,23 @@ export function drawAffected(list: Element, affected: Affected[], resets: Set<st
   );
 }
 
+/** What the question is about. When Claude changes that meanwhile, it has no answer any more. */
+const standing = (todo: WorkedTodo | undefined) =>
+  JSON.stringify([todo?.done, todo?.started, todo?.steps.map(({ id, done }) => [id, done])]);
+
+/** Follows the switches of a list that `drawAffected` drew. */
+export const followResets =
+  (resets: Set<string>, draw: () => void) =>
+  ({ target, detail }: CustomEvent<{ checked: boolean }>) => {
+    const id = markOf(around(target as Element, "li"), "key");
+    if (detail.checked) {
+      resets.add(id);
+    } else {
+      resets.delete(id);
+    }
+    draw();
+  };
+
 /** Asks, and hands over every change it takes. Nothing happens when the person cancels. */
 export function askReopen(
   { todo, todos, asksStep, changes }: Question,
@@ -81,8 +98,11 @@ export function askReopen(
   const { find, on, end, open } = askDialog("reopen", ended);
   const resets = new Set<string>();
   let step = todo.steps.length - 1;
-  const affected = () => affectedBy(todos, openedBy(todo, changes(step)), resets);
+  const affected = () => affectedBy(todos(), openedBy(todo, changes(step)), resets);
   const draw = () => {
+    if (standing(todos().find(({ id }) => id === todo.id)) !== standing(todo)) {
+      return end();
+    }
     find(".blocked").hidden = !affected().length;
     drawAffected(find(".blocked > .rows"), affected(), resets);
   };
@@ -101,15 +121,7 @@ export function askReopen(
     step = Number(detail.value);
     draw();
   });
-  on<{ checked: boolean }>(".blocked", "acme-change", ({ target, detail }) => {
-    const id = markOf(around(target as Element, "li"), "key");
-    if (detail.checked) {
-      resets.add(id);
-    } else {
-      resets.delete(id);
-    }
-    draw();
-  });
+  on(".blocked", "acme-change", followResets(resets, draw));
   on(".go", "click", () => {
     const blocked = everyone(affected());
     const all = [
@@ -119,7 +131,5 @@ export function askReopen(
     end();
     reopen([...all, ...review(todo.id, blocked)]);
   });
-
-  draw();
-  open();
+  open(draw);
 }

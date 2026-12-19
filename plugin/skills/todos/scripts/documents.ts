@@ -171,7 +171,11 @@ export function writesFor(todos: Todo[], changes: Change[], { at, by, reverts = 
       const because = id === cause ? "" : cause;
       // A to-do that starts over with a revert has nothing that it takes back.
       const hasOld = todos.some(
-        (todo) => todo.id === id && todo.history.some((each) => each.at === reverts),
+        (todo) =>
+          todo.id === id &&
+          todo.history.some(
+            (each) => each.at === reverts && (id === cause || each.because === cause),
+          ),
       );
       const history = (write.history ??= {
         [at]: { ...withoutBlanks({ by, because, reverts: hasOld ? reverts : "" }), changed: {} },

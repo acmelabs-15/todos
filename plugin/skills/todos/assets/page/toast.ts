@@ -14,7 +14,7 @@ const store = () => $<HTMLElement & { store?: ToastStore }>("toasts").store;
 /** What the button of each message does. */
 const actions = new Map<string, () => void>();
 
-/** Shows a message. It answers false while the design system still loads, and then nothing shows. */
+/** Shows a message, and hands back how to take it away. Nothing shows while the design system still loads. */
 export function toast(message: Message, action?: { label: string; run: () => void }) {
   const id = store()?.add({
     ...message,
@@ -23,7 +23,7 @@ export function toast(message: Message, action?: { label: string; run: () => voi
   if (id && action) {
     actions.set(id, action.run);
   }
-  return Boolean(id);
+  return id && (() => store()?.dismiss(id));
 }
 
 /**

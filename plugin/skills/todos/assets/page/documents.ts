@@ -5,22 +5,25 @@
 import { readListDocument, readTodoDocument } from "../../scripts/documents";
 import type { Stored } from "../../scripts/documents";
 import { fillList } from "../../scripts/fill-list";
-import { isStepId, isTodoId } from "../../scripts/list";
-import type { List, Todo } from "../../scripts/list";
-import { blockerProblems, isDate, isTime, isTimeZone } from "../../scripts/list-problems";
+import { isDate, isStepId, isTodoId } from "../../scripts/list";
+import type { Entry, List, Todo } from "../../scripts/list";
+import { blockerProblems, isAhead, isTime, isTimeZone } from "../../scripts/list-problems";
 import { todoOf } from "../../scripts/todo-rules";
 import type { Database, Snapshot } from "./claude";
 
 /** What the page knows about the list itself. */
 export type About = Omit<List, "todos">;
 
+/** An entry far ahead of the clock would stand before everything that really comes after it. */
+const withTime = (history: Entry[]) =>
+  history.filter(({ at }) => isTime(at) && !isAhead(at, Date.now()));
+
 const isWhole = (todo: Todo) =>
   isTodoId(todo.id) &&
   todo.title &&
   todo.steps.every(({ id }) => isStepId(id)) &&
-  (!todo.due || isDate(todo.due));
-
-const withTime = (rows: List["history"]) => rows.filter(({ at }) => isTime(at));
+  (!todo.due || isDate(todo.due)) &&
+  withTime(todo.history).length === todo.history.length;
 
 /**
  * `damaged` names the to-dos that lost something on the way, or that are

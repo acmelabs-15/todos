@@ -211,7 +211,7 @@ document.getElementById("toasts").store = createToastStore();
         <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do.</dd></div>
         <div><dt>Finish a to-do</dt><dd>It is done when its last step is. One without steps has only its status.</dd></div>
         <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside it reverts it.</dd></div>
-        <div><dt>Due dates</dt><dd>Amber is due within 3 days, and red is late.</dd></div>
+        <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
         <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>
       </dl>
     </section>
@@ -225,7 +225,7 @@ document.getElementById("toasts").store = createToastStore();
         <div><dt>Move in a menu</dt><dd><acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd></dd></div>
         <div><dt>Open the menu of a to-do, from its title</dt><dd><acme-kbd size="small" keys='["Shift", "F10"]'></acme-kbd></dd></div>
         <div><dt>Switch the view, from its buttons</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
-        <div><dt>Move the map in Deps</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
+        <div><dt>Move the map, once Tab is on it</dt><dd><acme-kbd size="small" keys='["ArrowLeft"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowUp"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowDown"]'></acme-kbd> <acme-kbd size="small" keys='["ArrowRight"]'></acme-kbd></dd></div>
         <div><dt>Zoom the map</dt><dd><acme-kbd size="small" keys='["+"]'></acme-kbd> <acme-kbd size="small" keys='["-"]'></acme-kbd></dd></div>
         <div><dt>Show all of the map</dt><dd><acme-kbd size="small" keys='["Home"]'></acme-kbd></dd></div>
       </dl>
@@ -240,16 +240,16 @@ document.getElementById("toasts").store = createToastStore();
     <acme-text class="what" color="var(--text-2)"></acme-text>
     <section class="back">
       <acme-heading as="h3" class="text-heading-14">What goes back</acme-heading>
-      <ul class="plain"></ul>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
     </section>
-    <acme-text class="nothing"></acme-text>
+    <acme-text class="nothing">Nothing of it can go back now.</acme-text>
     <section class="stays">
       <acme-heading as="h3" class="text-heading-14">What stays</acme-heading>
-      <ul class="plain"></ul>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
     </section>
     <section class="follows">
       <acme-heading as="h3" class="text-heading-14">What follows</acme-heading>
-      <ul class="plain"></ul>
+      <acme-list marker="custom" class="lines"><ul></ul></acme-list>
     </section>
     <section class="blocked">
       <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>

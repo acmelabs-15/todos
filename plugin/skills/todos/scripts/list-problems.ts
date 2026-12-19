@@ -1,21 +1,12 @@
 import { fillList } from "./fill-list";
 import { playBack } from "./history";
-import { FACTS, isStepId, isTodoId, PRIORITIES } from "./list";
+import { asTodo, isDate, isStepId, isTodoId, PRIORITIES } from "./list";
 import type { Entry, List, Step, Todo } from "./list";
 import { stepBlockers, todoOf } from "./todo-rules";
 
 export type Problem = {
   id: string;
   problem: string;
-};
-
-export const isDate = (text: string) => {
-  const date = new Date(`${text}T00:00:00Z`);
-  return (
-    /^\d{4}-\d{2}-\d{2}$/u.test(text) &&
-    !Number.isNaN(date.valueOf()) &&
-    date.toISOString().startsWith(text)
-  );
 };
 
 export const isWebAddress = (text: string) =>
@@ -156,6 +147,23 @@ function needsById(todos: Todo[]) {
   return needs;
 }
 
+/** Everything that can't be done before one of these is, by ID, with these themselves. */
+export function waitingFor(todos: Todo[], ids: string[]): Set<string> {
+  const waiting = new Map<string, string[]>();
+  for (const [id, needs] of needsById(todos)) {
+    for (const need of needs) {
+      waiting.set(need, [...(waiting.get(need) ?? []), id]);
+    }
+  }
+  const found = new Set(ids);
+  for (const id of found) {
+    for (const each of waiting.get(id) ?? []) {
+      found.add(each);
+    }
+  }
+  return found;
+}
+
 /** An ID, what blocks it, what blocks that in turn, and itself again. */
 type Circle = [string, ...string[]];
 
@@ -211,11 +219,10 @@ export function blockerProblems(todos: Todo[]) {
   return [...unknown, ...reviews, ...circles];
 }
 
-const factsFor = (id: string): readonly string[] =>
-  id === "list" ? FACTS.list : FACTS[isStepId(id) ? "step" : "todo"];
+/** A chat can guess the time wrong by some hours. One that is more than a day ahead would stand before all that really comes after it. */
+export const isAhead = (at: string, now: number) => Date.parse(at) > now + 86_400_000;
 
-/** What is wrong with the entries themselves. `known` are the IDs that they can be about. */
-function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>) {
+function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>, now: number) {
   const problems: string[] = [];
   const times = new Set(entries.map(({ at }) => at));
   if (times.size < entries.length) {
@@ -226,22 +233,19 @@ function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>) 
     if (!isTime(at)) {
       add("needs a time in UTC, such as 2030-03-29T10:30:00Z");
     }
+    if (isAhead(at, now)) {
+      add("has a time that is still to come");
+    }
     if (!by.trim()) {
       add("does not say who did it in by");
     }
     if (!Object.keys(changed).length) {
       add("does not say what changed");
     }
-    for (const [id, facts] of Object.entries(changed)) {
-      if (known.includes(id)) {
-        for (const fact of Object.keys(facts).filter((name) => !factsFor(id).includes(name))) {
-          add(`names ${fact}, which is not a fact of ${id}`);
-        }
-      } else {
-        add(`is about ${id || "no ID"}, which is not here; nothing is ever deleted`);
-      }
+    for (const id of Object.keys(changed).filter((each) => !known.includes(each))) {
+      add(`is about ${id}, which is not here; nothing is ever deleted`);
     }
-    if (because && !todoIds.has(because)) {
+    if (because && because !== "list" && !todoIds.has(because)) {
       add(`is because of ${because}, which is not in the list`);
     }
     if (reverts && !times.has(reverts)) {
@@ -262,13 +266,11 @@ const gapProblems = (todo: Todo) =>
       ),
   );
 
-function historyProblems(list: List): Problem[] {
-  const todoIds = new Set(list.todos.map(({ id }) => id));
-  // Seen from its History, the list is a to-do without steps and with facts of its own.
-  const itself = { ...list, id: "list", steps: [] } as unknown as Todo;
-  return [itself, ...list.todos].flatMap((each) => {
+function historyProblems({ todos, ...about }: List, now: number): Problem[] {
+  const todoIds = new Set(todos.map(({ id }) => id));
+  return [asTodo(about), ...todos].flatMap((each) => {
     const known = [each.id, ...each.steps.map((step) => step.id)];
-    const problems = [...entryProblems(each.history, known, todoIds), ...gapProblems(each)];
+    const problems = [...entryProblems(each.history, known, todoIds, now), ...gapProblems(each)];
     return problems.map((problem) => ({ id: each.id, problem }));
   });
 }
@@ -277,7 +279,7 @@ function historyProblems(list: List): Problem[] {
  * Reads a list that an agent wrote or a page held, and finds everything in it that
  * breaks the format. Build only from the `list` it returns: every part is there.
  */
-export function checkList(value: unknown): { list: List; problems: Problem[] } {
+export function checkList(value: unknown, now = Date.now()): { list: List; problems: Problem[] } {
   const { list, problems } = fillList(value);
   if (!Array.isArray((value as Partial<List> | null)?.todos)) {
     return { list, problems: [{ id: "list", problem: "todos is missing" }] };
@@ -290,7 +292,7 @@ export function checkList(value: unknown): { list: List; problems: Problem[] } {
       ...idProblems(list.todos),
       ...list.todos.flatMap((todo) => valueProblems(todo, list)),
       ...blockerProblems(list.todos),
-      ...historyProblems(list),
+      ...historyProblems(list, now),
     ],
   };
 }

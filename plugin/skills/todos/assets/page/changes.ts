@@ -14,6 +14,19 @@ export const SLOW_MS = 10_000;
 /** Who acts on the page. Everybody else writes a name of their own. */
 export const PERSON = "person";
 
+/**
+ * The time for an action: now, or just after the newest entry of the to-dos that it
+ * changes. Claude can write a time that is ahead of this clock, and an action has to
+ * stand after the one that it follows.
+ */
+function timeFor(changes: Change[], todos: Todo[]) {
+  const ids = new Set(changes.map(({ id }) => todoOf(id)));
+  const newest = todos
+    .filter(({ id }) => ids.has(id))
+    .map(({ history: [entry] }) => Date.parse(entry?.at ?? "") + 1 || 0);
+  return new Date(Math.max(Date.now(), ...newest)).toISOString();
+}
+
 /** `changed` is called when something about the saving is new. */
 export function createChanges(changed: () => void) {
   let database: Database | undefined;
@@ -33,7 +46,9 @@ export function createChanges(changed: () => void) {
     }
   };
 
+  /** Answers whether the database took it. */
   async function send(db: Database, id: string, data: Record<string, unknown>, changes: Change[]) {
+    let isSaved = true;
     let isSlow = false;
     const timer = setTimeout(() => {
       isSlow = true;
@@ -46,11 +61,13 @@ export function createChanges(changed: () => void) {
     } catch (error) {
       console.warn(`A change to ${id} was not saved:`, error);
       hasFailed = true;
+      isSaved = false;
     }
     clearTimeout(timer);
     slow -= isSlow ? 1 : 0;
     count(changes, -1);
     changed();
+    return isSaved;
   }
 
   return {
@@ -67,28 +84,33 @@ export function createChanges(changed: () => void) {
     connect(found: Database) {
       database = found;
     },
-    /** One write for each to-do. `todos` are the to-dos as they are now, so that History has the right old value. */
-    save(changes: Change[], todos: Todo[], reverts?: string): string {
-      const at = new Date().toISOString();
-      const writes = writesFor(todos, changes, {
-        at,
-        by: PERSON,
-        reverts,
-      });
-      if (!database || !writes.size) {
+    /**
+     * One write for each to-do. `todos` are the to-dos as they are now, so that History
+     * has the right old value. It says at which time the action stands there, and later
+     * whether the database took all of it.
+     */
+    save(changes: Change[], todos: Todo[], reverts?: string) {
+      const at = timeFor(changes, todos);
+      const writes = writesFor(todos, changes, { at, by: PERSON, reverts });
+      const db = database;
+      if (!db || !writes.size) {
         changed();
-        return at;
+        return { at, saved: Promise.resolve(false) };
       }
       hasFailed = false;
-      for (const [id, data] of writes) {
-        void send(
-          database,
+      const answers = [...writes].map(([id, data]) =>
+        send(
+          db,
           id,
           data,
           changes.filter((change) => todoOf(change.id) === id),
-        );
-      }
-      return at;
+        ),
+      );
+      const saved = async () => {
+        const taken = await Promise.all(answers);
+        return taken.every(Boolean);
+      };
+      return { at, saved: saved() };
     },
   };
 }

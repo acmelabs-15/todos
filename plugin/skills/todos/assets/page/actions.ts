@@ -17,13 +17,20 @@ export type Host = {
   todos: () => WorkedTodo[];
   /** What the to-dos would be with these changes. */
   after: (changes: Change[]) => WorkedTodo[];
-  /** Writes one action, and says at which time it stands in the History. */
-  save: (changes: Change[], reverts?: string) => string;
-  /** What the list itself has, and how its to-dos are called. */
+  /** Writes one action. It says at which time that stands in the History, and later whether the database took it. */
+  save: (changes: Change[], reverts?: string) => { at: string; saved: Promise<boolean> };
+  /** What the list itself has. */
   about: () => Pick<List, "categories" | "tags">;
   today: () => string;
   draw: () => void;
 };
+
+/** The message over the list says when a change was refused, and the short one would still say the opposite. */
+async function dismissUnless(saved: Promise<boolean>, dismiss: () => void) {
+  if (!(await saved)) {
+    dismiss();
+  }
+}
 
 export function createActions({ todos, after, save, about, today, draw }: Host): DetailActions {
   const find = (id: string) => todos().find((todo) => todo.id === id);
@@ -53,15 +60,17 @@ export function createActions({ todos, after, save, about, today, draw }: Host):
       return draw();
     }
     const id = todoOf(changes[0]?.id ?? "");
-    const at = save(changes);
-    if (message) {
-      toast({ description: message }, { label: "Undo", run: () => undo(id, at) });
+    const { at, saved } = save(changes);
+    const dismiss =
+      message && toast({ description: message }, { label: "Undo", run: () => undo(id, at) });
+    if (dismiss) {
+      void dismissUnless(saved, dismiss);
     }
   }
 
   const ask = (todo: WorkedTodo, asksStep: boolean, changes: (step: number) => Change[]) =>
     askReopen(
-      { todo, todos: todos(), asksStep, changes },
+      { todo, todos, asksStep, changes },
       (all) => make(all, `Reopened: ${todo.title}`),
       draw,
     );
@@ -106,16 +115,11 @@ export function createActions({ todos, after, save, about, today, draw }: Host):
     },
     setPriority: (id, value) => make([{ id, fact: "priority", value }]),
     dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
-    revert(id, at) {
-      const all = todos();
-      const names = new Map(all.map((todo) => [todo.id, todo.title]));
-      for (const step of all.flatMap((todo) => todo.steps)) {
-        names.set(step.id, step.text);
-      }
-      askRevert({ ...about(), todos: all, id, at }, { names, today: today() }, (changes) =>
-        save(changes, at),
-      );
-    },
+    revert: (id, at) =>
+      askRevert(
+        { id, at, list: () => ({ ...about(), todos: todos() }), today: today() },
+        (changes) => save(changes, at),
+      ),
     unblock(id, blocker) {
       const todo = known(id);
       const { find: findPart, on, end, open } = askDialog("unblock");

@@ -1,10 +1,27 @@
-import type { Changed, Entry, Link, List, Step, Todo } from "./list";
+import { factsFor, isDate, isStepId, isTodoId, PRIORITIES } from "./list";
+import type { Changed, Entry, Kind, Link, List, Priority, Step, Todo } from "./list";
 import type { Problem } from "./list-problems";
 
 type Parts = Record<string, unknown>;
 
 const isParts = (value: unknown): value is Parts =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const isText = (value: unknown) => typeof value === "string";
+const isListOf = (value: unknown, is: (each: unknown) => boolean) =>
+  Array.isArray(value) && value.every(is);
+
+/** Whether a value in a History entry can be shown, and written back by a revert. */
+const IS_KIND: Record<Kind, (value: unknown) => boolean> = {
+  text: isText,
+  priority: (value) => value === "" || PRIORITIES.includes(value as Priority),
+  date: (value) => value === "" || (typeof value === "string" && isDate(value)),
+  texts: (value) => isListOf(value, isText),
+  links: (value) =>
+    isListOf(value, (link) => isParts(link) && isText(link.text) && isText(link.url)),
+  flag: (value) => typeof value === "boolean",
+  number: Number.isFinite,
+};
+const isAbout = (id: string) => id === "list" || isTodoId(id) || isStepId(id);
 
 /** Reads the parts of one thing. A part that is left out is blank. One of the wrong kind is blank too, and a problem. */
 function reader(parts: Parts, id: string, problems: Problem[]) {
@@ -40,19 +57,29 @@ function reader(parts: Parts, id: string, problems: Problem[]) {
       }
       return typeof value === "number" ? value : or;
     },
-    /** Each fact under its ID, with its old and its new value. */
+    /** Each fact under its ID, with its old and its new value. What can't be read is left out, so a revert never writes it. */
     changed() {
       const { changed = {} } = parts;
       const whole: Changed = {};
       for (const [about, facts] of isParts(changed) ? Object.entries(changed) : []) {
-        for (const [fact, pair] of isParts(facts) ? Object.entries(facts) : []) {
-          if (Array.isArray(pair) && pair.length === 2) {
+        if (!isAbout(about) || !isParts(facts)) {
+          wrong(`a History entry is about ${about}, which is not an ID`);
+          continue;
+        }
+        const kinds = factsFor(about);
+        for (const [fact, pair] of Object.entries(facts)) {
+          const kind = Object.hasOwn(kinds, fact) ? kinds[fact] : undefined;
+          if (!kind) {
+            wrong(`a History entry names ${fact}, which is not a fact of ${about}`);
+          } else if (Array.isArray(pair) && pair.length === 2 && pair.every(IS_KIND[kind])) {
             whole[about] = { ...whole[about], [fact]: pair as [unknown, unknown] };
+          } else {
+            wrong(`a History entry needs the old and the new ${fact} of ${about}, as [old, new]`);
           }
         }
       }
-      if (JSON.stringify(whole) !== JSON.stringify(changed)) {
-        wrong("a History entry needs [old, new] for each fact that it changed");
+      if (!isParts(changed)) {
+        wrong("a History entry does not say what changed");
       }
       return whole;
     },
