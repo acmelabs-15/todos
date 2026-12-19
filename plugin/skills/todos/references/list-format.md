@@ -10,7 +10,7 @@ How the `todos` skill writes a list in its page's database. The skill has the st
 - [IDs](#ids)
 - [Status and next step](#status-and-next-step)
 - [History](#history)
-- [Writes](#writes)
+- [Writes](#writes): [one fact](#one-fact-of-a-to-do), [steps](#its-steps), [a whole to-do](#a-whole-to-do), [the list itself](#the-list-itself)
 
 ## The database
 
@@ -98,23 +98,70 @@ The next step is the first open step that nothing blocks, or the first open one 
 | A step, or a to-do without steps, that is done or not | `Checked` or `Unchecked` |
 | Started | `Started` or `Not started` |
 | A suggestion | `Suggestion added`, then `Suggestion followed` or `Suggestion dismissed` |
-| A title, the details, or the words of a step | `Title changed`, `Details changed` or `Step changed` |
+| A title, the details, or the words or the place of a step | `Title changed`, `Details changed`, `Step changed` or `Order changed` |
 | Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0`, `Blocked by: blank → T-003` |
-| A new category or tag in the list | `Category added: Garden` or `Tag added: #quick` |
+| A category or tag in the list | `Category added: Garden`, and the same with `renamed`, `removed` or `Tag` |
 
 A `review` has no row: it is a note for you, not a change.
 
 ## Writes
 
-An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy`, `externalBlockers` or `links` when one of them does. Each `update` needs the version that you read.
-
-**A new priority**, `todos/T-004`:
+Every change is an `update` of one document, with the version that you read:
 
 ```json
-{ "priority": "P0", "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004", "change": "Priority: P2 → P0" }] } }
+{
+  "op": "update", "path": "todos/T-004", "ifVersion": 7,
+  "data": { "priority": "P0", "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004", "change": "Priority: P2 → P0" }] } }
+}
 ```
 
-**A to-do that is done**, with every step that was still open:
+The tables below leave `history` out. Add it to each write as above, with the words of the last column. A change of several facts is one write with several rows under one time.
+
+An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy`, `externalBlockers` or `links` when one of them does. The examples change the to-do at the top of this file.
+
+### One fact of a to-do
+
+| To | Write | History |
+| --- | --- | --- |
+| Rename it | `{"title": "Plant both beds"}` | `Title changed` |
+| Move it to another category | `{"category": "House"}` | `Category: Garden → House` |
+| Change the priority | `{"priority": "P0"}` | `Priority: P2 → P0` |
+| Change the due date | `{"due": "2030-05-19"}` | `Due: 2030-05-12 → 2030-05-19` |
+| Take the due date away | `{"due": ""}` | `Due: 2030-05-12 → blank` |
+| Add a tag | `{"tags": ["#outside", "#quick"]}` | `Tags: #outside → #outside, #quick` |
+| Take a tag off | `{"tags": []}` | `Tags: #outside → blank` |
+| Add a blocker from this list | `{"blockedBy": ["T-001", "T-003.2", "T-006"]}` | `Blocked by: T-001, T-003.2 → T-001, T-003.2, T-006` |
+| Take a blocker away | `{"blockedBy": ["T-001"]}` | `Blocked by: T-001, T-003.2 → T-001` |
+| Add a blocker from outside the list | `{"externalBlockers": [{"text": "Soil order", "url": "https://example.com/orders/7"}, {"text": "The last frost", "url": ""}, {"text": "A reply from Sam", "url": ""}]}` | `External blockers: Soil order, The last frost → Soil order, The last frost, A reply from Sam` |
+| Settle one from outside | `{"externalBlockers": [{"text": "The last frost", "url": ""}]}` | `External blockers: Soil order, The last frost → The last frost` |
+| Add a link | `{"links": [{"text": "Bed plan", "url": "https://example.com/plan"}, {"text": "Seed shop", "url": "https://example.com/seeds"}]}` | `Links: Bed plan → Bed plan, Seed shop` |
+| Change the details | `{"details": "Sun from 10 to 4. **Beans** go at the back."}` | `Details changed` |
+| Start it | `{"started": true}` | `Started` |
+| Say that nobody works on it yet | `{"started": false}` | `Not started` |
+| Finish one without steps | `{"done": true}` | `Checked` |
+| Open one without steps again | `{"done": false}` | `Unchecked` |
+| Leave a suggestion | `{"suggestion": "Check the forecast first."}` | `Suggestion added` |
+| Take one away that the person follows | `{"suggestion": ""}` | `Suggestion followed` |
+| Take one away that they don't want | `{"suggestion": ""}` | `Suggestion dismissed` |
+| Clear a `review` that you told them about | `{"review": []}` | No row |
+
+### Its steps
+
+The row has the step's ID.
+
+| To | Write | History |
+| --- | --- | --- |
+| Finish a step | `{"steps": {"T-004.2": {"done": true}}}` | `Checked` |
+| Open a step again | `{"steps": {"T-004.1": {"done": false}}}` | `Unchecked` |
+| Change its words | `{"steps": {"T-004.2": {"text": "Plant the beans"}}}` | `Step changed` |
+| Add one at the end | `{"steps": {"T-004.3": {"text": "Water them", "done": false, "order": 3}}}` | `Added` |
+| Add one between two others | `{"steps": {"T-004.3": {"text": "Loosen the soil", "done": false, "order": 1.5}}}` | `Added` |
+| Move one to the front | `{"steps": {"T-004.2": {"order": 0.5}}}` | `Order changed` |
+| Change what blocks one | `{"steps": {"T-004.2": {"blockedBy": ["T-002", "T-003"]}}}` | `Blocked by: T-002 → T-002, T-003` |
+
+### A whole to-do
+
+**One that is done**, when it has steps: complete each one that is still open. Opening it again is the same with `false`, for the steps to do again.
 
 ```json
 {
@@ -125,16 +172,19 @@ An `update` merges what has a name, at every depth, and replaces a list in brack
 }
 ```
 
-**A new step**:
+**One that is dropped** is done too, and its details say why:
 
 ```json
 {
-  "steps": { "T-004.4": { "text": "Water them", "done": false, "order": 4 } },
-  "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004.4", "change": "Added" }] }
+  "steps": { "T-004.2": { "done": true } },
+  "details": "Dropped on 2030-04-03: the garden center plants them for us.",
+  "history": {
+    "2030-04-03T08:10:00Z": [{ "id": "T-004.2", "change": "Checked" }, { "id": "T-004", "change": "Details changed" }]
+  }
 }
 ```
 
-**A new to-do** is a `set` of a document that isn't there yet, so it has no version. When it is refused, somebody took that number, so use the next one:
+**A new one** is a `set` of a document that isn't there yet, such as `todos/T-009`, so it has no version. When it is refused, somebody took that number, so use the next one:
 
 ```json
 {
@@ -143,8 +193,16 @@ An `update` merges what has a name, at every depth, and replaces a list in brack
 }
 ```
 
-**A new tag**, `meta/list`:
+### The list itself
 
-```json
-{ "tags": ["#outside", "#quick"], "history": { "2030-04-03T08:10:00Z": [{ "id": "", "change": "Tag added: #quick" }] } }
-```
+These go to `meta/list`, and the ID in their row is blank. The examples start from the title "Spring projects", the categories `Garden` and `House`, and the tag `#outside`.
+
+| To | Write | History |
+| --- | --- | --- |
+| Rename the list | `{"title": "Summer projects"}` | `Title changed` |
+| Change the time zone | `{"timeZone": "Europe/Paris"}` | `Time zone: America/Los_Angeles → Europe/Paris` |
+| Add a category | `{"categories": ["Garden", "House", "Errands"]}` | `Category added: Errands` |
+| Put the categories in another order | `{"categories": ["House", "Garden"]}` | `Categories: Garden, House → House, Garden` |
+| Add a tag | `{"tags": ["#outside", "#quick"]}` | `Tag added: #quick` |
+
+**Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. The row in `meta/list` is `Category renamed: Garden → Yard` or `Tag renamed: #quick → #short`, and each to-do has its own, `Category: Garden → Yard`. Taking one out of the list works the same: give its to-dos another first. Its row is `Category removed: Garden` or `Tag removed: #quick`.

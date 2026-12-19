@@ -403,7 +403,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [ ] A step, a status, a priority, a blocker and a dismissed suggestion each make one write for each to-do, with the right History row
 - [ ] Undo is a change of its own, with its own row
-- [ ] Writes to one to-do go one after another, and the last click wins
+- [ ] The page shows only what the database says, and the last click wins
+- [ ] The page keeps a note for Claude with the last changes and the open to-do
 - [ ] A change that was not saved is taken back, and a message says so
 - [ ] A to-do that is opened again keeps a `review` with what waits for it
 
@@ -443,7 +444,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [ ] Making a list takes three steps: write it, publish the page, hand it over
-- [ ] Changing a to-do takes a read and one write, with no script, and the reference shows that write
+- [ ] Changing a to-do takes a read and one write, with no script, and the reference shows the write for every kind of change
 - [ ] The notice in the list says how to make one change without the skill
 - [ ] The skill looks at each `review`, and it can copy a list into a file and make a page from it
 - [ ] README, AGENTS, GLOSSARY and the decisions that name the doc or the sync say what is true now

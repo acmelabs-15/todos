@@ -6,6 +6,7 @@ import { fillList } from "../fill-list";
 import type { Change, List } from "../list";
 import { isTime } from "../list-problems";
 import { picnicList, row } from "./fixtures/lists";
+import { merge } from "./fixtures/merge";
 
 const NOW = "2030-06-01T09:30:00.000Z";
 
@@ -230,13 +231,85 @@ describe("the format that an agent reads", async () => {
     expect(todo!.steps.map(({ id }) => id)).toEqual(["T-004.1", "T-004.2"]);
   });
 
-  test("shows writes that each have their History row under a time", () => {
-    expect(examples.length).toBeGreaterThan(4);
-    for (const data of examples.slice(1)) {
+  test("shows whole writes that each have their History row under a time", () => {
+    const [update, ...writes] = examples.slice(1);
+    expect(Object.keys(update)).toEqual(["op", "path", "ifVersion", "data"]);
+    expect(writes.length).toBeGreaterThan(2);
+    for (const data of [update.data, ...writes]) {
       const { history } = fillList(readDocuments([{ id: "T-004", data }])).list.todos[0]!;
       expect(history.length).toBeGreaterThan(0);
       expect(history.every(({ at, change }) => isTime(at) && change)).toBe(true);
     }
+  });
+
+  describe("shows a write for each kind of change", () => {
+    /** The rows of the tables under a heading that have a write. */
+    const tableOf = (heading: string) =>
+      [
+        ...words
+          .split(/^#+ /mu)
+          .find((part) => part.startsWith(heading))!
+          .matchAll(/^\| (?<to>[^|]+) \| `(?<json>\{.*\})` \| `?(?<says>[^`|]*)`? \|$/gmu),
+      ].map(({ groups }) => ({
+        to: groups!.to!,
+        data: JSON.parse(groups!.json!) as Record<string, unknown>,
+        says: groups!.says!.trim(),
+      }));
+    const facts = tableOf("One fact of a to-do");
+    const steps = tableOf("Its steps");
+    const about = tableOf("The list itself");
+
+    const inWords = (value: unknown) =>
+      (Array.isArray(value) ? value : [value])
+        .filter(Boolean)
+        .map((one) => (typeof one === "object" ? (one as { text: string }).text : one))
+        .join(", ") || "blank";
+    /** A row with an old and a new value has to fit the write beside it. */
+    function expectSays(says: string, before: unknown, after: unknown) {
+      if (says.includes(" → ")) {
+        expect(says.slice(says.indexOf(": ") + 2)).toBe(`${inWords(before)} → ${inWords(after)}`);
+      }
+    }
+    const readsRight = (data: object) =>
+      expect(fillList(readDocuments([{ id: "T-004", data: { ...data } }])).problems).toEqual([]);
+
+    test.each(facts)("$to", ({ data, says }) => {
+      const [[fact, value], ...others] = Object.entries(data) as [[string, unknown]];
+      expect(others).toEqual([]);
+      const [todo] = examples;
+      expectSays(says, todo[fact], value);
+      readsRight(merge(examples[0], data));
+    });
+
+    test.each(steps)("$to", ({ data, says }) => {
+      const [[id, step]] = Object.entries(
+        data.steps as Record<string, Record<string, unknown>>,
+      ) as [[string, Record<string, unknown>]];
+      const { [id]: old } = examples[0].steps;
+      expect(says === "Added").toBe(!old);
+      const [fact] = Object.keys(step) as [string];
+      expect(step[fact]).not.toEqual(old?.[fact]);
+      expectSays(says, old?.[fact], step[fact]);
+      readsRight(merge(examples[0], data));
+    });
+
+    test("for every fact, also of a step and of the list", () => {
+      const namesIn = (parts: object[]) => new Set(parts.flatMap((part) => Object.keys(part)));
+      const {
+        id: _,
+        steps: own,
+        history,
+        ...todo
+      } = fillList(readDocuments([{ id: "T-004", data: examples[0] }])).list.todos[0]!;
+      expect(namesIn(facts.map(({ data }) => data))).toEqual(new Set(Object.keys(todo)));
+      const { id: __, ...step } = own[0]!;
+      expect(history.length).toBeGreaterThan(0);
+      expect(namesIn(steps.map(({ data }) => Object.values(data.steps as object)[0]))).toEqual(
+        new Set([...Object.keys(step), "order"]),
+      );
+      const { todos: ___, history: ____, ...list } = picnic();
+      expect(namesIn(about.map(({ data }) => data))).toEqual(new Set(Object.keys(list)));
+    });
   });
 
   test("names every fact", () => {

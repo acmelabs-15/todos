@@ -81,13 +81,16 @@ Save it as `list.json`, in the shape of [`scripts/list.ts`](scripts/list.ts). Pa
 ### Step 2: Publish the page
 
 1. Run `page`. It writes `index.html` and the data files, and prints `{html, files}`.
-2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare only its database: the page needs no connector and asks for no permission. The rules matter when the page is shared. People who may contribute can then change to-dos, and not the notice that agents follow.
+2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare its database and its `room`, and nothing else: the page needs no connector and asks for no permission. Through the room it tells you what the person does there. The rules matter when the page is shared. People who may contribute can then change to-dos, and not the notice that agents follow.
 
    ```json
-   { "db": { "rules": [
-     { "path": "meta", "read": "view", "write": "admin" },
-     { "path": "todos", "read": "view", "write": "interact" }
-   ] } }
+   {
+     "db": { "rules": [
+       { "path": "meta", "read": "view", "write": "admin" },
+       { "path": "todos", "read": "view", "write": "interact" }
+     ] },
+     "room": {}
+   }
    ```
 3. Write every entry of `files` to the database, at most 50 in one call.
 
@@ -109,11 +112,13 @@ Use the person's link, or search their artifacts for a page that names this skil
 
 Read `meta/list` and all of `todos`, with their versions. Read them again even when you read them a minute ago: the person works on the open page while you talk. Match what they say to a title or a step. When two fit, ask.
 
+You learn what they did there in two ways. When the page is open beside the chat, their message can come with a note from it: the to-do they look at, and their last changes. And every row in `history` that is newer than your last read is something that they or another chat did. Take both into account without being asked: "that one" is the to-do they look at, and what they finished needs no reminder. The note can be missing or old, so the database decides.
+
 *Done when* you have the to-do that they mean, as it is after the message that you are answering.
 
 ### Step 2: Write the change
 
-[references/list-format.md](references/list-format.md) has the exact form of each [fact](references/list-format.md#facts), each [History row](references/list-format.md#history) and an [example of each write](references/list-format.md#writes). Open it before your first change in a chat.
+[references/list-format.md](references/list-format.md#writes) has the exact write for every kind of change and the words of its History row: one fact, a step, a whole to-do, and the list's own name, categories and tags. Open it before your first change in a chat, also in a voice call. Then you have all of them at hand, whatever the person asks for next.
 
 Make one `update` for each to-do that changes, with the version you read, the new values, and a row in `history` under the time now in UTC. Put several to-dos that change together into one call, so that all of them change or none. Name only what changes: the rest stays as it is.
 

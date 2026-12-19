@@ -23,7 +23,8 @@ The database is the only copy, and the page shows it live:
 
 A change is one write to the to-do's document, with the new value and its History row in it (DEC-033). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
 
-- **The page** shows a change before it is saved. When saving fails, the page takes it back and says so.
+- **The page** writes a change to the database and shows what the database says (DEC-035). That takes a few milliseconds. When saving fails, the change goes away again and a message says so.
+- **The open chat** can get a note from the page with the person's next message: what they changed and which to-do they look at (DEC-036).
 - **Claude** reads a to-do, changes it, and reads it again. A chat with Bun runs `check` on the whole list after a larger change.
 - **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History row go into one write.
 
@@ -44,7 +45,7 @@ The page asks at once which of the to-dos that wait for it start over, and leave
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
-- A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. What blocks it shows as the Blocked badge. Its title opens the detail view.
+- A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. A due date is red when it is today or late, and amber in the three days before (DEC-037). What blocks it shows as the Blocked badge. Its title opens the detail view.
 - The status and the priority on a card and in the detail view are badges that open a menu, where a person changes them (DEC-023).
 - Steps work the same on a card and in the detail view: a heading with the active step ("Step 3 of 4" and its words), and two arrows that complete it or go back one. On a phone these are buttons with words, after the steps when they are open. The heading opens a stepper with all of them. A to-do can have no steps.
 - Opening a done to-do again asks which step to go back to, and which of the to-dos that wait for it start over (DEC-025).
@@ -66,7 +67,7 @@ The page asks at once which of the to-dos that wait for it start over, and leave
 
 ## Tech Stack
 
-- claude.ai artifacts with a database. No connector, no scheduled task and no Claude Doc.
+- claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
 - `@tanstack/virtual-core` 3.22.2, as a file in the skill.
 - Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
@@ -168,6 +169,9 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 28. As Peter, I want to change a to-do's status and priority where I see them, so that I don't have to ask Claude.
 29. As Peter, I want to open a to-do again and say what else has to start over, so that work that no longer fits is not lost sight of.
 30. As Peter, I want Claude to tell me what to check after that, the next time we work on the list, so that I don't have to work it out alone.
+31. As Peter, I want Claude to know what I changed on the page without telling it, so that we talk about the same list.
+32. As Peter, I want to ask for any kind of change in a voice call and see it on the page, so that I never have to stop and type.
+33. As Peter, I want a due date that is close to stand out, so that it doesn't surprise me.
 
 ## Out of scope
 
@@ -187,6 +191,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - One request creates a page with its to-dos, and nothing asks for a permission, then or later.
 - A change on the page stands in its database within a second, with its History row in the same document.
 - A change that Claude makes shows on the open page without a reload, from this chat, from a new one and in a voice call.
+- The skill has a write for every fact of a to-do, a step and the list, and a test that reads each one.
 - With the skill loaded, every change by Claude has its History row, also in a voice call.
 - Two changes to different facts of one to-do at the same moment are both kept.
 - A list that `read` took from a page makes a new page that shows the same to-dos and the same History.

@@ -32,6 +32,9 @@ Yes, the database that claude.ai keeps with the page. The page reads and writes 
 - The page's own `update` merges the same way. It took 0.2 seconds, and the page's listener had the new value at once, marked with `hasPendingWrites`. Source: a throwaway page in Chrome, checked 2026-12-18.
 - Four updates to one document that started together were all kept: two steps, the priority and the due date. Source: `merge-test/T-002` of the same page, checked 2026-12-18.
 - A write that is refused rejects with `invalid_argument`, after 0.2 seconds from the server or at once for a document over 256 KiB. Nothing of it is kept. Source: the same page, checked 2026-12-18.
+- The page's listener has its own write after 1 to 3 milliseconds. Four writes to one fact, at once or 40, 120 and 250 milliseconds apart, came back in order and never jumped to an older value. After a refused write, the listener had the old value again before the error arrived. Source: `merge-test/T-002` and `locked/x` of the throwaway page in Chrome, checked 2026-12-19.
+- Nothing wakes a chat when a database changes. A chat can watch a page only for comments that are sent to Claude. Source: the description of the `watch` tool, checked 2026-12-19.
+- A page can keep up to 4 KiB about its viewer with `room.presence`, without a click or a permission. The types say that claude.ai "may hand" it to the chat beside the page. The call works. Whether a chat gets it was not seen yet. Source: the type definitions of the `room` capability, and the throwaway page, checked 2026-12-19.
 - What a write does while the connection is gone was not tried. The types say that a call can wait for up to two minutes. Source: the type definitions of the `db` capability, checked 2026-12-18.
 
 ## Follow-ups

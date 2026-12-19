@@ -8,7 +8,7 @@ It is one page. You click on it, Claude changes it when you ask, in any chat or 
 
 An interactive claude.ai artifact, built with the ACMElabs design system.
 
-- **List** shows your to-dos as cards, sorted by priority, due date or title. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
+- **List** shows your to-dos as cards, sorted by priority, due date or title. A due date turns amber when it is close, and red on the day. By priority, the most urgent comes first, and whatever blocks a to-do stands before it.
 - **Status** shows where everything stands: a column for each status, a lane for each category.
 - **Deps** draws what blocks what.
 - A card shows the step you are on, with arrows to complete it or go back, and opens to show them all.
@@ -23,6 +23,8 @@ The page is private to you until you share it.
 ## How it works
 
 The to-dos stand in the page's own database, a small store that claude.ai keeps with the page. The page shows it live and saves each click there. Claude changes the same to-dos with a tool, so a page that is open shows it right away. Try it in a voice call with the page in front of you: "Set the library books to today."
+
+You can ask for any change that way: a new to-do, another date, a step to add, a blocker that is settled. With the page open beside the chat, Claude can also see what you just changed there.
 
 Every change adds a row to the to-do's history, in the same write, also when Claude makes it.
 

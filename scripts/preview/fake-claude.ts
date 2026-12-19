@@ -3,6 +3,7 @@
 // history=500 (how many more changes T-001 has).
 // In the console, `claudeChanges("todos/T-001", { priority: "P0" })` does what Claude does in a chat.
 import type { Capabilities, Database, Room } from "../../plugin/skills/todos/assets/page/claude";
+import { merge } from "../../plugin/skills/todos/scripts/__tests__/fixtures/merge";
 
 type Parts = Record<string, unknown>;
 
@@ -34,20 +35,6 @@ function tell() {
     listener();
   }
 }
-
-const isParts = (value: unknown): value is Parts =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Merges by name at every depth and replaces a list as a whole, as the real one does (RES-008). */
-const merge = (old: Parts, data: Parts): Parts => ({
-  ...old,
-  ...Object.fromEntries(
-    Object.entries(data).map(([name, value]) => {
-      const { [name]: before } = old;
-      return [name, isParts(before) && isParts(value) ? merge(before, value) : value];
-    }),
-  ),
-});
 
 /** Writes of the page that are on their way. The page sees them already. */
 const onTheWay = new Set<{ path: string; data: Parts }>();
