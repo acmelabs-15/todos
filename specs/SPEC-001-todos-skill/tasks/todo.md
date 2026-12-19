@@ -756,6 +756,86 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** M
 
+## Task 42: Write down what agent-skills asks of a skill
+
+**Description:** One checklist has every rule and every pattern of agent-skills, so an audit can go through it.
+
+**Acceptance criteria:**
+- [x] The four documents, the 26 skills with their files, the shared references and the eval cases are read in full
+- [x] Each rule names its document, and each pattern has examples from at least three skills
+
+**Verification:**
+- [x] A script finds each example in its file and writes its line
+
+**Files likely touched:**
+- `docs/research/RES-013-agent-skills-standard.md`
+
+**Scope:** S
+
+## Task 43: Audit the skill against that list
+
+**Description:** Each file of the skill gets a result for each item that is for it.
+
+**Acceptance criteria:**
+- [ ] Each item has pass, fail or not applicable for each file, with the line or the reason
+- [ ] Each deviation and its reason stand in a decision record
+
+**Verification:**
+- [ ] A script finds no item without a result
+
+**Files likely touched:**
+- `docs/research/`, `docs/decisions/`
+
+**Scope:** M
+
+## Task 44: Fix what the audit found
+
+**Description:** Every fail is fixed, and what reads worse than the examples is written anew. What the skill does stays the same.
+
+**Acceptance criteria:**
+- [ ] No fail is left
+- [ ] Peter decided each change of behavior before it was made
+
+**Verification:**
+- [ ] `bun run check` passes
+
+**Files likely touched:**
+- `SKILL.md`, `list-format.md`, `plugin/skills/todos/scripts/`, `evals/`
+
+**Scope:** M
+
+## Task 45: Audit the finished skill again, and run all evals
+
+**Description:** An agent that made none of the edits audits the finished files from scratch.
+
+**Acceptance criteria:**
+- [ ] The second audit has no fail
+- [ ] The structural, the trigger and the behavioral evals pass
+
+**Verification:**
+- [ ] `bun run check:skill` passes, and `bun scripts/check-skill.ts --behavioral` meets every expectation
+
+**Files likely touched:**
+- `docs/research/`, `evals/cases/todos.json`
+
+**Scope:** M
+
+## Task 46: Bring the rest of the repository in line with the skill
+
+**Description:** Every other tracked file is compared with the finished skill.
+
+**Acceptance criteria:**
+- [ ] Every tracked file has been checked, and no stale reference is left
+- [ ] `GLOSSARY.md` has every term that the skill uses, and the skill uses it in that sense
+
+**Verification:**
+- [ ] `bun run check` and `brain check` pass
+
+**Files likely touched:**
+- `README.md`, `AGENTS.md`, `GLOSSARY.md`, `scripts/`, `specs/`, `docs/`, `plugin/`, `.changeset/`
+
+**Scope:** M
+
 ## Checkpoint 24: The page and Claude change the same list
 
 **Acceptance criteria:**

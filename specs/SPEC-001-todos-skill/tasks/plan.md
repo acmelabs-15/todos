@@ -65,6 +65,8 @@ On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers b
 
 After v0.2.0 he asked for an export, and for lists that start from another tracker (DEC-051). He decided the dialog and the files on 2026-12-19 (DEC-052), and wanted to try the export on a copy of the sample first (tasks 40 and 41).
 
+On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). That comes before the guidance for other trackers (task 41). He also asked whether that guidance needs references or scripts of its own, which task 41 settles.
+
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
 
@@ -110,15 +112,24 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
-| 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40 | — |
+| 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40, 46 | — |
+| 42 | Write down what agent-skills asks of a skill | task | in-progress | 24, 39 | — |
+| 43 | Audit the skill against that list | task | open | 24, 42 | — |
+| 44 | Fix what the audit found | task | open | 24, 43 | — |
+| 45 | Audit the finished skill again, and run all evals | task | open | 24, 44 | — |
+| 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40 |
-| 2 | 41 |
+| 1 | 40, 42 |
+| 2 | 43 |
+| 3 | 44 |
+| 4 | 45 |
+| 5 | 46 |
+| 6 | 41 |
 
-Critical path, 2 rows: 40, 41.
+Critical path, 6 rows: 42, 43, 44, 45, 46, 41.
 
 Files that more than one task in a wave touches: none.
 
