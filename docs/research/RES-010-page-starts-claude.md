@@ -20,6 +20,7 @@ Not settled. Nothing that claude.ai offers a page does it. What may do it is a t
 
 - `room.sendToClaudeSession` with `deliver: "send"` starts Claude in the chat beside the page. claude.ai showed its dialog each time. Four sends reached the chat, also during a voice call. Source: a throwaway page, tried with Peter, checked 2026-12-19.
 - The call read none of the first three answers aloud. They stood in the chat as text. Source: Peter's words in the call, checked 2026-12-19.
+- A question with choices is not read out either when the page started the turn. Peter saw it on the screen and heard nothing. Source: Peter's words in the call, checked 2026-12-19.
 - The types say that a page can't start Claude's turn by itself: the person's own message or their answer to the dialog does. Source: the type definitions of the `room` capability, runtime contract 0.2.111, checked 2026-12-19.
 - A comment to Claude can wake the session that made the page in Claude Code. This chat can't be woken that way: `watch` answers `no_address`. Source: https://code.claude.com/docs/en/artifacts.md and the `watch` tool, checked 2026-12-19.
 - A page can start a scheduled task after the person allows the connector once. Whether a task that belongs to a chat wakes that chat then was not tried. Source: RES-001, checked 2026-12-19.
@@ -30,6 +31,7 @@ Not settled. Nothing that claude.ai offers a page does it. What may do it is a t
 
 - Does a call speak the answer of a turn that watched the list and was started by voice?
 - What does watching for half an hour cost?
+- Peter wants to set it up once instead of asking each time. An instruction in the skill can do that. Does a call still speak an answer when Claude goes on watching after it in the same turn?
 
 ## Next action
 
