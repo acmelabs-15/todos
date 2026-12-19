@@ -123,4 +123,4 @@ No open rows: every row is resolved or superseded.
 | The design system loads slowly or not at all | medium | The placeholders stay for at most 4 seconds, and then the list shows as plain text |
 
 ## Open questions
-- How Claude can bring up at once what to check after a to-do was opened again (IDEA-002).
+None.
