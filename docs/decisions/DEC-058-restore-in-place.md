@@ -15,6 +15,7 @@ decided: 2026-12-19 by Peter
 A list that was damaged comes back in the same page, so its address, its sharing and every link to it stay. Claude writes the newest right version of each damaged to-do back from `backups`, and then does again what it was trying to do. Only a page that was deleted gets a new one, with a new address.
 
 - Only what is damaged or gone is restored. Good changes to other to-dos since then stay.
+- When the list itself lost a category or a tag, every to-do that has it looks damaged. Then the list comes back, and those to-dos stay as they are.
 - Claude doesn't ask for the file: the backups are in the database.
 - When a change that the person made is in the damaged to-do and not in its backup, Claude tells them what it was and asks first.
 - A person can also ask for an earlier version of a to-do that is not damaged.

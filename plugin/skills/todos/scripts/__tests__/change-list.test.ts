@@ -223,6 +223,24 @@ describe("a revert", () => {
     expect(problems).toEqual([]);
     expect(list.title).toBe("Spring plans");
   });
+  test("gives a category and a tag their old names back, in the list and in its to-dos", () => {
+    const renamed = {
+      list: { categories: ["House", "Garden"], tags: ["#fast", "#this-week"] },
+      "T-001": { category: "House", tags: ["#fast", "#this-week"] },
+      "T-002": { category: "House" },
+    };
+    const { list, problems, stays } = after(databaseOf(), [renamed, { revert: "list", at: AT }]);
+    expect({ problems, stays }).toEqual({ problems: [], stays: [] });
+    expect(list).toMatchObject({
+      categories: ["Home", "Garden"],
+      tags: ["#quick", "#this-week"],
+      todos: [
+        { category: "Home", tags: ["#quick", "#this-week"] },
+        { category: "Home" },
+        { category: "Garden" },
+      ],
+    });
+  });
   test("says what stays, and why", () =>
     refuses({ revert: "T-001", at: COMPLETED }, '"why":"changed later"', ({ todos }) => {
       todos[0]!.steps[0]!.done = false;

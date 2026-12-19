@@ -220,7 +220,7 @@ document.getElementById("toasts").store = createToastStore();
     </section>
     <section class="blocked">
       <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
-      <acme-text color="var(--text-2)">Should any of them start over? The next time you work on this list with Claude, it looks at all of them and says what to check.</acme-text>
+      <acme-text color="var(--text-2)">Should any of them start over? The next time you work on this list with Claude, it looks at all of them and suggests what to do.</acme-text>
       <ul class="rows"></ul>
     </section>
   </acme-v-stack>
@@ -241,6 +241,7 @@ document.getElementById("toasts").store = createToastStore();
         <div><dt>Finish a to-do</dt><dd>It is done when its last step is. The status Done completes all that are left.</dd></div>
         <div><dt>Blocked</dt><dd>A to-do stays Blocked until everything that blocks it, or one of its steps, is done. You can still do its other steps. Open it to see or change what blocks it.</dd></div>
         <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside one reverts it. What was added stays.</dd></div>
+        <div><dt>Restore the list</dt><dd>Every change is backed up. When part of the list is damaged or gone, ask Claude to restore it.</dd></div>
         <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
         <div><dt>Export</dt><dd>The arrows in the header save the to-dos you select as a file, for Jira, a spreadsheet or another tool.</dd></div>
         <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>

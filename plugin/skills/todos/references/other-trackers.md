@@ -30,7 +30,7 @@ How a list is made from Jira, from GitHub issues, or from a brain spec or a brai
 - **A single child is no step.** Put its words into the to-do's details.
 - **A blocker that is not in the list,** such as an issue of another team, becomes a to-do of its own: "Check that the new login is live", with a link to it.
 - **Every to-do links to where it came from.** It gets an ID of the list, and the key of the source stands in the words of the link.
-- **Few categories, few tags.** Take the labels that help to choose what to do. `help wanted` doesn't.
+- **Not every label is a tag.** Take the ones that help to choose what to do, seven at most. `help wanted` doesn't help.
 - **What has no place here,** such as an assignee, a sprint, points and comments, goes away. Keep a sentence of it in the details when the to-do can't be done without it.
 - **Write the details in Markdown.** Jira has markup of its own: `*bold*` is `**bold**`, and `[words|address]` is `[words](address)`.
 - **No priority anywhere?** Give what others wait for `P1` and the rest `P2`, and say so.

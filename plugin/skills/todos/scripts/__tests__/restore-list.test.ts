@@ -19,7 +19,11 @@ function database(): Database {
   }));
   return {
     documents,
-    backups: documents.map(({ id, data }) => ({ id, data: versionOf(data), version: 1 })),
+    backups: documents.map(({ id, data }) => ({
+      id,
+      data: structuredClone(versionOf(data)),
+      version: 1,
+    })),
   };
 }
 
@@ -78,6 +82,28 @@ describe("what comes back", () => {
     expect(restoreList(held, [], NOW).writes).toEqual([
       { op: "set", path: "meta/list", data: right },
     ]);
+  });
+
+  test.each(["categories", "tags"])("is the list that lost its %s, and no to-do", (part) => {
+    const held = database();
+    const right = structuredClone(dataOf(held, "list"));
+    dataOf(held, "list")[part] = [];
+    const { restored, cant, writes } = restoreList(held, [], NOW);
+    expect(restored).toMatchObject([{ id: "list", title: "Summer plans" }]);
+    expect(cant).toEqual([]);
+    expect(writes).toEqual([{ op: "set", path: "meta/list", ifVersion: 3, data: right }]);
+  });
+
+  test("is the to-do with a category that the list never had, and not the list", () => {
+    const held = database();
+    const { writes } = changeList(held, { list: { title: "Autumn plans" } }, NOW);
+    // This change of the list came without its backup, as one by hand does.
+    write(
+      held,
+      writes.filter(({ path }) => path === "meta/list"),
+    );
+    dataOf(held, "T-002").category = "Work";
+    expect(restoreList(held, [], NOW).writes).toMatchObject([{ path: "todos/T-002" }]);
   });
 
   test("is the version before, when the person asks for a to-do by name", () => {

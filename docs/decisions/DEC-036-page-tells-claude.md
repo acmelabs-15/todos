@@ -18,7 +18,7 @@ Peter wants Claude to know about his changes without being told. Nothing that cl
 
 The note is made from the History in the database, and not from what the open page remembers. So several changes between two messages are all in it, also those made before the page was loaded again or on another device. The room takes 4 KiB, which is about 20 to 30 actions. A long text is cut, and `older` counts the actions that did not fit. Claude then reads those in the History.
 
-The page can't know when the person last wrote to Claude, so it doesn't pick what is new. Claude does, by the time of the newest action that it knows. The skill has a section on how to use the note.
+The page can't know when the person last wrote to Claude, so it doesn't pick what is new. Claude does, by the time of the newest action that it knows. The skill has a section on how to use the note, and on what can follow from each kind of change (DEC-055).
 
 The note is a help and not a promise. Claude still reads the to-do before it changes it, and every History entry that is newer than its last read shows the same changes, also those made while no chat was open.
 

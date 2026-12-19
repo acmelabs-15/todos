@@ -42,7 +42,7 @@ Peter asked for the old and the new value, and for the whole cascade of an actio
 ## Consequences
 
 - No entry is edited or deleted. The one exception is an entry that the page can't read, such as one with a time in another form: Claude writes it again with the person's yes, because the to-do stays damaged until then.
-- An action has a later time than every other entry in its to-do, also when that is a moment after the real time. Claude has no clock in a voice call and can guess a time that is ahead, and a revert goes by the order. A time more than a day ahead is not read, and its to-do is named as damaged. A new entry doesn’t go behind such a time, because then it would not be read either.
+- An action has a later time than every other entry in its to-do, also when that is a moment after the real time. An agent that writes by hand can guess a time that is ahead, and a revert goes by the order. The script takes the time from the computer's clock (DEC-059). A time more than a day ahead is not read, and its to-do is named as damaged. A new entry doesn’t go behind such a time, because then it would not be read either.
 - An entry has only facts that exist, with values of their kind. Anything else is named and left out, so that a revert can never write it.
 - `check` and the page compare the entries with each other and with the to-do. A value that doesn't fit the entry before it is named, and can't be reverted.
 - A change of long details holds them twice. A document has room for 256 KiB, which is still more than a hundred rewrites of a long text.

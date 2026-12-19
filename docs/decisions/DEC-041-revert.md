@@ -19,6 +19,7 @@ Each entry that can still be reverted has a button at the end of its first line.
 - **A to-do that blocks this one has no switch.** Reverting doesn't change it. But it can keep a step open: what is blocked now can't be done again.
 - **The dialog follows the list.** Claude can change it while the dialog is open. What goes back is worked out again each time, and once more at the click.
 - **What changed later stays.** A fact goes back only while it has the value that the action gave it. So a revert never takes a newer change away.
+- **A category or a tag goes back only when the list has it after the revert.** So a new name for one can be reverted, because the list gets the old name back in the same action.
 - **The revert is an entry of its own**, at the top, with a link to what it reverted. The old entry isn't rewritten. It shows Reverted, with a link back, because a newer entry names it. A revert can be reverted, and then the badge moves to it.
 
 Undo in a message does the same without the dialog.
@@ -35,4 +36,4 @@ Peter asked for the button, the dialog, and for the revert to stand in the Histo
 
 - Something that was added can't be reverted, because nothing is ever deleted. When an action added something and changed something else, the dialog says that the first stays.
 - An action on the list itself has no button on the page. Claude can take it back.
-- Claude reverts in the same way when somebody asks for it, also in a voice call.
+- Claude reverts in the same way when somebody asks for it, also in a voice call. Its script uses the page's code for that (DEC-059).

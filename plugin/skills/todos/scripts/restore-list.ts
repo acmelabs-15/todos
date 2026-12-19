@@ -26,7 +26,7 @@ const lostIn = (now: Parts | undefined, version: Parts) => {
 
 type Restored = { id: string; title: string; asOf: string; lost: Partial<Entry>[] };
 
-/** With IDs, it brings back the version before the one that is there. Without, it repairs what is damaged. */
+/** With IDs, it brings back the version before the one that is there. Without, it restores what is damaged or gone. */
 export function restoreList(
   { documents, backups }: Database,
   ids: string[] = [],
@@ -39,13 +39,29 @@ export function restoreList(
   }
   const held = new Map(documents.map(({ id, data }) => [id, data]));
   const saved = new Map(backups.map((backup) => [backup.id, backup]));
+  const allProblems = () =>
+    checkList(readDocuments([...held].map(([id, data]) => ({ id, data }))), now).problems;
   const problemsOf = (id: string) =>
-    checkList(readDocuments([...held].map(([each, data]) => ({ id: each, data }))), now)
-      .problems.filter((each) => todoOf(each.id) === id)
+    allProblems()
+      .filter((each) => todoOf(each.id) === id)
       .map(({ problem }) => problem);
   const restored: Restored[] = [];
   const cant: { id: string; title: string; problems: string[] }[] = [];
   const writes: Write[] = [];
+
+  /** Whether the list lost a category or a tag: then to-dos look damaged that are right with its newest version. */
+  function hasListLost() {
+    const current = held.get("list");
+    const [newest] = versionsIn(saved.get("list")?.data);
+    if (!current || !newest) {
+      return false;
+    }
+    const { length } = allProblems();
+    held.set("list", newest);
+    const isBetter = allProblems().length < length;
+    held.set("list", current);
+    return isBetter;
+  }
 
   function restore(id: string, isAsked: boolean) {
     const current = held.get(id);
@@ -106,12 +122,10 @@ export function restoreList(
     for (const id of [...saved.keys()].filter((each) => !held.has(each))) {
       restore(id, false);
     }
-    const damaged = new Set(
-      checkList(readDocuments([...held].map(([id, data]) => ({ id, data }))), now).problems.map(
-        ({ id }) => todoOf(id),
-      ),
-    );
-    for (const id of damaged) {
+    if (hasListLost()) {
+      restore("list", false);
+    }
+    for (const id of new Set(allProblems().map((each) => todoOf(each.id)))) {
       if (problemsOf(id).length) {
         restore(id, false);
       }
