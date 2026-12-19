@@ -60,6 +60,10 @@ describe("blockers", () => {
     expect(problems).toContain("T-003: T-002 is done; clear it from blocked by");
     expect(problems).toContain("T-001.3: T-002 is done; clear it from blocked by");
   });
+  test("leaves a finished step's blockers alone", () => {
+    const problems = problemsAfter((list) => (list.todos[0].steps[0].blockedBy = ["T-001.2"]) && (list.todos[0].steps[1].done = true));
+    expect(problems).not.toContain("T-001.1: T-001.2 is done; clear it from blocked by");
+  });
   test("shows a circle of to-dos that wait for each other", () => {
     expect(problemsAfter((list) => (list.todos[1].blockedBy = ["T-003"]))).toContain(
       "T-002: blockers go in a circle: T-002 → T-003 → T-002",
@@ -89,8 +93,15 @@ describe("History", () => {
   test("names a to-do with no History row", () => {
     expect(problemsAfter((list) => (list.history[1].id = "T-001, T-002"))).toContain("T-003: no History row");
   });
-  test("names rows that are not newest first", () => {
-    expect(problemsAfter((list) => list.history.reverse())).toContain("History: rows are not newest first");
+  test("reads a row that covers a range of to-dos", () => {
+    expect(problemsAfter((list) => (list.history[1].id = "T-001 to T-003"))).toEqual([]);
+  });
+  test("names a newest row that is not at the top", () => {
+    expect(problemsAfter((list) => list.history.reverse())).toContain("History: the newest row is not at the top");
+  });
+  test("accepts older rows out of order, because History is never edited", () => {
+    const row = (date: string) => ({ date, id: "T-001", change: "Notes changed" });
+    expect(problemsAfter((list) => list.history.unshift(row("2030-06-03"), row("2030-06-01"), row("2030-06-02")))).toEqual([]);
   });
 });
 

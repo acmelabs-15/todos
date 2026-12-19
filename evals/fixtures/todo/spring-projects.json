@@ -1,0 +1,279 @@
+{
+  "title": "Spring projects",
+  "timeZone": "America/Los_Angeles",
+  "docUrl": "",
+  "pageUrl": "",
+  "syncTaskId": "",
+  "categories": [
+    "Garden",
+    "House",
+    "Block party",
+    "Errands"
+  ],
+  "tags": [
+    "#quick",
+    "#claude-can-do",
+    "#waiting",
+    "#this-week",
+    "#outside"
+  ],
+  "todos": [
+    {
+      "id": "T-001",
+      "task": "Build two raised beds",
+      "category": "Garden",
+      "tags": [
+        "#outside",
+        "#this-week"
+      ],
+      "priority": "P1",
+      "status": "In progress",
+      "due": "2026-12-21",
+      "nextStep": "T-001.3 Screw the frames together",
+      "links": [
+        {
+          "text": "Bed plan",
+          "url": "https://example.com/raised-beds"
+        }
+      ],
+      "notes": "The sunny side of the yard, away from the maple.",
+      "blockedBy": [],
+      "steps": [
+        {
+          "id": "T-001.1",
+          "text": "Measure the sunny side",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.2",
+          "text": "Order cedar boards",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.3",
+          "text": "Screw the frames together",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-001.4",
+          "text": "Fill the beds with soil",
+          "done": false,
+          "blockedBy": [
+            "T-001.3",
+            "T-002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "task": "Get a soil delivery",
+      "category": "Garden",
+      "tags": [
+        "#waiting"
+      ],
+      "priority": "P1",
+      "status": "Waiting",
+      "due": "2026-12-23",
+      "nextStep": "Hear back about the delivery window",
+      "links": [],
+      "notes": "Asked for two cubic yards.",
+      "blockedBy": [],
+      "steps": []
+    },
+    {
+      "id": "T-003",
+      "task": "Plan the block party",
+      "category": "Block party",
+      "tags": [
+        "#claude-can-do"
+      ],
+      "priority": "P1",
+      "status": "In progress",
+      "due": "2027-01-16",
+      "nextStep": "T-003.2 Ask the neighbors what they can bring",
+      "links": [],
+      "notes": "",
+      "blockedBy": [],
+      "steps": [
+        {
+          "id": "T-003.1",
+          "text": "Pick a date",
+          "done": true,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.2",
+          "text": "Ask the neighbors what they can bring",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.3",
+          "text": "Write the invitation",
+          "done": false,
+          "blockedBy": [
+            "T-003.2"
+          ]
+        },
+        {
+          "id": "T-003.4",
+          "text": "Borrow folding tables",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-003.5",
+          "text": "Print the invitation",
+          "done": false,
+          "blockedBy": [
+            "T-003.3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "task": "Fix the dripping kitchen tap",
+      "category": "House",
+      "tags": [
+        "#quick"
+      ],
+      "priority": "P0",
+      "status": "To do",
+      "due": "2026-12-17",
+      "nextStep": "Turn off the water and take the handle off",
+      "links": [
+        {
+          "text": "How-to",
+          "url": "https://example.com/tap"
+        },
+        {
+          "text": "Part number",
+          "url": "https://example.com/washer"
+        }
+      ],
+      "notes": "",
+      "blockedBy": [],
+      "steps": []
+    },
+    {
+      "id": "T-005",
+      "task": "Return the library books",
+      "category": "Errands",
+      "tags": [
+        "#quick",
+        "#this-week"
+      ],
+      "priority": "P2",
+      "status": "To do",
+      "due": "2026-12-20",
+      "nextStep": "Put the books in the car",
+      "links": [],
+      "notes": "",
+      "blockedBy": [],
+      "steps": []
+    },
+    {
+      "id": "T-006",
+      "task": "Plant the spring seeds",
+      "category": "Garden",
+      "tags": [
+        "#outside"
+      ],
+      "priority": "P2",
+      "status": "To do",
+      "due": "",
+      "nextStep": "Sort the seed packets by month (blocked by T-001)",
+      "links": [],
+      "notes": "",
+      "blockedBy": [
+        "T-001"
+      ],
+      "steps": []
+    },
+    {
+      "id": "T-007",
+      "task": "Paint the hallway",
+      "category": "House",
+      "tags": [],
+      "priority": "P3",
+      "status": "To do",
+      "due": "",
+      "nextStep": "T-007.1 Choose a color",
+      "links": [],
+      "notes": "",
+      "blockedBy": [],
+      "steps": [
+        {
+          "id": "T-007.1",
+          "text": "Choose a color",
+          "done": false,
+          "blockedBy": []
+        },
+        {
+          "id": "T-007.2",
+          "text": "Buy paint and tape",
+          "done": false,
+          "blockedBy": [
+            "T-007.1"
+          ]
+        },
+        {
+          "id": "T-007.3",
+          "text": "Paint two coats",
+          "done": false,
+          "blockedBy": [
+            "T-007.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T-008",
+      "task": "Replace the smoke alarm battery",
+      "category": "House",
+      "tags": [
+        "#quick"
+      ],
+      "priority": "P1",
+      "status": "Done",
+      "due": "2026-12-15",
+      "nextStep": "",
+      "links": [],
+      "notes": "",
+      "blockedBy": [],
+      "steps": []
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "id": "T-003.1",
+      "change": "Step checked. Status: To do → In progress"
+    },
+    {
+      "date": "2026-12-15",
+      "id": "T-008",
+      "change": "Status: To do → Done. Next step: Buy a 9-volt battery → blank"
+    },
+    {
+      "date": "2026-12-14",
+      "id": "T-001.2",
+      "change": "Step checked. Next step: T-001.2 Order cedar boards → T-001.3 Screw the frames together"
+    },
+    {
+      "date": "2026-12-13",
+      "id": "T-001.1",
+      "change": "Step checked. Status: To do → In progress"
+    },
+    {
+      "date": "2026-12-12",
+      "id": "T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008",
+      "change": "Created"
+    }
+  ]
+}

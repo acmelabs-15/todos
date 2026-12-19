@@ -112,10 +112,11 @@ function blockerProblems(todos: Todo[], worked: WorkedTodo[]) {
       ...todo.steps.filter((step) => step.done).map((step) => step.id),
     ]),
   );
+  // A finished to-do keeps its blockers: they no longer hold anything up.
   for (const { id, blockedBy } of todos.flatMap((todo) => [todo, ...todo.steps])) {
     for (const blocker of blockedBy) {
       if (!needs.has(blocker)) problems.push({ id, problem: `blocked by ${blocker}, which is not in the list` });
-      else if (finished.has(blocker)) problems.push({ id, problem: `${blocker} is done; clear it from blocked by` });
+      else if (finished.has(blocker) && !finished.has(id)) problems.push({ id, problem: `${blocker} is done; clear it from blocked by` });
     }
   }
   for (const circle of findCircles(needs)) {
@@ -138,17 +139,27 @@ function followingProblems(todos: Todo[], worked: WorkedTodo[]) {
   });
 }
 
+/** The IDs a History row names, with a range such as "T-001 to T-013" written out. */
+function idsIn(text: string) {
+  const ranges = [...text.matchAll(/T-(\d{3,})\s*(?:to|-|–)\s*T-(\d{3,})(?!\.)/g)].flatMap(([, first, last]) => {
+    const count = Math.max(0, Number(last) - Number(first) + 1);
+    return Array.from({ length: count }, (_, index) => `T-${String(Number(first) + index).padStart(3, "0")}`);
+  });
+  return [...(text.match(ID_IN_TEXT) ?? []), ...ranges];
+}
+
 function historyProblems(todos: Todo[], history: HistoryRow[]) {
   const problems: Problem[] = [];
   const known = new Set(todos.flatMap((todo) => [todo.id, ...todo.steps.map((step) => step.id)]));
-  const named = new Set(history.flatMap((row) => String(row.id).match(ID_IN_TEXT) ?? []));
+  const named = new Set(history.flatMap((row) => idsIn(String(row.id))));
   for (const id of named) {
     if (!known.has(id)) problems.push({ id, problem: "History has this ID, and the list does not; to-dos are never deleted" });
   }
   for (const todo of todos) if (!named.has(todo.id)) problems.push({ id: todo.id, problem: "no History row" });
   if (history.some((row) => !isDate(row.date))) problems.push({ id: "History", problem: "a row's date is not YYYY-MM-DD" });
-  if (history.some((row, index) => index && row.date > history[index - 1]!.date)) {
-    problems.push({ id: "History", problem: "rows are not newest first" });
+  // Only the top is checked: older rows can't be moved, because History is never edited.
+  if (history.some((row) => row.date > history[0]!.date)) {
+    problems.push({ id: "History", problem: "the newest row is not at the top" });
   }
   return problems;
 }

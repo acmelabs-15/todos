@@ -35,10 +35,29 @@ test("check prints each problem and fails", async () => {
   expect(exitCode).toBe(1);
 });
 
+test("every command also takes an exported doc", async () => {
+  const exported = `${import.meta.dir}/fixtures/exported-doc.md`;
+  expect((await run(["check", exported])).exitCode).toBe(0);
+  expect(JSON.parse((await run(["read", exported])).out).title).toBe("Spring projects");
+});
+
+test("doc prints the call that creates the doc", async () => {
+  const { exitCode, out } = await run(["doc", await saved("right.json", picnicList())]);
+  expect(JSON.parse(out).doc.markdown).toStartWith("# Summer plans\n");
+  expect(exitCode).toBe(0);
+});
+
+test("doc refuses a list with problems", async () => {
+  const { exitCode, out, err } = await run(["doc", await saved("wrong.json", { ...picnicList(), categories: ["Home"] })]);
+  expect(err).toContain("wrong.json has 1 problem(s); run check first");
+  expect(out).toBe("");
+  expect(exitCode).toBe(2);
+});
+
 test.each([
   [["check", "missing.json"], "cannot read missing.json"],
-  [["check", await saved("broken.json", "{ not json")], "broken.json is not JSON"],
-  [["tidy"], "usage: bun todo-list.ts check <list.json>"],
+  [["check", await saved("broken.json", "{ not json")], "cannot read broken.json as a list"],
+  [["tidy"], "usage: bun todo-list.ts <command> <list>"],
 ])("says what went wrong for %p", async (args, message) => {
   const { exitCode, out, err } = await run(args);
   expect(err).toContain(message);
