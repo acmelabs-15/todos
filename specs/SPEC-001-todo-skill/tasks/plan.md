@@ -49,9 +49,9 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 04 | Show a list on the page | task | in-progress | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | in-progress | 03, 04 | — |
 | 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14, 15, 16, 17 | — |
-| 07 | Write the skill | task | open | 03, 05, 06 | — |
-| 08 | Evals for triggers and behavior | task | open | 06, 07 | — |
-| 09 | Install from the repository's link | task | open | 06, 07 | — |
+| 07 | Write the skill | task | in-progress | 03, 05, 06 | — |
+| 08 | Evals for triggers and behavior | task | in-progress | 06, 07 | — |
+| 09 | Install from the repository's link | task | in-progress | 06, 07 | — |
 | 10 | Checkpoint: the skill installs and triggers | checkpoint | open | 07, 08, 09 | — |
 | 11 | Compare runs with and without the skill | task | open | 06, 08, 10 | — |
 | 12 | Review and release | task | open | 06, 09, 10, 11 | — |

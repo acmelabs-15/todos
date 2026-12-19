@@ -12,9 +12,10 @@
     "test": "bun test",
     "check:records": "bun scripts/check-records.ts",
     "preview": "bun scripts/preview/preview.ts",
+    "check:skill": "bun scripts/check-skill.ts",
     "vendor": "bun scripts/vendor.ts",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun test && bun run check:records"
+    "check": "bun run typecheck && bun test && bun run check:records && bun run check:skill"
   },
   "devDependencies": {
     "@acmelabs/design-system": "0.3.3",

@@ -4,7 +4,7 @@ An agent skill that keeps a to-do list you and Claude share.
 
 You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: complete a step on the page or change a status, and it is in the doc a moment later, without asking Claude.
 
-> **In progress.** The doc, the page and the sync between them work, with a sample list. The skill's instructions, its evals and the install steps come next. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
+> **Not released yet.** The skill works, and its last tests are under way. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
 
 ## What you get
 
@@ -35,7 +35,32 @@ The first time, claude.ai asks whether the page may start it. If a sync can't ru
 
 ## Install
 
-The install steps for Claude Code and for the Claude app come with the first release.
+The skill needs [Bun](https://bun.sh) 1.4 where Claude runs commands. It makes its artifacts with your claude.ai account.
+
+### Claude Code
+
+```
+claude plugin marketplace add acmelabs-15/todo
+claude plugin install todo@todo
+```
+
+Then run `/reload-plugins` in a session that is open. `claude plugin list` shows `todo@todo`.
+
+### The Claude app, on the web or the desktop
+
+1. Open **Customize**, then the **Plugins** tab.
+2. Choose **Add**, **Add marketplace**, **Add from a repository**, and enter `acmelabs-15/todo`.
+3. Open **Discover**, select **todo**, and choose **Add**.
+
+It also reaches Claude Code when you are signed in there with the same account.
+
+### If you are an agent
+
+Someone gave you this link to install the skill, or a list told you to. In Claude Code, run the two commands above. In the Claude app only the person can add a plugin, so give them the three steps. Then load the skill before you touch the list. Without it, change nothing and say so.
+
+### Then
+
+Ask for a list: "Make me a to-do list for getting the garden ready." The first time you change something on the page, claude.ai asks whether the page may start its sync. Allow it.
 
 ## Work on it
 
@@ -45,7 +70,7 @@ You need [Bun](https://bun.sh) 1.4.
 bun install
 bun run preview   # the page with sample to-dos, at http://localhost:4173
 bun test
-bun run check     # the types, the tests and the records
+bun run check     # the types, the tests, the records and the skill
 ```
 
 The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:

@@ -11,7 +11,8 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 | The skill that people install | `skills/todo/` |
 | The tests of a file | `__tests__/` beside it, under the same name with `.test.ts` |
 | The page with sample to-dos | `scripts/preview/` |
-| Sample lists, and the evals from task 08 on | `evals/` |
+| Sample lists and the evals | `evals/` |
+| The manifests that make the repository installable | `.claude-plugin/` |
 | The spec, plan and tasks | `specs/SPEC-001-todo-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
 | The words this project uses | `GLOSSARY.md` |
@@ -24,8 +25,9 @@ bun test             # the scripts and the page's rules
 bun run preview      # the page with sample to-dos, at http://localhost:4173
 bun run vendor       # puts a new version of TanStack Virtual into the skill
 bun run check:records  # finds records that have fallen behind the code
+bun run check:skill  # the structure and trigger checks of addyosmani/agent-skills
 bun run typecheck    # TypeScript
-bun run check        # the types, the tests and the records
+bun run check        # the types, the tests, the records and the skill
 ```
 
 ## Rules

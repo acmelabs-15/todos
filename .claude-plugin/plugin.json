@@ -1,0 +1,11 @@
+{
+  "name": "todo",
+  "version": "0.1.0",
+  "description": "Keeps a to-do list as two linked claude.ai artifacts: a doc for agents and an interactive page for people.",
+  "author": { "name": "Peter Kloss", "url": "https://github.com/loriensleafs" },
+  "homepage": "https://github.com/acmelabs-15/todo",
+  "repository": "https://github.com/acmelabs-15/todo",
+  "license": "MIT",
+  "keywords": ["skills", "to-do", "tasks", "claude-docs", "artifacts"],
+  "skills": "./skills"
+}

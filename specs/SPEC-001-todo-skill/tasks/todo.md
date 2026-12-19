@@ -151,6 +151,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `skills/todo/SKILL.md`
+- `skills/todo/references/page.md`
+- `skills/todo/references/sync.md`
 
 **Scope:** S
 
@@ -168,6 +170,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Files likely touched:**
 - `evals/cases/todo.json`
 - `evals/fixtures/todo/request.md`
+- `evals/fixtures/todo/list.md`
 - `scripts/check-skill.ts`
 
 **Scope:** M

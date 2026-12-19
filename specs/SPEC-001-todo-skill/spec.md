@@ -81,7 +81,7 @@ bun test                # the scripts and the page's rules
 bun run preview         # the page with sample to-dos and a stand-in for Claude
 bun run vendor          # puts a new version of TanStack Virtual into the skill
 bun run check:records   # finds records that have fallen behind the code
-bun run check:skill     # the agent-skills structure and trigger checks, from task 08 on
+bun run check:skill     # the agent-skills structure and trigger checks
 bun run typecheck       # TypeScript
 bun run check           # the tests, the types and both checks
 ```
@@ -93,7 +93,7 @@ skills/todo/SKILL.md                  the workflow, under 500 lines
 skills/todo/assets/doc-template.md    the doc template
 skills/todo/assets/sync-prompt.md     what a sync run is told
 skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
-skills/todo/references/               doc format, page data, sync
+skills/todo/references/               the page and its data, the sync
 skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page
 **/__tests__/                         the tests of the files beside them
 evals/cases/todo.json                 trigger and behavior evals
