@@ -1,6 +1,6 @@
 {
   "name": "todos",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Keeps a to-do list as one interactive claude.ai page that you and Claude both change, in any chat or by voice.",
   "author": {
     "name": "Peter Kloss",
