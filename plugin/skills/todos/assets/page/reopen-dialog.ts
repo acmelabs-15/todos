@@ -50,7 +50,8 @@ function createRow() {
   );
 }
 
-function drawAffected(list: Element, affected: Affected[], resets: Set<string>) {
+/** The to-dos that are blocked again, each with what it blocks in turn once it starts over. */
+export function drawAffected(list: Element, affected: Affected[], resets: Set<string>) {
   (list as HTMLElement).hidden = !affected.length;
   keyed(
     list,
@@ -82,8 +83,8 @@ export function askReopen(
   let step = todo.steps.length - 1;
   const affected = () => affectedBy(todos, openedBy(todo, changes(step)), resets);
   const draw = () => {
-    find(".waiting").hidden = !affected().length;
-    drawAffected(find(".waiting > .rows"), affected(), resets);
+    find(".blocked").hidden = !affected().length;
+    drawAffected(find(".blocked > .rows"), affected(), resets);
   };
 
   setText(find('[slot="heading"]'), `Reopen “${todo.title}”?`);
@@ -100,7 +101,7 @@ export function askReopen(
     step = Number(detail.value);
     draw();
   });
-  on<{ checked: boolean }>(".waiting", "acme-change", ({ target, detail }) => {
+  on<{ checked: boolean }>(".blocked", "acme-change", ({ target, detail }) => {
     const id = markOf(around(target as Element, "li"), "key");
     if (detail.checked) {
       resets.add(id);
@@ -110,13 +111,13 @@ export function askReopen(
     draw();
   });
   on(".go", "click", () => {
-    const waiting = everyone(affected());
+    const blocked = everyone(affected());
     const all = [
       ...changes(step),
-      ...waiting.filter(({ id }) => resets.has(id)).flatMap(startOver),
+      ...blocked.filter(({ id }) => resets.has(id)).flatMap(startOver),
     ];
     end();
-    reopen([...all, ...review(todo.id, waiting)]);
+    reopen([...all, ...review(todo.id, blocked)]);
   });
 
   draw();

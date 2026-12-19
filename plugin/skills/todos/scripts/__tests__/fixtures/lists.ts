@@ -1,14 +1,25 @@
-import type { HistoryRow, List, Step, Todo } from "../../list";
+import type { Entry, List, Step, Todo } from "../../list";
 
 const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({
   id,
   text,
   done,
   blockedBy,
+  order: Number(id.split(".")[1]),
 });
 
 const ADDED = "2030-05-01T14:00:00Z";
-export const row = (at: string, id: string, change: string): HistoryRow => ({ at, id, change });
+/** An entry by the person on the page. */
+export const entry = (at: string, changed: Entry["changed"], more: Partial<Entry> = {}): Entry => ({
+  at,
+  by: "person",
+  changed,
+  because: "",
+  reverts: "",
+  ...more,
+});
+export const added = (id: string, title: string, at = ADDED) =>
+  entry(at, { [id]: { title: ["", title] } }, { by: "Claude" });
 
 const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
   id,
@@ -25,7 +36,7 @@ const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
   started: false,
   suggestion: "",
   review: [],
-  history: [row(ADDED, id, "Added")],
+  history: [added(id, title)],
   ...parts,
 });
 
@@ -47,7 +58,10 @@ export const picnicList = (): List => ({
         step("T-001.2", "Invite two friends"),
         step("T-001.3", "Pack the basket", false, ["T-001.2", "T-002"]),
       ],
-      history: [row("2030-05-02T09:30:00Z", "T-001.1", "Checked"), row(ADDED, "T-001", "Added")],
+      history: [
+        entry("2030-05-02T09:30:00Z", { "T-001.1": { done: [false, true] } }),
+        added("T-001", "Plan the picnic"),
+      ],
     }),
     todo("T-002", "Buy a blanket", { steps: [step("T-002.1", "Order one online")] }),
     todo("T-003", "Water the tomatoes", {
@@ -60,5 +74,5 @@ export const picnicList = (): List => ({
   history: [],
 });
 
-export const byId = <T extends { id: string }>(entries: T[], id: string) =>
-  entries.find((entry) => entry.id === id)!;
+export const byId = <T extends { id: string }>(all: T[], id: string) =>
+  all.find((each) => each.id === id)!;

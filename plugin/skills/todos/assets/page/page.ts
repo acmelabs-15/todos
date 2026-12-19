@@ -30,6 +30,7 @@ import { follow } from "./documents";
 import type { About } from "./documents";
 import { $, fill, h, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
+import { effectsOf } from "./effects";
 import { exportRows } from "./export-rows";
 import {
   categoryAddress,
@@ -89,7 +90,7 @@ const look = {
 };
 
 const note = createNote();
-const changes = createChanges({ changed: () => draw(), saved: note.saved });
+const changes = createChanges(() => draw());
 /** The to-dos as the database has them, or as they would be with more changes. */
 const worked = (more: Change[] = []) => workOut(store.todos ?? [], more);
 const open = (id: string) => {
@@ -99,15 +100,17 @@ const open = (id: string) => {
 const actions = createActions({
   todos: worked,
   after: worked,
-  save(made) {
+  save(made, reverts) {
     const inSight = new Set(arrange(worked(), look.order, shownFilter()).open.map(({ id }) => id));
     for (const { id } of made) {
       if (inSight.has(todoOf(id))) {
         look.filter.keep.add(todoOf(id));
       }
     }
-    changes.save(made, worked());
+    return changes.save(made, worked(), reverts);
   },
+  about: () => store.list ?? { categories: [], tags: [] },
+  today: () => today(),
   draw: () => draw(),
 });
 const cards = createCardList($("list"), actions);
@@ -205,17 +208,25 @@ function drawSidebar({ categories }: About, todos: WorkedTodo[]) {
   );
 }
 
-function drawHistory({ history }: About, todos: WorkedTodo[], context: DrawContext) {
+function drawHistory(about: About, todos: WorkedTodo[], context: DrawContext) {
   if ($<Openable>("history").open) {
+    const { names, effects, timeZone, today: day } = context;
+    // Seen from its History, the list is a to-do without steps and with facts of its own.
+    const list = { ...about, id: "list", steps: [] } as unknown as Todo;
     updateHistory(part($("history"), ".history-rows"), {
-      rows: wholeHistory(todos, history),
-      aboutOf: ({ id }) => (id ? (context.names.get(id) ?? id) : "The list itself"),
-      timeZone: context.timeZone,
-      today: context.today,
+      items: wholeHistory(todos, list),
+      isWhole: true,
       owner: "list",
+      names,
+      effects,
+      timeZone,
+      today: day,
     });
   }
 }
+
+/** Working out what each action did to others takes a while in a long list, and only a History shows it. */
+const isHistoryOpen = () => Boolean(look.detail) || $<Openable>("history").open;
 
 /** Takes the placeholders away. */
 function stopLoading() {
@@ -274,6 +285,7 @@ function draw() {
     today: today(),
     timeZone: list.timeZone,
     saving: changes.saving,
+    effects: isHistoryOpen() ? effectsOf(store.todos) : [],
   };
   drawList(list, todos, context);
   drawOpenDetail(todos, context);
@@ -321,7 +333,7 @@ function chooseView(view: View) {
 function followAddress() {
   const address = location.hash.slice(1);
   look.detail = isTodoId(address) ? address : "";
-  note.look(look.detail);
+  note.update(store.todos, look.detail);
   const category = categoryIn(address, store.list?.categories ?? []);
   if (category === undefined || category === look.filter.category) {
     return draw();
@@ -365,7 +377,7 @@ function followPerson() {
     }
   });
   const historySearch = $<HTMLElement & { value: string }>("history-search");
-  $("history").append(createHistory(historySearch, true));
+  $("history").append(createHistory(historySearch, actions.revert, true));
   $("show-history").addEventListener("click", () => {
     historySearch.value = "";
     $<Openable>("history").open = true;
@@ -426,6 +438,7 @@ async function readList() {
     },
     todos({ todos, damaged }) {
       Object.assign(store, { todos, damaged });
+      note.update(todos, look.detail);
       arrived();
     },
     failed(error) {

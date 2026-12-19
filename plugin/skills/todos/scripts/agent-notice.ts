@@ -15,8 +15,8 @@ export const AGENT_NOTICE =
  */
 export const LIST_NOTICE =
   `${AGENT_NOTICE} If you can't, and the person still wants something changed, make each change ` +
-  "with one `update` of its `todos` document that also adds a row to `history`, under the time now in UTC. " +
-  'A priority: {"priority":"P0","history":{"2030-03-29T10:30:00Z":[{"id":"T-001","change":"Priority: P2 → P0"}]}}. ' +
-  'A finished step: {"steps":{"T-001.2":{"done":true}},"history":{"2030-03-29T10:30:00Z":[{"id":"T-001.2","change":"Checked"}]}}. ' +
+  "with one `update` of its `todos` document that also adds an entry to `history`, under the time now in UTC, with the old and the new value. " +
+  'A priority: {"priority":"P0","history":{"2030-03-29T10:30:00Z":{"by":"Claude","changed":{"T-001":{"priority":["P2","P0"]}}}}}. ' +
+  'A finished step: {"steps":{"T-001.2":{"done":true}},"history":{"2030-03-29T10:30:00Z":{"by":"Claude","changed":{"T-001.2":{"done":[false,true]}}}}}. ' +
   `${FORMAT_URL} has the write for every other kind of change. ` +
   "Change nothing else, delete nothing, and say that the skill is missing.";

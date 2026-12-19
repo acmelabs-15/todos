@@ -632,15 +632,15 @@ acme-drawer [slot="heading"] {
 .details acme-heading {
   margin-bottom: 8px;
 }
-/* What waits for a to-do that is open again, and under each one what waits for that. */
+/* What a to-do blocks that is open again, and under each one what that blocks. */
 .which acme-radio-group {
   display: block;
   margin-top: 8px;
 }
-.waiting acme-text {
+.blocked acme-text {
   margin-block: 4px 8px;
 }
-.waiting .affected acme-text {
+.blocked .affected acme-text {
   margin: 0;
 }
 .affected {
@@ -658,10 +658,10 @@ acme-drawer [slot="heading"] {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-.waiting .rows {
+.blocked .rows {
   margin: 0;
 }
-.waiting li .rows {
+.blocked li .rows {
   padding-inline-start: 20px;
 }
 .status-line {
@@ -810,9 +810,61 @@ acme-open-in-new-icon {
 acme-timeline-item {
   overflow-wrap: anywhere;
 }
-acme-timeline time {
-  font-size: 0.875rem;
+/* The day and who did it, with the button at the end of the line. All of them are as high as the button, so that a row without one lines up. */
+.when {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
   color: var(--text-2);
+}
+.when .by:not(:empty)::before {
+  content: "by ";
+}
+.when .by:empty {
+  display: none;
+}
+.when acme-tooltip {
+  margin-inline-start: auto;
+}
+.when .revert {
+  margin-block: -4px;
+}
+.lines > * {
+  display: block;
+}
+.lines a,
+.see {
+  color: inherit;
+  text-decoration: underline;
+}
+.see {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.see:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--ds-focus-ring);
+}
+/* The entry that a link led to. */
+acme-timeline-item acme-heading:focus {
+  width: fit-content;
+  max-width: calc(100% - 4px);
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--ds-focus-ring);
+}
+#revert .what {
+  overflow-wrap: anywhere;
+}
+.plain {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  overflow-wrap: anywhere;
 }
 /* As tall as all of its rows. Only the ones near the screen are in it. */
 .timeline {

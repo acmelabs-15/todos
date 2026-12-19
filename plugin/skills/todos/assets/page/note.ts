@@ -1,29 +1,97 @@
 /**
- * A note for Claude about what the person does here (DEC-036). Where the page is
- * open beside a chat, claude.ai hands it over with the person's next message.
+ * A note for Claude about what the person did here (DEC-036). Where the page is
+ * open beside a chat, claude.ai hands it over with the person's next message. It is
+ * made from the History in the database, so it also has what was done before the
+ * page was loaded again, and what was done on another device.
  */
-import type { HistoryRow } from "../../scripts/list";
+import { byTime } from "../../scripts/documents";
+import type { Entry, Todo } from "../../scripts/list";
+import { PERSON } from "./changes";
 import type { Room } from "./claude";
 
-/** The note may hold 4 KiB. The History of the list has the rest. */
-const MOST_CHANGES = 15;
-const LONGEST_CHANGE = 120;
-
-const short = (text: string) =>
-  text.length > LONGEST_CHANGE ? `${text.slice(0, LONGEST_CHANGE)}…` : text;
+/** The room takes 4 KiB for everything that a page says. */
+const MOST_BYTES = 3800;
+/** A long text is cut, and not the number of actions. The database has it in full. */
+const LONGEST_VALUE = 160;
 
 const ABOUT =
-  "What the person did on this to-do page since it opened, newest first. `open` is the to-do they look at now. Read `todos/<ID>` before you change one.";
+  "What people did on this to-do page, newest first, each fact as old → new. `open` is the to-do they look at now. `older` counts the actions that did not fit; the `history` of the to-dos has those. The `todos` skill says how to use this note.";
+
+type Action = {
+  at: string;
+  todo: string;
+  title: string;
+  did: string;
+  because?: string;
+  reverts?: string;
+};
+
+/** The room takes no line breaks and no invisible characters. */
+const plain = (text: string) => text.replaceAll(/\p{C}/gu, " ");
+function inShort(value: unknown) {
+  const text = plain(JSON.stringify(value));
+  return text.length > LONGEST_VALUE ? `${text.slice(0, LONGEST_VALUE)}…` : text;
+}
+
+const actionOf = ({ id, title }: Todo, { at, changed, because, reverts }: Entry): Action => ({
+  at,
+  todo: id,
+  title: plain(title),
+  did: Object.entries(changed)
+    .flatMap(([about, facts]) =>
+      Object.entries(facts).map(
+        ([fact, [from, to]]) => `${about} ${fact}: ${inShort(from)} → ${inShort(to)}`,
+      ),
+    )
+    .join("; "),
+  ...(because && { because }),
+  ...(reverts && { reverts }),
+});
+
+const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+
+/** As many actions of people as fit, the newest first, and how many more there are. */
+export function noteOf(todos: Todo[], open: string) {
+  const all = byTime(
+    todos.flatMap((todo) =>
+      todo.history
+        .filter(({ by }) => by === PERSON)
+        .map((entry) => ({ at: entry.at, todo, entry })),
+    ),
+  );
+  const note = { about: ABOUT, open: open || null, did: [] as Action[], older: all.length };
+  let bytes = bytesOf(note);
+  for (const { todo, entry } of all) {
+    const action = actionOf(todo, entry);
+    bytes += bytesOf(action) + 1;
+    if (bytes > MOST_BYTES) {
+      break;
+    }
+    note.did.push(action);
+    note.older -= 1;
+  }
+  return note;
+}
 
 export function createNote() {
   let room: Room | undefined;
+  let seen: Todo[] | undefined;
   let open = "";
-  let changes: HistoryRow[] = [];
+  let told = "";
 
   /** Nobody waits for it, and the page does the same without it. */
   async function tell() {
+    if (!room || !seen) {
+      return;
+    }
+    const note = noteOf(seen, open);
+    const text = JSON.stringify(note);
+    if (text === told) {
+      return;
+    }
+    told = text;
     try {
-      await room?.presence({ about: ABOUT, open: open || null, changes });
+      await room.presence(note);
     } catch (error) {
       console.warn("Claude was not told what changed:", error);
     }
@@ -34,14 +102,11 @@ export function createNote() {
       room = found;
       void tell();
     },
-    saved(rows: HistoryRow[]) {
-      const told = rows.map((row) => ({ ...row, change: short(row.change) }));
-      changes = [...told, ...changes].slice(0, MOST_CHANGES);
-      void tell();
-    },
-    look(id: string) {
-      if (id !== open) {
-        open = id;
+    /** What the database has now, and the to-do that the person looks at. */
+    update(todos: Todo[] | undefined, looksAt: string) {
+      if (todos !== seen || looksAt !== open) {
+        seen = todos;
+        open = looksAt;
         void tell();
       }
     },

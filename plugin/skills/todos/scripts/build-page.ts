@@ -89,6 +89,7 @@ const COMPONENTS = [
   "toast-viewport",
   "toc",
   "tooltip",
+  "undo-icon",
   "v-stack",
   "view-kanban-icon",
   "view-list-icon",

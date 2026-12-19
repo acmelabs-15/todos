@@ -26,7 +26,7 @@ for (let change = Number(wish.get("history")); change > 0; change -= 1) {
   const at = new Date(Date.UTC(2026, 11, 1) - change * 3_600_000).toISOString();
   const { "todos/T-001": todo } = previewDocuments;
   Object.assign(todo?.history ?? {}, {
-    [at]: [{ id: "T-001.1", change: change % 2 ? "Checked" : "Unchecked" }],
+    [at]: { by: "person", changed: { "T-001.1": { done: [!(change % 2), Boolean(change % 2)] } } },
   });
 }
 const listeners = new Set<() => void>();

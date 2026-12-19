@@ -64,18 +64,39 @@
       "history": [
         {
           "at": "2026-12-14T16:45:00Z",
-          "id": "T-001.2",
-          "change": "Checked"
+          "by": "person",
+          "changed": {
+            "T-001.2": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-13T18:20:00Z",
-          "id": "T-001.1",
-          "change": "Checked"
+          "by": "person",
+          "changed": {
+            "T-001.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-001",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-001": {
+              "title": [
+                "",
+                "Build two raised beds"
+              ]
+            }
+          }
         }
       ]
     },
@@ -116,18 +137,41 @@
       "history": [
         {
           "at": "2026-12-16T19:30:00Z",
-          "id": "T-002",
-          "change": "Blocked by: blank → T-009"
+          "by": "Claude",
+          "changed": {
+            "T-002": {
+              "blockedBy": [
+                [],
+                [
+                  "T-009"
+                ]
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-14T16:45:00Z",
-          "id": "T-002.1",
-          "change": "Checked"
+          "by": "person",
+          "changed": {
+            "T-002.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-002",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-002": {
+              "title": [
+                "",
+                "Get a soil delivery"
+              ]
+            }
+          }
         }
       ]
     },
@@ -182,13 +226,27 @@
       "history": [
         {
           "at": "2026-12-16T19:30:00Z",
-          "id": "T-003.1",
-          "change": "Checked"
+          "by": "person",
+          "changed": {
+            "T-003.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-003",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-003": {
+              "title": [
+                "",
+                "Plan the block party"
+              ]
+            }
+          }
         }
       ]
     },
@@ -224,8 +282,15 @@
       "history": [
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-004",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-004": {
+              "title": [
+                "",
+                "Fix the dripping kitchen tap"
+              ]
+            }
+          }
         }
       ]
     },
@@ -246,8 +311,15 @@
       "history": [
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-005",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-005": {
+              "title": [
+                "",
+                "Return the library books"
+              ]
+            }
+          }
         }
       ]
     },
@@ -282,8 +354,15 @@
       "history": [
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-006",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-006": {
+              "title": [
+                "",
+                "Plant the spring seeds"
+              ]
+            }
+          }
         }
       ]
     },
@@ -324,8 +403,15 @@
       "history": [
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-007",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-007": {
+              "title": [
+                "",
+                "Paint the hallway"
+              ]
+            }
+          }
         }
       ]
     },
@@ -352,13 +438,27 @@
       "history": [
         {
           "at": "2026-12-15T23:10:00Z",
-          "id": "T-008.1",
-          "change": "Checked"
+          "by": "person",
+          "changed": {
+            "T-008.1": {
+              "done": [
+                false,
+                true
+              ]
+            }
+          }
         },
         {
           "at": "2026-12-12T17:05:00Z",
-          "id": "T-008",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-008": {
+              "title": [
+                "",
+                "Replace the smoke alarm battery"
+              ]
+            }
+          }
         }
       ]
     },
@@ -381,8 +481,15 @@
       "history": [
         {
           "at": "2026-12-16T19:30:00Z",
-          "id": "T-009",
-          "change": "Added"
+          "by": "Claude",
+          "changed": {
+            "T-009": {
+              "title": [
+                "",
+                "Confirm the soil order"
+              ]
+            }
+          }
         }
       ]
     }

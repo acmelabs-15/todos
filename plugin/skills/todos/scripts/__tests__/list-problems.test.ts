@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { List } from "../list";
 import { checkList } from "../list-problems";
-import { picnicList, row } from "./fixtures/lists";
+import { entry, picnicList } from "./fixtures/lists";
 
 /** Breaks one thing in the invented list, and returns what the checker says. */
 function problemsAfter(change: (list: List) => void) {
@@ -35,9 +35,13 @@ describe("IDs", () => {
   test("names a step that History has and the to-do lost", () =>
     expect(
       problemsAfter((list) =>
-        list.todos[0]!.history.push(row("2030-05-01T14:00:00Z", "T-001.7", "Added")),
+        list.todos[0]!.history.push(
+          entry("2030-05-01T15:00:00Z", { "T-001.7": { text: ["", "Find a ball"] } }),
+        ),
       ),
-    ).toContain("T-001: History has T-001.7, which is not here; nothing is ever deleted"));
+    ).toContain(
+      "T-001: the entry at 2030-05-01T15:00:00Z is about T-001.7, which is not here; nothing is ever deleted",
+    ));
 });
 
 describe("values", () => {
@@ -64,7 +68,7 @@ describe("values", () => {
     ["done", true, "T-002: done is only for a to-do without steps; check its steps instead"],
     [
       "steps",
-      [{ id: "T-002.1", text: "", done: false, blockedBy: [] }],
+      [{ id: "T-002.1", text: "", done: false, blockedBy: [], order: 1 }],
       "T-002.1: the step is blank",
     ],
   ])("names a wrong %s: %p", (fact, value, problem) =>
@@ -109,31 +113,39 @@ describe("blockers", () => {
 });
 
 describe("History", () => {
-  const changed = { at: "2030-05-03T08:00:00Z", id: "T-002", change: "Title changed" };
+  const AT = "2030-05-03T08:00:00Z";
+  /** An entry that says what the blanket's due date was before. */
+  const dated = entry(AT, { "T-002": { due: ["2030-05-20", ""] } });
+  const told = (more: object, change: (list: List) => void = () => {}) =>
+    problemsAfter((list) => {
+      change(list);
+      list.todos[1]!.history.unshift({ ...dated, ...more });
+    });
+  test("is right when each entry says what the to-do had before and after", () =>
+    expect(told({})).toEqual([]));
   test.each([
-    [
-      { at: "2030-05-03" },
-      "T-002: History has the time 2030-05-03; use UTC, such as 2030-03-29T10:30:00Z",
-    ],
-    [
-      { at: "2030-05-03T08:00:00-07:00" },
-      "T-002: History has the time 2030-05-03T08:00:00-07:00; use UTC, such as 2030-03-29T10:30:00Z",
-    ],
-    [{ change: " " }, "T-002: a History row does not say what changed"],
-    [{ id: "T-001" }, "T-002: History has T-001, which is not here; nothing is ever deleted"],
-    [{ id: "everything" }, "T-002: History has the ID everything"],
-  ])("names a row with %p", (part, problem) =>
-    expect(problemsAfter((list) => list.todos[1]!.history.push({ ...changed, ...part }))).toEqual([
-      problem,
-    ]),
+    [{ at: "2030-05-03" }, "at 2030-05-03 needs a time in UTC, such as 2030-03-29T10:30:00Z"],
+    [{ by: " " }, `at ${AT} does not say who did it in by`],
+    [{ changed: {} }, `at ${AT} does not say what changed`],
+    [{ changed: { "T-001": { due: ["", ""] } } }, `at ${AT} is about T-001, which is not here`],
+    [{ changed: { "T-002": { color: ["", ""] } } }, `at ${AT} names color, which is not a fact`],
+    [{ because: "T-010" }, `at ${AT} is because of T-010, which is not in the list`],
+    [{ reverts: "2030-05-02T08:00:00Z" }, `at ${AT} reverts one at 2030-05-02T08:00:00Z`],
+  ])("names an entry with %p", (part, problem) =>
+    expect(told(part).join("\n")).toContain(`T-002: the entry ${problem}`),
   );
-  test("can be about the list itself, and then names no to-do", () => {
+  test("names two entries with the same time, because only one of them can be kept", () =>
     expect(
-      problemsAfter((list) => list.history.push({ ...changed, id: "", change: "Tag added" })),
-    ).toEqual([]);
-    expect(problemsAfter((list) => list.history.push(changed))).toEqual([
-      "list: History has T-002, which is not here; nothing is ever deleted",
-    ]);
+      problemsAfter((list) => list.todos[1]!.history.unshift(dated, structuredClone(dated))),
+    ).toContain("T-002: two entries have the same time"));
+  test("names a change that has no entry", () =>
+    expect(problemsAfter((list) => (list.todos[0]!.history[0]!.changed = {}))).not.toEqual([]));
+  test("can be about the list itself", () => {
+    const tags = entry(AT, { list: { tags: [["#quick"], ["#quick", "#this-week"]] } });
+    expect(problemsAfter((list) => list.history.push(tags))).toEqual([]);
+    expect(problemsAfter((list) => list.history.push(dated)).join("\n")).toContain(
+      "is about T-002, which is not here",
+    );
   });
   test("can be missing, because a new list has none yet", () =>
     expect(problemsAfter((list) => (list.todos[1]!.history = []))).toEqual([]));

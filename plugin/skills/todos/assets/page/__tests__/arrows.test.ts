@@ -48,7 +48,7 @@ describe("an arrow", () => {
 
   test("is gone when the one step that it waited for is done", () => {
     const { arrows } = found(([, blanket, tomatoes]) => {
-      blanket!.steps.push({ id: "T-002.9", text: "Fold it", done: true, blockedBy: [] });
+      blanket!.steps.push({ id: "T-002.9", text: "Fold it", done: true, blockedBy: [], order: 9 });
       tomatoes!.blockedBy = ["T-002.9"];
     });
     expect(arrows.map(({ target }) => target)).toEqual(["T-001"]);

@@ -1,4 +1,4 @@
-import type { HistoryRow, Link, List, Step, Todo } from "./list";
+import type { Changed, Entry, Link, List, Step, Todo } from "./list";
 import type { Problem } from "./list-problems";
 
 type Parts = Record<string, unknown>;
@@ -33,6 +33,29 @@ function reader(parts: Parts, id: string, problems: Problem[]) {
       }
       return value === true;
     },
+    number(name: string, or: number) {
+      const { [name]: value = or } = parts;
+      if (typeof value !== "number") {
+        wrong(`${name} is not a number`);
+      }
+      return typeof value === "number" ? value : or;
+    },
+    /** Each fact under its ID, with its old and its new value. */
+    changed() {
+      const { changed = {} } = parts;
+      const whole: Changed = {};
+      for (const [about, facts] of isParts(changed) ? Object.entries(changed) : []) {
+        for (const [fact, pair] of isParts(facts) ? Object.entries(facts) : []) {
+          if (Array.isArray(pair) && pair.length === 2) {
+            whole[about] = { ...whole[about], [fact]: pair as [unknown, unknown] };
+          }
+        }
+      }
+      if (JSON.stringify(whole) !== JSON.stringify(changed)) {
+        wrong("a History entry needs [old, new] for each fact that it changed");
+      }
+      return whole;
+    },
     texts(name: string) {
       const all = values(name);
       if (all.some((value) => typeof value !== "string")) {
@@ -40,10 +63,10 @@ function reader(parts: Parts, id: string, problems: Problem[]) {
       }
       return all.filter((value) => typeof value === "string");
     },
-    each<T>(name: string, kind: string, read: (parts: Parts) => T) {
+    each<T>(name: string, kind: string, read: (parts: Parts, index: number) => T) {
       const all = values(name);
       if (!all.every(isParts)) {
-        wrong(`${name} has something that is not a ${kind}`);
+        wrong(`${name} has something that is not ${kind}`);
       }
       return all.filter(isParts).map(read);
     },
@@ -59,20 +82,27 @@ const nameOf = (parts: Parts, or: string) => (typeof parts.id === "string" && pa
 export function fillList(value: unknown): { list: List; problems: Problem[] } {
   const problems: Problem[] = [];
 
-  const step = (parts: Parts): Step => {
+  const step = (parts: Parts, index: number): Step => {
     const read = reader(parts, nameOf(parts, "a step"), problems);
     return {
       id: read.text("id"),
       text: read.text("text"),
       done: read.flag("done"),
       blockedBy: read.texts("blockedBy"),
+      order: read.number("order", index + 1),
     };
   };
-  const row =
+  const entry =
     (owner: string) =>
-    (parts: Parts): HistoryRow => {
+    (parts: Parts): Entry => {
       const read = reader(parts, owner, problems);
-      return { at: read.text("at"), id: read.text("id"), change: read.text("change") };
+      return {
+        at: read.text("at"),
+        by: read.text("by"),
+        changed: read.changed(),
+        because: read.text("because"),
+        reverts: read.text("reverts"),
+      };
     };
   const todo = (parts: Parts): Todo => {
     const id = nameOf(parts, "a to-do");
@@ -89,14 +119,14 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       due: read.text("due"),
       tags: read.texts("tags"),
       blockedBy: read.texts("blockedBy"),
-      links: read.each("links", "link", link),
+      links: read.each("links", "a link", link),
       details: read.text("details"),
-      steps: read.each("steps", "step", step),
+      steps: read.each("steps", "a step", step),
       done: read.flag("done"),
       started: read.flag("started"),
       suggestion: read.text("suggestion"),
       review: read.texts("review"),
-      history: read.each("history", "row", row(id)),
+      history: read.each("history", "an entry", entry(id)),
     };
   };
 
@@ -106,8 +136,8 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
     timeZone: read.text("timeZone"),
     categories: read.texts("categories"),
     tags: read.texts("tags"),
-    todos: read.each("todos", "to-do", todo),
-    history: read.each("history", "row", row("list")),
+    todos: read.each("todos", "a to-do", todo),
+    history: read.each("history", "an entry", entry("list")),
   };
   return { list, problems };
 }

@@ -45,7 +45,7 @@ test("factOf says what a list holds now, and nothing for what is not there", () 
   const { todos } = picnicList();
   expect(factOf(todos, { id: "T-001.1", fact: "done" })).toBe(true);
   expect(factOf(todos, { id: "T-001", fact: "priority" })).toBe("P1");
-  expect(factOf(todos, { id: "T-001", fact: "review" })).toBe("");
+  expect(factOf(todos, { id: "T-001", fact: "review" })).toEqual([]);
   // A to-do with steps has no checkbox of its own.
   for (const id of ["T-001", "T-001.9", "T-009"]) {
     expect(factOf(todos, { id, fact: "done" })).toBeUndefined();
@@ -128,7 +128,7 @@ describe("changes that are still being saved", () => {
         { id: "T-002", fact: "started", value: true },
         { id: "T-002", fact: "priority", value: "P0" },
         { id: "T-002", fact: "suggestion", value: "" },
-        { id: "T-002", fact: "review", value: "T-003" },
+        { id: "T-002", fact: "review", value: ["T-003"] },
       ])[1],
     ).toMatchObject({ status: "In progress", started: true, priority: "P0", suggestion: "" });
   });
@@ -210,6 +210,7 @@ describe("the order of the to-dos", () => {
           id: "T-002.2",
           text: "Wash it",
           done: false,
+          order: 2,
           blockedBy: ["T-001.2"],
         });
       }),

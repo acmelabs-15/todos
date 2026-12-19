@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, mock, setSystemTime, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
-import type { Change, HistoryRow } from "../../../scripts/list";
+import type { Change } from "../../../scripts/list";
 import { createChanges, SLOW_MS } from "../changes";
 import type { Database } from "../claude";
 
@@ -26,10 +26,9 @@ function page() {
       },
     }),
   } as unknown as Database;
-  const saved = mock<(rows: HistoryRow[]) => void>(() => {});
-  const changes = createChanges({ changed: () => {}, saved });
+  const changes = createChanges(() => {});
   changes.connect(db);
-  return { changes, saved, writes, save: (...made: Change[]) => changes.save(made, todos) };
+  return { changes, writes, save: (...made: Change[]) => changes.save(made, todos) };
 }
 
 /** Lets everything run that only waits for a promise. */
@@ -52,8 +51,8 @@ afterEach(() => {
 });
 
 describe("a change", () => {
-  test("is one write to its to-do with the History row in it, and nothing else", async () => {
-    const { changes, saved, writes, save } = page();
+  test("is one write to its to-do with its entry in it, and nothing else", async () => {
+    const { changes, writes, save } = page();
     save(invited, urgent);
     expect([...changes.saving]).toEqual(["T-001.2.done", "T-001.priority"]);
     expect(writes.map(({ path, data }) => ({ path, data }))).toEqual([
@@ -63,26 +62,17 @@ describe("a change", () => {
           steps: { "T-001.2": { done: true } },
           priority: "P0",
           history: {
-            [NOW]: [
-              { id: "T-001.2", change: "Checked" },
-              { id: "T-001", change: "Priority: P1 → P0" },
-            ],
+            [NOW]: {
+              by: "person",
+              changed: { "T-001.2": { done: [false, true] }, "T-001": { priority: ["P1", "P0"] } },
+            },
           },
         },
       },
     ]);
-    expect(saved).not.toHaveBeenCalled();
     writes[0]!.answer();
     await settle();
     expect([changes.saving.size, changes.hasFailed]).toEqual([0, false]);
-    expect(saved.mock.calls).toEqual([
-      [
-        [
-          { at: NOW, id: "T-001.2", change: "Checked" },
-          { at: NOW, id: "T-001", change: "Priority: P1 → P0" },
-        ],
-      ],
-    ]);
   });
 
   test("goes to the database in the order it was made, and is being saved until the last one is", async () => {
@@ -98,14 +88,13 @@ describe("a change", () => {
     expect(changes.saving.size).toBe(0);
   });
 
-  test("that was refused is said to be not saved until the next one, and nobody is told of it", async () => {
-    const { changes, saved, writes, save } = page();
+  test("that was refused is said to be not saved until the next one", async () => {
+    const { changes, writes, save } = page();
     save(urgent);
     writes[0]!.answer(new Error("refused"));
     await settle();
     expect([changes.saving.size, changes.hasFailed]).toEqual([0, true]);
     expect(console.warn).toHaveBeenCalled();
-    expect(saved).not.toHaveBeenCalled();
     save(urgent);
     expect(changes.hasFailed).toBe(false);
   });

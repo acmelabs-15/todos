@@ -55,7 +55,7 @@ Peter approved this plan's task sizes, order and split on 2026-12-18. He then as
 
 On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
 
-On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release.
+On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release. The same day he asked that the note from the page has everything between two messages, and that the skill says how to use it (task 31).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -85,13 +85,14 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 21 | Save what a person changes | task | in-progress | 20 | — |
 | 22 | Show the whole History and no sync | task | in-progress | 20, 21 | — |
 | 23 | Rewrite the skill for one live list | task | in-progress | 20 | — |
-| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30 | — |
+| 24 | Checkpoint: the page and Claude change the same list | checkpoint | in-progress | 21, 22, 23, 26, 27, 28, 29, 30, 31 | — |
 | 25 | Review, release and clean up | task | open | 21, 22, 23, 24 | — |
 | 26 | Turn outside blockers into to-dos | task | in-progress | 20, 21 | — |
-| 27 | Keep the old and the new values of each action | task | open | 20, 21, 26 | — |
-| 28 | Show what an action blocked and unblocked | task | open | 27 | — |
-| 29 | Revert an action from its History entry | task | open | 27, 28 | — |
-| 30 | Teach the skill the new History | task | open | 23, 27, 29 | — |
+| 27 | Keep the old and the new values of each action | task | in-progress | 20, 21, 26 | — |
+| 28 | Show what an action blocked and unblocked | task | in-progress | 27 | — |
+| 29 | Revert an action from its History entry | task | in-progress | 27, 28 | — |
+| 30 | Teach the skill the new History | task | in-progress | 23, 27, 29 | — |
+| 31 | Tell Claude everything that happened between two messages | task | in-progress | 27, 30 | — |
 
 ## Parallel waves
 | Wave | Rows |
@@ -103,10 +104,11 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 5 | 28 |
 | 6 | 29 |
 | 7 | 30 |
-| 8 | 24 (checkpoint) |
-| 9 | 25 |
+| 8 | 31 |
+| 9 | 24 (checkpoint) |
+| 10 | 25 |
 
-Critical path, 9 rows: 20, 21, 26, 27, 28, 29, 30, 24, 25.
+Critical path, 10 rows: 20, 21, 26, 27, 28, 29, 30, 31, 24, 25.
 
 Files that more than one task in a wave touches: none.
 

@@ -7,7 +7,7 @@ import { createDetails, updateDetails } from "./details";
 import { around, h, markOf, part, setText } from "./dom";
 import type { Openable } from "./dom";
 import { createFacts, updateFacts } from "./facts";
-import { createHistory, createHistorySearch, updateHistory } from "./history";
+import { createHistory, createHistorySearch, ownHistory, updateHistory } from "./history";
 import {
   createLinks,
   createSection,
@@ -24,9 +24,9 @@ export type DetailView = {
   blocks: WorkedTodo[];
 } & DrawContext;
 
-function createHistorySection() {
+function createHistorySection({ revert }: DetailActions) {
   const field = createHistorySearch();
-  const section = createSection("History", createHistory(field));
+  const section = createSection("History", createHistory(field, revert));
   part(section, ".section-head").append(field);
   return section;
 }
@@ -59,7 +59,7 @@ function createDetail(actions: DetailActions) {
     createTodoSection("Blocked by"),
     createTodoSection("Blocks"),
     createLinks(),
-    createHistorySection(),
+    createHistorySection(actions),
   ];
 }
 
@@ -109,13 +109,15 @@ export function drawDetail(drawer: Openable, view: DetailView, actions: DetailAc
     "Stop blocking this one",
   );
   updateLinks(find(".links"), todo.links);
-  updateCount(find(".history"), todo.history.length);
+  const items = ownHistory(todo, view.effects);
+  updateCount(find(".history"), items.length);
   updateHistory(find(".history-rows"), {
-    rows: todo.history,
-    // What happened to the to-do itself needs no name here.
-    aboutOf: ({ id }) => (id === todo.id ? "" : (view.names.get(id) ?? id)),
+    items,
+    isWhole: false,
+    owner: todo.id,
+    names: view.names,
+    effects: view.effects,
     timeZone: view.timeZone,
     today: view.today,
-    owner: todo.id,
   });
 }

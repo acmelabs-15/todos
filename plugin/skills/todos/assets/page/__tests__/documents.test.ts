@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { picnicList, row } from "../../../scripts/__tests__/fixtures/lists";
+import { added, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { listDocuments } from "../../../scripts/documents";
 import type { Stored } from "../../../scripts/documents";
 import type { Database } from "../claude";
@@ -32,13 +32,13 @@ describe("the to-dos of the page's database", () => {
     expect(todos[0]!.due).toBe(part === "due" ? "" : "2030-06-01");
     expect(damaged).toEqual(["T-001"]);
   });
-  test("leave out a row of History whose time can't be read, because it can't be drawn", () => {
+  test("leave out an entry whose time can't be read, because it can't be drawn", () => {
     const history = {
-      yesterday: [{ id: "T-001", change: "Checked" }],
-      "2030-05-01T14:00:00Z": [{ id: "T-001", change: "Added" }],
+      yesterday: { by: "Claude", changed: { "T-001": { due: ["", "2030-06-01"] } } },
+      "2030-05-01T14:00:00Z": { by: "Claude", changed: { "T-001": { title: ["", "Sweep"] } } },
     };
     const { todos } = readTodos([{ id: "T-001", data: { title: "Sweep", history } }]);
-    expect(todos[0]!.history).toEqual([row("2030-05-01T14:00:00Z", "T-001", "Added")]);
+    expect(todos[0]!.history).toEqual([added("T-001", "Sweep")]);
   });
 });
 

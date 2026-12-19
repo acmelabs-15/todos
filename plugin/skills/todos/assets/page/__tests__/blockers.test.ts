@@ -41,22 +41,22 @@ describe("changing blockers", () => {
   test("sets the ones of the to-do itself, and is nothing when they stay the same", () => {
     const third = worked().at(2);
     expect(block(third!, ["T-002", "T-001"])).toEqual([
-      { id: "T-003", fact: "blockedBy", value: "T-002, T-001" },
+      { id: "T-003", fact: "blockedBy", value: ["T-002", "T-001"] },
     ]);
     expect(block(third!, ["T-002"])).toEqual([]);
   });
   test("makes the to-do blocked, and free again", () => {
     const { todos } = picnicList();
-    const status = (value: string) =>
+    const status = (value: string[]) =>
       workOut(todos, [{ id: "T-002", fact: "blockedBy", value }])[1]!.status;
-    expect(status("T-003")).toBe("Blocked");
-    expect(status("")).toBe("To do");
+    expect(status(["T-003"])).toBe("Blocked");
+    expect(status([])).toBe("To do");
   });
   test("takes a blocker from the to-do and from its steps, and leaves the others", () => {
     const [first, , third] = worked();
-    expect(unblock(third!, "T-002")).toEqual([{ id: "T-003", fact: "blockedBy", value: "" }]);
+    expect(unblock(third!, "T-002")).toEqual([{ id: "T-003", fact: "blockedBy", value: [] }]);
     expect(unblock(first!, "T-002")).toEqual([
-      { id: "T-001.3", fact: "blockedBy", value: "T-001.2" },
+      { id: "T-001.3", fact: "blockedBy", value: ["T-001.2"] },
     ]);
     expect(unblock(first!, "T-003")).toEqual([]);
   });

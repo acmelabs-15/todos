@@ -10,10 +10,37 @@ import {
 } from "@tanstack/virtual-core";
 import type { VirtualizerOptions } from "@tanstack/virtual-core";
 
-import { h, setAttribute, setText } from "./dom";
+import { fill, h, markOf, setAttribute, setText } from "./dom";
+
+/** Words, with the to-do that they lead to when they name one. */
+type Said = { words: string; to?: string | undefined };
 
 /** What one row shows. */
-export type Line = { at: string; day: string; change: string; about: string };
+export type Line = {
+  at: string;
+  day: string;
+  /** Who did it, when that was not a person on the page. */
+  by: string;
+  head: string;
+  lines: Said[];
+  /** The to-do that it is about, where several stand together. */
+  about: Said | undefined;
+  /** The to-do that has the entry. Nothing for what only followed from one. */
+  owner?: string;
+  /** The time of the entry that this one took back. */
+  reverts?: string | undefined;
+  /** The time of the entry that took this one back. */
+  reverted?: string | undefined;
+  canRevert?: boolean;
+};
+
+type Doing = {
+  /** Shows the newest entries each time it opens, wherever it was left. */
+  fromTop: boolean;
+  revert: (id: string, at: string) => void;
+  /** Where an entry stands now, or -1. */
+  find: (id: string, at: string) => number;
+};
 
 export type Rows = {
   /** Whose rows they are, so that the heights of one to-do's rows are not taken for another's. */
@@ -42,29 +69,78 @@ export function scrollerOf(element: Element): HTMLElement | undefined {
 }
 
 function createRow() {
-  const day = h("time", { slot: "date" });
-  const change = h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" });
-  const about = h("acme-text", { slot: "description", color: "var(--text-2)" });
-  return { element: h("acme-timeline-item", {}, day, change, about), day, change, about };
+  const day = h("time");
+  const by = h("span", { class: "by" });
+  const badge = h(
+    "button",
+    { type: "button", class: "see reverted" },
+    h("acme-badge", { size: "small", contrast: "low" }, "Reverted"),
+  );
+  const revert = h(
+    "acme-icon-button",
+    { class: "revert", variant: "tertiary", size: "small", "aria-label": "Revert this" },
+    h("acme-undo-icon"),
+  );
+  const tooltip = h(
+    "acme-tooltip",
+    { content: "Revert this", side: "bottom", align: "end" },
+    revert,
+  );
+  const head = h("acme-heading", { slot: "heading", as: "h3", class: "text-heading-14" });
+  const lines = h("acme-text", { slot: "description", class: "lines", color: "var(--text-2)" });
+  return {
+    element: h(
+      "acme-timeline-item",
+      {},
+      h("div", { slot: "date", class: "when" }, day, by, badge, tooltip),
+      head,
+      lines,
+    ),
+    day,
+    by,
+    badge,
+    tooltip,
+    head,
+    lines,
+  };
 }
 type Row = ReturnType<typeof createRow>;
 
+const said = ({ words, to }: Said) => h("span", {}, to ? h("a", { href: `#${to}` }, words) : words);
+
 function fillRow(row: Row, line: Line, index: number, count: number) {
+  const { element } = row;
   setAttribute(row.day, "datetime", line.at);
   setText(row.day, line.day);
-  setText(row.change, line.change);
-  setText(row.about, line.about);
-  row.about.hidden = !line.about;
-  row.element.dataset.index = String(index);
-  setAttribute(row.element, "aria-setsize", String(count));
-  setAttribute(row.element, "aria-posinset", String(index + 1));
+  setText(row.by, line.by);
+  row.badge.hidden = !line.reverted;
+  setAttribute(row.badge, "data-see", line.reverted ?? "");
+  row.tooltip.hidden = !line.canRevert;
+  setText(row.head, line.head);
+  const all = [...(line.about ? [line.about] : []), ...line.lines];
+  fill(
+    row.lines,
+    [all, line.reverts],
+    ...all.map(said),
+    line.reverts &&
+      h(
+        "button",
+        { type: "button", class: "see", "data-see": line.reverts },
+        "See what it reverted",
+      ),
+  );
+  row.lines.hidden = !all.length && !line.reverts;
+  element.dataset.index = String(index);
+  element.dataset.owner = line.owner ?? "";
+  element.dataset.at = line.at;
+  setAttribute(element, "aria-setsize", String(count));
+  setAttribute(element, "aria-posinset", String(index + 1));
 }
 
 /**
- * Makes a timeline in a box of its own, which is as tall as all of its rows. With
- * `fromTop` it shows the newest rows each time it opens, wherever it was left.
+ * Makes a timeline in a box of its own, which is as tall as all of its rows.
  */
-export function createTimeline(box: HTMLElement, fromTop: boolean) {
+export function createTimeline(box: HTMLElement, { fromTop, revert, find }: Doing) {
   const list = h("acme-timeline");
   box.append(list);
   /** They are used again for whatever is near, because the design system keeps a removed one in memory (RES-006). */
@@ -72,7 +148,7 @@ export function createTimeline(box: HTMLElement, fromTop: boolean) {
   let rows: Rows = {
     owner: "",
     count: 0,
-    lineAt: () => ({ at: "", day: "", change: "", about: "" }),
+    lineAt: () => ({ at: "", day: "", by: "", head: "", lines: [], about: undefined }),
   };
   let virtualizer: Virtualizer<HTMLElement, HTMLElement> | undefined;
   let scroller: HTMLElement | undefined;
@@ -176,6 +252,40 @@ export function createTimeline(box: HTMLElement, fromTop: boolean) {
     }
   });
   follow.observe(box);
+
+  /** Goes to an entry and gives it the focus, so that a person sees which one it is. */
+  function see(id: string, at: string) {
+    const index = find(id, at);
+    if (index === -1) {
+      return;
+    }
+    virtualizer?.scrollToIndex(index, { align: "center" });
+    const focus = (tries: number) => {
+      const row = made.find(
+        ({ element }) => element.isConnected && element.dataset.index === String(index),
+      );
+      if (row) {
+        row.head.tabIndex = -1;
+        row.head.focus({ preventScroll: true });
+      } else if (tries) {
+        requestAnimationFrame(() => focus(tries - 1));
+      }
+    };
+    requestAnimationFrame(() => focus(30));
+  }
+
+  list.addEventListener("click", (event) => {
+    const path = event
+      .composedPath()
+      .filter((node): node is HTMLElement => node instanceof HTMLElement);
+    const row = path.find((node) => node.localName === "acme-timeline-item");
+    const link = path.find((node) => node.dataset.see);
+    if (row && link) {
+      see(markOf(row, "owner"), markOf(link, "see"));
+    } else if (row && path.some((node) => node.classList.contains("revert"))) {
+      revert(markOf(row, "owner"), markOf(row, "at"));
+    }
+  });
 
   return {
     /** Shows the first rows again when a person is past them. */

@@ -1,6 +1,7 @@
 import { fillList } from "./fill-list";
-import { isId, isStepId, isTodoId, PRIORITIES } from "./list";
-import type { HistoryRow, List, Step, Todo } from "./list";
+import { playBack } from "./history";
+import { FACTS, isStepId, isTodoId, PRIORITIES } from "./list";
+import type { Entry, List, Step, Todo } from "./list";
 import { stepBlockers, todoOf } from "./todo-rules";
 
 export type Problem = {
@@ -20,7 +21,7 @@ export const isDate = (text: string) => {
 export const isWebAddress = (text: string) =>
   /^https?:\/\/[^\s<>"\\|]+$/u.test(text) && URL.canParse(text);
 
-/** A time in UTC, as the database names its History rows: 2030-03-29T10:30:00Z, with or without milliseconds. */
+/** A time in UTC, as the database names its History entries: 2030-03-29T10:30:00Z, with or without milliseconds. */
 export const isTime = (text: string) =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u.test(text) &&
   !Number.isNaN(Date.parse(text));
@@ -210,34 +211,67 @@ export function blockerProblems(todos: Todo[]) {
   return [...unknown, ...reviews, ...circles];
 }
 
-/** Rows are in the to-do that they are about, so only their own words can be wrong. */
-function rowProblems(rows: HistoryRow[], id: string, known: string[]) {
-  const problems: Problem[] = [];
-  const add = (problem: string) => problems.push({ id, problem });
-  for (const row of rows) {
-    if (!isTime(row.at)) {
-      add(`History has the time ${row.at || "blank"}; use UTC, such as 2030-03-29T10:30:00Z`);
+const factsFor = (id: string): readonly string[] =>
+  id === "list" ? FACTS.list : FACTS[isStepId(id) ? "step" : "todo"];
+
+/** What is wrong with the entries themselves. `known` are the IDs that they can be about. */
+function entryProblems(entries: Entry[], known: string[], todoIds: Set<string>) {
+  const problems: string[] = [];
+  const times = new Set(entries.map(({ at }) => at));
+  if (times.size < entries.length) {
+    problems.push("two entries have the same time");
+  }
+  for (const { at, by, changed, because, reverts } of entries) {
+    const add = (problem: string) => problems.push(`the entry at ${at || "no time"} ${problem}`);
+    if (!isTime(at)) {
+      add("needs a time in UTC, such as 2030-03-29T10:30:00Z");
     }
-    if (!row.change.trim()) {
-      add("a History row does not say what changed");
+    if (!by.trim()) {
+      add("does not say who did it in by");
     }
-    if (!known.includes(row.id)) {
-      add(
-        isId(row.id)
-          ? `History has ${row.id}, which is not here; nothing is ever deleted`
-          : `History has the ID ${row.id || "blank"}`,
-      );
+    if (!Object.keys(changed).length) {
+      add("does not say what changed");
+    }
+    for (const [id, facts] of Object.entries(changed)) {
+      if (known.includes(id)) {
+        for (const fact of Object.keys(facts).filter((name) => !factsFor(id).includes(name))) {
+          add(`names ${fact}, which is not a fact of ${id}`);
+        }
+      } else {
+        add(`is about ${id || "no ID"}, which is not here; nothing is ever deleted`);
+      }
+    }
+    if (because && !todoIds.has(because)) {
+      add(`is because of ${because}, which is not in the list`);
+    }
+    if (reverts && !times.has(reverts)) {
+      add(`reverts one at ${reverts}, which is not here`);
     }
   }
   return problems;
 }
 
-const historyProblems = ({ todos, history }: List) => [
-  ...rowProblems(history, "list", [""]),
-  ...todos.flatMap((todo) =>
-    rowProblems(todo.history, todo.id, [todo.id, ...todo.steps.map((step) => step.id)]),
-  ),
-];
+/** Values that no entry explains. Somebody changed them without one, or wrote a wrong old value. */
+const gapProblems = (todo: Todo) =>
+  playBack(todo).flatMap(({ entry, unexplained }) =>
+    unexplained
+      .filter(({ found }) => found !== undefined)
+      .map(
+        ({ id, fact, said, found }) =>
+          `the entry at ${entry.at} gave ${fact} of ${id} the value ${JSON.stringify(said)}, and later it was ${JSON.stringify(found)} with no entry for that`,
+      ),
+  );
+
+function historyProblems(list: List): Problem[] {
+  const todoIds = new Set(list.todos.map(({ id }) => id));
+  // Seen from its History, the list is a to-do without steps and with facts of its own.
+  const itself = { ...list, id: "list", steps: [] } as unknown as Todo;
+  return [itself, ...list.todos].flatMap((each) => {
+    const known = [each.id, ...each.steps.map((step) => step.id)];
+    const problems = [...entryProblems(each.history, known, todoIds), ...gapProblems(each)];
+    return problems.map((problem) => ({ id: each.id, problem }));
+  });
+}
 
 /**
  * Reads a list that an agent wrote or a page held, and finds everything in it that

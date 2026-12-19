@@ -551,6 +551,25 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 31: Tell Claude everything that happened between two messages
+
+**Description:** The page makes its note from the History, with every action by a person that fits, and the skill says how to work through it.
+
+**Acceptance criteria:**
+- [ ] Several changes between two messages are all in the note, with old and new values, also after the page was loaded again
+- [ ] The note fits into the room, cuts long texts and counts the actions that don't fit
+- [ ] The skill says how to find what is new, how to close a gap, how to fold the changes together, and what not to do with a note
+
+**Verification:**
+- [ ] `bun test` passes, also with more actions than fit
+- [ ] Several changes on the sample page arrive with one message
+- [ ] An eval covers a note that does not have all of it
+
+**Files likely touched:**
+- the page's `note.ts` and `page.ts`, `SKILL.md`, the evals
+
+**Scope:** S
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

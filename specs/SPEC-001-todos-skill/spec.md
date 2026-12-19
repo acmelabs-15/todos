@@ -24,7 +24,7 @@ The database is the only copy, and the page shows it live:
 An action is one write to the to-do's document, with the new values and its History entry in it (DEC-033). The entry says who did it, and each fact that changed with its old and its new value (DEC-040). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
 
 - **The page** writes a change to the database and shows what the database says (DEC-035). That takes a few milliseconds. When saving fails, the change goes away again and a message says so.
-- **The open chat** can get a note from the page with the person's next message: what they changed and which to-do they look at (DEC-036).
+- **The open chat** can get a note from the page with the person's next message: every action by a person with its old and new values, as many as fit, how many more there are, and which to-do they look at (DEC-036). The skill says how Claude works through it.
 - **Claude** reads a to-do, changes it, and reads it again. A chat with Bun runs `check` on the whole list after a larger change.
 - **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History entry go into one write.
 
@@ -179,6 +179,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 36. As Peter, I want to revert an action from the History, so that I can fix a slip or something that Claude misheard, also days later.
 37. As Peter, I want to see what a revert does before it happens, so that it never surprises me.
 38. As Peter, I want to see whether Claude or I did something, so that I find its mistakes.
+39. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
 
 ## Out of scope
 
@@ -202,6 +203,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - With the skill loaded, every change by Claude has its History entry, also in a voice call.
 - Reverting an action gives every fact its value from before, unless it changed again since, and a second revert brings the action back.
 - A change that was made without an entry is named by `check` and in the History, and is never reverted by guessing.
+- After several changes on the page, the note with the next message has all of them, or says how many are missing, and Claude's answer fits the list after the last one.
 - Two changes to different facts of one to-do at the same moment are both kept.
 - A list that `read` took from a page makes a new page that shows the same to-dos and the same History.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.

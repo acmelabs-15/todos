@@ -4,8 +4,8 @@
  * write merges what has a name and replaces a list as a whole (DEC-033).
  */
 import { LIST_NOTICE } from "./agent-notice";
-import type { Change, HistoryRow, List, Todo } from "./list";
-import { factOf, todoOf } from "./todo-rules";
+import type { Change, Entry, List, Todo } from "./list";
+import { factOf, same, todoOf } from "./todo-rules";
 
 type Parts = Record<string, unknown>;
 
@@ -24,39 +24,34 @@ const withoutBlanks = (parts: Parts): Parts =>
     ),
   );
 
-type StoredRows = Record<string, Pick<HistoryRow, "id" | "change">[]>;
-
-/** Rows under their time. Those of one moment stand together. */
-function storedRows(rows: HistoryRow[]) {
-  const stored: StoredRows = {};
-  for (const { at, id, change } of rows) {
-    (stored[at] ??= []).push({ id, change });
-  }
-  return stored;
-}
+/** Entries under their time. */
+const storedEntries = (entries: Entry[]) =>
+  Object.fromEntries(entries.map(({ at, ...entry }) => [at, withoutBlanks(entry)]));
 
 /** The newest first. Two times are compared as times, because only some have milliseconds. */
-export const byTime = (rows: HistoryRow[]) =>
-  rows.toSorted((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+export const byTime = <T extends Pick<Entry, "at">>(entries: T[]) =>
+  entries.toSorted((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
 
 function todoDocument(todo: Todo) {
   const { id: _, steps, history, ...facts } = todo;
   return withoutBlanks({
     ...facts,
     steps: Object.fromEntries(
-      steps.map(({ id, text, done, blockedBy }, index) => [
+      steps.map(({ id, text, done, order, blockedBy }) => [
         id,
-        { text, done, order: index + 1, ...withoutBlanks({ blockedBy }) },
+        { text, done, order, ...withoutBlanks({ blockedBy }) },
       ]),
     ),
-    history: storedRows(history),
+    history: storedEntries(history),
   });
 }
 
-/** What the rows of a to-do without any say: it is new. */
-const added = (id: string, at: string): HistoryRow[] => [{ at, id, change: "Added" }];
+/** What the History of a to-do without any says: it is new. Only an agent makes a list. */
+const added = ({ id, title }: Todo, at: string): Entry[] => [
+  { at, by: "Claude", changed: { [id]: { title: ["", title] } }, because: "", reverts: "" },
+];
 
-/** The documents of a list, by path. A to-do with no History gets its first row. */
+/** The documents of a list, by path. A to-do with no History gets its first entry. */
 export function listDocuments(list: List, now = new Date().toISOString()): Record<string, Parts> {
   const { title, timeZone, categories, tags, todos, history } = list;
   return {
@@ -66,14 +61,14 @@ export function listDocuments(list: List, now = new Date().toISOString()): Recor
       timeZone,
       categories,
       tags,
-      ...withoutBlanks({ history: storedRows(history) }),
+      ...withoutBlanks({ history: storedEntries(history) }),
     },
     ...Object.fromEntries(
       todos.map((todo) => [
         `todos/${todo.id}`,
         todoDocument({
           ...todo,
-          history: todo.history.length ? todo.history : added(todo.id, now),
+          history: todo.history.length ? todo.history : added(todo, now),
         }),
       ]),
     ),
@@ -84,41 +79,50 @@ export function listDocuments(list: List, now = new Date().toISOString()): Recor
 const named = <T>(value: unknown, read: (entries: [string, unknown][]) => T) =>
   isParts(value) ? read(Object.entries(value)) : value;
 
-const rowsIn = (value: unknown) =>
+const entriesIn = (value: unknown) =>
   named(value, (entries) =>
     byTime(
-      entries.flatMap(([at, rows]) =>
-        (Array.isArray(rows) ? rows : [rows]).map((row) => ({ ...(row as HistoryRow), at })),
+      entries.map(([at, entry]) =>
+        isParts(entry) ? { ...(entry as Entry), at } : (entry as unknown as Entry),
       ),
     ),
   );
 
 const numberOf = (id: string) => Number(id.split(".")[1]) || 0;
 
+/** A step that somebody added without its place comes last. */
 const readSteps = (value: unknown) =>
-  named(value, (entries) =>
-    entries
+  named(value, (entries) => {
+    const steps = entries
       .map(([id, step]) => (isParts(step) ? { ...step, id } : step))
       .toSorted((a, b) => {
         const [first, second] = [a, b] as { id: string; order?: number }[];
-        // A step that somebody added without its place comes last.
         return (
           (first?.order ?? Infinity) - (second?.order ?? Infinity) ||
           numberOf(first?.id ?? "") - numberOf(second?.id ?? "")
         );
-      }),
-  );
+      });
+    let last = 0;
+    return steps.map((step) => {
+      if (!isParts(step)) {
+        return step;
+      }
+      const { order = last + 1 } = step;
+      last = typeof order === "number" ? order : last;
+      return { ...step, order };
+    });
+  });
 
 export const readTodoDocument = (id: string, { steps, history, ...facts }: Parts): Parts => ({
   ...facts,
   id,
   steps: readSteps(steps),
-  history: rowsIn(history),
+  history: entriesIn(history),
 });
 
 export function readListDocument(document: Parts): Parts {
   const { notice: _, history, ...facts } = document;
-  return { ...facts, history: rowsIn(history) };
+  return { ...facts, history: entriesIn(history) };
 }
 
 export type Stored = { id: string; data: Parts };
@@ -137,57 +141,43 @@ export function readDocuments(documents: Stored[]): Parts {
 
 // Changes
 
-const SAYS = {
-  done: ["Checked", "Unchecked"],
-  started: ["Started", "Not started"],
-} as const;
-
-/** The History rows in a write, newest first. */
-export const rowsOf = (write: Parts) => (rowsIn(write.history) ?? []) as HistoryRow[];
-
-/** What History says about a change, or nothing when a person would not call it one. */
-function saysOf({ fact, value }: Change, before: Change["value"]): string {
-  if (fact === "done" || fact === "started") {
-    return SAYS[fact][value ? 0 : 1];
-  }
-  if (fact === "suggestion") {
-    return "Suggestion dismissed";
-  }
-  if (fact === "review") {
-    return "";
-  }
-  const name = fact === "priority" ? "Priority" : "Blocked by";
-  return `${name}: ${before || "blank"} → ${value || "blank"}`;
-}
-
-/** The fact as the document holds it. */
-const storedFact = ({ fact, value }: Change): Parts => ({
-  [fact]: fact === "blockedBy" || fact === "review" ? value.split(", ").filter(Boolean) : value,
-});
+/** Who acts, and which entry it takes back, when it does. */
+export type Act = { at: string; by: string; reverts?: string };
 
 /**
- * What to write for changes: for each to-do one merge, with the new values and
- * their History rows in it. A change that changes nothing is left out.
+ * What to write for an action: for each to-do one merge, with the new values and
+ * the History entry in it. A change that changes nothing is left out. The action
+ * starts at the to-do of the first change, and the entries of the others name it.
  */
-export function writesFor(todos: Todo[], changes: Change[], at: string): Map<string, Parts> {
+export function writesFor(todos: Todo[], changes: Change[], { at, by, reverts = "" }: Act) {
   const writes = new Map<string, Parts>();
+  const cause = todoOf(changes[0]?.id ?? "");
   for (const change of changes) {
+    const { id: about, fact, value } = change;
     const before = factOf(todos, change);
-    if (before === undefined || before === change.value) {
+    if (before === undefined || same(before, value)) {
       continue;
     }
-    const id = todoOf(change.id);
+    const id = todoOf(about);
     const write = writes.get(id) ?? {};
-    if (change.id === id) {
-      Object.assign(write, storedFact(change));
+    if (about === id) {
+      write[fact] = value;
     } else {
       const steps = (write.steps ??= {}) as Record<string, Parts>;
-      steps[change.id] = { ...steps[change.id], ...storedFact(change) };
+      steps[about] = { ...steps[about], [fact]: value };
     }
-    const says = saysOf(change, before);
-    if (says) {
-      const history = (write.history ??= {}) as StoredRows;
-      (history[at] ??= []).push({ id: change.id, change: says });
+    // A review is a note for Claude, and not something that happened.
+    if (fact !== "review") {
+      const because = id === cause ? "" : cause;
+      // A to-do that starts over with a revert has nothing that it takes back.
+      const hasOld = todos.some(
+        (todo) => todo.id === id && todo.history.some((each) => each.at === reverts),
+      );
+      const history = (write.history ??= {
+        [at]: { ...withoutBlanks({ by, because, reverts: hasOld ? reverts : "" }), changed: {} },
+      }) as Record<string, Pick<Entry, "changed">>;
+      const changed = history[at]?.changed ?? {};
+      changed[about] = { ...changed[about], [fact]: [before, value] };
     }
     writes.set(id, write);
   }

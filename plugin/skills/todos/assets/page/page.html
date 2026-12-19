@@ -189,7 +189,7 @@ document.getElementById("toasts").store = createToastStore();
       <acme-heading as="h3" class="text-heading-14">Which step are you on?</acme-heading>
       <acme-radio-group aria-label="Which step are you on?"></acme-radio-group>
     </section>
-    <section class="waiting">
+    <section class="blocked">
       <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
       <acme-text color="var(--text-2)">Should any of them start over? The next time you work on this list with Claude, it looks at all of them and says what to check.</acme-text>
       <ul class="rows"></ul>
@@ -197,6 +197,33 @@ document.getElementById("toasts").store = createToastStore();
   </acme-v-stack>
   <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
   <acme-button slot="footer" class="go">Reopen</acme-button>
+</acme-dialog>
+
+<acme-dialog id="revert" size="medium">
+  <acme-heading slot="heading" class="text-heading-20">Revert this?</acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <acme-text class="what" color="var(--text-2)"></acme-text>
+    <section class="back">
+      <acme-heading as="h3" class="text-heading-14">What goes back</acme-heading>
+      <ul class="plain"></ul>
+    </section>
+    <acme-text class="nothing"></acme-text>
+    <section class="stays">
+      <acme-heading as="h3" class="text-heading-14">What stays</acme-heading>
+      <ul class="plain"></ul>
+    </section>
+    <section class="follows">
+      <acme-heading as="h3" class="text-heading-14">What follows</acme-heading>
+      <ul class="plain"></ul>
+    </section>
+    <section class="blocked">
+      <acme-heading as="h3" class="text-heading-14">Blocked by this to-do</acme-heading>
+      <acme-text color="var(--text-2)">Somebody worked on these already. Should any of them start over?</acme-text>
+      <ul class="rows"></ul>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="go">Revert</acme-button>
 </acme-dialog>
 
 <acme-dialog id="block" size="medium">

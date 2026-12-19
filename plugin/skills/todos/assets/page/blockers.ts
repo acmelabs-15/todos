@@ -28,7 +28,7 @@ export const canBlock = (todos: WorkedTodo[], { id }: WorkedTodo, picked: string
 const setBlockers = (id: string, blockers: string[]): Change => ({
   id,
   fact: "blockedBy",
-  value: blockers.join(", "),
+  value: blockers,
 });
 
 /** Makes these the blockers of the to-do itself. Its steps keep theirs. */

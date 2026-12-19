@@ -3,22 +3,19 @@
  * what the database says, so a change shows because it is there (DEC-035). The
  * database answers at once with the new value, and takes it back when it is refused.
  */
-import { rowsOf, writesFor } from "../../scripts/documents";
-import type { Change, HistoryRow, Todo } from "../../scripts/list";
+import { writesFor } from "../../scripts/documents";
+import type { Change, Todo } from "../../scripts/list";
 import { keyOf, todoOf } from "../../scripts/todo-rules";
 import type { Database } from "./claude";
 
 /** How long a write may take before the page says that it is not saved yet. A lost connection can keep it waiting for minutes. */
 export const SLOW_MS = 10_000;
 
-type Events = {
-  /** Something about the saving is new. */
-  changed: () => void;
-  /** The database has these changes now. */
-  saved: (rows: HistoryRow[]) => void;
-};
+/** Who acts on the page. Everybody else writes a name of their own. */
+export const PERSON = "person";
 
-export function createChanges({ changed, saved }: Events) {
+/** `changed` is called when something about the saving is new. */
+export function createChanges(changed: () => void) {
   let database: Database | undefined;
   /** How many writes are on their way for each fact, by `keyOf`. */
   const onTheWay = new Map<string, number>();
@@ -46,7 +43,6 @@ export function createChanges({ changed, saved }: Events) {
     count(changes, 1);
     try {
       await db.doc(`todos/${id}`).update(data);
-      saved(rowsOf(data));
     } catch (error) {
       console.warn(`A change to ${id} was not saved:`, error);
       hasFailed = true;
@@ -72,10 +68,16 @@ export function createChanges({ changed, saved }: Events) {
       database = found;
     },
     /** One write for each to-do. `todos` are the to-dos as they are now, so that History has the right old value. */
-    save(changes: Change[], todos: Todo[]) {
-      const writes = writesFor(todos, changes, new Date().toISOString());
+    save(changes: Change[], todos: Todo[], reverts?: string): string {
+      const at = new Date().toISOString();
+      const writes = writesFor(todos, changes, {
+        at,
+        by: PERSON,
+        reverts,
+      });
       if (!database || !writes.size) {
-        return changed();
+        changed();
+        return at;
       }
       hasFailed = false;
       for (const [id, data] of writes) {
@@ -86,6 +88,7 @@ export function createChanges({ changed, saved }: Events) {
           changes.filter((change) => todoOf(change.id) === id),
         );
       }
+      return at;
     },
   };
 }

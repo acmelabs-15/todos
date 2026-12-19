@@ -17,6 +17,7 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - Right-click a to-do, or hold it on a phone, to open it, mark it as done or copy its ID for Claude.
 - Open a to-do to see its steps, its details, its whole history as a timeline, what blocks it and what it blocks. You can open, change or remove each of those.
 - The clock in the header opens the history of the whole list.
+- Revert an action from its place in the history. The page first says what goes back, what stays as it is and why, and what is blocked again.
 
 The page is private to you until you share it.
 
@@ -26,7 +27,7 @@ The to-dos stand in the page's own database, a small store that claude.ai keeps 
 
 You can ask for any change that way: a new to-do, another date, a step to add, a blocker that is settled. With the page open beside the chat, Claude can also see what you just changed there.
 
-Every change adds a row to the to-do's history, in the same write, also when Claude makes it.
+Every action adds an entry to the to-do's history, in the same write, also when Claude makes it. The entry has who did it, and the old and the new value of everything that changed.
 
 The database lives as long as the page. When you delete the page, its list is gone too. Ask Claude for a copy when you want one: it is a file, and the skill can make a new page from it.
 

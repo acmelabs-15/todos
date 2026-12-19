@@ -106,7 +106,7 @@ export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
 
 /** Asks Claude to look at the to-dos that one blocks which is open again. */
 export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
-  waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id).join(", ") }] : [];
+  waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id) }] : [];
 
 /** The IDs that are no longer done after these changes to a to-do, its own among them. Each can block others. */
 export function openedBy(todo: WorkedTodo, changes: Change[]): string[] {
@@ -171,6 +171,6 @@ export function reviewAfter(
 ): Change[] {
   const isDone = after.find((todo) => todo.id === id)?.status === "Done";
   return isDone && asked.length
-    ? [{ id, fact: "review", value: "" }]
+    ? [{ id, fact: "review", value: [] }]
     : review(id, everyone(affected));
 }

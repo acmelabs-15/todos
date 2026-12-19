@@ -145,7 +145,9 @@ test("page takes a list that leaves out parts with no value, and writes its firs
   }
   const { exitCode, out } = await run(["page", await saved("short.json", short), "short"]);
   const { history } = await Bun.file(JSON.parse(out).files.at(-1).file_path).json();
-  expect(Object.values(history)).toEqual([[{ id: "T-003", change: "Added" }]]);
+  expect(Object.values(history)).toEqual([
+    { by: "Claude", changed: { "T-003": { title: ["", "Water the tomatoes"] } } },
+  ]);
   expect(exitCode).toBe(0);
 });
 

@@ -1,6 +1,6 @@
 /** What a person can do with a to-do. Some of it needs an answer first, which a dialog asks for. */
-import type { Change } from "../../scripts/list";
-import { factOf } from "../../scripts/todo-rules";
+import type { Change, List } from "../../scripts/list";
+import { todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { askBlock } from "./block-dialog";
 import { unblock } from "./blockers";
@@ -9,17 +9,23 @@ import { askDialog } from "./dialog";
 import { setText } from "./dom";
 import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start } from "./moves";
 import { askReopen } from "./reopen-dialog";
+import { reversalOf } from "./revert";
+import { askRevert } from "./revert-dialog";
 import { toast } from "./toast";
 
 export type Host = {
   todos: () => WorkedTodo[];
   /** What the to-dos would be with these changes. */
   after: (changes: Change[]) => WorkedTodo[];
-  save: (changes: Change[]) => void;
+  /** Writes one action, and says at which time it stands in the History. */
+  save: (changes: Change[], reverts?: string) => string;
+  /** What the list itself has, and how its to-dos are called. */
+  about: () => Pick<List, "categories" | "tags">;
+  today: () => string;
   draw: () => void;
 };
 
-export function createActions({ todos, after, save, draw }: Host): DetailActions {
+export function createActions({ todos, after, save, about, today, draw }: Host): DetailActions {
   const find = (id: string) => todos().find((todo) => todo.id === id);
   /** The same, for an ID that the page took from the list. */
   const known = (id: string) => {
@@ -30,17 +36,26 @@ export function createActions({ todos, after, save, draw }: Host): DetailActions
     return todo;
   };
 
+  /** Reverts an action that was just made. Nobody has to be asked, because it is clear what it was. */
+  function undo(id: string, at: string) {
+    const todo = find(id);
+    const { changes } = reversalOf({ ...about(), todos: todos() }, id, at);
+    if (todo && changes.length) {
+      const affected = affectedBy(todos(), openedBy(todo, changes), new Set());
+      save([...changes, ...reviewAfter(todo, affected, after(changes))], at);
+    }
+  }
+
   /** Makes changes together. A message offers to take all of them back. */
   function make(changes: Change[], message = "") {
     // The menu shows the choice that was made, so it is drawn again also when nothing changes.
     if (!changes.length) {
       return draw();
     }
-    const before = todos();
-    const back = changes.map((made) => ({ ...made, value: factOf(before, made) }) as Change);
-    save(changes);
+    const id = todoOf(changes[0]?.id ?? "");
+    const at = save(changes);
     if (message) {
-      toast({ description: message }, { label: "Undo", run: () => save(back) });
+      toast({ description: message }, { label: "Undo", run: () => undo(id, at) });
     }
   }
 
@@ -91,6 +106,16 @@ export function createActions({ todos, after, save, draw }: Host): DetailActions
     },
     setPriority: (id, value) => make([{ id, fact: "priority", value }]),
     dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
+    revert(id, at) {
+      const all = todos();
+      const names = new Map(all.map((todo) => [todo.id, todo.title]));
+      for (const step of all.flatMap((todo) => todo.steps)) {
+        names.set(step.id, step.text);
+      }
+      askRevert({ ...about(), todos: all, id, at }, { names, today: today() }, (changes) =>
+        save(changes, at),
+      );
+    },
     unblock(id, blocker) {
       const todo = known(id);
       const { find: findPart, on, end, open } = askDialog("unblock");

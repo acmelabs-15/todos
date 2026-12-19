@@ -20,14 +20,12 @@ export type WorkedTodo = {
   nextStep: WorkedStep | undefined;
 } & Todo;
 
-/** The IDs in a text that names several. */
-export const ids = (text = "") =>
-  text
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
+/** Whether two values of a fact are the same one. */
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-const isDone = (todo: Todo) =>
+export const inOrder = (steps: Step[]) => steps.toSorted((a, b) => a.order - b.order);
+
+export const isDone = (todo: Todo) =>
   todo.steps.length ? todo.steps.every((step) => step.done) : todo.done;
 
 /** The to-do that an ID belongs to, its own or a step's. */
@@ -42,41 +40,26 @@ export function factOf(
   { id, fact }: Pick<Change, "id" | "fact">,
 ): Change["value"] | undefined {
   const todo = todos.find((each) => each.id === todoOf(id));
-  if (!todo) {
+  // With steps, only they can be done.
+  if (fact === "done" && id === todo?.id && todo.steps.length) {
     return undefined;
   }
-  if (fact === "review") {
-    return todo.review.join(", ");
-  }
-  if (fact === "blockedBy") {
-    return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
-  }
-  if (fact !== "done") {
-    return todo[fact];
-  }
-  // With steps, only they can be done.
-  return todo.steps.length ? todo.steps.find((step) => step.id === id)?.done : todo.done;
+  const item = id === todo?.id ? todo : todo?.steps.find((step) => step.id === id);
+  return (item as Partial<Record<string, Change["value"]>> | undefined)?.[fact];
 }
 
 function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
-  const changed = new Map(changes.map((change) => [keyOf(change), change.value]));
-  const now = <T>(id: string, fact: Change["fact"], value: T) =>
-    (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
-  const blockers = ({ id, blockedBy }: { id: string; blockedBy: string[] }) =>
-    ids(now(id, "blockedBy", blockedBy.join(", ")));
+  if (!changes.length) {
+    return todos;
+  }
+  const changed = new Map<string, Record<string, unknown>>();
+  for (const { id, fact, value } of changes) {
+    changed.set(id, { ...changed.get(id), [fact]: value });
+  }
   return todos.map((todo) => ({
     ...todo,
-    blockedBy: blockers(todo),
-    done: now(todo.id, "done", todo.done),
-    started: now(todo.id, "started", todo.started),
-    priority: now(todo.id, "priority", todo.priority),
-    suggestion: now(todo.id, "suggestion", todo.suggestion),
-    review: ids(now(todo.id, "review", todo.review.join(", "))),
-    steps: todo.steps.map((step) => ({
-      ...step,
-      blockedBy: blockers(step),
-      done: now(step.id, "done", step.done),
-    })),
+    ...changed.get(todo.id),
+    steps: inOrder(todo.steps.map((step) => ({ ...step, ...changed.get(step.id) }))),
   }));
 }
 

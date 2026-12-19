@@ -1,9 +1,18 @@
 import { describe, expect, test } from "bun:test";
 
-import { picnicList, row } from "../../../scripts/__tests__/fixtures/lists";
-import { dayOf, search, wholeHistory } from "../history";
+import { added, entry, picnicList } from "../../../scripts/__tests__/fixtures/lists";
+import type { Todo } from "../../../scripts/list";
+import { workOut } from "../../../scripts/todo-rules";
+import { effectsOf } from "../effects";
+import { dayOf, ownHistory, search, wholeHistory } from "../history";
+import type { Item } from "../history";
 
-describe("the day of a row", () => {
+const about = (item: Item) =>
+  item.moment
+    ? `${item.todo.id}: ${Object.keys(item.moment.entry.changed).join(", ")}`
+    : `${item.todo.id}: by ${item.effect.by}`;
+
+describe("the day of an entry", () => {
   test("is the one in the list's time zone", () => {
     expect(dayOf("2030-06-01T03:00:00Z", "America/New_York", "2030-06-02")).toBe("May 31");
     expect(dayOf("2030-06-01T03:00:00Z", "Asia/Tokyo", "2030-06-02")).toBe("Jun 1");
@@ -14,35 +23,72 @@ describe("the day of a row", () => {
 
 test("the whole history is every to-do's and the list's own, newest first", () => {
   const { todos } = picnicList();
-  const own = [row("2030-05-01T20:00:00Z", "", "Tag added: #quick")];
-  expect(wholeHistory(todos, own).map(({ id, change }) => `${id} ${change}`)).toEqual([
-    "T-001.1 Checked",
-    " Tag added: #quick",
-    "T-001 Added",
-    "T-002 Added",
-    "T-003 Added",
+  const history = [
+    entry("2030-05-01T20:00:00Z", { list: { tags: [["#this-week"], ["#quick", "#this-week"]] } }),
+  ];
+  const list = { ...picnicList(), id: "list", steps: [], history } as unknown as Todo;
+  expect(wholeHistory(todos, list).map(about)).toEqual([
+    "T-001: T-001.1",
+    "list: list",
+    "T-001: T-001",
+    "T-002: T-002",
+    "T-003: T-003",
   ]);
 });
 
-describe("the search", () => {
-  const rows = [
-    row("2030-05-14T12:00:00Z", "T-001.2", "Checked"),
-    row("2030-05-04T12:00:00Z", "T-001", "Priority: P2 → P0"),
-    row("2029-05-14T12:00:00Z", "T-001", "Added"),
-  ];
-  const names: Record<string, string> = { "T-001.2": "Invite two friends" };
+test("the history of a to-do also has what another one did to it", () => {
+  const { todos } = picnicList();
+  const [, blanket, tomatoes] = todos;
+  blanket!.steps[0]!.done = true;
+  blanket!.history.unshift(entry("2030-05-03T08:00:00Z", { "T-002.1": { done: [false, true] } }));
+  expect(ownHistory(tomatoes!, effectsOf(workOut(todos))).map(about)).toEqual([
+    "T-003: by T-002",
+    "T-003: T-003",
+  ]);
+});
+
+test("an entry says when something changed after it that no entry has", () => {
+  const { todos } = picnicList();
+  const [, blanket] = todos;
+  blanket!.due = "2030-06-03";
+  blanket!.history.unshift(entry("2030-05-03T08:00:00Z", { "T-002": { due: ["", "2030-06-01"] } }));
   const shown = {
-    rows,
-    aboutOf: ({ id }: { id: string }) => names[id] ?? "",
+    items: ownHistory(blanket!, []),
+    effects: [],
+    isWhole: false,
+    owner: "T-002",
+    names: new Map(),
     timeZone: "UTC",
     today: "2030-06-01",
   };
-  const found = (query: string) => search(shown, query).map(({ change }) => change);
-  test("looks at the day, the change and what it is about", () => {
-    expect(found("p0")).toEqual(["Priority: P2 → P0"]);
-    expect(found("FRIENDS")).toEqual(["Checked"]);
-    expect(found("may 14")).toEqual(["Checked", "Added"]);
-    expect(found("may 14 2029")).toEqual(["Added"]);
+  expect(search(shown, "the due date changed after this without")).toHaveLength(1);
+});
+
+describe("the search", () => {
+  const [todo] = picnicList().todos;
+  todo!.priority = "P0";
+  todo!.steps[1]!.done = true;
+  todo!.history = [
+    entry("2030-05-14T12:00:00Z", { "T-001.2": { done: [false, true] } }),
+    entry("2030-05-04T12:00:00Z", { "T-001": { priority: ["P2", "P0"] } }),
+    added("T-001", "Plan the picnic", "2029-05-14T12:00:00Z"),
+  ];
+  const shown = {
+    items: ownHistory(todo!, []),
+    effects: [],
+    isWhole: false,
+    owner: "T-001",
+    names: new Map([["T-001", "Plan the picnic"]]),
+    timeZone: "UTC",
+    today: "2030-06-01",
+  };
+  const found = (query: string) => search(shown, query).map(({ at }) => at.slice(0, 10));
+  test("looks at the day, who did it and what changed", () => {
+    expect(found("today")).toEqual(["2030-05-04"]);
+    expect(found("FRIENDS")).toEqual(["2030-05-14"]);
+    expect(found("claude")).toEqual(["2029-05-14"]);
+    expect(found("may 14")).toEqual(["2030-05-14", "2029-05-14"]);
+    expect(found("may 14 2029")).toEqual(["2029-05-14"]);
   });
   test("shows everything without words, and nothing when none fit", () => {
     expect(found("  ")).toHaveLength(3);

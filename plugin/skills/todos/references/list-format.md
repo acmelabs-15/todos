@@ -10,7 +10,8 @@ How the `todos` skill writes a list in its page's database. The skill has the st
 - [IDs](#ids)
 - [Status and next step](#status-and-next-step)
 - [History](#history)
-- [Writes](#writes): [one fact](#one-fact-of-a-to-do), [steps](#its-steps), [a whole to-do](#a-whole-to-do), [the list itself](#the-list-itself)
+- [Writes](#writes): [one fact](#one-fact-of-a-to-do), [steps](#its-steps), [a whole to-do](#a-whole-to-do), [several to-dos](#several-to-dos-in-one-action), [the list itself](#the-list-itself)
+- [Revert an action](#revert-an-action)
 
 ## The database
 
@@ -39,8 +40,8 @@ This to-do, `todos/T-004`, has everything that one can have:
     "T-004.2": { "text": "Plant the tomatoes", "done": false, "order": 2, "blockedBy": ["T-002"] }
   },
   "history": {
-    "2030-04-02T16:05:00Z": [{ "id": "T-004.1", "change": "Checked" }],
-    "2030-03-28T09:00:00Z": [{ "id": "T-004", "change": "Added" }]
+    "2030-04-02T16:05:00Z": { "by": "person", "changed": { "T-004.1": { "done": [false, true] } } },
+    "2030-03-28T09:00:00Z": { "by": "Claude", "changed": { "T-004": { "title": ["", "Plant the beds"] } } }
   }
 }
 ```
@@ -85,19 +86,18 @@ The next step is the first open step that nothing blocks, or the first open one 
 
 ## History
 
-`history` has the time of a change in UTC, such as `2030-04-02T16:05:00Z`, and under it one row for each thing that changed then. A row has the ID of the to-do or the step, and what changed. In `meta/list` the ID is blank. Rows are never edited or deleted.
+`history` has one entry for each action, under its time in UTC, such as `2030-04-02T16:05:00Z`. An action is everything that one request changes in this to-do. No entry is ever edited or deleted, and no two have the same time.
 
-| Change | What the row says |
+| In an entry | Holds |
 | --- | --- |
-| A new to-do or step | `Added` |
-| A step, or a to-do without steps, that is done or not | `Checked` or `Unchecked` |
-| Started | `Started` or `Not started` |
-| A suggestion | `Suggestion added`, then `Suggestion followed` or `Suggestion dismissed` |
-| A title, the details, or the words or the place of a step | `Title changed`, `Details changed`, `Step changed` or `Order changed` |
-| Any other fact | Its name with the old and the new value, and `blank` for none: `Priority: P2 → P0`, `Blocked by: blank → T-003` |
-| A category or tag in the list | `Category added: Garden`, and the same with `renamed`, `removed` or `Tag` |
+| `by` | `Claude`, or `person` for what somebody did on the page. Another agent writes its own name |
+| `changed` | Each fact that the action changed, under the ID of its to-do or step, as `[old, new]` |
+| `because` | The ID of the to-do where the action started, only when that is another one |
+| `reverts` | The time of the entry that this one takes back, only when it does |
 
-A `review` has no row: it is a note for you, not a change.
+Both values stand there as the facts themselves have them, and a value that was not there is blank: `""`, `[]` or `false`. Take the old one from what you read just now. The page makes the words from these values, and can revert the action with them, so a wrong one shows up as damage.
+
+A new to-do or step names only its first words, with `""` as the old ones: `{"T-004.3": {"text": ["", "Water them"]}}`. What an action brings with it is never written. That a to-do is now done, or that another one is no longer blocked, the page works out. A `review` is a note for you and not a change, so it is left out too.
 
 ## Writes
 
@@ -106,11 +106,11 @@ Every change is an `update` of one document, with the version that you read:
 ```json
 {
   "op": "update", "path": "todos/T-004", "ifVersion": 7,
-  "data": { "priority": "P0", "history": { "2030-04-03T08:10:00Z": [{ "id": "T-004", "change": "Priority: P2 → P0" }] } }
+  "data": { "priority": "P0", "history": { "2030-04-03T08:10:00Z": { "by": "Claude", "changed": { "T-004": { "priority": ["P2", "P0"] } } } } }
 }
 ```
 
-The tables below leave `history` out. Add it to each write as above, with the words of the last column. A change of several facts is one write with several rows under one time.
+The tables below leave `history` out. Add it to each write as above, with the old and the new value of each fact that you send. Several facts that change together are one write with one entry.
 
 An `update` merges what has a name, at every depth, and replaces a list in brackets as a whole. So name only what changes, but send all of `tags`, `blockedBy` or `links` when one of them does. The examples change the to-do at the top of this file.
 
@@ -118,41 +118,38 @@ A link between two to-dos stands in one place only, as `blockedBy` of the one th
 
 ### One fact of a to-do
 
-| To | Write | History |
-| --- | --- | --- |
-| Rename it | `{"title": "Plant both beds"}` | `Title changed` |
-| Move it to another category | `{"category": "House"}` | `Category: Garden → House` |
-| Change the priority | `{"priority": "P0"}` | `Priority: P2 → P0` |
-| Change the due date | `{"due": "2030-05-19"}` | `Due: 2030-05-12 → 2030-05-19` |
-| Take the due date away | `{"due": ""}` | `Due: 2030-05-12 → blank` |
-| Add a tag | `{"tags": ["#outside", "#quick"]}` | `Tags: #outside → #outside, #quick` |
-| Take a tag off | `{"tags": []}` | `Tags: #outside → blank` |
-| Add a blocker from this list | `{"blockedBy": ["T-001", "T-003.2", "T-006"]}` | `Blocked by: T-001, T-003.2 → T-001, T-003.2, T-006` |
-| Take a blocker away | `{"blockedBy": ["T-001"]}` | `Blocked by: T-001, T-003.2 → T-001` |
-| Add a link | `{"links": [{"text": "Bed plan", "url": "https://example.com/plan"}, {"text": "Seed shop", "url": "https://example.com/seeds"}]}` | `Links: Bed plan → Bed plan, Seed shop` |
-| Change the details | `{"details": "Sun from 10 to 4. **Beans** go at the back."}` | `Details changed` |
-| Start it | `{"started": true}` | `Started` |
-| Say that nobody works on it yet | `{"started": false}` | `Not started` |
-| Finish one without steps | `{"done": true}` | `Checked` |
-| Open one without steps again | `{"done": false}` | `Unchecked` |
-| Leave a suggestion | `{"suggestion": "Check the forecast first."}` | `Suggestion added` |
-| Take one away that the person follows | `{"suggestion": ""}` | `Suggestion followed` |
-| Take one away that they don't want | `{"suggestion": ""}` | `Suggestion dismissed` |
-| Clear a `review` that you told them about | `{"review": []}` | No row |
+| To | Write |
+| --- | --- |
+| Rename it | `{"title": "Plant both beds"}` |
+| Move it to another category | `{"category": "House"}` |
+| Change the priority | `{"priority": "P0"}` |
+| Change the due date | `{"due": "2030-05-19"}` |
+| Take the due date away | `{"due": ""}` |
+| Add a tag | `{"tags": ["#outside", "#quick"]}` |
+| Take a tag off | `{"tags": []}` |
+| Add a blocker from this list | `{"blockedBy": ["T-001", "T-003.2", "T-006"]}` |
+| Take a blocker away | `{"blockedBy": ["T-001"]}` |
+| Add a link | `{"links": [{"text": "Bed plan", "url": "https://example.com/plan"}, {"text": "Seed shop", "url": "https://example.com/seeds"}]}` |
+| Change the details | `{"details": "Sun from 10 to 4. **Beans** go at the back."}` |
+| Start it | `{"started": true}` |
+| Say that nobody works on it yet | `{"started": false}` |
+| Finish one without steps | `{"done": true}` |
+| Open one without steps again | `{"done": false}` |
+| Leave a suggestion | `{"suggestion": "Check the forecast first."}` |
+| Take one away that the person decided on | `{"suggestion": ""}` |
+| Clear a `review` that you told them about | `{"review": []}` |
 
 ### Its steps
 
-The row has the step's ID.
-
-| To | Write | History |
-| --- | --- | --- |
-| Finish a step | `{"steps": {"T-004.2": {"done": true}}}` | `Checked` |
-| Open a step again | `{"steps": {"T-004.1": {"done": false}}}` | `Unchecked` |
-| Change its words | `{"steps": {"T-004.2": {"text": "Plant the beans"}}}` | `Step changed` |
-| Add one at the end | `{"steps": {"T-004.3": {"text": "Water them", "done": false, "order": 3}}}` | `Added` |
-| Add one between two others | `{"steps": {"T-004.3": {"text": "Loosen the soil", "done": false, "order": 1.5}}}` | `Added` |
-| Move one to the front | `{"steps": {"T-004.2": {"order": 0.5}}}` | `Order changed` |
-| Change what blocks one | `{"steps": {"T-004.2": {"blockedBy": ["T-002", "T-003"]}}}` | `Blocked by: T-002 → T-002, T-003` |
+| To | Write |
+| --- | --- |
+| Finish a step | `{"steps": {"T-004.2": {"done": true}}}` |
+| Open a step again | `{"steps": {"T-004.1": {"done": false}}}` |
+| Change its words | `{"steps": {"T-004.2": {"text": "Plant the beans"}}}` |
+| Add one at the end | `{"steps": {"T-004.3": {"text": "Water them", "done": false, "order": 3}}}` |
+| Add one between two others | `{"steps": {"T-004.3": {"text": "Loosen the soil", "done": false, "order": 1.5}}}` |
+| Move one to the front | `{"steps": {"T-004.2": {"order": 0.5}}}` |
+| Change what blocks one | `{"steps": {"T-004.2": {"blockedBy": ["T-002", "T-003"]}}}` |
 
 ### A whole to-do
 
@@ -162,7 +159,10 @@ The row has the step's ID.
 {
   "steps": { "T-004.2": { "done": true }, "T-004.3": { "done": true } },
   "history": {
-    "2030-04-03T08:10:00Z": [{ "id": "T-004.2", "change": "Checked" }, { "id": "T-004.3", "change": "Checked" }]
+    "2030-04-03T08:10:00Z": {
+      "by": "Claude",
+      "changed": { "T-004.2": { "done": [false, true] }, "T-004.3": { "done": [false, true] } }
+    }
   }
 }
 ```
@@ -174,7 +174,13 @@ The row has the step's ID.
   "steps": { "T-004.2": { "done": true } },
   "details": "Dropped on 2030-04-03: the garden center plants them for us.",
   "history": {
-    "2030-04-03T08:10:00Z": [{ "id": "T-004.2", "change": "Checked" }, { "id": "T-004", "change": "Details changed" }]
+    "2030-04-03T08:10:00Z": {
+      "by": "Claude",
+      "changed": {
+        "T-004.2": { "done": [false, true] },
+        "T-004": { "details": ["Sun from 10 to 4. **Tomatoes** go at the back.", "Dropped on 2030-04-03: the garden center plants them for us."] }
+      }
+    }
   }
 }
 ```
@@ -184,20 +190,54 @@ The row has the step's ID.
 ```json
 {
   "title": "Return the library books", "category": "Errands", "priority": "P2", "due": "2030-04-05",
-  "history": { "2030-04-03T08:10:00Z": [{ "id": "T-009", "change": "Added" }] }
+  "history": { "2030-04-03T08:10:00Z": { "by": "Claude", "changed": { "T-009": { "title": ["", "Return the library books"] } } } }
 }
 ```
 
+### Several to-dos in one action
+
+One request can change more than one to-do, such as opening one again and starting over with one that it blocks. Each gets its own write, all in one call and with the same time. The ones that changed only because of the first say so with `because`. This is the write for `todos/T-005`, when T-004 was opened again:
+
+```json
+{
+  "steps": { "T-005.1": { "done": false } },
+  "history": {
+    "2030-04-03T08:10:00Z": { "by": "Claude", "because": "T-004", "changed": { "T-005.1": { "done": [true, false] } } }
+  }
+}
+```
+
+To-dos that the person named one by one, such as three that are all done, are three actions. They still go into one call, each without `because`.
+
 ### The list itself
 
-These go to `meta/list`, and the ID in their row is blank. The examples start from the title "Spring projects", the categories `Garden` and `House`, and the tag `#outside`.
+These go to `meta/list`, and its ID in an entry is `list`: `{"list": {"tags": [["#outside"], ["#outside", "#quick"]]}}`. The examples start from the title "Spring projects", the categories `Garden` and `House`, and the tag `#outside`.
 
-| To | Write | History |
-| --- | --- | --- |
-| Rename the list | `{"title": "Summer projects"}` | `Title changed` |
-| Change the time zone | `{"timeZone": "Europe/Paris"}` | `Time zone: America/Los_Angeles → Europe/Paris` |
-| Add a category | `{"categories": ["Garden", "House", "Errands"]}` | `Category added: Errands` |
-| Put the categories in another order | `{"categories": ["House", "Garden"]}` | `Categories: Garden, House → House, Garden` |
-| Add a tag | `{"tags": ["#outside", "#quick"]}` | `Tag added: #quick` |
+| To | Write |
+| --- | --- |
+| Rename the list | `{"title": "Summer projects"}` |
+| Change the time zone | `{"timeZone": "Europe/Paris"}` |
+| Add a category | `{"categories": ["Garden", "House", "Errands"]}` |
+| Put the categories in another order | `{"categories": ["House", "Garden"]}` |
+| Add a tag | `{"tags": ["#outside", "#quick"]}` |
 
-**Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. The row in `meta/list` is `Category renamed: Garden → Yard` or `Tag renamed: #quick → #short`, and each to-do has its own, `Category: Garden → Yard`. Taking one out of the list works the same: give its to-dos another first. Its row is `Category removed: Garden` or `Tag removed: #quick`.
+**Another name for a category or a tag** stands in the list and in every to-do that has it. Change `meta/list` and all of those in one call, so that none keeps the old name. Each gets its own entry with the same time. Taking one out of the list works the same: give its to-dos another first.
+
+## Revert an action
+
+The person can revert an action on the page, and ask you to do it. You do the same: write the old values of its entry back as one new action, with `reverts`. When T-004 went from P2 to P0 at 08:10, this takes it back:
+
+```json
+{
+  "priority": "P2",
+  "history": {
+    "2030-04-03T09:20:00Z": { "by": "Claude", "reverts": "2030-04-03T08:10:00Z", "changed": { "T-004": { "priority": ["P0", "P2"] } } }
+  }
+}
+```
+
+1. **Find all of it.** An entry with the same time in another to-do, with `because` and this ID, belongs to it. Each of them gets its old values back, and `reverts` too.
+2. **Leave out what can't go back**, and say why: a fact that changed again later, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
+3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of [Change a list](../SKILL.md#change-a-list) says.
+
+The old entry stays as it is. A revert can be reverted in the same way.

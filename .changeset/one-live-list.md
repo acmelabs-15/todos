@@ -4,4 +4,6 @@
 
 A list is now one page, and the skill is called `todos`. What you change on the page counts at once, and so does what Claude changes, in any chat or in a voice call. There is no doc, no sync and no permission any more. History is kept in full and shown in full. Lists made with 0.1.0 don't carry over.
 
-The skill has the exact write for every kind of change. The page can tell the chat beside it what you just did. A due date that is close has the warning color. Something outside the list, such as an order, is a to-do of its own now. Deps shows which step is blocked, and a table of what depends on nothing. A long history has a search.
+The skill has the exact write for every kind of change. The page tells the chat beside it everything you did since your last message, and the skill says what to make of it. A due date that is close has the warning color. Something outside the list, such as an order, is a to-do of its own now. Deps shows which step is blocked, and a table of what depends on nothing. A long history has a search.
+
+The history has one entry for each action, with who did it and the old and the new values, and it shows what else an action did: the steps it completed and the to-dos it blocked or unblocked, with links. Each action can be reverted, on the page or by asking Claude.

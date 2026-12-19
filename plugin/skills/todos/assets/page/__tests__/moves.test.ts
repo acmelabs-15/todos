@@ -119,7 +119,7 @@ describe("what waits for a to-do that is open again", () => {
       id: "T-004",
       title: "Wash up",
       blockedBy: ["T-001"],
-      steps: [{ id: "T-004.1", text: "Rinse", done: false, blockedBy: [] }],
+      steps: [{ id: "T-004.1", text: "Rinse", done: false, blockedBy: [], order: 1 }],
     });
     return workOut(todos);
   }
@@ -191,10 +191,10 @@ describe("what Claude looks at", () => {
   );
   test("is what waits for a to-do that is open again", () =>
     expect(reviewAfter(blanket, affectedBy(todos, ["T-002"], new Set()), todos)).toEqual([
-      { id: "T-002", fact: "review", value: expect.stringContaining("T-00") },
+      { id: "T-002", fact: "review", value: ["T-001", "T-003"] },
     ] as never));
   test("is nothing more once it is done again", () =>
-    expect(reviewAfter(asked, [], finished)).toEqual([{ id: "T-002", fact: "review", value: "" }]));
+    expect(reviewAfter(asked, [], finished)).toEqual([{ id: "T-002", fact: "review", value: [] }]));
   test("stays as it is otherwise", () => {
     expect(reviewAfter(blanket, [], finished)).toEqual([]);
     expect(reviewAfter(asked, [], todos)).toEqual([]);

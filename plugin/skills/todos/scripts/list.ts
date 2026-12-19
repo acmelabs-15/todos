@@ -25,15 +25,28 @@ export type Step = {
   done: boolean;
   /** The IDs of to-dos and steps that have to be done first. They stay here once they are done. */
   blockedBy: string[];
+  /** Its place among the steps. It can be a fraction, to stand between two others. */
+  order: number;
 };
 
-/** One change that was made. */
-export type HistoryRow = {
-  /** When, in UTC, such as 2030-03-29T10:30:00Z. */
+/**
+ * What an action changed: under the ID of the to-do, or of a step, each fact with
+ * its old and its new value. A title or a text that was blank belongs to something new.
+ * The list itself has the ID `list`.
+ */
+export type Changed = Record<string, Record<string, [from: unknown, to: unknown]>>;
+
+/** One action on a to-do, or on the list itself. */
+export type Entry = {
+  /** When, in UTC, such as 2030-03-29T10:30:00Z. A to-do has one entry at most for each time. */
   at: string;
-  /** The to-do or the step that changed, or blank for the list itself. */
-  id: string;
-  change: string;
+  /** `person` for somebody on the page, and otherwise the name of the agent. */
+  by: string;
+  changed: Changed;
+  /** The to-do where the action started, when that is another one. Its entry has the same time. */
+  because: string;
+  /** The time of the entry that this one takes back. */
+  reverts: string;
 };
 
 export type Link = {
@@ -64,7 +77,7 @@ export type Todo = {
   /** The to-dos that this one blocked when it was opened again. Claude still has to say what to check on them. */
   review: string[];
   /** Newest first. */
-  history: HistoryRow[];
+  history: Entry[];
 };
 
 export type List = {
@@ -75,16 +88,31 @@ export type List = {
   tags: string[];
   todos: Todo[];
   /** What changed about the list itself, such as a new tag. Newest first. */
-  history: HistoryRow[];
+  history: Entry[];
 };
 
-/** What a person can do on the page. Each changes one fact of a to-do, or whether a step is done. */
-export type Change =
-  | { id: string; fact: "done" | "started"; value: boolean }
-  | { id: string; fact: "priority"; value: Priority }
-  /** The IDs of what blocks a to-do or a step, separated by commas, or blank. */
-  | { id: string; fact: "blockedBy"; value: string }
-  /** A person can only take a suggestion away. */
-  | { id: string; fact: "suggestion"; value: "" }
-  /** The IDs of the to-dos that Claude should look at, now that this one is open again, or blank. */
-  | { id: string; fact: "review"; value: string };
+/** The facts that can change: of a to-do, of a step, or of both. */
+type Facts = Omit<Todo, "id" | "steps" | "history"> & Pick<Step, "text" | "order">;
+export type Fact = keyof Facts;
+
+/** The facts that an entry can name, by what it is about. */
+export const FACTS = {
+  todo: [
+    "title",
+    "category",
+    "priority",
+    "due",
+    "tags",
+    "blockedBy",
+    "links",
+    "details",
+    "started",
+    "done",
+    "suggestion",
+  ],
+  step: ["text", "done", "blockedBy", "order"],
+  list: ["title", "timeZone", "categories", "tags"],
+} as const;
+
+/** One fact that gets another value. */
+export type Change = { [Name in Fact]: { id: string; fact: Name; value: Facts[Name] } }[Fact];

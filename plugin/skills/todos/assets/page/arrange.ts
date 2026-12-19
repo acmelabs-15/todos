@@ -101,7 +101,7 @@ export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
 }
 
 /** A date as the day and the date, such as "Mon, Dec 21". The year stands there only when it is another one. */
-function dateText(date: string, today: string) {
+export function dateText(date: string, today: string) {
   const year = date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" as const };
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
