@@ -17,9 +17,12 @@ export type Database = {
   doc: (path: string) => {
     /** Merges into what is there, by name at every depth. A list is replaced as a whole. */
     update: (data: object) => Promise<void>;
+    /** Writes the whole document, also one that isn't there yet. */
+    set: (data: object) => Promise<void>;
     onSnapshot: (next: (snapshot: Snapshot) => void, failed: (error: Error) => void) => Unsubscribe;
   };
   collection: (path: string) => {
+    get: () => Promise<Snapshots>;
     onSnapshot: (
       next: (snapshots: Snapshots) => void,
       failed: (error: Error) => void,

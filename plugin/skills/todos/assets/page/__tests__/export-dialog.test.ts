@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { addressOf, failureOf, leftBehindSays, savedSays } from "../export-dialog";
+import { failureOf, leftBehindSays, savedSays } from "../export-dialog";
+import { addressOf } from "../export-file";
 
 test("the dialog names the blockers that stay behind", () => {
   expect(leftBehindSays([])).toBe("");

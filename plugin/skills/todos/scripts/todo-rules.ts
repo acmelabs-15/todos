@@ -2,7 +2,8 @@
  * What follows from a list's facts. One copy serves both sides: the scripts
  * import this file, and the page carries it. It uses only the language itself.
  */
-import type { Change, Priority, Step, Todo } from "./list";
+import { PERSON } from "./list";
+import type { Change, Entry, Priority, Step, Todo } from "./list";
 
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -103,6 +104,38 @@ export const blockersOf = (todo: Todo) =>
     todo.id,
     [todo, ...todo.steps].flatMap((item) => item.blockedBy),
   );
+
+/**
+ * The to-dos that a to-do blocks and that somebody worked on before a person opened
+ * it again, or before whichever entries `counts` picks. What they did there can be wrong now, so Claude has a look (DEC-055).
+ * An action on such a to-do since, also the same one, says that this has happened.
+ */
+export function toCheck(
+  todos: Todo[],
+  todo: Todo,
+  counts = ({ by }: Entry) => by === PERSON,
+): string[] {
+  const isOpen = new Set(openAmong(todos)([todo.id, ...todo.steps.map(({ id }) => id)]));
+  const opened = new Map<string, number>();
+  for (const { at, changed } of todo.history.filter(counts)) {
+    for (const [id, facts] of Object.entries(changed)) {
+      if (facts.done?.[0] === true && isOpen.has(id)) {
+        // With a step, its to-do is open again too.
+        for (const each of [id, todo.id].filter((name) => !opened.has(name))) {
+          opened.set(each, Date.parse(at));
+        }
+      }
+    }
+  }
+  return todos
+    .filter((other) => other.id !== todo.id && ownStatus(other) !== "To do")
+    .filter(({ blockedBy, steps, history: [newest] }) =>
+      [...blockedBy, ...steps.flatMap((step) => step.blockedBy)].some(
+        (id) => (opened.get(id) ?? 0) > Date.parse(newest?.at ?? ""),
+      ),
+    )
+    .map(({ id }) => id);
+}
 
 /** The other to-dos that still hold up a to-do or one of its steps. Any of them makes it Blocked. */
 export const openBlockersOf = (todo: Pick<WorkedTodo, "id" | "openBlockers" | "steps">) =>

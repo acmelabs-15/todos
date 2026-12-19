@@ -58,6 +58,11 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-052: A sync button opens the export, and both files give each to-do a number and a key
 - DEC-053: Where the skill differs from agent-skills, and why
 - DEC-054: Claude can make the same export as the page
+- DEC-055: Claude works out what to check from the History
+- DEC-056: The JSON export of every to-do can become the same list again
+- DEC-057: Whoever changes a to-do also backs it up in the same database
+- DEC-058: A damaged list is restored in its own page
+- DEC-059: The script prepares a change of Claude with its entry and its backup
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
@@ -116,22 +121,29 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 40 | Export the to-dos from the page | task | in-progress | 24, 39 | — |
 | 41 | Say in the skill how to make a list from another tracker | task | open | 24, 40, 46 | — |
 | 42 | Write down what agent-skills asks of a skill | task | resolved | 24, 39 | 85d0474d750539cf9cc45ca1cb372a1ae1ce1682; RES-013, with each example found by a script |
-| 43 | Audit the skill against that list | task | in-progress | 24, 42 | — |
-| 44 | Fix what the audit found | task | open | 24, 43 | — |
-| 45 | Audit the finished skill again, and run all evals | task | open | 24, 44 | — |
+| 43 | Audit the skill against that list | task | resolved | 24, 42 | 6469af3; RES-014 and DEC-053, with a result for each item |
+| 44 | Fix what the audit found | task | in-progress | 24, 43 | — |
+| 45 | Audit the finished skill again, and run all evals | task | open | 24, 44, 47, 48, 49, 50, 51, 52 | — |
 | 46 | Bring the rest of the repository in line with the skill | task | open | 24, 45 | — |
-| 47 | Let Claude make the same export as the page | task | open | 24, 46 | — |
+| 47 | Let Claude make the same export as the page | task | open | 24, 52 | — |
+| 48 | Let Claude work out what follows from the History | task | in-progress | 24, 39 | — |
+| 49 | Let the script prepare a change | task | open | 24, 48 | — |
+| 50 | Back up every change | task | open | 24, 49 | — |
+| 51 | Restore a damaged list in its own page | task | open | 24, 50 | — |
+| 52 | Make the JSON export whole, and read it back | task | open | 24, 48 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 43 |
-| 2 | 44 |
-| 3 | 45 |
-| 4 | 46 |
-| 5 | 41, 47 |
+| 1 | 40, 44, 48 |
+| 2 | 49, 52 |
+| 3 | 47, 50 |
+| 4 | 51 |
+| 5 | 45 |
+| 6 | 46 |
+| 7 | 41 |
 
-Critical path, 5 rows: 43, 44, 45, 46, 41.
+Critical path, 7 rows: 48, 49, 50, 51, 45, 46, 41.
 
 Files that more than one task in a wave touches: none.
 

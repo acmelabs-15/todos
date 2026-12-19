@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import type { List } from "../list";
-import { blockedByEach, factOf, orderOf, workOut } from "../todo-rules";
-import { byId, finishBlanket, picnicList, worked } from "./fixtures/lists";
+import { blockedByEach, factOf, orderOf, toCheck, workOut } from "../todo-rules";
+import { byId, entry, finishBlanket, picnicList, worked } from "./fixtures/lists";
 import type { ListChange } from "./fixtures/lists";
 
 /** Changes the invented list, and returns one to-do as it works out. */
@@ -66,7 +66,6 @@ test("factOf says what a list holds now, and nothing for what is not there", () 
   const { todos } = picnicList();
   expect(factOf(todos, { id: "T-001.1", fact: "done" })).toBe(true);
   expect(factOf(todos, { id: "T-001", fact: "priority" })).toBe("P1");
-  expect(factOf(todos, { id: "T-001", fact: "review" })).toEqual([]);
   // A to-do with steps has no checkbox of its own.
   for (const id of ["T-001", "T-001.9", "T-009"]) {
     expect(factOf(todos, { id, fact: "done" })).toBeUndefined();
@@ -149,7 +148,6 @@ describe("changes that are still being saved", () => {
         { id: "T-002", fact: "started", value: true },
         { id: "T-002", fact: "priority", value: "P0" },
         { id: "T-002", fact: "suggestion", value: "" },
-        { id: "T-002", fact: "review", value: ["T-003"] },
       ])[1],
     ).toMatchObject({ status: "In progress", started: true, priority: "P0", suggestion: "" });
   });
@@ -233,4 +231,29 @@ describe("the order of the to-dos", () => {
 test("a to-do knows what waits for it", () => {
   expect(blockedByEach(worked())).toEqual(new Map([["T-002", ["T-001", "T-003"]]]));
   expect(blockedByEach(worked(finishBlanket))).toEqual(new Map());
+});
+
+describe("what to check after a person opened a to-do again", () => {
+  const OPENED = "2025-05-03T08:00:00Z";
+  const reopened = (change: ListChange = () => {}, by = "person") => {
+    const { todos } = picnicList();
+    // Somebody began to water, and then the blanket was open again.
+    todos[1]!.history.unshift(entry(OPENED, { "T-002.1": { done: [true, false] } }, { by }));
+    change(todos);
+    return toCheck(todos, todos[1]!);
+  };
+  test("is what it blocks and somebody worked on", () =>
+    expect(reopened()).toEqual(["T-001", "T-003"]));
+  test("is not what nobody began", () =>
+    expect(reopened((todos) => (todos[2]!.steps[1]!.done = false))).toEqual(["T-001"]));
+  test("is not what somebody has changed since, or together with it", () =>
+    expect(
+      reopened((todos) => {
+        todos[0]!.history.unshift(entry(OPENED, { "T-001.1": { done: [false, true] } }));
+      }),
+    ).toEqual(["T-003"]));
+  test("is nothing once it is done again", () =>
+    expect(reopened((todos) => (todos[1]!.steps[0]!.done = true))).toEqual([]));
+  test("is nothing when an agent opened it, because that one asked", () =>
+    expect(reopened(() => {}, "Claude")).toEqual([]));
 });

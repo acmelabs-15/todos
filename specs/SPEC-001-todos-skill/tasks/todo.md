@@ -853,6 +853,92 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 48: Let Claude work out what follows from the History
+
+**Description:** The `review` is gone from the database, the page and the skill. Claude takes what is new from the note and the History, works out what follows, and suggests it (DEC-055).
+
+**Acceptance criteria:**
+- [ ] Nothing writes, reads or checks a `review`
+- [ ] `status` names the to-dos to check after one that they wait for was opened again, worked out from the History
+- [ ] The skill says how to find what is new, what can follow from each kind of change, and that only the person decides
+
+**Verification:**
+- [ ] `bun test` passes
+- [ ] An eval brings a note with several changes, and the answer names what follows without changing anything
+
+**Files likely touched:**
+- `moves.ts`, `reopen-dialog.ts`, `revert-dialog.ts`, `todo-rules.ts`, `todo-list.ts`, `SKILL.md`, `evals/`
+
+**Scope:** M
+
+## Task 49: Let the script prepare a change
+
+**Description:** `change` takes what should change and the saved database, and prints the writes with their entries (DEC-059).
+
+**Acceptance criteria:**
+- [ ] It does every kind of change that `list-format.md` has a write for, and a revert with the rules of the page
+- [ ] It refuses a change that breaks the list, or that completes something blocked, and says why
+
+**Verification:**
+- [ ] `bun test` passes, with a test that merges the writes and checks the list
+- [ ] A change is written to a real page with its output
+
+**Files likely touched:**
+- `change-list.ts`, `documents.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
+
+**Scope:** M
+
+## Task 50: Back up every change
+
+**Description:** The page backs up what a person changes, and `change` what Claude changes (DEC-057).
+
+**Acceptance criteria:**
+- [ ] After any change, the newest version in `backups` is what the database holds
+- [ ] The page makes the missing ones when it opens, and never backs up a damaged to-do
+- [ ] A backup that fails stops nothing and shows no message
+
+**Verification:**
+- [ ] `bun test` passes
+- [ ] On a real page, a change by the page and one by Claude each have their backup
+
+**Files likely touched:**
+- `backups.ts`, `assets/page/backups.ts`, `documents.ts`, `page.ts`, `claude.ts`, `fake-claude.ts`
+
+**Scope:** M
+
+## Task 51: Restore a damaged list in its own page
+
+**Description:** `restore` finds what is damaged or gone, and prepares the writes that bring it back (DEC-058).
+
+**Acceptance criteria:**
+- [ ] A ruined, a deleted and a chosen to-do come back as they were, and the others stay as they are
+- [ ] It names every action that would be lost, and who did it
+
+**Verification:**
+- [ ] `bun test` passes
+- [ ] On a real page, a ruined to-do comes back, and the open page shows it
+
+**Files likely touched:**
+- `restore-list.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
+
+**Scope:** M
+
+## Task 52: Make the JSON export whole, and read it back
+
+**Description:** The JSON file of every to-do has all that the database has, and `read` makes the same list from it (DEC-056).
+
+**Acceptance criteria:**
+- [ ] Exported and read back, a list gives the same database
+- [ ] A file that leaves a to-do out says so, and `read` does too
+
+**Verification:**
+- [ ] `bun test` passes, with the round trip of a list that has every fact
+
+**Files likely touched:**
+- `export-file.ts`, `read-export.ts`, `todo-list.ts`
+
+**Scope:** S
+
 ## Checkpoint 24: The page and Claude change the same list
 
 **Acceptance criteria:**

@@ -134,10 +134,6 @@ export function whyNot(
     : `${title} would be blocked by ${blockers}. Finish that first, or move this one to Blocked.`;
 }
 
-/** Asks Claude to look at the to-dos that one blocks which is open again. */
-export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
-  waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id) }] : [];
-
 /** The IDs that are no longer done after these changes to a to-do, its own among them. Each can block others. */
 export function openedBy(todo: WorkedTodo, changes: Change[]): string[] {
   const opened = changes.filter(({ fact, value }) => fact === "done" && !value).map(({ id }) => id);
@@ -189,18 +185,3 @@ export const blockedAgain = (affected: Affected[], after: WorkedTodo[]) =>
 
 export const everyone = (affected: Affected[]): WorkedTodo[] =>
   affected.flatMap(({ todo, under }) => [todo, ...everyone(under)]);
-
-/**
- * What Claude should look at after changes to a to-do: the ones that it blocks
- * when it is open again. One that is done again leaves nothing to look at.
- */
-export function reviewAfter(
-  { id, review: asked }: WorkedTodo,
-  affected: Affected[],
-  after: WorkedTodo[],
-): Change[] {
-  const isDone = after.find((todo) => todo.id === id)?.status === "Done";
-  return isDone && asked.length
-    ? [{ id, fact: "review", value: [] }]
-    : review(id, everyone(affected));
-}

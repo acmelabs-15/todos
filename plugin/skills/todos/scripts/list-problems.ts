@@ -212,11 +212,6 @@ function findCircles(needs: Map<string, string[]>) {
 /** What is wrong between to-dos. Each can look right by itself. */
 export function blockerProblems(todos: Todo[]) {
   const needs = needsById(todos);
-  const reviews = todos.flatMap(({ id, review }) =>
-    review
-      .filter((other) => !needs.has(other))
-      .map((other) => ({ id, problem: `review names ${other}, which is not in the list` })),
-  );
   const unknown = todos
     .flatMap((todo) => [todo, ...todo.steps])
     .flatMap(({ id, blockedBy }) =>
@@ -228,7 +223,7 @@ export function blockerProblems(todos: Todo[]) {
     id: circle[0],
     problem: `blockers go in a circle: ${circle.join(" → ")}`,
   }));
-  return [...unknown, ...reviews, ...circles];
+  return [...unknown, ...circles];
 }
 
 /** A chat can guess the time wrong by some hours. One that is more than a day ahead would stand before all that really comes after it. */

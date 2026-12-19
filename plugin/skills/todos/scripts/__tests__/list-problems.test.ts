@@ -174,11 +174,6 @@ describe("History", () => {
     expect(problemsAfter((list) => (list.todos[1]!.history = []))).toEqual([]));
 });
 
-test("names a to-do to review that is not in the list", () =>
-  expect(problemsAfter((list) => (list.todos[1]!.review = ["T-003", "T-010"]))).toEqual([
-    "T-002: review names T-010, which is not in the list",
-  ]));
-
 test.each([[null], [[]], ["a list"], [{}]])("%p gets a problem, not a crash", (value) =>
   expect(checkList(value).problems).toEqual([{ id: "list", problem: "todos is missing" }]),
 );

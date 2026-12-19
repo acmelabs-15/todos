@@ -13,10 +13,18 @@ import { jiraLinks, jiraText } from "./jira-text";
 /** The artifact that the list stands in. The page finds both parts blank where it can't tell. */
 export type Address = { id: string; url: string };
 
+/** Where an artifact stands, from any address of it. */
+export function addressOf(address: string): Address {
+  const id = /[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/u.exec(address)?.[0] ?? "";
+  return { id, url: id && `https://claude.ai/artifact/${id}` };
+}
+
 export type Export = {
   about: About;
   /** The to-dos that go along, in their order. */
   todos: WorkedTodo[];
+  /** Whether that is every to-do of the list. Only then can the JSON file bring the list back (DEC-056). */
+  isWhole: boolean;
   address: Address;
   /** When, in UTC. */
   at: string;
@@ -229,7 +237,7 @@ function stepStatus({ done, openBlockers }: WorkedStep): Status {
 }
 
 export function jsonOf(given: Export) {
-  const { about, todos, address, at } = given;
+  const { about, todos, isWhole, address, at } = given;
   const blockers = blockersIn(todos);
   const { title, timeZone, categories, tags, history } = about;
   const epic = {
@@ -240,6 +248,7 @@ export function jsonOf(given: Export) {
     status: epicStatus(todos),
     url: address.url,
     exported: at,
+    isWhole,
     timeZone,
     categories,
     tags,
@@ -265,6 +274,7 @@ export function jsonOf(given: Export) {
         type: "Sub-task",
         title: step.text,
         status: stepStatus(step),
+        order: step.order,
         blockedBy: blockers(step),
       })),
       history: todo.history,

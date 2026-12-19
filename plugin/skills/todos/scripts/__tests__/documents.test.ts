@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { LIST_NOTICE } from "../agent-notice";
-import { byTime, listDocuments, readDocuments, writesFor } from "../documents";
+import { byTime, listDocuments, merge, readDocuments, writesFor } from "../documents";
 import { fillList } from "../fill-list";
 import type { Change, List } from "../list";
 import { isTime } from "../list-problems";
 import { added, entry, picnicList } from "./fixtures/lists";
-import { merge } from "./fixtures/merge";
 
 const NOW = "2025-06-01T09:30:00.000Z";
 const ACT = { at: NOW, by: "person" };
@@ -63,7 +62,6 @@ describe("the documents of a list", () => {
   test("give the list back as it was", () => {
     const list = picnicList();
     list.history = [entry(NOW, { list: { tags: [["#this-week"], ["#quick", "#this-week"]] } })];
-    list.todos[1]!.review = ["T-003"];
     Object.assign(list.todos[2]!, { steps: [], done: true, started: true });
     expect(again(list)).toEqual({ list, problems: [] });
   });
@@ -200,11 +198,6 @@ describe("a change", () => {
         { id: "T-999", fact: "started", value: true },
       ),
     ).toEqual({}));
-
-  test("asks Claude to look at what waits, and History does not count that as a change", () =>
-    expect(write({ id: "T-002", fact: "review", value: ["T-001", "T-003"] })).toEqual({
-      "T-002": { review: ["T-001", "T-003"] },
-    }));
 });
 
 const picnic = () => fillList(readDocuments(stored(listDocuments(picnicList(), { at: NOW })))).list;

@@ -13,6 +13,7 @@ function exported(list: List, selected = list.todos.map(({ id }) => id)): Export
   return {
     about,
     todos: workOut(todos).filter(({ id }) => selected.includes(id)),
+    isWhole: selected.length === list.todos.length,
     address: { id: ID, url: `https://example.com/${ID}` },
     at: "2030-05-01T12:00:00Z",
   };

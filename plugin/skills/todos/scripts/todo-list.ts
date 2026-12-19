@@ -1,71 +1,87 @@
 #!/usr/bin/env bun
 // The commands that an agent runs on a list. Results go to stdout as JSON, messages to stderr.
-// Exit 0: right. 1: `check` found problems. 2: a wrong call, a file that can't be read or
-// written, or a list with problems.
+// Exit 0: right. 1: `check` found problems, or `restore` can't bring everything back.
+// 2: a wrong call, a file that can't be read or written, or a list with problems.
+import { plugin } from "bun";
 
-import { buildPage } from "./build-page";
-import { listDocuments, readDocuments } from "./documents";
-import type { Stored } from "./documents";
+import { versionOf } from "./backups";
+import { buildPage, vendored } from "./build-page";
+import { changeList } from "./change-list";
+import type { Write } from "./change-list";
+import { byTime, listDocuments, withoutBlanks } from "./documents";
+import { asTodo, isTodoId } from "./list";
 import type { List } from "./list";
-import { checkList } from "./list-problems";
-import { openBlockersOf, orderOf, workOut } from "./todo-rules";
+import { checkList, isTime } from "./list-problems";
+import { restoreList } from "./restore-list";
+import { CallError, readDatabase, readList, textOf } from "./saved";
+import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
 
-const USAGE = `usage: bun todo-list.ts <command> <list> [<folder> or <how many>] [<name>]
-  check  names everything that breaks the format
-  status prints each to-do's status, priority, due date, next step, whether that is free, and open blockers, in the order to do them;
-         with a number, only that many, and none that is done
-  page   writes the page and its data into <folder>, and prints where they are;
-         <name> is who made the list, in the first History entry of each to-do (Claude if left out)
-  read   prints a list in JSON from the saved collections meta and todos: bun todo-list.ts read <meta file> <todos file>...
-<list> is a list in JSON.`;
-
-/** Something the agent can fix in its own call, so it gets a message and no stack. */
-class CallError extends Error {
-  override name = "CallError";
-}
-
-async function textOf(path: string) {
-  const file = Bun.file(path);
-  if (!(await file.exists())) {
-    throw new CallError(`cannot read ${path}`);
-  }
-  return await file.text();
-}
-
-async function readList(path: string | undefined): Promise<unknown> {
-  if (!path) {
-    throw new CallError(USAGE);
-  }
-  const text = await textOf(path);
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    throw new CallError(`cannot read ${path} as a list: ${(error as Error).message}`);
-  }
-}
+const USAGE = `usage: bun todo-list.ts <command> ...
+  check   <list>                                names everything that breaks the format
+  status  <list> [<how many>]                   prints each to-do with its facts, its status and what it waits for, in the order to do them;
+                                                with a number, only that many, and none that is done
+  history <since> <list>                        prints each action after that time, the oldest first
+  change  <changes> <folder> <saved>...         prepares the writes for some changes, with their History entries and backups
+  restore <folder> <saved>... [<ID>...]         prepares the writes that bring back what is damaged or gone;
+                                                with an ID, the version before the one that is there
+  export  <csv or json> <folder> <address of the page> <list> [<ID>...]
+                                                writes the file that the page exports, with every to-do or with those
+  read    <list>                                prints it as one list in JSON
+  page    <list in JSON> <folder> [<name>]      writes the page and its data; <name> is who made the list (Claude if left out)
+<list> is a list in JSON, a JSON export, or the files of the collections meta and todos.
+<saved> are the files of the collections meta, todos and backups.
+<changes> is a file in JSON, or - to read it from stdin.`;
 
 const print = (value: unknown) => console.log(JSON.stringify(value));
 
-async function check(path?: string) {
-  const { problems } = checkList(await readList(path));
+const isId = (text: string) => text === "list" || isTodoId(text);
+
+/** The files and the IDs among some arguments. */
+const apart = (args: string[]) => ({
+  files: args.filter((arg) => !isId(arg)),
+  ids: args.filter(isId),
+});
+
+function need(isRight: unknown): asserts isRight {
+  if (!isRight) {
+    throw new CallError(USAGE);
+  }
+}
+
+const inside = (folder: string) => (folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`);
+
+/** Writes each document into a file, and says what to hand to the database. */
+async function writeFiles(folder: string, writes: Write[]) {
+  return await Promise.all(
+    writes.map(async ({ data, ...write }) => {
+      const file_path = `${inside(folder)}/data/${write.path}.json`;
+      await Bun.write(file_path, JSON.stringify(data));
+      return { ...write, file_path };
+    }),
+  );
+}
+
+async function check(...files: string[]) {
+  const { problems } = checkList(await readList(files));
   print({ ok: !problems.length, problems });
   return problems.length ? 1 : 0;
 }
 
 /** Reads a list that has to be right before anything is made from it. */
-async function readRightList(path?: string): Promise<List> {
-  const { list, problems } = checkList(await readList(path));
+async function readRightList(files: string[]): Promise<List> {
+  const { list, problems } = checkList(await readList(files));
   if (problems.length) {
-    throw new CallError(`${path} has ${problems.length} problem(s); run check first`);
+    throw new CallError(`${files[0]} has ${problems.length} problem(s); run check first`);
   }
   return list;
 }
 
-async function status(path?: string, most?: string) {
-  if (most !== undefined && !/^[1-9]\d*$/u.test(most)) {
-    throw new CallError(USAGE);
-  }
-  const list = await readRightList(path);
+async function status(...args: string[]) {
+  const last = args.at(-1) ?? "";
+  const most = /^\d+$/u.test(last) ? Number(last) : undefined;
+  const files = most === undefined ? args : args.slice(0, -1);
+  need(files.length && most !== 0);
+  const list = await readRightList(files);
   const todos = workOut(list.todos);
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
   const ordered = orderOf(todos).map((id) => {
@@ -76,91 +92,156 @@ async function status(path?: string, most?: string) {
     return todo;
   });
   // The order of a long list says what is next in its first lines, and the rest is a lot to read.
-  const shown = most
-    ? ordered.filter((todo) => todo.status !== "Done").slice(0, Number(most))
-    : ordered;
+  const shown =
+    most === undefined ? ordered : ordered.filter((todo) => todo.status !== "Done").slice(0, most);
   print(
-    shown.map(({ id, title, nextStep, ...todo }) => ({
-      id,
-      title,
-      status: todo.status,
-      priority: todo.priority,
-      due: todo.due,
-      nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "",
-      isFree: todo.status !== "Done" && !(nextStep ?? todo).openBlockers.length,
-      blockers: [...openBlockersOf({ id, ...todo })],
-      suggestion: todo.suggestion,
-    })),
+    shown.map((todo) => {
+      const {
+        id,
+        title,
+        nextStep,
+        openBlockers: _openBlockers,
+        history: _history,
+        started: _started,
+        done: _done,
+        steps,
+        ...facts
+      } = todo;
+      return {
+        id,
+        title,
+        status: todo.status,
+        isFree: todo.status !== "Done" && !(nextStep ?? todo).openBlockers.length,
+        ...withoutBlanks({
+          nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "",
+          waitsFor: [...openBlockersOf(todo)],
+          toCheck: toCheck(todos, todo),
+          ...facts,
+          steps: steps.map(({ id: step, text, done, blockedBy }) => ({
+            id: step,
+            text,
+            done,
+            ...withoutBlanks({ blockedBy }),
+          })),
+        }),
+      };
+    }),
   );
   return 0;
 }
 
-/** A saved collection has one document in each line, beside its id and its version. */
-async function readSaved(path: string): Promise<Stored[]> {
-  const text = await textOf(path);
-  const lines = text.split("\n").filter((line) => line.trim());
-  try {
-    return lines.map((line) => {
-      const { id, data } = JSON.parse(line) as Stored;
-      if (typeof id !== "string" || typeof data !== "object" || data === null) {
-        throw new TypeError("a line has no id and data");
-      }
-      return { id, data };
-    });
-  } catch (error) {
-    throw new CallError(`cannot read ${path} as saved documents: ${(error as Error).message}`);
-  }
+async function history(since = "", ...files: string[]) {
+  need(isTime(since) && files.length);
+  const { todos, ...about } = checkList(await readList(files)).list;
+  const actions = [asTodo(about), ...todos].flatMap(({ id, title, history: entries }) =>
+    entries
+      .filter(({ at }) => Date.parse(at) > Date.parse(since))
+      .map(({ at, by, changed, ...more }) => ({
+        at,
+        by,
+        id,
+        title,
+        changed,
+        ...withoutBlanks(more),
+      })),
+  );
+  print(byTime(actions).toReversed());
+  return 0;
 }
 
-async function read(...paths: string[]) {
-  const files = await Promise.all(paths.map(readSaved));
-  const documents = files.flat();
-  if (!documents.some(({ id }) => id === "list")) {
-    throw new CallError("no file has the document meta/list; save the collections meta and todos");
+async function change(changes?: string, folder?: string, ...files: string[]) {
+  need(changes && folder && files.length);
+  const text = changes === "-" ? await Bun.stdin.text() : await textOf(changes);
+  let given: unknown;
+  try {
+    given = JSON.parse(text);
+  } catch (error) {
+    throw new CallError(`the changes are not JSON: ${(error as Error).message}`);
   }
-  print(readDocuments(documents));
+  const { writes, ...said } = changeList(await readDatabase(files), given);
+  print({ ...said, files: await writeFiles(folder, writes) });
+  return 0;
+}
+
+async function restore(folder?: string, ...args: string[]) {
+  const { files, ids } = apart(args);
+  need(folder && files.length);
+  const { writes, ...said } = restoreList(await readDatabase(files), ids);
+  print({ ...said, files: await writeFiles(folder, writes) });
+  return said.cant.length ? 1 : 0;
+}
+
+async function exportList(format?: string, folder?: string, address?: string, ...args: string[]) {
+  const { files, ids } = apart(args);
+  need((format === "csv" || format === "json") && folder && address && files.length);
+  // An installed skill has no packages, so the page's code gets the ones in vendor/.
+  await plugin(vendored);
+  const { addressOf, exportFile } = await import("../assets/page/export-file");
+  const { todos, ...about } = await readRightList(files);
+  const unknown = ids.find((id) => !todos.some((todo) => todo.id === id));
+  if (unknown) {
+    throw new CallError(`${unknown} is not in the list`);
+  }
+  const chosen = workOut(todos).filter(({ id }) => !ids.length || ids.includes(id));
+  const { filename, data } = exportFile(
+    {
+      about,
+      todos: chosen,
+      isWhole: chosen.length === todos.length,
+      address: addressOf(address),
+      at: new Date().toISOString(),
+    },
+    format,
+  );
+  const file = `${inside(folder)}/${filename}`;
+  await Bun.write(file, data);
+  print({ file, todos: chosen.length });
+  return 0;
+}
+
+async function read(...files: string[]) {
+  const list = await readList(files);
+  const { todos } = list as Partial<List>;
+  if (!Array.isArray(todos)) {
+    throw new CallError(`${files[0]} is not a list`);
+  }
+  console.error(`${todos.length} to-do(s)`);
+  print(list);
   return 0;
 }
 
 async function page(path?: string, folder?: string, name?: string) {
-  if (!folder) {
-    throw new CallError(USAGE);
-  }
-  const list = await readRightList(path);
-  const root = folder.startsWith("/") ? folder : `${process.cwd()}/${folder}`;
-  const html = `${root}/index.html`;
+  need(path && folder);
+  const list = await readRightList([path]);
+  const html = `${inside(folder)}/index.html`;
   await Bun.write(html, await buildPage(list));
-  const documents = Object.entries(listDocuments(list, { by: name })).map(([to, data]) => ({
-    to,
-    data,
-    file_path: `${root}/data/${to}.json`,
-  }));
-  await Promise.all(
-    documents.map(({ data, file_path }) => Bun.write(file_path, JSON.stringify(data))),
-  );
-  print({
-    html,
-    files: documents.map(({ to, file_path }) => ({ op: "set", path: to, file_path })),
-  });
+  const documents = Object.entries(listDocuments(list, { by: name }));
+  const writes = [
+    ...documents,
+    ...documents.map(
+      ([to, data]) => [`backups/${to.split("/")[1]}`, versionOf(data)] as [string, typeof data],
+    ),
+  ].map(([to, data]): Write => ({ op: "set", path: to, data }));
+  print({ html, files: await writeFiles(folder, writes) });
   return 0;
 }
 
-type Command = (...args: string[]) => Promise<number>;
-/** Each command with the most arguments that it takes. */
-const COMMANDS: Record<string, { run: Command; most: number }> = {
-  check: { run: check, most: 1 },
-  status: { run: status, most: 2 },
-  page: { run: page, most: 3 },
-  read: { run: read, most: Infinity },
+const COMMANDS: Record<string, (...args: string[]) => Promise<number>> = {
+  check,
+  status,
+  history,
+  change,
+  restore,
+  export: exportList,
+  read,
+  page,
 };
 
 try {
   const [name = "", ...args] = Bun.argv.slice(2);
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
-  if (!command || !args.length || args.length > command.most) {
-    throw new CallError(USAGE);
-  }
-  process.exitCode = await command.run(...args);
+  need(command && args.length);
+  process.exitCode = await command(...args);
 } catch (error) {
   // Anything else is a fault in here, so it keeps its stack.
   console.error(error instanceof CallError ? error.message : error);

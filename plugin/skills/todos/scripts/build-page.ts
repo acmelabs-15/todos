@@ -145,7 +145,7 @@ export const VENDORED = {
   "@tanstack/virtual-core": "virtual-core.js",
   "@atlaskit/pragmatic-drag-and-drop/element/adapter": "pragmatic-drag-and-drop.js",
 };
-const vendored: Bun.BunPlugin = {
+export const vendored: Bun.BunPlugin = {
   name: "vendored",
   setup: (build) => {
     for (const [name, file] of Object.entries(VENDORED)) {

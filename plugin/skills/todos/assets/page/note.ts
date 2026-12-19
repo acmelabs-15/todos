@@ -5,8 +5,8 @@
  * page was loaded again, and what was done on another device.
  */
 import { byTime } from "../../scripts/documents";
+import { PERSON } from "../../scripts/list";
 import type { Entry, Todo } from "../../scripts/list";
-import { PERSON } from "./changes";
 import type { Room } from "./claude";
 
 /** The room takes 4 KiB for everything that a page says. */

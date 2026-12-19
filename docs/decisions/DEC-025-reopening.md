@@ -16,7 +16,7 @@ A done to-do can be opened again. When it has steps and goes back to In progress
 
 What an open to-do blocks is Blocked again by itself, and keeps the steps that are done. One that is done stays done, unless its switch is on.
 
-The page also leaves a `review` on the to-do, with the IDs of everything that it blocks. The next chat that works on the list reads those to-dos and their History, tells the person what to check, and clears it. When nobody is there to answer, an agent writes a `suggestion` instead. The page shows it over the list and in the detail view, where it can be dismissed.
+What to check on them is for Claude to work out from the History (DEC-055). When nobody is there to answer, an agent writes a `suggestion`. The page shows it over the list and in the detail view, where it can be dismissed.
 
 ## Considered options
 
@@ -28,4 +28,3 @@ The page also leaves a `review` on the to-do, with the IDs of everything that it
 ## Consequences
 
 - What to check comes when Claude next works on the list, and no longer within a minute.
-- A `review` has no place in a History entry, because it is a note for Claude and not a change.

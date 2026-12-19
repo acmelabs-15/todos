@@ -1,8 +1,8 @@
 /** The History of a to-do or of the whole list, newest first. */
 import { byTime } from "../../scripts/documents";
 import type { Moment } from "../../scripts/history";
+import { PERSON } from "../../scripts/list";
 import type { Todo } from "../../scripts/list";
-import { PERSON } from "./changes";
 import { formatOf } from "./dates";
 import { h, noted, part, setText } from "./dom";
 import type { Effect } from "./effects";

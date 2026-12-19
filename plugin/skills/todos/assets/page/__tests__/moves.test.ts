@@ -14,7 +14,6 @@ import {
   next as pressNext,
   openedBy,
   previous,
-  reviewAfter,
   start,
   startOver,
   whyNot,
@@ -201,25 +200,6 @@ describe("a move to another status", () => {
     expect(move(picnic([], { ...waits, steps: [], done: true }), "Blocked", false)).toEqual(
       changes(...open("T-001")),
     );
-  });
-});
-
-describe("what Claude looks at", () => {
-  const todos = workOut(picnicList().todos);
-  const blanket = todos[1]!;
-  const asked = { ...blanket, review: ["T-001", "T-003"] };
-  const finished = todos.map((todo) =>
-    todo === blanket ? { ...todo, status: "Done" as const } : todo,
-  );
-  test("is what waits for a to-do that is open again", () =>
-    expect(reviewAfter(blanket, affectedBy(todos, ["T-002"], new Set()), todos)).toEqual([
-      { id: "T-002", fact: "review", value: ["T-001", "T-003"] },
-    ] as never));
-  test("is nothing more once it is done again", () =>
-    expect(reviewAfter(asked, [], finished)).toEqual([{ id: "T-002", fact: "review", value: [] }]));
-  test("stays as it is otherwise", () => {
-    expect(reviewAfter(blanket, [], finished)).toEqual([]);
-    expect(reviewAfter(asked, [], todos)).toEqual([]);
   });
 });
 

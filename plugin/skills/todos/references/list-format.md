@@ -37,7 +37,6 @@ This to-do, `todos/T-004`, has everything that one with steps can have:
   "details": "Sun from 10 to 4. **Tomatoes** go at the back.",
   "started": true,
   "suggestion": "The beds got longer, so check whether you have enough seeds.",
-  "review": ["T-005"],
   "steps": {
     "T-004.1": { "text": "Buy the seedlings", "done": true, "order": 1 },
     "T-004.2": { "text": "Plant the tomatoes", "done": false, "order": 2, "blockedBy": ["T-002"] }
@@ -66,7 +65,6 @@ A fact with no value can be left out. To take a value away, write it blank: `""`
 | `started` | `true`, once somebody works on it. It matters only while no step is done |
 | `done` | `true`, only for a to-do without steps. With steps, they decide it |
 | `suggestion` | What an agent suggests when the person is not there to answer: one or two sentences, in one line |
-| `review` | The IDs of the to-dos that this one blocks, directly or through one that starts over. The page leaves them there when the person opens the to-do or one of its steps again |
 
 ## Steps
 
@@ -109,7 +107,7 @@ The order to do them in is by priority, then by due date, with no date last. A t
 
 Both values stand there as the facts themselves have them, and a value that was not there is blank: `""`, `[]` or `false`. Take the old one from what you read just now. The page makes the words from these values, and reverts the action with them. After a wrong one it says that something changed without an entry, and it can't revert the action.
 
-A new to-do or step names only its first words, with `""` as the old ones: `{"T-004.3": {"text": ["", "Water them"]}}`. What an action brings with it is never written. That a to-do is now done, or that another one is no longer blocked, the page works out. A `review` is a note for you and not a change, so it is left out too.
+A new to-do or step names only its first words, with `""` as the old ones: `{"T-004.3": {"text": ["", "Water them"]}}`. What an action brings with it is never written. That a to-do is now done, or that another one is no longer blocked, the page works out.
 
 ## Writes
 
@@ -125,7 +123,7 @@ An action is one `update` for each document that it changes, with the version th
 These hold for every write:
 
 - **Name only what changes.** An `update` merges what has a name, at every depth. A list in brackets is replaced as a whole, so send all of `tags`, `blockedBy` or `links` when one of them changes.
-- **The History entry goes into the same write,** with the old and the new value of each fact that you send. The tables below leave it out, so add it as above. Only a write of `review` alone has none.
+- **The History entry goes into the same write,** with the old and the new value of each fact that you send. The tables below leave it out, so add it as above.
 - **Put facts that change together into one write,** with one entry. Several writes go into one call, up to 50, and then all of them happen or none.
 - **Read again after a refused write.** Somebody changed the document since, so make your change on what it says now.
 - **A blocker is written once,** as `blockedBy` of the to-do or the step that is blocked. What a to-do blocks follows from that. Before you add one, see that its ID is in the list, and that this to-do doesn't block it, also not by way of others. Either would block the to-do for good, and the page then calls it damaged.
@@ -153,7 +151,6 @@ The examples change the to-do at the top of this file.
 | Open one without steps again | `{"done": false}` |
 | Leave a suggestion | `{"suggestion": "Check the forecast first."}` |
 | Take one away that the person decided on | `{"suggestion": ""}` |
-| Clear a `review` that you told them about | `{"review": []}` |
 
 ### Its steps
 

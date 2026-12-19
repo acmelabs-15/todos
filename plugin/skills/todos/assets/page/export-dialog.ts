@@ -4,7 +4,7 @@ import type { Downloads } from "./claude";
 import { askDialog } from "./dialog";
 import type { About } from "./documents";
 import { $, h, keyed, part, setText } from "./dom";
-import { exportFile, leftBehind } from "./export-file";
+import { addressOf, exportFile, leftBehind } from "./export-file";
 import type { Format } from "./export-file";
 import { toast } from "./toast";
 
@@ -43,12 +43,6 @@ const FAILED: Failure = { says: "The to-dos could not be exported.", canRetry: t
 
 /** Why a file was not saved, and whether another try can help. */
 export const failureOf = (code = "") => FAILURES[code] ?? FAILED;
-
-/** The artifact that the page stands in, by the address that claude.ai gives it. */
-export function addressOf(address: string) {
-  const id = /[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/u.exec(address)?.[0] ?? "";
-  return { id, url: id && `https://claude.ai/artifact/${id}` };
-}
 
 // The to-dos to select
 
@@ -182,7 +176,12 @@ export function followExport(downloads: Downloads, given: () => Given | undefine
         (format, chosen) =>
           save(
             exportFile(
-              { ...chosen, address: addressOf(location.href), at: new Date().toISOString() },
+              {
+                ...chosen,
+                isWhole: chosen.todos.length === given()?.todos.length,
+                address: addressOf(location.href),
+                at: new Date().toISOString(),
+              },
               format,
             ),
             chosen.todos.length,

@@ -9,13 +9,15 @@ import type {
   Downloads,
   Room,
 } from "../../plugin/skills/todos/assets/page/claude";
-import { merge } from "../../plugin/skills/todos/scripts/__tests__/fixtures/merge";
+import { merge } from "../../plugin/skills/todos/scripts/documents";
 
 type Parts = Record<string, unknown>;
 
 declare const previewDocuments: Record<string, Parts>;
 declare global {
   var claudeChanges: (path: string, data: Parts) => void;
+  /** What a document holds. */
+  var claudeReads: (path: string) => Parts | undefined;
   /** What the page tells Claude about the person. */
   var claudeHears: Parts;
   /** The last file that the page saved. */
@@ -85,11 +87,17 @@ function listen(listener: () => void) {
   };
 }
 
+window.claudeReads = (path) => documents.get(path);
 window.claudeChanges = (path, data) => {
   documents.set(path, merge(documents.get(path) ?? {}, data));
   taken.delete(path);
   tell();
 };
+
+const inside = (path: string) => ({
+  docs: [...documents.keys()].filter((key) => key.startsWith(`${path}/`)).map(snapshot),
+  metadata: { fromCache: false },
+});
 
 const db: Database = {
   doc: (path) => ({
@@ -103,20 +111,20 @@ const db: Database = {
       taken.delete(path);
       if (wish.get("fail") === "save" || !documents.has(path)) {
         tell();
-        throw new Error("refused");
+        throw Object.assign(new Error("refused"), { code: "invalid_argument" });
       }
       window.claudeChanges(path, write.data);
+    },
+    async set(data) {
+      await wait("save", 200);
+      documents.set(path, {});
+      window.claudeChanges(path, structuredClone(data) as Parts);
     },
     onSnapshot: (next) => listen(() => next(snapshot(path))),
   }),
   collection: (path) => ({
-    onSnapshot: (next) =>
-      listen(() =>
-        next({
-          docs: [...documents.keys()].filter((key) => key.startsWith(`${path}/`)).map(snapshot),
-          metadata: { fromCache: false },
-        }),
-      ),
+    get: () => Promise.resolve(inside(path)),
+    onSnapshot: (next) => listen(() => next(inside(path))),
   }),
 };
 

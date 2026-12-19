@@ -1,3 +1,4 @@
+import type { Parts } from "../../scripts/documents";
 /** The page: it holds what it read and what the person chose, and draws the list from both. */
 import { asTodo, isTodoId } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
@@ -8,6 +9,7 @@ import { followAppearance } from "./appearance";
 import { activeFilters, arrange, cleared, everything, shownIn } from "./arrange";
 import type { Filter, View } from "./arrange";
 import { arrowsOf } from "./arrows";
+import { createBackups } from "./backups";
 import { related } from "./blockers";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
@@ -63,6 +65,8 @@ const store = {
   list: undefined as About | undefined,
   todos: undefined as Todo[] | undefined,
   damaged: [] as string[],
+  /** The same as it stands in the database, by ID. The list itself is `list`. */
+  documents: new Map<string, Parts>(),
   cantRead: false,
   isOld: false,
   isSlow: false,
@@ -90,7 +94,13 @@ const look = {
 };
 
 const note = createNote();
-const changes = createChanges(() => draw());
+const backups = createBackups(() => store);
+const changes = createChanges(
+  () => draw(),
+  (id) => {
+    void backups.save(id);
+  },
+);
 /** The to-dos as the database has them, or as they would be with more changes. */
 const worked = (more: Change[] = []) => workOut(store.todos ?? [], more);
 const open = (id: string) => {
@@ -461,6 +471,7 @@ async function readList() {
   }
   const arrived = () => {
     if (store.list && store.todos) {
+      backups.connect(db);
       clearTimeout(slow);
       store.isSlow = false;
       store.cantRead = false;
@@ -469,17 +480,21 @@ async function readList() {
     draw();
   };
   follow(db, {
-    about(about) {
+    about(about, data) {
       const isFirst = !store.list;
       store.list = about;
+      store.documents.set("list", data);
       // Only now is it known which category the address means.
       if (isFirst) {
         followAddress();
       }
       arrived();
     },
-    todos({ todos, damaged }) {
+    todos({ todos, damaged }, stored) {
       Object.assign(store, { todos, damaged });
+      for (const { id, data } of stored) {
+        store.documents.set(id, data);
+      }
       note.update(todos, look.detail);
       arrived();
     },

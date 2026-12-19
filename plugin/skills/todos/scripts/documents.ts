@@ -7,13 +7,24 @@ import { LIST_NOTICE } from "./agent-notice";
 import type { Change, Entry, List, Todo } from "./list";
 import { factOf, same, todoOf } from "./todo-rules";
 
-type Parts = Record<string, unknown>;
+export type Parts = Record<string, unknown>;
 
-const isParts = (value: unknown): value is Parts =>
+export const isParts = (value: unknown): value is Parts =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** What an `update` does in a page's database: it merges by name at every depth and replaces a list as a whole (RES-008). */
+export const merge = (old: Parts, data: Parts): Parts => ({
+  ...old,
+  ...Object.fromEntries(
+    Object.entries(data).map(([name, value]) => {
+      const { [name]: before } = old;
+      return [name, isParts(before) && isParts(value) ? merge(before, value) : value];
+    }),
+  ),
+});
+
 /** A fact with no value is left out, so that a to-do is short to read. */
-const withoutBlanks = (parts: Parts): Parts =>
+export const withoutBlanks = (parts: Parts): Parts =>
   Object.fromEntries(
     Object.entries(parts).filter(
       ([, value]) =>
@@ -35,7 +46,7 @@ export const byTime = <T extends Pick<Entry, "at">>(entries: T[]) =>
     .toSorted((a, b) => b.time - a.time)
     .map(({ entry }) => entry);
 
-function todoDocument(todo: Todo) {
+export function todoDocument(todo: Todo) {
   const { id: _, steps, history, ...facts } = todo;
   return withoutBlanks({
     ...facts,
@@ -50,9 +61,11 @@ function todoDocument(todo: Todo) {
 }
 
 /** What the History of a to-do without any says: it is new. Only an agent makes a list. */
-const added = ({ id, title }: Todo, at: string, by: string): Entry[] => [
-  { at, by, changed: { [id]: { title: ["", title] } }, because: "", reverts: "" },
-];
+export const added = (
+  { id, title }: Pick<Todo, "id" | "title">,
+  at: string,
+  by: string,
+): Entry[] => [{ at, by, changed: { [id]: { title: ["", title] } }, because: "", reverts: "" }];
 
 /** The documents of a list, by path. A to-do with no History gets its first entry, by whoever made the list. */
 export function listDocuments(
@@ -144,17 +157,20 @@ export function readDocuments(documents: Stored[]): Parts {
 
 // Changes
 
-/** Who acts, and which entry it takes back, when it does. */
-type Act = { at: string; by: string; reverts?: string };
+/** Who acts, and which entry it takes back, when it does. `cause` is the to-do where it starts, when the first change is not about that one. */
+type Act = { at: string; by: string; reverts?: string; cause?: string };
 
 /**
  * What to write for an action: for each to-do one merge, with the new values and
  * the History entry in it. A change that changes nothing is left out. The action
  * starts at the to-do of the first change, and the entries of the others name it.
  */
-export function writesFor(todos: Todo[], changes: Change[], { at, by, reverts = "" }: Act) {
+export function writesFor(
+  todos: Todo[],
+  changes: Change[],
+  { at, by, reverts = "", cause = todoOf(changes[0]?.id ?? "") }: Act,
+) {
   const writes = new Map<string, Parts>();
-  const cause = todoOf(changes[0]?.id ?? "");
   for (const change of changes) {
     const { id: about, fact, value } = change;
     const before = factOf(todos, change);
@@ -169,23 +185,20 @@ export function writesFor(todos: Todo[], changes: Change[], { at, by, reverts = 
       const steps = (write.steps ??= {}) as Record<string, Parts>;
       steps[about] = { ...steps[about], [fact]: value };
     }
-    // A review is a note for Claude, and not something that happened.
-    if (fact !== "review") {
-      const because = id === cause ? "" : cause;
-      // A to-do that starts over with a revert has nothing that it takes back.
-      const hasOld = todos.some(
-        (todo) =>
-          todo.id === id &&
-          todo.history.some(
-            (each) => each.at === reverts && (id === cause || each.because === cause),
-          ),
-      );
-      const history = (write.history ??= {
-        [at]: { ...withoutBlanks({ by, because, reverts: hasOld ? reverts : "" }), changed: {} },
-      }) as Record<string, Pick<Entry, "changed">>;
-      const changed = history[at]?.changed ?? {};
-      changed[about] = { ...changed[about], [fact]: [before, value] };
-    }
+    const because = id === cause ? "" : cause;
+    // A to-do that starts over with a revert has nothing that it takes back.
+    const hasOld = todos.some(
+      (todo) =>
+        todo.id === id &&
+        todo.history.some(
+          (each) => each.at === reverts && (id === cause || each.because === cause),
+        ),
+    );
+    const history = (write.history ??= {
+      [at]: { ...withoutBlanks({ by, because, reverts: hasOld ? reverts : "" }), changed: {} },
+    }) as Record<string, Pick<Entry, "changed">>;
+    const changed = history[at]?.changed ?? {};
+    changed[about] = { ...changed[about], [fact]: [before, value] };
     writes.set(id, write);
   }
   return writes;

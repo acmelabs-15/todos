@@ -36,7 +36,6 @@ const todo = (id: string, title: string, parts: Partial<Todo>): Todo => ({
   done: false,
   started: false,
   suggestion: "",
-  review: [],
   history: [added(id, title)],
   ...parts,
 });

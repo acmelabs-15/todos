@@ -1,0 +1,125 @@
+import { describe, expect, test } from "bun:test";
+
+import { versionOf } from "../backups";
+import { changeList } from "../change-list";
+import { listDocuments, merge } from "../documents";
+import type { Parts } from "../documents";
+import { restoreList } from "../restore-list";
+import type { Database } from "../saved";
+import { picnicList } from "./fixtures/lists";
+
+const NOW = Date.parse("2025-06-01T09:30:00.000Z");
+
+/** A page's database with a backup of everything in it. */
+function database(): Database {
+  const documents = Object.entries(listDocuments(picnicList())).map(([path, data]) => ({
+    id: path.split("/")[1]!,
+    data,
+    version: 3,
+  }));
+  return {
+    documents,
+    backups: documents.map(({ id, data }) => ({ id, data: versionOf(data), version: 1 })),
+  };
+}
+
+/** Does the writes, as the database would. */
+function write({ documents, backups }: Database, writes: ReturnType<typeof changeList>["writes"]) {
+  for (const { op, path, data } of writes) {
+    const [collection, id] = path.split("/") as [string, string];
+    const all = collection === "backups" ? backups : documents;
+    const old = all.find((each) => each.id === id);
+    const whole = op === "set" ? data : merge(old!.data, data);
+    if (old) {
+      old.data = whole;
+    } else {
+      all.push({ id, data: whole, version: 1 });
+    }
+  }
+}
+
+const dataOf = ({ documents }: Database, id: string) =>
+  documents.find((each) => each.id === id)?.data as Parts;
+
+test("a right list needs nothing", () =>
+  expect(restoreList(database(), [], NOW)).toEqual({ restored: [], cant: [], writes: [] }));
+
+describe("what comes back", () => {
+  test.each([
+    ["was overwritten", { title: "Oops" }],
+    ["has a value that can't be", { ...dataOf(database(), "T-002"), priority: "High" }],
+    ["lost its steps", { ...dataOf(database(), "T-002"), steps: "none" }],
+  ])("is a to-do that %s, with its last change", (_, ruined) => {
+    const held = database();
+    write(held, changeList(held, { "T-002": { priority: "P3" } }, NOW).writes);
+    const right = structuredClone(dataOf(held, "T-002"));
+    held.documents.find(({ id }) => id === "T-002")!.data = ruined;
+    const { restored, cant, writes } = restoreList(held, [], NOW);
+    expect(restored).toMatchObject([
+      { id: "T-002", title: "Buy a blanket", asOf: "2025-06-01T09:30:00.000Z" },
+    ]);
+    expect(cant).toEqual([]);
+    expect(writes).toEqual([{ op: "set", path: "todos/T-002", ifVersion: 3, data: right }]);
+  });
+
+  test("is a to-do that is gone, and not the ones that wait for it", () => {
+    const held = database();
+    const right = dataOf(held, "T-002");
+    held.documents = held.documents.filter(({ id }) => id !== "T-002");
+    expect(restoreList(held, [], NOW).writes).toEqual([
+      { op: "set", path: "todos/T-002", data: right },
+    ]);
+  });
+
+  test("is the list itself", () => {
+    const held = database();
+    const right = dataOf(held, "list");
+    held.documents = held.documents.filter(({ id }) => id !== "list");
+    expect(restoreList(held, [], NOW).writes).toEqual([
+      { op: "set", path: "meta/list", data: right },
+    ]);
+  });
+
+  test("is the version before, when the person asks for a to-do by name", () => {
+    const held = database();
+    const right = structuredClone(dataOf(held, "T-002"));
+    write(held, changeList(held, { "T-002": { priority: "P3" } }, NOW).writes);
+    const { restored, writes } = restoreList(held, ["T-002"], NOW);
+    expect(restored[0]!.lost).toMatchObject([{ by: "Claude" }]);
+    write(held, writes);
+    expect(dataOf(held, "T-002")).toEqual(right);
+    // It is now the newest one that the backup has, so a later damage brings back the same.
+    held.documents.find(({ id }) => id === "T-002")!.data = {};
+    write(held, restoreList(held, [], NOW).writes);
+    expect(dataOf(held, "T-002")).toEqual(right);
+  });
+});
+
+test("names each action that only the damaged to-do has", () => {
+  const held = database();
+  const at = "2025-05-20T10:00:00Z";
+  const todo = held.documents.find(({ id }) => id === "T-002")!;
+  todo.data = merge(todo.data, {
+    priority: "High",
+    history: { [at]: { by: "person", changed: { "T-002": { due: ["", "2025-07-01"] } } } },
+  });
+  expect(restoreList(held, [], NOW).restored[0]!.lost).toEqual([
+    { at, by: "person", changed: { "T-002": { due: ["", "2025-07-01"] } } },
+  ]);
+});
+
+test("says what it can't bring back", () => {
+  const held = database();
+  held.backups = [];
+  held.documents.find(({ id }) => id === "T-002")!.data.priority = "High";
+  expect(restoreList(held, [], NOW)).toMatchObject({
+    restored: [],
+    cant: [
+      { id: "T-002", title: "Buy a blanket", problems: ["priority is High; use P0, P1, P2, P3"] },
+    ],
+    writes: [],
+  });
+  expect(restoreList(held, ["T-001"], NOW).cant[0]!.problems).toEqual([
+    "there is no earlier version of it",
+  ]);
+});
