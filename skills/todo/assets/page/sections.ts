@@ -6,8 +6,9 @@ import { h, keyed, setText } from "./dom";
 import { linkOut } from "./marks";
 import { createTodoTable, updateTodoTable } from "./todo-table";
 
-export function createSection(name: string, expanded: boolean, ...content: Node[]) {
-  return h("acme-collapsible", { class: name.toLowerCase().replaceAll(" ", "-"), expanded },
+/** A section starts closed: its name and its count say enough to choose one. */
+export function createSection(name: string, ...content: Node[]) {
+  return h("acme-collapsible", { class: `section ${name.toLowerCase().replaceAll(" ", "-")}` },
     h("acme-collapsible-trigger", {}, h("span", { class: "section-name" }, name), " ", h("acme-badge", { class: "count", size: "small", contrast: "low" })),
     h("acme-collapsible-content", {}, ...content));
 }
@@ -19,14 +20,14 @@ export function updateCount(section: HTMLElement, count: number) {
 }
 
 /** A section with to-dos in it. They stand in a table, where a person can change them and take one out. */
-export const createTodoSection = (name: "Blocked by" | "Blocks") => createSection(name, true, createTodoTable(name));
+export const createTodoSection = (name: "Blocked by" | "Blocks") => createSection(name, createTodoTable(name));
 
 export function updateTodoSection(section: HTMLElement, rows: (WorkedTodo | Link)[], actions: TodoActions, remove: (id: string) => void, removeSays?: string) {
   updateCount(section, rows.length);
   updateTodoTable(section, rows, actions, remove, removeSays);
 }
 
-export const createLinks = () => createSection("Links", true, h("ul", { class: "rows", "aria-label": "Links" }));
+export const createLinks = () => createSection("Links", h("ul", { class: "rows", "aria-label": "Links" }));
 
 export function updateLinks(section: HTMLElement, links: Link[]) {
   updateCount(section, links.length);

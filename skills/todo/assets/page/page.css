@@ -20,7 +20,7 @@ acme-theme::part(root), acme-theme:not(:defined) { display: flex; flex-direction
 /* A long name gives way to the sync state and the doc. */
 #header::part(start) { flex: 0 1 auto; }
 .identity acme-heading { min-width: 0; overflow: hidden; white-space: nowrap; }
-#menu, #appearance-menu, #view-menu { display: none; }
+#menu-tip, #appearance-menu, #view-menu { display: none; }
 .now { display: contents; }
 /* The dot has the color of the sync state. */
 #sync { flex: none; }
@@ -241,7 +241,7 @@ footer a { color: inherit; text-decoration: underline; }
 
 /* The sidebar is a drawer below this width, which is the design system's own threshold. */
 @media (max-width: 37.4375rem) {
-  #menu { display: inline-flex; }
+  #menu-tip { display: inline-flex; }
   #appearance-tip { display: none; }
   #appearance-menu { display: block; flex: none; }
   .filters { padding: 20px 8px 0; }

@@ -43,7 +43,7 @@ function createDetail(actions: DetailActions) {
     createTodoSection("Blocked by"),
     createTodoSection("Blocks"),
     createLinks(),
-    createSection("History", false, ...createHistory()),
+    createSection("History", ...createHistory()),
   ];
 }
 
@@ -52,6 +52,10 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   if (!body.firstElementChild) body.append(...createDetail(actions));
   const find = (selector: string) => body.querySelector(selector) as HTMLElement;
   const { todo } = view;
+  // What a person opened stays open while they go from one to-do to the next, and is closed again the next time.
+  if (!(drawer as HTMLElement & { open: boolean }).open) {
+    for (const section of body.querySelectorAll<HTMLElement & { expanded: boolean }>(".section")) section.expanded = false;
+  }
 
   const heading = drawer.querySelector('[slot="heading"]') as HTMLElement;
   setText(heading, todo.title);
