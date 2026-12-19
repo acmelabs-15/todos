@@ -32,7 +32,8 @@ Apply this skill when:
 
 ## Loading Constraints
 
-- **The list lives on claude.ai.** A new list, or a change to one, needs tools for Claude Docs, for artifacts with a database, and for scheduled tasks. Look for them before you start. When one is missing, say which, prepare what you can as files, and stop before the step that needs it. Don't keep the list somewhere else instead, because that copy looks finished and nothing updates it.
+- **The list lives on claude.ai.** A new list, or a change to one, needs tools for Claude Docs, for artifacts with a database, and for scheduled tasks. Look for them before you start. When one is missing, say which, prepare what you can as files, and stop before the step that needs it. A page that was built before its doc has no link to it, so it has to be built again. Don't keep the list somewhere else instead, because that copy looks finished and nothing updates it.
+- **An exported `.md` file can stand in for the doc.** When that is all the person gave you, work on the file in the same way, and skip what needs the doc or its page. Say that it doesn't have what waits on the page, and after an edit, that the doc itself is still the old one.
 - **The scripts need Bun.** No Bun on the machine? Ask before you install it.
 - **A sync run doesn't load this skill.** Its prompt holds all that it needs.
 
@@ -82,7 +83,7 @@ Use what the person already said or gave you. Ask only for what you can't work o
 
 ### Step 2: Write the list
 
-Save it as `list.json`, in the shape of [`scripts/list.ts`](scripts/list.ts). Parts with no value can be left out. [Writing good to-dos](#writing-good-to-dos) has the rest.
+Save it as `list.json`, in the shape of [`scripts/list.ts`](scripts/list.ts). Parts with no value can be left out. History gets one row that says `Added`, with today's date in the list's time zone. [Writing good to-dos](#writing-good-to-dos) has the rest.
 
 *Done when* `check` prints `"ok":true`.
 
@@ -115,8 +116,6 @@ In the doc, replace `PAGE_LINK` with a link to the page and `SYNC_TASK_ID` with 
 Give the person the page's link and, in one sentence, what they can do there. Say that claude.ai asks once whether the page may start the sync, and that they should allow it. Point out in a sentence or two what you guessed and what only they can answer. The page shows the list, so don't repeat it.
 
 ## Change a list
-
-Did the person give you only an exported `.md` file? Then that file takes the place of the doc, and the steps about the page fall away. Tell them that the doc and its page did not change, and that the file doesn't have what waits on the page.
 
 ### Step 1: Find it
 
@@ -158,7 +157,7 @@ Do what [Update the page](#update-the-page) says.
 
 ### Step 7: Say what changed
 
-Take a sentence or two, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide. Do that, and take the Suggestion's line away.
+Keep it short, and call the to-dos by their titles. Pass on any Suggestion that the doc holds and ask what they decide. Do that, and take the Suggestion's line away.
 
 ## Answer a question
 
