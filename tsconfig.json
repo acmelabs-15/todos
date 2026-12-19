@@ -11,5 +11,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["skills", "scripts", "tests"]
+  "include": ["skills", "scripts"]
 }

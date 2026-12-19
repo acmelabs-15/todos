@@ -24,11 +24,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 02: Check a list and work out its state
 
-**Description:** One script reads a list as JSON. It reports what breaks the format, and works out each to-do's status, next step and blockers.
+**Description:** One script reads a list, as JSON or as an exported doc. `check` reports what breaks the format. `state` prints each to-do's status, next step and blockers, in the order to do them.
 
 **Acceptance criteria:**
 - [x] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
 - [x] Gives each to-do its status, next step and open blockers
+- [x] A list with missing or wrong parts gets problems, never a crash
 
 **Verification:**
 - [x] `bun test` passes, and each test failed first
@@ -38,8 +39,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/scripts/todo-rules.ts`
 - `skills/todo/scripts/list-problems.ts`
 - `skills/todo/scripts/todo-list.ts`
-- `skills/todo/scripts/list.ts`
-- `tests/rules.test.ts`
+- `skills/todo/scripts/fill-list.ts`
 
 **Scope:** M
 
@@ -50,17 +50,17 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] Holds facts only, with each to-do in one section
 - [x] Carries the agent notice, the page's link and the sync task's ID at the top
-- [x] Reads a list back out of a doc that Claude Docs exported
+- [x] Reads a list back out of a doc that Claude Docs exported, and names a line it cannot read
 
 **Verification:**
-- [x] `bun test tests/doc.test.ts` passes
+- [x] `bun test doc` passes
 - [x] A real doc made from the template reads back with the same to-dos
 
 **Files likely touched:**
 - `skills/todo/assets/doc-template.md`
 - `skills/todo/scripts/build-doc.ts`
 - `skills/todo/scripts/read-doc.ts`
-- `tests/doc.test.ts`
+- `skills/todo/scripts/doc-format.ts`
 
 **Scope:** M
 
@@ -74,14 +74,14 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
-- [ ] `bun test tests/arrange.test.ts tests/page.test.ts` passes
+- [ ] `bun test todo-rules arrange build-page` passes
 - [ ] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
 - `skills/todo/assets/page/page.html`
 - `skills/todo/assets/page/page.css`
 - `skills/todo/assets/page/page.ts`
-- `skills/todo/assets/page/arrange.ts`
+- `skills/todo/assets/page/card.ts`
 - `skills/todo/scripts/build-page.ts`
 
 **Scope:** M
@@ -96,14 +96,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] A failed or missing sync task leaves the ticks saved and says so
 
 **Verification:**
-- [ ] `bun test tests/sync.test.ts` passes
+- [ ] `bun test sync` passes
 - [ ] A tick in a real browser appears in the real doc with its History row
 
 **Files likely touched:**
-- `skills/todo/assets/page-template.html`
+- `skills/todo/assets/page/sync.ts`
+- `skills/todo/assets/page/page.ts`
 - `skills/todo/references/sync.md`
 - `skills/todo/scripts/build-sync-task.ts`
-- `tests/sync.test.ts`
+- `skills/todo/scripts/todo-list.ts`
 
 **Scope:** M
 
@@ -148,7 +149,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 09: Install from the repository's link
 
-**Description:** Manifests and a README that an agent can follow to install the skill in Claude Code and in the Claude app.
+**Description:** Manifests, and install steps in the README that an agent can follow in Claude Code and in the Claude app. The README itself exists since Peter asked for it on 2026-12-18.
 
 **Acceptance criteria:**
 - [ ] An agent given only the link finds the steps for its host
@@ -193,6 +194,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [ ] No required or critical finding is open
 - [ ] No real to-do, account or address is in the history
+- [ ] The README, AGENTS.md, the spec and the plan say what the code does
 
 **Verification:**
 - [ ] `bun run check` passes on the pushed commit
@@ -214,7 +216,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [ ] A step can be ticked from the stepper
 
 **Verification:**
-- [ ] `bun test tests/arrange.test.ts` passes
+- [ ] `bun test arrange map` passes
 - [ ] Browser check: follow a chain of three blockers and come back, with the keyboard only
 
 **Files likely touched:**
@@ -230,12 +232,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [ ] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
-- [ ] The dates view groups the cards into late, today, this week, later and no date
+- [ ] The dates view groups the cards into late, today, the next 7 days, later and no date
 - [ ] The filters apply to every view
 
 **Verification:**
-- [ ] `bun test tests/arrange.test.ts` passes
-- [ ] The map draws in a published page, not only in the preview
+- [ ] `bun test arrange map` passes
+- [ ] The map draws in a published page, not only in the preview (RES-002)
 
 **Files likely touched:**
 - `skills/todo/assets/page/map.ts`

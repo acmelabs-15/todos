@@ -1,4 +1,7 @@
-import { type HistoryRow, type List, PRIORITIES, type Step, type Todo } from "./list";
+import { STEP_BLOCKERS } from "./doc-format";
+import { fillList } from "./fill-list";
+import { type HistoryRow, type List, PRIORITIES, type Todo } from "./list";
+import { stepBlockers } from "./todo-rules";
 
 export interface Problem {
   id: string;
@@ -10,7 +13,9 @@ const isDate = (text: string) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(text);
 };
 
-const isWebAddress = (text: string) => /^https?:\/\/\S+$/.test(text);
+const isWebAddress = (text: string) => /^https?:\/\/[^\s<>"\\|]+$/.test(text) && URL.canParse(text);
+
+const hasLineBreak = (text: string) => /[\r\n]/.test(text);
 
 const isTimeZone = (name: string) => {
   try {
@@ -20,18 +25,22 @@ const isTimeZone = (name: string) => {
   }
 };
 
-/** Fills the parts a to-do may leave out, so that every check can read them. */
-function withAllParts(todo: Partial<Todo>): Todo {
-  const blank = { title: "", category: "", priority: "", due: "", waitingOn: "", notes: "" };
-  const steps = (todo.steps ?? []).map((step: Partial<Step>) => ({
-    ...step,
-    id: String(step.id ?? ""),
-    text: step.text ?? "",
-    done: step.done ?? false,
-    blockedBy: step.blockedBy ?? [],
-  }));
-  const { tags = [], links = [], blockedBy = [] } = todo;
-  return { ...blank, ...todo, id: String(todo.id ?? ""), tags, links, blockedBy, steps } as Todo;
+/** The list's own parts, outside its to-dos. */
+function partProblems(list: List) {
+  const problems: Problem[] = [];
+  const add = (problem: string) => problems.push({ id: "list", problem });
+  if (!list.title.trim()) add("the title is blank");
+  if (hasLineBreak(list.title)) add("the title has a line break");
+  if (!isTimeZone(list.timeZone)) add(`time zone is ${list.timeZone || "blank"}; use a name such as America/New_York`);
+  if (list.pageUrl && !isWebAddress(list.pageUrl)) add("pageUrl needs a web address");
+  if (list.docUrl && !isWebAddress(list.docUrl)) add("docUrl needs a web address");
+  if (list.syncTaskId && !/^trig_\w+$/.test(list.syncTaskId)) add("syncTaskId looks like trig_ and letters");
+  for (const category of list.categories) {
+    if (!category.trim()) add("a category is blank");
+    if (/[,\r\n]/.test(category)) add(`category ${category} has a comma or a line break`);
+  }
+  for (const tag of list.tags) if (!/^#[\p{L}\p{N}_-]+$/u.test(tag)) add(`tag ${tag} is not # and one word`);
+  return problems;
 }
 
 function idProblems(todos: Todo[]) {
@@ -53,10 +62,9 @@ function idProblems(todos: Todo[]) {
   return problems;
 }
 
-function valueProblems(todo: Todo, { categories = [], tags = [] }: Partial<List>) {
+function valueProblems(todo: Todo, { categories, tags }: List) {
   const problems: Problem[] = [];
   const add = (problem: string, id = todo.id) => problems.push({ id, problem });
-  const hasLineBreak = (text: string) => /[\r\n]/.test(text);
 
   if (!todo.title.trim()) add("the title is blank");
   if (!categories.includes(todo.category)) {
@@ -65,7 +73,10 @@ function valueProblems(todo: Todo, { categories = [], tags = [] }: Partial<List>
   if (!PRIORITIES.includes(todo.priority)) add(`priority is ${todo.priority || "blank"}; use ${PRIORITIES.join(", ")}`);
   if (todo.due && !isDate(todo.due)) add(`due is ${todo.due}; use YYYY-MM-DD`);
   for (const tag of todo.tags) if (!tags.includes(tag)) add(`tag ${tag} is not one of this list's tags`);
-  for (const link of todo.links) if (!isWebAddress(link.url)) add(`link ${link.text} needs a web address`);
+  for (const link of todo.links) {
+    if (!isWebAddress(link.url)) add(`link ${link.text} needs a web address`);
+    if (hasLineBreak(link.text)) add("a link has a line break");
+  }
   if (hasLineBreak(todo.title)) add("the title has a line break");
   if (hasLineBreak(todo.waitingOn)) add("waiting on has a line break");
   if (hasLineBreak(todo.notes)) add("notes has a line break");
@@ -73,31 +84,33 @@ function valueProblems(todo: Todo, { categories = [], tags = [] }: Partial<List>
   for (const step of todo.steps) {
     if (!step.text.trim()) add("the step is blank", step.id);
     if (hasLineBreak(step.text)) add("the step has a line break", step.id);
+    if (STEP_BLOCKERS.test(step.text)) add("the step ends in (blocked by …); put its blockers in blockedBy", step.id);
   }
   return problems;
 }
 
 /**
- * What has to be done before each to-do and step is done. A to-do waits for its
- * own steps, and a step also waits for its to-do's blockers.
+ * What has to be done before each to-do and step is done, by ID. A to-do needs its
+ * own steps, and a step also needs its to-do's blockers.
  */
-function waitsFor(todos: Todo[]) {
+function needsById(todos: Todo[]) {
   const needs = new Map<string, string[]>();
   for (const todo of todos) {
     needs.set(todo.id, [...todo.blockedBy, ...todo.steps.map((step) => step.id)]);
-    for (const step of todo.steps) needs.set(step.id, [...todo.blockedBy, ...step.blockedBy]);
+    for (const step of todo.steps) needs.set(step.id, stepBlockers(todo, step));
   }
   return needs;
 }
 
-/** Every circle of blockers, each one once. */
+/** Circles of blockers that share nothing with each other. Another one can come to light once these are fixed. */
 function findCircles(needs: Map<string, string[]>) {
   const circles: string[][] = [];
   const visited = new Set<string>();
   const path: string[] = [];
   const visit = (id: string) => {
     const start = path.indexOf(id);
-    if (start >= 0) circles.push([...path.slice(start), id]);
+    const circle = [...path.slice(start), id];
+    if (start >= 0 && !circles.flat().some((other) => circle.includes(other))) circles.push(circle);
     if (start >= 0 || visited.has(id)) return;
     path.push(id);
     for (const next of needs.get(id) ?? []) visit(next);
@@ -109,7 +122,7 @@ function findCircles(needs: Map<string, string[]>) {
 }
 
 function blockerProblems(todos: Todo[]) {
-  const needs = waitsFor(todos);
+  const needs = needsById(todos);
   const unknown = todos
     .flatMap((todo) => [todo, ...todo.steps])
     .flatMap(({ id, blockedBy }) =>
@@ -127,7 +140,12 @@ function blockerProblems(todos: Todo[]) {
 function historyProblems(todos: Todo[], history: HistoryRow[]) {
   const problems: Problem[] = [];
   const known = new Set(todos.flatMap((todo) => [todo.id, ...todo.steps.map((step) => step.id)]));
-  const named = new Set(history.flatMap((row) => String(row.id).match(/T-\d{3,}(?:\.\d+)?/g) ?? []));
+  const named = new Set(history.flatMap((row) => row.id.match(/T-\d{3,}(?:\.\d+)?/g) ?? []));
+  for (const { id } of history) {
+    if (!/^T-\d{3,}(\.\d+)?(, ?T-\d{3,}(\.\d+)?)*$/.test(id)) {
+      problems.push({ id: "History", problem: `${id || "a blank"} is not an ID, or IDs with commas` });
+    }
+  }
   for (const id of named) {
     if (!known.has(id)) problems.push({ id, problem: "History has this ID, and the list does not; nothing is ever deleted" });
   }
@@ -141,19 +159,21 @@ function historyProblems(todos: Todo[], history: HistoryRow[]) {
 }
 
 /**
- * Finds everything in a list that breaks the doc's format. The list comes from
- * an agent, so any part of it can be missing. No problems means it is right.
+ * Reads a list that an agent wrote or a doc held, and finds everything in it that
+ * breaks the format. Build only from the `list` it returns: every part is there.
  */
-export function findProblems(list: Partial<List>): Problem[] {
-  if (!Array.isArray(list.todos)) return [{ id: "list", problem: "todos is missing" }];
-  const todos = list.todos.map(withAllParts);
-  return [
-    ...(isTimeZone(list.timeZone ?? "")
-      ? []
-      : [{ id: "list", problem: `time zone is ${list.timeZone || "blank"}; use a name such as America/New_York` }]),
-    ...idProblems(todos),
-    ...todos.flatMap((todo) => valueProblems(todo, list)),
-    ...blockerProblems(todos),
-    ...historyProblems(todos, list.history ?? []),
-  ];
+export function checkList(value: unknown): { list: List; problems: Problem[] } {
+  const { list, problems } = fillList(value);
+  if (!Array.isArray((value as Partial<List> | null)?.todos)) return { list, problems: [{ id: "list", problem: "todos is missing" }] };
+  return {
+    list,
+    problems: [
+      ...problems,
+      ...partProblems(list),
+      ...idProblems(list.todos),
+      ...list.todos.flatMap((todo) => valueProblems(todo, list)),
+      ...blockerProblems(list.todos),
+      ...historyProblems(list.todos, list.history),
+    ],
+  };
 }

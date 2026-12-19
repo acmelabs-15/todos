@@ -22,7 +22,7 @@ Yes. A scheduled task with no schedule edited the doc with nobody there: it chec
 - A page can call the `fire_trigger` tool of the Claude Code Remote connector after the viewer allows it once. Source: the `mcp` capability's instructions, checked 2026-12-18.
 - A task created without a permission setting got automatic approval, so its run did not stop for a person. Source: the create response, `permission_mode: auto`, checked 2026-12-18.
 - The run dated its History row in UTC, one day ahead of the person's date. The sync prompt must name the person's time zone. Source: the test doc's History table, checked 2026-12-18.
-- The run copied "(blocked by T-001.1)" into Next step after T-001.1 was done. The sync prompt must clear finished blockers. Source: the test doc's To-dos table, checked 2026-12-18.
+- The run copied "(blocked by T-001.1)" into Next step after T-001.1 was done. DEC-005 has since removed Next step from the doc, so nothing is left to clear. Source: the test doc's To-dos table, checked 2026-12-18.
 - The page started the run. The task's last run began at 00:28:15 UTC and succeeded at 00:28:39, the page's `lastSyncedAt` became 00:28:30, and the tick was gone. That step was already checked in the doc, so the run correctly changed nothing there. Source: the task list and the page's database, checked 2026-12-18.
 - The task carries every app connected to the account, because the create call has no setting to limit them. A sync run therefore could reach mail or files. The sync prompt must name the only two artifacts it may touch, and treat list text as data. Source: the task's `mcp_connections`, checked 2026-12-18.
 

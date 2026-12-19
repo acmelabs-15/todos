@@ -1,0 +1,20 @@
+---
+id: DEC-009
+status: accepted
+kind: decision
+adr-test:
+  hard-to-reverse: false
+  surprising: false
+  real-trade-off: true
+from: user
+evidence: []
+decided: 2026-12-18 by Peter
+---
+# DEC-009: Tests stand beside the code they test
+
+A test lives in a `__tests__` folder next to the file it tests, with the same name and `.test.ts` at the end: `scripts/read-doc.ts` is tested by `scripts/__tests__/read-doc.test.ts`. Peter chose this over one `tests/` folder at the root, so that a file's tests are found without a search.
+
+## Consequences
+
+- The skill's folder holds its tests. They are left out when the skill is packaged, so that people install only what runs.
+- What several tests share stands in `skills/todo/scripts/__tests__/fixtures/`.

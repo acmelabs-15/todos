@@ -1,0 +1,91 @@
+import type { HistoryRow, Link, List, Step, Todo } from "./list";
+import type { Problem } from "./list-problems";
+
+type Parts = Record<string, unknown>;
+
+const isParts = (value: unknown): value is Parts => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Reads the parts of one thing. A part that is left out is blank. One of the wrong kind is blank too, and a problem. */
+function reader(parts: Parts, id: string, problems: Problem[]) {
+  const wrong = (problem: string) => void problems.push({ id, problem });
+  const values = (name: string) => {
+    const value = parts[name];
+    if (value !== undefined && !Array.isArray(value)) wrong(`${name} is not a list`);
+    return Array.isArray(value) ? (value as unknown[]) : [];
+  };
+  return {
+    text(name: string) {
+      const value = parts[name] ?? (parts[name] === null ? 0 : "");
+      if (typeof value !== "string") wrong(`${name} is not text`);
+      return typeof value === "string" ? value : "";
+    },
+    flag(name: string) {
+      const value = parts[name] ?? false;
+      if (typeof value !== "boolean") wrong(`${name} is not true or false`);
+      return value === true;
+    },
+    texts(name: string) {
+      const all = values(name);
+      if (all.some((value) => typeof value !== "string")) wrong(`${name} has something that is not text`);
+      return all.filter((value) => typeof value === "string");
+    },
+    each<T>(name: string, kind: string, read: (parts: Parts) => T) {
+      const all = values(name);
+      if (!all.every(isParts)) wrong(`${name} has something that is not a ${kind}`);
+      return all.filter(isParts).map(read);
+    },
+  };
+}
+
+const nameOf = (parts: Parts, or: string) => (typeof parts.id === "string" && parts.id) || or;
+
+/**
+ * Turns what an agent wrote into a whole list, so that nothing after this has to
+ * ask whether a part is there. The problems name each part of the wrong kind.
+ */
+export function fillList(value: unknown): { list: List; problems: Problem[] } {
+  const problems: Problem[] = [];
+
+  const step = (parts: Parts): Step => {
+    const read = reader(parts, nameOf(parts, "a step"), problems);
+    return { id: read.text("id"), text: read.text("text"), done: read.flag("done"), blockedBy: read.texts("blockedBy") };
+  };
+  const todo = (parts: Parts): Todo => {
+    const id = nameOf(parts, "a to-do");
+    const read = reader(parts, id, problems);
+    return {
+      id: read.text("id"),
+      title: read.text("title"),
+      category: read.text("category"),
+      priority: read.text("priority") as Todo["priority"],
+      due: read.text("due"),
+      tags: read.texts("tags"),
+      waitingOn: read.text("waitingOn"),
+      blockedBy: read.texts("blockedBy"),
+      links: read.each("links", "link", (parts): Link => {
+        const link = reader(parts, id, problems);
+        return { text: link.text("text"), url: link.text("url") };
+      }),
+      notes: read.text("notes"),
+      steps: read.each("steps", "step", step),
+    };
+  };
+  const row = (parts: Parts): HistoryRow => {
+    const read = reader(parts, "History", problems);
+    return { date: read.text("date"), id: read.text("id"), change: read.text("change") };
+  };
+
+  const read = reader(isParts(value) ? value : {}, "list", problems);
+  const list: List = {
+    title: read.text("title"),
+    timeZone: read.text("timeZone"),
+    docUrl: read.text("docUrl"),
+    pageUrl: read.text("pageUrl"),
+    syncTaskId: read.text("syncTaskId"),
+    categories: read.texts("categories"),
+    tags: read.texts("tags"),
+    todos: read.each("todos", "to-do", todo),
+    history: read.each("history", "row", row),
+  };
+  return { list, problems };
+}

@@ -1,10 +1,13 @@
 /** The page: it reads its copy of the list, shows it, and saves ticks for a sync run to pick up. */
 import type { HistoryRow, Tick, Todo } from "../../scripts/list";
-import { workOut } from "../../scripts/todo-rules";
-import { arrange, everything, type Filter, neededFor, orderOf } from "./arrange";
+import { neededFor, orderOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
+import { arrange, byDate, everything, type Filter, related } from "./arrange";
+import { drawCards, type TodoView } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
+import { drawDetail } from "./detail";
+import { arrows, drawMap } from "./map";
 import { nextTick, type SavedTick, type SyncState, syncState } from "./sync";
-import { drawEmpty, drawFilters, drawHistory, drawList, drawNotice, drawSync, type SyncLook } from "./view";
+import { drawEmpty, drawFilters, drawHistory, drawNotice, drawSync, type SyncLook } from "./view";
 
 const LOAD_LIMIT_MS = 10_000;
 
@@ -28,11 +31,16 @@ const store = {
   unsaved: new Map<string, SavedTick | undefined>(),
   startedAt: "",
 };
+type View = "order" | "map" | "dates";
+
 const look = {
+  view: "order" as View,
+  /** The to-do whose detail is open, or blank, and the ones that links were followed from. */
+  detail: "",
+  trail: [] as string[],
   filter: { ...everything, keep: new Set() } as Filter,
   /** Set once and kept while the person ticks, so that no card moves under the pointer. */
   order: [] as string[],
-  open: new Set<string>(),
   touched: new Set<string>(),
   saving: new Set<string>(),
   failed: false,
@@ -101,6 +109,33 @@ function drawMessages(state: SyncState) {
   drawNotice(notice);
 }
 
+function drawView({ open, done }: ReturnType<typeof arrange>, view: TodoView) {
+  const root = $("list");
+  if (look.view === "map") {
+    const todos = [...open, ...done];
+    if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
+    return drawEmpty(root, "Nothing depends on anything else", "The map draws an arrow when one to-do blocks another.");
+  }
+  const left = open.filter((todo) => todo.status !== "Done").length;
+  const groups = look.view === "dates" ? byDate(open, view.today) : open.length ? [{ name: `${left} to do, in order`, todos: open }] : [];
+  drawCards(root, done.length ? [...groups, { name: `${done.length} done`, todos: done }] : groups, view, { tick });
+}
+
+type Drawer = HTMLElement & { open: boolean };
+
+function drawOpenDetail(todos: WorkedTodo[], view: TodoView) {
+  const drawer = $("detail") as Drawer;
+  const todo = todos.find((each) => each.id === look.detail);
+  if (todo) {
+    const own = new RegExp(`${todo.id}(?!\\d)`);
+    const { blockedBy, blocks } = related(todos, todo.id);
+    const cameFrom = view.names.get(look.trail.at(-1) ?? "") ?? "";
+    const history = store.history.filter((row) => own.test(row.id));
+    drawDetail(drawer, { ...view, todo, blockedBy, blocks, history, cameFrom }, { tick, back: () => window.history.back() });
+  }
+  if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
+}
+
 /** Takes the placeholders away when there is nothing to wait for. */
 function stopLoading() {
   $("main").removeAttribute("aria-busy");
@@ -123,10 +158,12 @@ function draw() {
   const groups = arrange(todos, look.order, look.filter);
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
+  const view: TodoView = { names, neededFor: neededFor(todos), today: today(), touched: look.touched, saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished. Turn on Show done to see them.");
-  else drawList($("list"), { groups, names, neededFor: neededFor(todos), today: today(), open: look.open, touched: look.touched, saving: look.saving }, { tick, toggle });
+  else drawView(groups, view);
+  drawOpenDetail(todos, view);
 
   drawFilters($("filters"), {
     category: look.filter.category,
@@ -163,10 +200,20 @@ function clearFilters() {
   change({ category: "", tags: [], query: "" });
 }
 
-function toggle(todoId: string) {
-  if (!look.open.delete(todoId)) look.open.add(todoId);
+/** The address names the open detail, so that links, Back and bookmarks work. */
+function followAddress() {
+  const id = location.hash.slice(1);
+  const known = /^T-\d+$/.test(id);
+  if (!known) look.trail = [];
+  else if (look.trail.at(-1) === id) look.trail.pop();
+  else if (look.detail && look.detail !== id) look.trail.push(look.detail);
+  look.detail = known ? id : "";
   draw();
 }
+addEventListener("hashchange", followAddress);
+$("detail").addEventListener("acme-open-change", (event) => {
+  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = "all";
+});
 
 /** Writes for one step go one after another, so that the last click wins. */
 const writing = new Map<string, Promise<void>>();
@@ -231,6 +278,11 @@ async function startRun() {
 $("retry").addEventListener("click", startRun);
 $("search").addEventListener("acme-input", (event) => change({ query: (event as CustomEvent<{ value: string }>).detail.value }));
 $("done").addEventListener("acme-change", (event) => change({ showDone: (event as CustomEvent<{ checked: boolean }>).detail.checked }));
+$("view").addEventListener("acme-change", (event) => {
+  look.view = (event as CustomEvent<{ value: View }>).detail.value;
+  $("list").replaceChildren();
+  draw();
+});
 $("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));
 // Leaving the page should not leave ticks behind.
 document.addEventListener("visibilitychange", () => {
@@ -346,4 +398,5 @@ async function start() {
   draw();
 }
 
+followAddress();
 void start();

@@ -1,3 +1,4 @@
+import { fillTemplate } from "./fill-template";
 import type { List } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
@@ -6,10 +7,11 @@ const HISTORY_ROWS = 50;
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
-  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "collapsible", "collapsible-content",
-  "collapsible-trigger", "description-icon", "empty-state", "icon-button",
-  "link", "menu-icon", "schedule-icon", "search", "sidebar", "sidebar-content", "skeleton", "spinner", "status",
-  "switch", "tag", "theme-switcher", "toggle-button",
+  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "collapsible",
+  "collapsible-content", "collapsible-trigger", "data-list", "description-icon", "drawer", "drawer-close",
+  "empty-state", "flow-diagram", "flow-node", "icon-button", "link", "menu-icon", "schedule-icon", "search",
+  "segmented-control", "segmented-control-item", "sidebar", "sidebar-content", "skeleton", "spinner", "status", "step",
+  "step-content", "step-trigger", "steps", "switch", "tag", "theme-switcher", "toggle-button",
 ];
 
 /** A placeholder in the shape of one to-do: its title, its facts and its next step. */
@@ -39,7 +41,7 @@ export async function buildPage(list: List) {
     Bun.file(`${PAGE}/page.css`).text(),
     buildScript(),
   ]);
-  const parts: Record<string, string> = {
+  const parts = {
     title: Bun.escapeHTML(list.title),
     docUrl: Bun.escapeHTML(list.docUrl),
     designSystem: DESIGN_SYSTEM,
@@ -48,7 +50,7 @@ export async function buildPage(list: List) {
     styles: styles.trim(),
     script: script.trim(),
   };
-  return template.replace(/\{\{(\w+)\}\}/g, (_, part: string) => parts[part]!);
+  return fillTemplate(template, parts);
 }
 
 /** The documents of the page's database, by path. */

@@ -36,6 +36,14 @@ _Avoid_: Task, item, ticket
 Something the doc says about a to-do, such as its due date. What follows from the facts, such as its status, is not a fact.
 _Avoid_: Field, property, column
 
+**Status**:
+Where a to-do stands: To do, In progress, Waiting, Blocked or Done. It follows from the facts, so nobody writes it.
+_Avoid_: State, stage
+
+**Next step**:
+The first open step that nothing blocks.
+_Avoid_: Next action, current step
+
 **Step**:
 One concrete action of a to-do, with an ID such as T-001.2. Every to-do has at least one.
 _Avoid_: Subtask, checklist item
@@ -47,6 +55,10 @@ _Avoid_: Check, update, event
 **Blocker**:
 A to-do or step that has to be done before another one can start. What a to-do waits for outside the list is not a blocker; the doc says that under Waiting on.
 _Avoid_: Dependency, prerequisite
+
+**History**:
+The doc's table of every change, newest first. A row is never edited or deleted.
+_Avoid_: Log, changelog, activity
 
 **Sync task**:
 The scheduled task that belongs to one list. It has no schedule, and runs only when the page starts it.

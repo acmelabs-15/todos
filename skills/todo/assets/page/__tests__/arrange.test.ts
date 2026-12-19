@@ -1,0 +1,87 @@
+import { describe, expect, test } from "bun:test";
+import { arrange, byDate, dueText, everything, type Filter, related } from "../arrange";
+import type { List } from "../../../scripts/list";
+import { workOut } from "../../../scripts/todo-rules";
+import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
+
+const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
+type Change = (todos: List["todos"]) => void;
+function worked(change: Change = () => {}) {
+  const { todos } = picnicList();
+  change(todos);
+  return workOut(todos);
+}
+const finishBlanket: Change = (todos) => void (todos[1]!.steps[0]!.done = true);
+
+function shown(filter: Partial<Filter> = {}, change?: Change) {
+  const { open, done } = arrange(worked(change), ["T-001", "T-002", "T-003"], { ...everything, ...filter });
+  return { open: ids(open), done: ids(done) };
+}
+
+describe("what a to-do's detail links to", () => {
+  test("is what blocks it or one of its steps, and what it blocks", () => {
+    const todos = worked();
+    expect(ids(related(todos, "T-001").blockedBy)).toEqual(["T-002"]);
+    expect(ids(related(todos, "T-002").blocks)).toEqual(["T-001", "T-003"]);
+    expect(related(todos, "T-003").blocks).toEqual([]);
+  });
+  test("stays the same when a blocker is done, so that the chain can still be followed", () => {
+    expect(ids(related(worked(finishBlanket), "T-003").blockedBy)).toEqual(["T-002"]);
+  });
+  test("leaves out the to-do itself when one of its steps waits for another", () => {
+    const own: Change = (todos) => void (todos[0]!.steps[2]!.blockedBy = ["T-001.2"]);
+    expect(related(worked(own), "T-001")).toEqual({ blockedBy: [], blocks: [] });
+  });
+});
+
+test("the dates view groups to-dos by when they are due, the earliest first", () => {
+  const due = (id: string, date: string) => ({ ...worked()[0]!, id, due: date });
+  const todos = [
+    due("T-1", ""), due("T-2", "2030-06-08"), due("T-3", "2030-06-01"), due("T-4", "2030-05-30"),
+    due("T-5", "2030-06-07"), due("T-6", "2030-05-20"), due("T-7", "2030-06-02"),
+  ];
+  expect(byDate(todos, "2030-06-01").map(({ name, todos }) => [name, ids(todos)])).toEqual([
+    ["Late", ["T-6", "T-4"]],
+    ["Today", ["T-3"]],
+    ["Next 7 days", ["T-7", "T-5", "T-2"]],
+    ["No date", ["T-1"]],
+  ]);
+  expect(byDate([due("T-1", "2030-06-09")], "2030-06-01").map(({ name }) => name)).toEqual(["Later"]);
+});
+
+describe("which to-dos show", () => {
+  test("the open ones, in the order they are given", () => {
+    expect(shown()).toEqual({ open: ["T-001", "T-002", "T-003"], done: [] });
+  });
+  test("done ones only when they are asked for", () => {
+    expect(shown({}, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: [] });
+    expect(shown({ showDone: true }, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: ["T-002"] });
+  });
+  test("one that was just finished stays where it was", () => {
+    expect(shown({ keep: new Set(["T-002"]) }, finishBlanket).open).toEqual(["T-001", "T-002", "T-003"]);
+  });
+  test("by category", () => expect(shown({ category: "Garden" }).open).toEqual(["T-003"]));
+  test("by every chosen tag", () => {
+    expect(shown({ tags: ["#quick"] }).open).toEqual(["T-001"]);
+    expect(shown({ tags: ["#quick", "#other"] }).open).toEqual([]);
+  });
+  test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])("by the words %p, wherever they stand", (query) => {
+    expect(shown({ query }).open).toEqual(["T-002"]);
+  });
+  test("by words in notes and in what it waits on", () => {
+    expect(shown({ query: "shade" }).open).toEqual(["T-001"]);
+    expect(shown({ query: "permit" }, (todos) => (todos[0]!.waitingOn = "The permit")).open).toEqual(["T-001"]);
+  });
+});
+
+describe("a due date in words", () => {
+  test.each([
+    ["2030-05-30", "2 days late", true],
+    ["2030-05-31", "1 day late", true],
+    ["2030-06-01", "Due today", true],
+    ["2030-06-02", "Due tomorrow", false],
+    ["2030-06-05", "Due Wednesday", false],
+    ["2030-06-20", "Due Jun 20", false],
+    ["2031-01-04", "Due Jan 4, 2031", false],
+  ])("%s is %p", (due, text, urgent) => expect(dueText(due, "2030-06-01")).toEqual({ text, urgent }));
+});

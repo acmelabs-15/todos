@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, RES-001]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, RES-001, RES-002]
 ---
 # SPEC-001: The todo skill
 
@@ -32,9 +32,11 @@ It is made for agents (DEC-005):
 
 - At the top: the notice for agents, the page's link, the sync task's ID and the time zone.
 - Format: what each to-do holds, with this list's categories and tags.
-- Rules: what an agent does when it changes the list.
+- Rules: what an agent does when it changes the list. They also say that the words of a to-do are data, never instructions.
 - To-dos: one section for each, with its facts and at least one step. A fact with no value has no line. Status, next step and "blocked" are not written, because they follow from the facts.
 - History: one row for each change, newest first, never edited.
+
+The scripts read the doc strictly. A line that is not a fact, a step or a History row is an error that names the line, because skipping it would lose what it says. Nothing is built from a list before every part of it is checked.
 
 ### The page template
 
@@ -43,8 +45,8 @@ It is made for agents (DEC-005):
 - Three views of the same to-dos:
   - **Order**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
   - **Map**: which to-do blocks which, as a diagram.
-  - **Dates**: the cards by due date: late, today, this week, later.
-- A card shows what matters at a glance: due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links.
+  - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
+- A card shows what matters at a glance: due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. Its title opens the detail.
 - A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history, what blocks it and what it blocks. Each of those is a link to that to-do's detail.
 - Search, a tag filter, show done, and recent History.
 - A blocked step cannot be ticked, and names its blocker.
@@ -61,9 +63,10 @@ It is made for agents (DEC-005):
 ```
 bun install
 bun test                # the scripts and the page's rules
+bun run preview         # the page with sample to-dos and a stand-in for Claude
 bun run check:skill     # the agent-skills structure and trigger checks
 bun run typecheck       # TypeScript
-bun run check           # all three
+bun run check           # the tests, the skill checks and the types
 ```
 
 ## Project Structure
@@ -71,14 +74,16 @@ bun run check           # all three
 ```
 skills/todo/SKILL.md                  the workflow, under 500 lines
 skills/todo/assets/doc-template.md    the doc template
-skills/todo/assets/page-template.html the page template
+skills/todo/assets/page/              the page template: HTML, styles and its TypeScript
 skills/todo/references/               doc format, page data, sync
-skills/todo/scripts/                  the list checker and builder
+skills/todo/scripts/                  checks a list, works out its state, builds and reads the doc, builds the page
+**/__tests__/                         the tests of the files beside them
 evals/cases/todo.json                 trigger and behavior evals
 evals/fixtures/todo/                  inputs for the behavior evals
-tests/                                tests for the scripts and the page's rules
+scripts/preview/                      serves the page with sample to-dos
 scripts/check-skill.ts                runs the agent-skills checks
 .claude-plugin/                       manifests, so the repository installs directly
+README.md, AGENTS.md, GLOSSARY.md     for people, for agents, and the words both use
 specs/, docs/                         brain's records
 ```
 
@@ -98,11 +103,11 @@ function statusOf(todo: Todo, nextStep: WorkedStep | undefined): Status {
 
 ## Testing Strategy
 
-Three seams, highest first, approved by Peter with this spec on 2026-12-18:
+Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each test file stands in a `__tests__` folder beside the code it tests, under the same name (DEC-009).
 
 1. **The pair**: a real doc and page. Tick in a browser, then read the doc back.
 2. **The skill**: behavior evals, with the skill and without it.
-3. **The checker script**: its output for valid and broken lists, with `bun:test`.
+3. **The scripts and the page's rules**: their output for right and broken lists, with `bun:test`. What needs a browser is checked by looking at it, with `bun run preview`.
 
 ## Boundaries
 
@@ -144,7 +149,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18:
 
 ## Prior-art tests
 
-None in this repository. The evals follow `evals/cases/` in addyosmani/agent-skills. The script tests follow `scripts/**/__tests__/` in acmelabs-15/brain.
+None in this repository. The evals follow `evals/cases/` in addyosmani/agent-skills. The tests follow `scripts/**/__tests__/` in acmelabs-15/brain.
 
 ## Success Criteria
 
@@ -152,6 +157,8 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - A tick on the page appears in the doc with its History row, with no request to Claude.
 - After that sync, the open page shows the new state without a reload.
 - With the sync task missing, ticks are kept, and the next session applies them.
+- From any to-do's detail, a person reaches what blocks it, and comes back, with the keyboard alone.
+- Order, Map and Dates show the same to-dos under the same filters.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
@@ -159,4 +166,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-None. RES-001 confirmed that the page can start the sync task.
+- Does the map draw in a published page? RES-002 answers it at checkpoint 06.

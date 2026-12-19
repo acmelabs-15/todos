@@ -1,0 +1,40 @@
+/** How the doc writes a list's parts, and how it reads them back. The doc template describes the same format in words. */
+import type { Link, Priority, Todo } from "./list";
+
+/** Keeps a person's words as words: nothing in them can turn into formatting or a new cell. */
+export const plain = (text: string) => text.replace(/[\\`*_[\]<>|~]/g, "\\$&").replace(/\s+/g, " ").trim();
+
+/** Takes markdown's escapes out, which gives the person's own words back. */
+export const words = (markdown = "") => markdown.replace(/\\([!-/:-@[-`{-~])/g, "$1").trim();
+
+/** Brackets in an address would end the markdown link early. */
+const address = (url: string) => url.replaceAll("(", "%28").replaceAll(")", "%29");
+
+export const link = ({ text, url }: Link) => `[${plain(text)}](${address(url)})`;
+
+export const links = (markdown = ""): Link[] =>
+  [...markdown.matchAll(/\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)\)/g)].map(([, text, url]) => ({ text: words(text), url: url! }));
+
+export const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
+
+/** What a step's line ends in when the step has blockers of its own. */
+export const STEP_BLOCKERS = /\s*\(blocked by ([^)]*)\)$/;
+
+interface Fact {
+  name: string;
+  write(todo: Todo): string;
+  /** A wrong value stays as it is, so that the checker can name it. */
+  read(value: string): Partial<Todo>;
+}
+
+/** The facts of a to-do, in the order the doc holds them. */
+export const FACTS: Fact[] = [
+  { name: "Category", write: (todo) => plain(todo.category), read: (value) => ({ category: words(value) }) },
+  { name: "Priority", write: (todo) => todo.priority, read: (value) => ({ priority: words(value) as Priority }) },
+  { name: "Due", write: (todo) => todo.due, read: (value) => ({ due: words(value) }) },
+  { name: "Tags", write: (todo) => todo.tags.map(plain).join(" "), read: (value) => ({ tags: words(value).split(/\s+/) }) },
+  { name: "Waiting on", write: (todo) => plain(todo.waitingOn), read: (value) => ({ waitingOn: words(value) }) },
+  { name: "Blocked by", write: (todo) => todo.blockedBy.join(", "), read: (value) => ({ blockedBy: ids(value) }) },
+  { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: links(value) }) },
+  { name: "Notes", write: (todo) => plain(todo.notes), read: (value) => ({ notes: words(value) }) },
+];

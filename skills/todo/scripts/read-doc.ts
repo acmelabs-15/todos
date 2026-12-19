@@ -1,16 +1,12 @@
-import type { HistoryRow, Link, List, Priority, Step, Todo } from "./list";
+import { FACTS, ids, links, STEP_BLOCKERS, words } from "./doc-format";
+import type { HistoryRow, List, Step, Todo } from "./list";
 
-/** Takes markdown's escapes out, which gives the person's own words back. */
-const words = (markdown = "") => markdown.replace(/\\([!-/:-@[-`{-~])/g, "$1").trim();
+const FACT = /^[-*] \*\*(.+?)\*\*: (.*)$/;
+const STEP = /^\s*[-*] \[([ xX])\] (T-\S+) (.*)$/;
 
-const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
-
-const links = (markdown = ""): Link[] =>
-  [...markdown.matchAll(/\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)\)/g)].map(([, text, url]) => ({ text: words(text), url: url! }));
-
-/** The facts that stand as `- **Name**: value` lines, by name. */
-const factsIn = (markdown: string) =>
-  new Map([...markdown.matchAll(/^[-*] \*\*(.+?)\*\*: (.*)$/gm)].map(([, name, value]) => [name!, value!]));
+/** The lines that stand as `- **Name**: value`, by name. */
+const namedLines = (markdown: string) =>
+  new Map([...markdown.matchAll(new RegExp(FACT, "gm"))].map(([, name, value]) => [name!, value!]));
 
 function section(markdown: string, heading: string) {
   const [, after] = `\n${markdown}`.split(`\n## ${heading}\n`);
@@ -19,50 +15,68 @@ function section(markdown: string, heading: string) {
 }
 
 function readStep([, box, id, rest]: RegExpMatchArray): Step {
-  const [, text = rest, blockers] = rest!.match(/^(.*?)\s*\(blocked by ([^)]*)\)$/) ?? [];
-  return { id: id!, text: words(text), done: box !== " ", blockedBy: ids(blockers) };
+  const blockers = rest!.match(STEP_BLOCKERS)?.[1];
+  return { id: id!, text: words(rest!.replace(STEP_BLOCKERS, "")), done: box !== " ", blockedBy: ids(blockers) };
 }
 
+/** Reads every line of a to-do. One that fits nothing is an error, because skipping it would lose what it says. */
 function readTodo(markdown: string): Todo {
-  const [, id = "", title] = markdown.match(/^(\S+): (.*)$/m) ?? [];
-  const facts = factsIn(markdown);
-  return {
-    id,
-    title: words(title),
-    category: words(facts.get("Category")),
-    // A wrong value stays as it is, so that the checker can name it.
-    priority: words(facts.get("Priority")) as Priority,
-    due: words(facts.get("Due")),
-    tags: words(facts.get("Tags")).split(/\s+/).filter(Boolean),
-    waitingOn: words(facts.get("Waiting on")),
-    blockedBy: ids(facts.get("Blocked by")),
-    links: links(facts.get("Links")),
-    notes: words(facts.get("Notes")),
-    steps: [...markdown.matchAll(/^\s*[-*] \[([ xX])\] (\S+) (.*)$/gm)].map(readStep),
+  const [heading = "", ...lines] = markdown.split("\n");
+  const [, id = "", title = heading] = heading.match(/^(\S+): (.*)$/) ?? [];
+  const todo: Todo = {
+    id, title: words(title), category: "", priority: "" as Todo["priority"], due: "", tags: [], waitingOn: "", blockedBy: [],
+    links: [], notes: "", steps: [],
   };
+  const seen = new Set<string>();
+  for (const line of lines.filter((line) => line.trim())) {
+    const step = line.match(STEP);
+    const [, name, value = ""] = line.match(FACT) ?? [];
+    const fact = FACTS.find((fact) => fact.name === name);
+    if (step) todo.steps.push(readStep(step));
+    else if (!fact) throw new Error(`${id || heading} has a line that is not a fact or a step: ${line}`);
+    else if (seen.has(fact.name)) throw new Error(`${id} has ${fact.name} twice`);
+    else Object.assign(todo, fact.read(value));
+    if (fact) seen.add(fact.name);
+  }
+  return todo;
 }
 
-const readHistoryRow = (line: string): HistoryRow => {
-  const [, date, id, change] = line.split(/(?<!\\)\|/);
+function readHistoryRow(line: string): HistoryRow {
+  const cells = line.split(/(?<!\\)\|/);
+  if (cells.length !== 5) throw new Error(`History has a line that is not a row: ${line}`);
+  const [, date, id, change] = cells;
   return { date: words(date), id: words(id), change: words(change) };
-};
+}
+
+function readHistory(markdown: string): HistoryRow[] {
+  // The section starts with one sentence, and the table with its heading and a rule.
+  const [, ...lines] = markdown.split("\n").filter((line) => line.trim());
+  return lines.slice(2).map(readHistoryRow);
+}
+
+/** What the Format section allows for a fact, from a line such as "one of Home, Garden." */
+function allowed(format: Map<string, string>, name: string) {
+  const values = format.get(name)?.match(/^(?:one|any) of (.*)\.$/)?.[1];
+  if (values === undefined) throw new Error(`the Format section has no ${name} line that ends in a full stop`);
+  return words(values);
+}
 
 /**
  * Reads a list out of its doc, as Claude Docs exports it in markdown. The doc
  * does not hold its own address, so `docUrl` is blank.
  */
 export function readDoc(markdown: string): List {
-  const top = factsIn(markdown.split("\n## ")[0]!);
-  const format = factsIn(section(markdown, "Format"));
+  const top = namedLines(markdown.split("\n## ")[0]!);
+  const format = namedLines(section(markdown, "Format"));
   return {
     title: words(markdown.match(/^# (.*)$/m)?.[1]),
     timeZone: words(top.get("Time zone")),
     docUrl: "",
     pageUrl: links(top.get("Page"))[0]?.url ?? "",
     syncTaskId: top.get("Sync task")?.match(/trig_\w+/)?.[0] ?? "",
-    categories: words(format.get("Category")?.match(/^one of (.*)\.$/)?.[1]).split(/,\s*/).filter(Boolean),
-    tags: words(format.get("Tags")?.match(/^any of (.*)\.$/)?.[1]).match(/#\S+/g) ?? [],
+    categories: ids(allowed(format, "Category")),
+    tags: allowed(format, "Tags").match(/#\S+/g) ?? [],
     todos: section(markdown, "To-dos").split(/^### /m).slice(1).map(readTodo),
-    history: section(markdown, "History").split("\n").filter((line) => line.startsWith("|")).slice(2).map(readHistoryRow),
+    history: readHistory(section(markdown, "History")),
   };
 }

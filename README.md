@@ -1,0 +1,54 @@
+# todo
+
+An agent skill that keeps a to-do list you and Claude share.
+
+You work on a page. Claude works in a doc. The skill makes both, and keeps them the same: tick a step on the page, and it is checked in the doc a moment later, without asking Claude.
+
+> **In progress.** The doc, the checker and the page work with sample data. The sync, the skill's instructions and the install steps are being built. [The plan](specs/SPEC-001-todo-skill/tasks/plan.md) shows where each part stands.
+
+## What you get
+
+**The page** is an interactive claude.ai artifact, built with the ACMElabs design system.
+
+- **Order** shows your to-dos as cards. The most urgent comes first, and whatever blocks a to-do stands before it.
+- **Map** draws what blocks what.
+- **Dates** groups the cards by when they are due.
+- Open a to-do to see its steps, its history, what blocks it and what it blocks. Each of those is a link to the next one.
+- The header always shows whether the page and the doc are the same.
+
+**The doc** is a Claude Doc, and the source of truth. It holds each to-do's facts, its steps, the rules for changing it, and a History of every change. Any agent that opens it can follow it, even without the skill.
+
+Both are private to you until you share them.
+
+## How a tick reaches the doc
+
+1. You tick a step. The page saves it at once.
+2. After 20 quiet seconds, the page starts the list's sync task, a Claude session that runs in the background.
+3. That session checks the step in the doc, adds a History row, and updates the page.
+
+The first time, claude.ai asks whether the page may start it. If a sync can't run, your ticks stay saved, and the page says so.
+
+## Work on it
+
+You need [Bun](https://bun.sh) 1.4.
+
+```
+bun install
+bun run preview   # the page with sample to-dos, at http://localhost:4173
+bun test
+```
+
+The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:
+
+```
+bun skills/todo/scripts/todo-list.ts check <list>   # what breaks the format
+bun skills/todo/scripts/todo-list.ts state <list>   # status, next step and blockers, in order
+```
+
+[`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.
+
+Every to-do in this repository is invented.
+
+## License
+
+[MIT](LICENSE)

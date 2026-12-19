@@ -1,9 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import sample from "../evals/fixtures/todo/spring-projects.json";
-import { buildDoc } from "../skills/todo/scripts/build-doc";
-import type { List } from "../skills/todo/scripts/list";
-import { readDoc } from "../skills/todo/scripts/read-doc";
-import { picnicList } from "./lists";
+import { buildDoc } from "../build-doc";
+import type { List } from "../list";
+import { picnicList } from "./fixtures/lists";
 
 const linked = (): List => ({ ...picnicList(), pageUrl: "https://claude.ai/artifact/page", syncTaskId: "trig_123" });
 const markdownOf = async (list = linked()) => (await buildDoc(list)).doc.markdown;
@@ -78,50 +76,7 @@ describe("the doc", () => {
     ]);
   });
 
-  test("has nothing of the template left to fill", async () => {
-    expect(await markdownOf()).not.toMatch(/\{\{\w+\}\}/);
-  });
-});
-
-describe("reading the doc back", () => {
-  test("gives the list that a real exported doc was built from", async () => {
-    // exported-doc.md came out of Claude Docs. Only the name in it was changed.
-    const exported = await Bun.file(`${import.meta.dir}/fixtures/exported-doc.md`).text();
-    expect(readDoc(exported)).toEqual(sample as List);
-  });
-
-  test("gives every part of a list back", async () => {
-    const list = linked();
-    list.todos[0]!.waitingOn = "The park permit";
-    expect(readDoc(await markdownOf(list))).toEqual(list);
-  });
-
-  test("gives a person's own words back, whatever characters they hold", async () => {
-    const odd = "Choose *red* | blue <b> \\ [x](y) snake_case {{title}} $& `code`";
-    const list = linked();
-    Object.assign(list.todos[1]!, { title: odd, notes: odd, waitingOn: odd });
-    list.todos[1]!.steps[0]!.text = `${odd} (and a dog)`;
-    list.history[0]!.change = odd;
-    expect(readDoc(await markdownOf(list))).toEqual(list);
-  });
-
-  test("keeps a web address with brackets whole", async () => {
-    const list = linked();
-    list.todos[1]!.links = [{ text: "Wool", url: "https://example.com/wool_(fibre)" }];
-    expect(readDoc(await markdownOf(list)).todos[1]!.links[0]!.url).toBe("https://example.com/wool_%28fibre%29");
-  });
-
-  test("reads a list that has no tags", async () => {
-    expect(readDoc(await markdownOf({ ...linked(), tags: [], todos: [], history: [] })).tags).toEqual([]);
-  });
-
-  test("keeps a value that is wrong, so that the checker can name it", async () => {
-    const markdown = (await markdownOf()).replace("**Priority**: P0\n", "**Priority**: High\n");
-    expect(readDoc(markdown).todos[2]!.priority as string).toBe("High");
-  });
-
-  test.each(["To-dos", "History"])("says so when the %s section is gone", async (heading) => {
-    const markdown = (await markdownOf()).replace(`## ${heading}`, "## Other");
-    expect(() => readDoc(markdown)).toThrow(`the doc has no ${heading} section`);
+  test("says in which order the statuses count", async () => {
+    expect(await markdownOf()).toContain("Status is the first of these that fits:");
   });
 });

@@ -1,5 +1,5 @@
-/** Which to-dos the page shows, and in what order. */
-import type { WorkedTodo } from "../../scripts/todo-rules";
+/** Which to-dos the page shows, and how a view groups them. */
+import { todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 
 export interface Filter {
   /** Blank shows every category. */
@@ -13,47 +13,18 @@ export interface Filter {
 
 export const everything: Filter = { category: "", tags: [], query: "", showDone: false, keep: new Set() };
 
-/** The other to-dos that hold up a to-do or one of its steps. */
-const blockersOf = (todo: WorkedTodo) =>
-  new Set(todo.steps.flatMap((step) => step.openBlockers).map((id) => id.split(".")[0]!).filter((id) => id !== todo.id));
-
-/** The to-dos that wait for each to-do, by ID. */
-export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
-  const waiting = new Map<string, string[]>();
-  for (const todo of todos) {
-    for (const blocker of blockersOf(todo)) waiting.set(blocker, [...(waiting.get(blocker) ?? []), todo.id]);
-  }
-  return waiting;
-}
-
 /**
- * The order to do things in: the most urgent first, and whatever blocks a to-do
- * before it. A blocker is as urgent as the most urgent to-do that waits for it.
+ * The to-dos that a to-do's detail links to, done or not: the ones that block it
+ * or one of its steps, and the ones that it blocks.
  */
-export function orderOf(todos: WorkedTodo[]): string[] {
-  const byId = new Map(todos.map((todo) => [todo.id, todo]));
-  const waiting = neededFor(todos);
-
-  const urgency = (id: string, seen = new Set<string>()): string => {
-    if (seen.has(id)) return "~";
-    seen.add(id);
-    const todo = byId.get(id);
-    const own = todo ? `${todo.priority} ${todo.due || "9999"}` : "~";
-    return [own, ...(waiting.get(id) ?? []).map((other) => urgency(other, seen))].toSorted()[0]!;
+export function related(todos: WorkedTodo[], id: string) {
+  const blockers = (todo: WorkedTodo) => [todo, ...todo.steps].flatMap((item) => item.blockedBy).map(todoOf);
+  const own = todos.find((todo) => todo.id === id);
+  const blockedBy = own ? blockers(own) : [];
+  return {
+    blockedBy: todos.filter((todo) => todo.id !== id && blockedBy.includes(todo.id)),
+    blocks: todos.filter((todo) => todo.id !== id && blockers(todo).includes(id)),
   };
-  const left = todos
-    .map((todo) => ({ todo, urgency: urgency(todo.id) }))
-    .toSorted((a, b) => a.urgency.localeCompare(b.urgency) || a.todo.id.localeCompare(b.todo.id))
-    .map(({ todo }) => todo);
-
-  const order: string[] = [];
-  while (left.length) {
-    const isFree = (todo: WorkedTodo) => [...blockersOf(todo)].every((id) => order.includes(id) || !byId.has(id));
-    // Two to-dos can each need one step of the other. Then the more urgent one goes first.
-    const next = left.findIndex(isFree);
-    order.push(left.splice(Math.max(next, 0), 1)[0]!.id);
-  }
-  return order;
 }
 
 function matches(todo: WorkedTodo, { category, tags, query }: Filter) {
@@ -90,4 +61,19 @@ export function dueText(due: string, today: string): { text: string; urgent: boo
   const sameYear = due.slice(0, 4) === today.slice(0, 4);
   const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) };
   return { text: `Due ${format(due, options)}`, urgent: false };
+}
+
+/** Groups to-dos by when they are due, the earliest first. Groups with nothing in them are left out. */
+export function byDate(todos: WorkedTodo[], today: string): { name: string; todos: WorkedTodo[] }[] {
+  const groups: [name: string, belongs: (days: number) => boolean][] = [
+    ["Late", (days) => days < 0],
+    ["Today", (days) => days === 0],
+    ["Next 7 days", (days) => days > 0 && days <= 7],
+    ["Later", (days) => days > 7],
+  ];
+  const dated = todos.filter((todo) => todo.due).toSorted((a, b) => a.due.localeCompare(b.due));
+  return [
+    ...groups.map(([name, belongs]) => ({ name, todos: dated.filter((todo) => belongs(day(todo.due) - day(today))) })),
+    { name: "No date", todos: todos.filter((todo) => !todo.due) },
+  ].filter((group) => group.todos.length);
 }

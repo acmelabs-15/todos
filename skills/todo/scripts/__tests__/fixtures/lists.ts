@@ -1,4 +1,4 @@
-import type { List, Step, Todo } from "../skills/todo/scripts/list";
+import type { List, Step, Todo } from "../../list";
 
 const step = (id: string, text: string, done = false, blockedBy: string[] = []): Step => ({ id, text, done, blockedBy });
 
@@ -42,4 +42,4 @@ export const picnicList = (): List => ({
   ],
 });
 
-export const byId = <T extends { id: string }>(items: T[], id: string) => items.find((item) => item.id === id)!;
+export const byId = <T extends { id: string }>(entries: T[], id: string) => entries.find((entry) => entry.id === id)!;

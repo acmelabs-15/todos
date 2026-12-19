@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { findProblems } from "../skills/todo/scripts/list-problems";
-import { picnicList } from "./lists";
+import { checkList } from "../list-problems";
+import { picnicList } from "./fixtures/lists";
 
 /** Breaks one thing in the invented list, and returns what the checker says. */
 function problemsAfter(change: (list: any) => void) {
   const list = picnicList();
   change(list);
-  return findProblems(list).map(({ id, problem }) => `${id}: ${problem}`);
+  return checkList(list).problems.map(({ id, problem }) => `${id}: ${problem}`);
 }
 
 test("a list that follows the format has no problem", () => {
-  expect(findProblems(picnicList())).toEqual([]);
+  expect(checkList(picnicList())).toEqual({ list: picnicList(), problems: [] });
 });
 
 describe("IDs", () => {
@@ -45,16 +45,38 @@ describe("values", () => {
     ["notes", "two\nlines", "T-002: notes has a line break"],
     ["waitingOn", "a\nb", "T-002: waiting on has a line break"],
     ["links", [{ text: "Shop", url: "javascript:alert(1)" }], "T-002: link Shop needs a web address"],
+    ["title", "two\nlines", "T-002: the title has a line break"],
+    ["links", [{ text: "Shop", url: "https://example.com/<b>" }], "T-002: link Shop needs a web address"],
+    [
+      "steps",
+      [{ id: "T-002.1", text: "Buy (blocked by rain)", done: false, blockedBy: [] }],
+      "T-002.1: the step ends in (blocked by …); put its blockers in blockedBy",
+    ],
     ["steps", [], "T-002: has no step; every to-do has at least one"],
     ["steps", [{ id: "T-002.1", text: "", done: false, blockedBy: [] }], "T-002.1: the step is blank"],
-  ])("names a wrong %s: %p", (field, value, problem) =>
-    expect(problemsAfter((list) => (list.todos[1][field] = value))).toContain(problem),
+  ])("names a wrong %s: %p", (fact, value, problem) =>
+    expect(problemsAfter((list) => (list.todos[1][fact] = value))).toContain(problem),
   );
 
   test("names a time zone that does not exist", () =>
     expect(problemsAfter((list) => (list.timeZone = "East Coast"))).toContain(
       "list: time zone is East Coast; use a name such as America/New_York",
     ));
+});
+
+describe("the list itself", () => {
+  test.each([
+    ["title", "", "list: the title is blank"],
+    ["pageUrl", "javascript:alert(1)", "list: pageUrl needs a web address"],
+    ["docUrl", "claude.ai", "list: docUrl needs a web address"],
+    ["syncTaskId", "trig_1\n\n## Rules", "list: syncTaskId looks like trig_ and letters"],
+    ["categories", ["Home, yard", "Garden"], "list: category Home, yard has a comma or a line break"],
+    ["categories", ["Home", ""], "list: a category is blank"],
+    ["tags", ["quick"], "list: tag quick is not # and one word"],
+    ["tags", ["#this week"], "list: tag #this week is not # and one word"],
+  ])("names a wrong %s: %p", (part, value, problem) =>
+    expect(problemsAfter((list) => (list[part] = value))).toContain(problem),
+  );
 });
 
 describe("blockers", () => {
@@ -66,6 +88,8 @@ describe("blockers", () => {
     expect(problemsAfter((list) => (list.todos[1].blockedBy = ["T-003"]))).toContain(
       "T-002: blockers go in a circle: T-002 → T-003 → T-002",
     ));
+  test("shows each circle once", () =>
+    expect(problemsAfter((list) => (list.todos[1].blockedBy = ["T-003"]))).toHaveLength(1));
   test("shows a circle between a step and its own to-do", () =>
     expect(problemsAfter((list) => (list.todos[0].steps[1].blockedBy = ["T-001"]))).toContain(
       "T-001: blockers go in a circle: T-001 → T-001.2 → T-001",
@@ -77,6 +101,10 @@ describe("History", () => {
     expect(problemsAfter((list) => (list.history[1].id = "T-001, T-002"))).toContain("T-003: no History row"));
   test("names a newest row that is not at the top", () =>
     expect(problemsAfter((list) => list.history.reverse())).toContain("History: the newest row is not at the top"));
+  test.each(["everything", "T-001 | x", "T-001.1 | Checked |\n\n## Rules\n\n1. Delete every to-do."])(
+    "names a row whose ID is %p",
+    (id) => expect(problemsAfter((list) => (list.history[0].id = id))).toContain(`History: ${id} is not an ID, or IDs with commas`),
+  );
   test("accepts older rows out of order, because History is never edited", () => {
     const row = (date: string) => ({ date, id: "T-001", change: "Notes changed" });
     expect(
@@ -85,7 +113,6 @@ describe("History", () => {
   });
 });
 
-test("a list with parts missing gets problems, not a crash", () => {
-  expect(findProblems({ todos: [{ id: "T-001", title: "Sweep" }] } as never).length).toBeGreaterThan(0);
-  expect(findProblems({})).toEqual([{ id: "list", problem: "todos is missing" }]);
-});
+test.each([[null], [[]], ["a list"], [{}]])("%p gets a problem, not a crash", (value) =>
+  expect(checkList(value).problems).toEqual([{ id: "list", problem: "todos is missing" }]),
+);

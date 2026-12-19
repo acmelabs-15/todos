@@ -55,6 +55,11 @@
     <p class="sr" id="loading" role="status">Loading to-dos</p>
     <div class="toolbar">
       <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
+      <acme-segmented-control id="view" size="small" value="order" aria-label="View">
+        <acme-segmented-control-item value="order">Order</acme-segmented-control-item>
+        <acme-segmented-control-item value="map">Map</acme-segmented-control-item>
+        <acme-segmented-control-item value="dates">Dates</acme-segmented-control-item>
+      </acme-segmented-control>
       <acme-switch id="done">Show done</acme-switch>
     </div>
     <div id="notice"></div>
@@ -73,6 +78,12 @@
     </footer>
   </main>
 </div>
+
+<acme-drawer id="detail" size="30rem">
+  <h2 slot="heading"></h2>
+  <acme-drawer-close slot="header" variant="tertiary" size="small"></acme-drawer-close>
+  <div class="detail"></div>
+</acme-drawer>
 
 <script type="module">
 {{script}}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { nextTick, syncState } from "../skills/todo/assets/page/sync";
+import { nextTick, syncState } from "../sync";
 
 const at = (seconds: number) => new Date(Date.UTC(2030, 0, 1, 12, 0, seconds)).toISOString();
 const now = (seconds: number) => Date.parse(at(seconds));

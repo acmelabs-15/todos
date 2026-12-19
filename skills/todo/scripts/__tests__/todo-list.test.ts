@@ -1,8 +1,8 @@
 import { $ } from "bun";
 import { expect, test } from "bun:test";
-import { picnicList } from "./lists";
+import { picnicList } from "./fixtures/lists";
 
-const skill = `${import.meta.dir}/../skills/todo`;
+const skill = `${import.meta.dir}/../..`;
 const folder = (await $`mktemp -d`.text()).trim();
 
 async function run(args: string[], script = `${skill}/scripts/todo-list.ts`) {
@@ -47,6 +47,25 @@ test("doc prints the call that creates the doc", async () => {
   expect(exitCode).toBe(0);
 });
 
+test("state prints each to-do's status, next step and blockers, in the order to do them", async () => {
+  const { exitCode, out } = await run(["state", await saved("right.json", picnicList())]);
+  expect(JSON.parse(out)).toEqual([
+    { id: "T-002", title: "Buy a blanket", status: "To do", nextStep: "T-002.1 Order one online", blockers: [] },
+    { id: "T-003", title: "Water the tomatoes", status: "Blocked", nextStep: "T-003.1 Fill the can", blockers: ["T-002"] },
+    { id: "T-001", title: "Plan the picnic", status: "In progress", nextStep: "T-001.2 Invite two friends", blockers: [] },
+  ]);
+  expect(exitCode).toBe(0);
+});
+
+test("doc builds a list that leaves out parts with no value", async () => {
+  const list = picnicList();
+  const noValue = (value: unknown) => value === "" || (Array.isArray(value) && !value.length);
+  const short = { ...list, todos: list.todos.map((todo) => Object.fromEntries(Object.entries(todo).filter(([, value]) => !noValue(value)))) };
+  const { exitCode, out } = await run(["doc", await saved("short.json", short)]);
+  expect(JSON.parse(out).doc.markdown).toContain("### T-003: Water the tomatoes");
+  expect(exitCode).toBe(0);
+});
+
 test("doc refuses a list with problems", async () => {
   const { exitCode, out, err } = await run(["doc", await saved("wrong.json", { ...picnicList(), categories: ["Home"] })]);
   expect(err).toContain("wrong.json has 1 problem(s); run check first");
@@ -57,6 +76,7 @@ test("doc refuses a list with problems", async () => {
 test.each([
   [["check", "missing.json"], "cannot read missing.json"],
   [["check", await saved("broken.json", "{ not json")], "cannot read broken.json as a list"],
+  [["check", "right.json", "other.json"], "usage: bun todo-list.ts <command> <list>"],
   [["tidy"], "usage: bun todo-list.ts <command> <list>"],
 ])("says what went wrong for %p", async (args, message) => {
   const { exitCode, out, err } = await run(args);
