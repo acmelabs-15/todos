@@ -10,12 +10,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** A throwaway doc, page and sync task in Peter's account show whether a tick can reach the doc with nobody there.
 
 **Acceptance criteria:**
-- [ ] A run with no person present applies a tick to the doc, adds a History row and deletes the tick
-- [ ] The page starts that run after the viewer allows it
+- [x] A run with no person present applies a tick to the doc, adds a History row and deletes the tick
+- [x] The page starts that run after the viewer allows it
 
 **Verification:**
-- [ ] Read the doc and the page's database after the run; both show the change
-- [ ] RES-001 is resolved
+- [x] Read the doc and the page's database after the run; both show the change
+- [x] RES-001 is resolved
 
 **Files likely touched:**
 - `docs/research/RES-001-background-sync-run.md`
