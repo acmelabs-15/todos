@@ -46,7 +46,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 - A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, the sync state as a button that opens a panel (DEC-019), an icon button that opens the recent History in a drawer, one that opens the doc, each with a tooltip, and a theme switcher (DEC-018). On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, which is a drawer on a phone. A side panel icon in the header opens it.
 - Three views of the same to-dos (DEC-020):
-  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. A list of more than 25 has pages for now, and the address holds the page. How a long list is drawn is still open (DEC-026).
+  - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
   - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
   - **Deps**: which to-do blocks which, as a map.
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
@@ -70,6 +70,7 @@ The scripts read the doc strictly. A line that is not a fact, a detail, a checkb
 
 - Claude Docs, claude.ai artifacts (page database and connector access), Claude scheduled tasks.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
+- `@tanstack/virtual-core` 3.22.2, loaded from jsDelivr.
 - Bun 1.4 for everything: TypeScript, Bun's own APIs and `bun:test` (DEC-004). The skill's scripts use no packages.
 
 ## Commands

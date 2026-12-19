@@ -68,6 +68,8 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 .toolbar {
   position: sticky; top: var(--bar-h); z-index: 2; display: block;
   margin-block: -12px 4px; padding-block: 12px; background: var(--ds-background-100);
+  /* The border of a card is drawn around it, so it would show beside the toolbar. */
+  box-shadow: 1px 0 var(--ds-background-100), -1px 0 var(--ds-background-100);
 }
 #search { flex: 1 1 12rem; max-width: 24rem; }
 .view-tools { flex: none; }
@@ -75,9 +77,12 @@ acme-collapsible-content:not(:defined), acme-menu-content:not(:defined), acme-dr
 
 .group > acme-heading, .map acme-heading { margin: 24px 0 12px; }
 .group > acme-heading, .map acme-heading { color: var(--text-2); }
-#pages { display: block; margin-block-start: 24px; }
 .todos { list-style: none; margin: 0; padding: 0; }
 .todos { display: grid; gap: 12px; }
+/* Each card near the screen stands where TanStack Virtual says. It also keeps the place when a height changes, and the browser must not do that a second time. */
+#list[data-virtual] { position: relative; overflow-anchor: none; }
+#list[data-virtual] .todo, #list[data-virtual] .group > acme-heading:not(.sr) { position: absolute; inset-inline: 0; }
+#list[data-virtual] .group > acme-heading { margin: 0; padding-block-start: 20px; }
 .todo acme-card { display: block; --acme-card-padding: 16px; }
 /* The same box while the card's own definition is still loading. */
 .todo acme-card:not(:defined) { padding: 16px; border: 1px solid var(--hair); border-radius: var(--r-lg); }
@@ -112,6 +117,10 @@ acme-badge[variant="blue"]::part(root)::before { background-color: var(--ds-blue
 .steps-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; align-items: center; }
 .steps-head > acme-collapsible-trigger { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
 .steps-head > .movers { grid-area: 1 / 2; z-index: 1; }
+.joined { display: flex; }
+.joined > acme-icon-button:first-child::part(root) { border-start-end-radius: 0; border-end-end-radius: 0; }
+.joined > acme-icon-button:last-child { margin-inline-start: -1px; }
+.joined > acme-icon-button:last-child::part(root) { border-start-start-radius: 0; border-end-start-radius: 0; }
 .steps > .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 8px; }
 .steps .step-line { max-width: calc(100% - 76px); }
 .steps .text { color: var(--text-2); }

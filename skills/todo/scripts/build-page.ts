@@ -4,6 +4,8 @@ import { HISTORY_ROWS, type HistoryDocument, type List, type ListDocument } from
 
 const PAGE = `${import.meta.dir}/../assets/page`;
 export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
+/** The package that keeps a long list fast, as one file. Its version is the one in package.json. */
+export const VIRTUAL = "https://cdn.jsdelivr.net/npm/@tanstack/virtual-core@3.22.2/+esm";
 /** The file that lays out the map. Its name changes with the design system's version. */
 const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 
@@ -11,9 +13,9 @@ const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 const COMPONENTS = [
   "account-tree-icon", "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "check-icon", "checklist-icon", "chevron-left-icon", "chevron-right-icon", "close-icon",
   "collapsible", "collapsible-content", "collapsible-trigger", "context-menu", "dark-mode-icon", "data-list",
-  "description-icon", "desktop-windows-icon", "dialog", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flex", "flow-diagram", "flow-node", "group", "h-stack", "heading", "history-icon",
+  "description-icon", "desktop-windows-icon", "dialog", "drawer", "drawer-close", "empty-state", "event-icon", "filter-list-icon", "flex", "flow-diagram", "flow-node", "h-stack", "heading", "history-icon",
   "icon-button", "icon-tile", "item", "item-content", "item-metadata", "keyboard-arrow-down-icon", "light-mode-icon", "markdown", "menu", "menu-content", "menu-item",
-  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "pagination", "radio", "radio-group", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
+  "menu-section", "menu-separator", "menu-trigger", "open-in-new-icon", "radio", "radio-group", "schedule-icon", "search", "segmented-control", "segmented-control-item", "sidebar",
   "sidebar-content", "show-more", "skeleton", "spinner", "step", "step-trigger", "steps", "swap-vert-icon", "switch", "tag", "text",
   "theme", "theme-switcher", "thumbnail-bar-icon", "timeline", "timeline-item", "toast", "toast-viewport", "toggle-tip", "tooltip", "v-stack", "view-kanban-icon", "view-list-icon",
 ];
@@ -33,8 +35,14 @@ const SKELETONS = [
   skeleton("34%", "36%", "44%"),
 ].join("\n        ");
 
+/** The page loads the package from the same place as the design system, because an installed skill has no packages of its own. */
+const fromCdn: Bun.BunPlugin = {
+  name: "from-cdn",
+  setup: (build) => void build.onResolve({ filter: /^@tanstack\/virtual-core$/ }, () => ({ path: VIRTUAL, external: true })),
+};
+
 async function buildScript() {
-  const { outputs } = await Bun.build({ entrypoints: [`${PAGE}/page.ts`], target: "browser" });
+  const { outputs } = await Bun.build({ entrypoints: [`${PAGE}/page.ts`], target: "browser", plugins: [fromCdn] });
   // A closing tag inside the code would end the script element early.
   return (await outputs[0]!.text()).replaceAll("</script", "<\\/script");
 }

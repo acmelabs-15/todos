@@ -1,6 +1,6 @@
 ---
 id: DEC-026
-status: proposed
+status: accepted
 kind: decision
 adr-test:
   hard-to-reverse: false
@@ -10,15 +10,22 @@ from: SPEC-001
 evidence: [RES-005, RES-006]
 decided: 2026-12-18 by Peter
 ---
-# DEC-026: How a long list is drawn
+# DEC-026: A long list is drawn with TanStack Virtual
 
-Proposed: the List view is one list, however long it is. A to-do far from the screen holds only its title and its words as plain text, and becomes a whole card when it comes near. There are no pages and no library.
+The List view is one list, however long it is. TanStack Virtual works out which cards are near the screen and where they stand, and only those are in the page. There are no pages.
 
-Peter asked whether to have pages or TanStack Virtual, and has not chosen yet. Until he does, the page has pages of 25, with the page in the address, such as `#page=2`.
+The page uses `@tanstack/virtual-core`. The package for Lit wraps the same code for elements that are built with Lit, and this page only uses such elements. It loads from the CDN like the design system, at one exact version, because an installed skill has no packages of its own. When it can't load, the page draws every card.
 
-A person scans a to-do list from the top, jumps to something they remember, and checks things off. That asks for one list to scroll, a search that finds everything, and a quick start. RES-006 has the measurements.
+Peter chose this. He would rather use a package than code of our own that does the same.
 
 ## Considered options
 
-- Pages: they cut one list into parts that mean nothing to a person, and the browser's search and a screen reader only know the current part. Drawing 25 whole cards is also the slowest of the three.
-- TanStack Virtual: it solves lists that are too long to have in the page at all, with many thousands of rows. Here 1000 to-dos fit as plain text. Without them in the page, the browser's search finds only what is on the screen.
+- Pages: they cut one list into parts that mean nothing to a person.
+- Code of our own that keeps the far cards as plain text: the browser's own search would find all of them. But it has to do the hard part itself, which is to keep the place while heights change, and that is what the package is for.
+
+## Consequences
+
+- The browser's own search finds only the cards near the screen. The search field of the page finds every to-do.
+- A card that scrolls away is taken out. The page remembers which steps were open, and a card with the focus stays.
+- A screen reader hears the place of a card and how many there are, such as 12 of 300.
+- The two arrows of a card are joined by the page's styles and not by the design system's group, which is too slow for a list (RES-006).

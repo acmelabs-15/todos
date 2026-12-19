@@ -43,7 +43,7 @@ const createTodo = (actions: TodoActions) =>
 
 function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => element.querySelector(selector) as HTMLElement;
-  element.dataset.todo = todo.id;
+  element.dataset.todo = element.dataset.row = todo.id;
   element.toggleAttribute("data-done", todo.status === "Done");
   const title = find(".title a");
   setText(title, todo.title);
@@ -54,15 +54,19 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   updateSteps(find(".steps"), todo, context);
 }
 
-const headingId = ({ key }: CardGroup) => `group-${key.toLowerCase().replaceAll(" ", "-")}`;
+export const headingId = (key: string) => `group-${key}`;
 
-/** The first group needs no heading to look at: the toolbar says how it is sorted. A screen reader still gets one. */
-export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: TodoActions) {
+/**
+ * The first group needs no heading to look at: the toolbar says how it is sorted.
+ * A screen reader still gets one. With `onlyNew`, the cards that are there stay as they are.
+ */
+export function drawCards(root: HTMLElement, groups: CardGroup[], context: DrawContext, actions: TodoActions, onlyNew = false) {
   keyed(root, groups, (group) => group.key,
-    (group) => h("section", { class: "group", "aria-labelledby": headingId(group) }, h("acme-heading", { id: headingId(group), class: group.key === "open" ? "sr" : "text-heading-14" }), h("ol", { class: "todos" })),
+    (group) => h("section", { class: "group", "aria-labelledby": headingId(group.key) }, h("acme-heading", { id: headingId(group.key), "data-row": headingId(group.key), class: group.key === "open" ? "sr" : "text-heading-14" }), h("ol", { class: "todos" })),
     (section, group) => {
       setText(section.querySelector("acme-heading")!, group.name);
-      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => createTodo(actions), (element, todo) =>
-        updateTodo(element, todo, context));
+      keyed(section.querySelector(".todos")!, group.todos, (todo) => todo.id, () => createTodo(actions), (element, todo) => {
+        if (!onlyNew || !element.dataset.todo) updateTodo(element, todo, context);
+      });
     });
 }

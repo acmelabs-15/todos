@@ -32,7 +32,7 @@ Prove the risky part first: a tick that reaches the doc through a background run
 - DEC-023: Badges change the status and the priority, and two arrows move through the steps
 - DEC-024: A to-do can have no steps
 - DEC-025: Opening a to-do again asks about what waits for it, and Claude suggests
-- DEC-026: How a long list is drawn
+- DEC-026: A long list is drawn with TanStack Virtual
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16, whose rows stay in progress until their review.
 

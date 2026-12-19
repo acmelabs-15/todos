@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byLane, cardGroups, activeFilters, dueFact, dueText, everything, type Filter, pageOf, pageWith, related, withoutMenu } from "../arrange";
+import { arrange, byLane, cardGroups, activeFilters, dueFact, dueText, everything, type Filter, related, withoutMenu } from "../arrange";
 import type { List } from "../../../scripts/list";
 import { type Status, workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
@@ -52,29 +52,6 @@ describe("the list", () => {
   test("puts what is done at the end, and leaves empty groups out", () => {
     expect(groups("due", { statuses: [] }, finishBlanket)).toEqual([["2 to do, by due date", "T-001", "T-003"], ["1 done", "T-002"]]);
     expect(groups("title", { query: "zzz" })).toEqual([]);
-  });
-});
-
-describe("a page of the list", () => {
-  const group = (key: string, ...numbers: number[]) => ({ key, name: key, todos: numbers.map((n) => ({ ...worked()[0]!, id: `T-${n}` })) });
-  const groups = [group("open", 1, 2, 3), group("done", 4, 5)];
-  const shownOn = (page: number) => {
-    const found = pageOf(groups, page, 2);
-    return [found.page, ...found.groups.map(({ key, todos }) => `${key}: ${ids(todos)}`)];
-  };
-  test("goes on from one group to the next", () => {
-    expect(shownOn(1)).toEqual([1, "open: T-1,T-2"]);
-    expect(shownOn(2)).toEqual([2, "open: T-3", "done: T-4"]);
-    expect(shownOn(3)).toEqual([3, "done: T-5"]);
-  });
-  test("is the last one when the list got shorter, and the first one when it is empty", () => {
-    expect(shownOn(9)).toEqual([3, "done: T-5"]);
-    expect(shownOn(0)[0]).toBe(1);
-    expect(pageOf([], 4)).toEqual({ groups: [], page: 1, count: 0 });
-  });
-  test("is found for a to-do that is open", () => {
-    expect(pageWith(groups, "T-4", 2)).toBe(2);
-    expect(pageWith(groups, "T-99", 2)).toBe(1);
   });
 });
 

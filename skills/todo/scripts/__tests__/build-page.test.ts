@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_NOTICE, INSTALL_URL } from "../agent-notice";
-import { buildPage, pageDocuments } from "../build-page";
+import { devDependencies } from "../../../../package.json";
+import { buildPage, pageDocuments, VIRTUAL } from "../build-page";
 import type { List } from "../list";
 import { picnicList } from "./fixtures/lists";
 
@@ -26,6 +27,13 @@ describe("the page's HTML", () => {
     const versions = [...(await buildPage(linked())).matchAll(/design-system-browser@([^/"]+)/g)].map(([, version]) => version);
     expect(new Set(versions)).toEqual(new Set(["0.3.3"]));
     expect(versions.length).toBeGreaterThan(10);
+  });
+
+  test("loads TanStack Virtual from the CDN, at the version that is tested here", async () => {
+    expect(VIRTUAL).toContain(`@tanstack/virtual-core@${devDependencies["@tanstack/virtual-core"]}/`);
+    const html = await buildPage(linked());
+    expect(html).toContain(`import("${VIRTUAL}")`);
+    expect(html).not.toContain('"@tanstack/virtual-core"');
   });
 
   test("defines every design system element that it uses", async () => {

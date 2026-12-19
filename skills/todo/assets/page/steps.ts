@@ -13,6 +13,8 @@ type Button = HTMLElement & { disabled: boolean; loading: boolean };
 
 /** The to-do that each section shows now. Its buttons stay while it changes. */
 const shows = new WeakMap<HTMLElement, WorkedTodo>();
+/** The cards whose steps are open. A card that scrolls away and comes back is a new one. */
+const opened = new Set<string>();
 const placers = new WeakMap<HTMLElement, () => void>();
 
 /** Two joined arrows beside the heading's own, or on a phone two buttons with words, which fingers find more easily. */
@@ -26,9 +28,10 @@ function createMovers(move: (which: typeof next) => void) {
     return h("div", { class: "movers" }, listen(button("previous"), previous), listen(button("next"), next));
   }
   const arrow = (name: string) => h("acme-icon-button", { class: name, variant: "secondary", size: "small" });
-  // A group joins only its own children, so one tooltip serves both buttons and takes the words of the one that is meant.
+  // The styles join the two. The design system's group (0.3.3) measures its buttons so often that each card takes five times as long (RES-006).
+  // One tooltip serves both, and takes the words of the one that is meant.
   const movers = h("acme-tooltip", { class: "movers", side: "bottom" },
-    h("acme-group", { attached: true }, listen(arrow("previous"), previous), listen(arrow("next"), next)));
+    h("div", { class: "joined" }, listen(arrow("previous"), previous), listen(arrow("next"), next)));
   for (const kind of ["pointerover", "focusin"]) {
     movers.addEventListener(kind, (event) => {
       const label = (event.target as Element).closest("acme-icon-button")?.getAttribute("aria-label");
@@ -71,7 +74,10 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
     h("acme-collapsible-content", {}, stepper),
   );
   // Most cards stay closed, so the stepper is drawn only while it is open.
-  root.addEventListener("acme-expanded-change", actions.draw);
+  root.addEventListener("acme-expanded-change", () => {
+    if (!inDetail) opened[(root as HTMLElement & { expanded: boolean }).expanded ? "add" : "delete"](now().id);
+    actions.draw();
+  });
   placers.set(root, () => placeMovers(root, actions));
   return root;
 }
@@ -91,6 +97,7 @@ function updateStepper(stepper: HTMLElement, todo: WorkedTodo, active: number) {
 
 export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   const find = (selector: string) => root.querySelector(selector) as Button;
+  if (!shows.has(root) && opened.has(todo.id)) root.toggleAttribute("expanded", true);
   shows.set(root, todo);
   const step = activeStep(todo);
   root.hidden = !step;

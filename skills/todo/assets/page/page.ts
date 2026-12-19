@@ -3,9 +3,10 @@ import { ids } from "../../scripts/doc-format";
 import type { Change, HistoryRow, ListDocument, Todo } from "../../scripts/list";
 import { factOf, keyOf, orderOf, type Status, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
 import { followAppearance } from "./appearance";
-import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, PAGE_SIZE, pageOf, pageWith, type Sort, sortName, withoutMenu } from "./arrange";
+import { activeFilters, arrange, byLane, cardGroups, everything, type Filter, related, type Sort, sortName, withoutMenu } from "./arrange";
 import { drawBoard } from "./board";
-import { drawCards, type DrawContext, type TodoActions } from "./card";
+import type { DrawContext, TodoActions } from "./card";
+import { createCardList, loadVirtual } from "./card-list";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
 import { fill, h, isPhone, PHONE, setText } from "./dom";
@@ -54,8 +55,6 @@ const look = {
   ready: false,
   view: "list" as View,
   sort: "priority" as Sort,
-  /** The page of the List view, from 1. Nothing until the first draw finds the one with the to-do that is open. */
-  page: undefined as number | undefined,
   /** The categories of the Status view that the person closed. */
   closed: new Set<string>(),
   /** The to-do whose detail is open, or blank. */
@@ -163,20 +162,13 @@ function drawMessages() {
 }
 
 function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
-  $("pages").hidden = true;
+  if (look.view === "list") return cards.draw(cardGroups(shown, look.sort, look.filter.category), context);
+  cards.leave();
   const root = $("list");
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context, { closed: look.closed, draw });
-  if (look.view === "deps") {
-    if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
-    return drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
-  }
-  const cards = cardGroups(shown, look.sort, look.filter.category);
-  const { groups, page, count } = pageOf(cards, look.page ?? pageWith(cards, look.detail));
-  look.page = page;
-  drawCards(root, groups, context, actions);
-  Object.assign($("pages"), { page, count, pageSize: PAGE_SIZE, variant: isPhone() ? "compact" : "numbered" });
-  $("pages").hidden = count <= PAGE_SIZE;
+  if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
+  drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
 }
 
 type Drawer = HTMLElement & { open: boolean };
@@ -218,6 +210,7 @@ function draw() {
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
   const context: DrawContext = { names, today: today(), saving: look.saving };
+  if (!count) cards.leave();
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished.", { label: "Show done", run: () => change({ statuses: [] }) });
@@ -252,7 +245,7 @@ function change(filter: Partial<Filter>) {
   // Changed to-dos stay in place only while the person looks at the same list.
   look.filter = { ...look.filter, ...filter, keep: new Set() };
   look.order = [];
-  toFirstPage();
+  toTop();
   ($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = false;
   draw();
 }
@@ -262,37 +255,24 @@ function clearFilters() {
   change(look.view === "deps" ? { category: "", query: "" } : everything);
 }
 
-/** What the address says when no detail is open. */
-const listAddress = (page = look.page ?? 1) => (page > 1 ? `#page=${page}` : "#all");
-
-/** Another order or other filters start at the first page again. An open detail keeps its address. */
-function toFirstPage() {
-  look.page = 1;
-  if (location.hash.startsWith("#page=")) history.replaceState(history.state, "", listAddress());
-}
+/** Another order or other filters start at the top again. */
+const toTop = () => look.view === "list" && scrollTo({ top: 0, behavior: "instant" });
 
 /**
- * The address names the open detail or the page of the list, so that links, Back
- * and bookmarks work. The browser's own history keeps which to-do a link was
+ * The address names the open detail, so that links, Back and bookmarks work. The browser's own history keeps which to-do a link was
  * followed from.
  */
 function followAddress() {
   const address = location.hash.slice(1);
   const isTodo = /^T-\d+$/.test(address);
   if (isTodo && history.state === null) history.replaceState({ from: look.detail }, "");
-  const wasOpen = Boolean(look.detail);
   look.detail = isTodo ? address : "";
-  if (isTodo) return draw();
-  const before = look.page;
-  look.page = Number(address.match(/^page=(\d+)$/)?.[1] ?? 1);
   draw();
-  // A new page starts at its top. Closing a detail leaves the list where it was.
-  if (!wasOpen && before !== undefined && look.page !== before) scrollTo({ top: 0 });
 }
 addEventListener("hashchange", followAddress);
 matchMedia(PHONE).addEventListener("change", () => draw());
 $("detail").addEventListener("acme-open-change", (event) => {
-  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = listAddress();
+  if (event.target === $("detail") && !(event as CustomEvent<{ open: boolean }>).detail.open) location.hash = "all";
 });
 
 /** Writes for one step go one after another, so that the last click wins. */
@@ -385,6 +365,8 @@ const actions: TodoActions = {
   dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),
 };
 
+const cards = createCardList($("list"), actions);
+
 /** Starts the list's sync task, which brings the changes into the doc. */
 async function startRun() {
   if (look.starting || look.saving.size || !db || !store.list?.syncTaskId || !currentChanges().length) return;
@@ -456,8 +438,11 @@ addEventListener("claude:export", (event) => {
 
 async function componentsReady() {
   const missing = new Set([...document.querySelectorAll(":not(:defined)")].map((element) => element.localName));
-  const defined = Promise.all([...missing, "acme-button", "acme-badge"].map((name) => customElements.whenDefined(name)));
-  await Promise.race([defined, new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
+  const defined = [...missing, "acme-button", "acme-badge"].map((name) => customElements.whenDefined(name));
+  const loaded = loadVirtual();
+  // When it comes late, the list changes over to it then.
+  void loaded.then(draw);
+  await Promise.race([Promise.all([...defined, loaded]), new Promise((done) => setTimeout(done, COMPONENTS_LIMIT_MS))]);
   look.ready = true;
   draw();
 }
@@ -526,10 +511,9 @@ async function start() {
 followAppearance();
 followToasts();
 followFilterMenu($("filters"));
-($("pages") as HTMLElement & { getPageUrl: (page: number) => string }).getPageUrl = listAddress;
 followChoiceMenu($("sort"), (sort) => {
   look.sort = sort as Sort;
-  toFirstPage();
+  toTop();
   draw();
 });
 followChoiceMenu($("view-menu"), (view) => chooseView(view as View));
