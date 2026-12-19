@@ -12,18 +12,27 @@ const address = (url: string) => url.replaceAll("(", "%28").replaceAll(")", "%29
 
 export const link = ({ text, url }: Link) => `[${plain(text)}](${address(url)})`;
 
+const LINK = /\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)\)/g;
+
 export const links = (markdown = ""): Link[] =>
-  [...markdown.matchAll(/\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)\)/g)].map(([, text, url]) => ({ text: words(text), url: url! }));
+  [...markdown.matchAll(LINK)].map(([, text, url]) => ({ text: words(text), url: url! }));
+
+/** The links of a Links fact, which holds nothing else. */
+function onlyLinks(markdown: string): Link[] {
+  const rest = markdown.replace(LINK, " ").trim();
+  if (rest) throw new Error(`Links with something that is not a markdown link: ${rest}`);
+  return links(markdown);
+}
 
 export const ids = (text = "") => text.split(",").map((id) => id.trim()).filter(Boolean);
 
 /** What a step's line ends in when the step has blockers of its own. */
 export const STEP_BLOCKERS = /\s*\(blocked by ([^)]*)\)$/;
 
-interface Fact {
+export interface Fact {
   name: string;
   write(todo: Todo): string;
-  /** A wrong value stays as it is, so that the checker can name it. */
+  /** A wrong value stays as it is, so that the checker can name it. Words that would get lost are an error. */
   read(value: string): Partial<Todo>;
 }
 
@@ -35,6 +44,6 @@ export const FACTS: Fact[] = [
   { name: "Tags", write: (todo) => todo.tags.map(plain).join(" "), read: (value) => ({ tags: words(value).split(/\s+/) }) },
   { name: "Waiting on", write: (todo) => plain(todo.waitingOn), read: (value) => ({ waitingOn: words(value) }) },
   { name: "Blocked by", write: (todo) => todo.blockedBy.join(", "), read: (value) => ({ blockedBy: ids(value) }) },
-  { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: links(value) }) },
+  { name: "Links", write: (todo) => todo.links.map(link).join(" "), read: (value) => ({ links: onlyLinks(value) }) },
   { name: "Notes", write: (todo) => plain(todo.notes), read: (value) => ({ notes: words(value) }) },
 ];

@@ -1,4 +1,4 @@
-import { STEP_BLOCKERS } from "./doc-format";
+import { plain, STEP_BLOCKERS } from "./doc-format";
 import { fillList } from "./fill-list";
 import { type HistoryRow, type List, PRIORITIES, type Todo } from "./list";
 import { stepBlockers } from "./todo-rules";
@@ -8,16 +8,19 @@ export interface Problem {
   problem: string;
 }
 
-const isDate = (text: string) => {
+export const isDate = (text: string) => {
   const date = new Date(`${text}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(date.valueOf()) && date.toISOString().startsWith(text);
 };
 
 const isWebAddress = (text: string) => /^https?:\/\/[^\s<>"\\|]+$/.test(text) && URL.canParse(text);
 
+/** The sync prompt holds these addresses, so nothing may stand in them but an artifact's ID. */
+const isArtifactAddress = (text: string) => /^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(text);
+
 const hasLineBreak = (text: string) => /[\r\n]/.test(text);
 
-const isTimeZone = (name: string) => {
+export const isTimeZone = (name: string) => {
   try {
     return Boolean(name && new Intl.DateTimeFormat("en", { timeZone: name }));
   } catch {
@@ -32,8 +35,9 @@ function partProblems(list: List) {
   if (!list.title.trim()) add("the title is blank");
   if (hasLineBreak(list.title)) add("the title has a line break");
   if (!isTimeZone(list.timeZone)) add(`time zone is ${list.timeZone || "blank"}; use a name such as America/New_York`);
-  if (list.pageUrl && !isWebAddress(list.pageUrl)) add("pageUrl needs a web address");
-  if (list.docUrl && !isWebAddress(list.docUrl)) add("docUrl needs a web address");
+  for (const part of ["docUrl", "pageUrl"] as const) {
+    if (list[part] && !isArtifactAddress(list[part])) add(`${part} is not the address of a claude.ai artifact`);
+  }
   if (list.syncTaskId && !/^trig_\w+$/.test(list.syncTaskId)) add("syncTaskId looks like trig_ and letters");
   for (const category of list.categories) {
     if (!category.trim()) add("a category is blank");
@@ -84,7 +88,7 @@ function valueProblems(todo: Todo, { categories, tags }: List) {
   for (const step of todo.steps) {
     if (!step.text.trim()) add("the step is blank", step.id);
     if (hasLineBreak(step.text)) add("the step has a line break", step.id);
-    if (STEP_BLOCKERS.test(step.text)) add("the step ends in (blocked by …); put its blockers in blockedBy", step.id);
+    if (STEP_BLOCKERS.test(plain(step.text))) add("the step ends in (blocked by …); put its blockers in blockedBy", step.id);
   }
   return problems;
 }
@@ -109,9 +113,12 @@ function findCircles(needs: Map<string, string[]>) {
   const path: string[] = [];
   const visit = (id: string) => {
     const start = path.indexOf(id);
-    const circle = [...path.slice(start), id];
-    if (start >= 0 && !circles.flat().some((other) => circle.includes(other))) circles.push(circle);
-    if (start >= 0 || visited.has(id)) return;
+    if (start >= 0) {
+      const circle = [...path.slice(start), id];
+      if (!circles.flat().some((other) => circle.includes(other))) circles.push(circle);
+      return;
+    }
+    if (visited.has(id)) return;
     path.push(id);
     for (const next of needs.get(id) ?? []) visit(next);
     path.pop();

@@ -1,0 +1,46 @@
+/** The marks and links that every view shows for a to-do. */
+import type { Link } from "../../scripts/list";
+import { type Status, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import { fill, h, setText } from "./dom";
+
+const PRIORITIES = {
+  P0: { label: "Today", variant: "red" },
+  P1: { label: "Now", variant: "amber" },
+  P2: { label: "Soon", variant: "gray" },
+  P3: { label: "Someday", variant: "gray" },
+} as const;
+
+/** A link to the detail of the to-do that an ID belongs to. */
+export const linkToTodo = (id: string, names: Map<string, string>) =>
+  h("acme-link", { href: `#${todoOf(id)}` }, names.get(id) ?? id);
+
+/** Links with words between them: "Pick a park, Buy a blanket and Sweep". */
+export const linksToTodos = (ids: string[], names: Map<string, string>) =>
+  ids.flatMap((id, index) => [index === 0 ? "" : index === ids.length - 1 ? " and " : ", ", linkToTodo(id, names)]);
+
+const STATUSES = { "To do": "neutral", "In progress": "info", Waiting: "warning", Blocked: "error", Done: "success" } as const;
+
+/** Where a to-do stands, as a dot with its word. Priority is a pill, so the two never look alike. */
+export const statusMark = (status: Status) => h("acme-status", { value: status, label: status, variant: STATUSES[status] });
+
+/** Both marks of a to-do. `updateMarks` finds them anywhere in what it is given. */
+export const createStatus = () => h("span", { class: "status" });
+export const createPriority = () => h("acme-badge", { class: "priority", size: "small", contrast: "low" });
+
+/** Says how urgent a to-do is. A done one has nothing urgent left. */
+export function updatePriority(badge: HTMLElement, { status, priority }: WorkedTodo) {
+  const { label, variant } = PRIORITIES[priority] ?? PRIORITIES.P2;
+  badge.hidden = status === "Done";
+  badge.setAttribute("variant", variant);
+  setText(badge, label);
+  badge.title = `Priority ${priority}`;
+}
+
+export function updateMarks(element: Element, todo: WorkedTodo) {
+  fill(element.querySelector(".status")!, todo.status, statusMark(todo.status));
+  updatePriority(element.querySelector(".priority")!, todo);
+}
+
+/** A link to somewhere else. An address that is not a web address gets no link. */
+export const linkOut = ({ text, url }: Link) =>
+  h("acme-link", { href: /^https?:\/\//.test(url) ? url : false, target: "_blank", rel: "noopener" }, text);

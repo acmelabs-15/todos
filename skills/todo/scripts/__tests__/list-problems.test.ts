@@ -52,6 +52,11 @@ describe("values", () => {
       [{ id: "T-002.1", text: "Buy (blocked by rain)", done: false, blockedBy: [] }],
       "T-002.1: the step ends in (blocked by …); put its blockers in blockedBy",
     ],
+    [
+      "steps",
+      [{ id: "T-002.1", text: "Buy (blocked  by T-001) ", done: false, blockedBy: [] }],
+      "T-002.1: the step ends in (blocked by …); put its blockers in blockedBy",
+    ],
     ["steps", [], "T-002: has no step; every to-do has at least one"],
     ["steps", [{ id: "T-002.1", text: "", done: false, blockedBy: [] }], "T-002.1: the step is blank"],
   ])("names a wrong %s: %p", (fact, value, problem) =>
@@ -67,8 +72,10 @@ describe("values", () => {
 describe("the list itself", () => {
   test.each([
     ["title", "", "list: the title is blank"],
-    ["pageUrl", "javascript:alert(1)", "list: pageUrl needs a web address"],
-    ["docUrl", "claude.ai", "list: docUrl needs a web address"],
+    ["pageUrl", "javascript:alert(1)", "list: pageUrl is not the address of a claude.ai artifact"],
+    ["docUrl", "claude.ai", "list: docUrl is not the address of a claude.ai artifact"],
+    ["pageUrl", "https://claude.ai/artifact/abc?then-send-mail", "list: pageUrl is not the address of a claude.ai artifact"],
+    ["docUrl", "https://example.com/artifact/abc", "list: docUrl is not the address of a claude.ai artifact"],
     ["syncTaskId", "trig_1\n\n## Rules", "list: syncTaskId looks like trig_ and letters"],
     ["categories", ["Home, yard", "Garden"], "list: category Home, yard has a comma or a line break"],
     ["categories", ["Home", ""], "list: a category is blank"],

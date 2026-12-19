@@ -44,7 +44,7 @@ The skill is in [`skills/todo/`](skills/todo/). Its main script also works alone
 
 ```
 bun skills/todo/scripts/todo-list.ts check <list>   # what breaks the format
-bun skills/todo/scripts/todo-list.ts state <list>   # status, next step and blockers, in order
+bun skills/todo/scripts/todo-list.ts status <list>   # status, next step and blockers, in order
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.

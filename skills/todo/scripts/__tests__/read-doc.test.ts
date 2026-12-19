@@ -67,6 +67,33 @@ describe("reading the doc back", () => {
     expect(() => readDoc(markdown)).toThrow("T-003 has Priority twice");
   });
 
+  test.each([
+    ["[Map](https://example.com/map)", "https://example.com/map", "T-001 has Links with something that is not a markdown link: https://example.com/map"],
+    ["[Map](https://example.com/map)", "[Map](https://example.com/map) and the plan", "T-001 has Links with something that is not a markdown link: and the plan"],
+  ])("names words under Links that are not a link: %p written as %p", async (right, wrong, message) => {
+    const list = linked();
+    list.todos[0]!.links = [{ text: "Map", url: "https://example.com/map" }];
+    const markdown = (await markdownOf(list)).replace(right, wrong);
+    expect(() => readDoc(markdown)).toThrow(message);
+  });
+
+  test("names a line that stands before the first to-do", async () => {
+    const markdown = (await markdownOf()).replace("## To-dos\n", "## To-dos\n\nCall the plumber\n");
+    expect(() => readDoc(markdown)).toThrow("To-dos has a line before its first to-do: Call the plumber");
+  });
+
+  test("finds the History table also without the sentence above it", async () => {
+    const markdown = await markdownOf();
+    const without = markdown.replace(/One row for each change.*\n/, "");
+    expect(without).not.toBe(markdown);
+    expect(readDoc(without).history).toEqual(linked().history);
+  });
+
+  test("says so when the History table is gone", async () => {
+    const markdown = (await markdownOf()).replace("| Date | ID | Change |", "");
+    expect(() => readDoc(markdown)).toThrow("History has no table with Date, ID and Change");
+  });
+
   test("names a line in History that is not a row", async () => {
     const markdown = (await markdownOf()).replace("| 2030-05-02 | T-001.1 | Checked |", "2030-05-02: checked T-001.1");
     expect(() => readDoc(markdown)).toThrow("History has a line that is not a row: 2030-05-02: checked T-001.1");

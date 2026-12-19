@@ -53,10 +53,11 @@ acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); backgr
 .todo[data-done] .title h3 { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
 .title acme-badge { flex: none; }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .875rem; line-height: 1.5rem; color: var(--text-2); }
+.facts .more { display: contents; }
 .facts .urgent { color: var(--ds-red-900); font-weight: 500; }
-.held { display: flex; gap: 8px; margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); }
-.held acme-icon, .held > :first-child { flex: none; margin-top: 2px; }
-.needed { margin: 4px 0 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); }
+.relations { margin-top: 8px; }
+.relations > dl { grid-template-columns: 6rem minmax(0, 1fr); }
+.relations > dl > div > dd { grid-column: 2; }
 .steps { display: grid; gap: 2px; margin-top: 8px; }
 .step { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .step acme-checkbox { min-width: 0; overflow-wrap: anywhere; }
@@ -88,10 +89,10 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 .board li a:hover { text-decoration: underline; }
 .board li a:focus-visible { outline: none; border-radius: 2px; box-shadow: var(--ds-focus-ring); }
 .board [data-done] a { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
-.ticket-facts { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .8125rem; color: var(--text-2); }
-.ticket-facts > span { display: grid; white-space: nowrap; }
-.ticket-facts .urgent { color: var(--ds-red-900); font-weight: 500; }
-.ticket-facts acme-badge { flex: none; }
+.board-card-facts { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .8125rem; color: var(--text-2); }
+.board-card-facts > span { display: grid; white-space: nowrap; }
+.board-card-facts .urgent { color: var(--ds-red-900); font-weight: 500; }
+.board-card-facts acme-badge { flex: none; }
 
 .map h2 { margin: 24px 0 12px; font-size: .875rem; font-weight: 500; color: var(--text-2); }
 .map acme-flow-diagram { --acme-flow-height: min(34rem, 70dvh); }
@@ -108,7 +109,7 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 .detail { display: grid; gap: 24px; }
 .detail h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; }
 .detail .back { justify-self: start; margin-inline-start: -12px; }
-.state { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
 /* Names stay beside their facts on a phone too, where the component would stack them. */
 #detail acme-data-list > dl { grid-template-columns: 6rem minmax(0, 1fr); }
 #detail acme-data-list > dl > div > dd { grid-column: 2; }
@@ -119,7 +120,7 @@ acme-collapsible-trigger::part(trigger), acme-collapsible-content::part(content)
 .related { list-style: none; margin: 0; padding: 0; }
 .related li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--hair); font-size: .875rem; }
 .related a { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
-.state .id { font-family: var(--acme-font-mono, monospace); font-size: .8125rem; }
+.status-line .id { font-family: var(--acme-font-mono, monospace); font-size: .8125rem; }
 
 .skeleton-list .bone { display: grid; gap: 10px; min-height: 8rem; align-content: start; }
 .skeleton-list .bone-step { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; gap: 8px; min-height: 36px; }
@@ -143,7 +144,6 @@ footer .agents { display: block; }
   #sync:has(+ #retry:not([hidden])) acme-status::part(label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 16px; }
   #sidebar { position: static; max-height: none; }
-  .wide { display: none; }
   .narrow { display: inline; }
   /* Two rows here. The search scrolls away under the header, and the views stay. */
   .toolbar { top: calc(var(--bar-h) - 52px); flex-wrap: wrap; gap: 8px; }

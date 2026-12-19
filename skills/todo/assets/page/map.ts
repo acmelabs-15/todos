@@ -1,8 +1,8 @@
 /** The Map view: an arrow from each blocker to what it blocks. */
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { related } from "./arrange";
-import { createBadge, statusMark, updateBadge } from "./card";
-import { fill, h, keyed } from "./dom";
+import { h, keyed, setText } from "./dom";
+import { createPriority, createStatus, updateMarks } from "./marks";
 
 type Diagram = HTMLElement & {
   nodes: { id: string; label: string; width: number }[];
@@ -19,6 +19,11 @@ export function arrows(todos: WorkedTodo[]) {
   return { linked: todos.filter((todo) => linked.has(todo.id)), edges };
 }
 
+function apartText(count: number) {
+  if (count === 0) return "";
+  return `${count === 1 ? "1 to-do is" : `${count} to-dos are`} not on the map. Nothing in this view blocks ${count === 1 ? "it, and it blocks" : "them, and they block"} nothing here.`;
+}
+
 export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: string) => void) {
   const { linked, edges } = arrows(todos);
   let map = root.querySelector(".map") as HTMLElement | null;
@@ -28,19 +33,15 @@ export function drawMap(root: HTMLElement, todos: WorkedTodo[], open: (id: strin
       const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
       if (action === "node") open(id);
     });
-    map = h("section", { class: "map", "data-key": "map", "aria-label": "Map" }, h("h2"), diagram, h("p"));
+    map = h("section", { class: "map", "aria-label": "Map" }, h("h2"), diagram, h("p"));
     root.replaceChildren(map);
   }
   const diagram = map.querySelector("acme-flow-diagram") as Diagram;
-  const apart = todos.length - linked.length;
-  map.querySelector("h2")!.textContent = "Arrows go from what comes first to what waits for it";
-  map.querySelector("p")!.textContent = apart === 0 ? "" : `${apart === 1 ? "1 to-do has" : `${apart} to-dos have`} no arrow: nothing blocks ${apart === 1 ? "it, and it blocks" : "them, and they block"} nothing.`;
+  setText(map.querySelector("h2")!, "Arrows go from what comes first to what waits for it");
+  setText(map.querySelector("p")!, apartText(todos.length - linked.length));
   keyed(diagram, linked, (todo) => todo.id,
-    (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, h("span"), createBadge())),
-    (node, todo) => {
-      updateBadge(node.querySelector("acme-badge")!, todo);
-      fill(node.querySelector("span")!, todo.status, statusMark(todo));
-    });
+    (todo) => h("acme-flow-node", { "node-id": todo.id }, h("div", { class: "node" }, createStatus(), createPriority())),
+    updateMarks);
   const shows = JSON.stringify([linked.map((todo) => [todo.id, todo.title]), edges]);
   if (diagram.dataset.shows === shows) return;
   diagram.dataset.shows = shows;

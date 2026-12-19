@@ -10,7 +10,7 @@ import { orderOf, workOut } from "./todo-rules";
 
 const USAGE = `usage: bun todo-list.ts <command> <list> [<folder>]
   check  names everything that breaks the format
-  state  prints each to-do's status, next step and open blockers, in the order to do them
+  status prints each to-do's status, next step and open blockers, in the order to do them
   read   prints the list as JSON
   doc    prints the doc, ready for the Claude Docs batch call
   page   writes the page and its data into <folder>, and prints where they are
@@ -48,13 +48,13 @@ async function readRightList(path?: string): Promise<List> {
   return list;
 }
 
-async function state(path?: string) {
+async function status(path?: string) {
   const todos = workOut((await readRightList(path)).todos);
   const byId = new Map(todos.map((todo) => [todo.id, todo]));
   print(
     orderOf(todos).map((id) => {
-      const { title, status, nextStep } = byId.get(id)!;
-      return { id, title, status, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? [] };
+      const { title, nextStep, ...todo } = byId.get(id)!;
+      return { id, title, status: todo.status, nextStep: nextStep ? `${nextStep.id} ${nextStep.text}` : "", blockers: nextStep?.openBlockers ?? [] };
     }),
   );
   return 0;
@@ -89,7 +89,7 @@ async function sync(path?: string) {
   return 0;
 }
 
-const commands: Record<string, (path?: string, folder?: string) => Promise<number>> = { check, state, read, doc, page, sync };
+const commands: Record<string, (path?: string, folder?: string) => Promise<number>> = { check, status, read, doc, page, sync };
 
 try {
   const [name = "", path, folder, ...more] = Bun.argv.slice(2);

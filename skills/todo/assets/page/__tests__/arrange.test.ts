@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byDate, byLane, dueText, everything, type Filter, related } from "../arrange";
+import { arrange, byDate, byLane, dueFact, dueText, everything, type Filter, related } from "../arrange";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
@@ -106,4 +106,18 @@ describe("a due date in words", () => {
     ["2030-06-20", "Due Jun 20", false],
     ["2031-01-04", "Due Jan 4, 2031", false],
   ])("%s is %p", (due, text, urgent) => expect(dueText(due, "2030-06-01")).toEqual({ text, urgent }));
+});
+
+test.each([
+  ["2030-05-30", "2 days late (2030-05-30)"],
+  ["2030-06-01", "Today"],
+  ["2030-06-02", "Tomorrow"],
+  ["2030-06-20", "Jun 20"],
+  ["", ""],
+])("a detail says the due date %p as %p", (due, text) => {
+  expect(dueFact({ ...worked()[0]!, due }, "2030-06-01")).toBe(text);
+});
+
+test("a detail says only the date of a to-do that is done", () => {
+  expect(dueFact({ ...worked(finishBlanket)[1]!, due: "2030-05-30" }, "2030-06-01")).toBe("2030-05-30");
 });

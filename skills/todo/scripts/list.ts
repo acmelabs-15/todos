@@ -65,3 +65,21 @@ export interface Tick {
   id: string;
   done: boolean;
 }
+
+/** The page's `meta/list` document: what it shows about the list itself. */
+export interface ListDocument extends Pick<List, "title" | "timeZone" | "docUrl" | "syncTaskId" | "categories" | "tags"> {
+  /** Tells an agent to load the skill before it changes the data. */
+  notice: string;
+  /** When the page last matched the doc, in UTC. */
+  syncedAt: string;
+}
+
+/** The page's `meta/history` document: the newest rows. */
+export interface HistoryDocument {
+  rows: HistoryRow[];
+  /** The doc holds more rows than these. */
+  hasOlder: boolean;
+}
+
+/** How many rows of History the page holds. */
+export const HISTORY_ROWS = 500;

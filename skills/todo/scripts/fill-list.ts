@@ -15,12 +15,12 @@ function reader(parts: Parts, id: string, problems: Problem[]) {
   };
   return {
     text(name: string) {
-      const value = parts[name] ?? (parts[name] === null ? 0 : "");
+      const { [name]: value = "" } = parts;
       if (typeof value !== "string") wrong(`${name} is not text`);
       return typeof value === "string" ? value : "";
     },
     flag(name: string) {
-      const value = parts[name] ?? false;
+      const { [name]: value = false } = parts;
       if (typeof value !== "boolean") wrong(`${name} is not true or false`);
       return value === true;
     },

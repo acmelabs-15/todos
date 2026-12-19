@@ -6,6 +6,16 @@ test("a whole list comes back as it is", () => {
   expect(fillList(picnicList())).toEqual({ list: picnicList(), problems: [] });
 });
 
+test("null is a part of the wrong kind, not one that is left out", () => {
+  const list = { ...picnicList(), title: null };
+  const [first, ...others] = picnicList().todos;
+  const steps = [{ ...first!.steps[0], done: null }];
+  expect(fillList({ ...list, todos: [{ ...first, steps }, ...others] }).problems).toEqual([
+    { id: "list", problem: "title is not text" },
+    { id: "T-001.1", problem: "done is not true or false" },
+  ]);
+});
+
 test("a part that is left out comes back blank, so that everything built from the list can read it", () => {
   const { list, problems } = fillList({ todos: [{ id: "T-001", title: "Sweep", steps: [{ id: "T-001.1", text: "Find the broom" }] }] });
   expect(list).toMatchObject({ title: "", categories: [], history: [] });

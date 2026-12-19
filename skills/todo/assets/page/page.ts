@@ -1,30 +1,30 @@
 /** The page: it reads its copy of the list, shows it, and saves ticks for a sync run to pick up. */
-import type { HistoryRow, Tick, Todo } from "../../scripts/list";
-import { neededFor, orderOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
+import { ids } from "../../scripts/doc-format";
+import type { HistoryRow, ListDocument, Tick, Todo } from "../../scripts/list";
+import { neededFor, orderOf, todoOf, type WorkedTodo, workOut } from "../../scripts/todo-rules";
+import { followAppearance } from "./appearance";
 import { arrange, byDate, byLane, everything, type Filter, related } from "./arrange";
 import { drawBoard } from "./board";
-import { drawCards, type TodoView } from "./card";
+import { type CardGroup, drawCards, type DrawContext } from "./card";
 import { type Connectors, type Database, findConnectors, findDatabase } from "./claude";
+import { setText } from "./dom";
 import { drawDetail } from "./detail";
+import { readHistory, readList, readTicks, readTodos } from "./documents";
+import { drawFilters } from "./filters";
+import { drawHistory, nameIds } from "./history";
 import { arrows, drawMap } from "./map";
-import { nextTick, type SavedTick, type SyncState, syncState } from "./sync";
-import { drawEmpty, drawFilters, drawHistory, drawNotice, drawSync, nameIds, type SyncLook } from "./view";
+import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
+import { isSeen, nextTick, type SavedTick, type SyncState, syncState } from "./sync";
 
 const LOAD_LIMIT_MS = 10_000;
-
-interface ListFacts {
-  timeZone: string;
-  categories: string[];
-  tags: string[];
-  syncTaskId: string;
-  syncedAt: string;
-}
 
 const $ = (id: string) => document.getElementById(id)!;
 
 const store = {
-  list: undefined as ListFacts | undefined,
+  list: undefined as ListDocument | undefined,
   todos: undefined as Todo[] | undefined,
+  /** The to-dos whose copy on the page lost something. */
+  damaged: [] as string[],
   history: [] as HistoryRow[],
   hasOlder: false,
   /** Ticks in the database, by step. */
@@ -37,13 +37,14 @@ type View = "order" | "board" | "map" | "dates";
 
 const look = {
   view: "order" as View,
-  /** The to-do whose detail is open, or blank, and the ones that links were followed from. */
+  /** The to-do whose detail is open, or blank. */
   detail: "",
-  trail: [] as string[],
   filter: { ...everything, keep: new Set() } as Filter,
   /** Set once and kept while the person ticks, so that no card moves under the pointer. */
   order: [] as string[],
   touched: new Set<string>(),
+  /** When the last tick was made on this page. */
+  madeAt: "",
   saving: new Set<string>(),
   failed: false,
   starting: false,
@@ -59,10 +60,12 @@ let connectors: Connectors | null | undefined;
 const currentTicks = (): SavedTick[] =>
   [...new Map<string, SavedTick | undefined>([...store.ticks, ...store.unsaved]).values()].filter((tick) => tick !== undefined);
 
-const sync = (): SyncState =>
-  syncState(
+function sync(): SyncState {
+  const ticks = currentTicks();
+  return syncState(
     {
-      ticks: currentTicks(),
+      ticks,
+      madeHere: ticks.every((tick) => tick.at <= look.madeAt),
       startedAt: store.startedAt,
       syncedAt: store.list?.syncedAt ?? "",
       failed: look.failed,
@@ -70,6 +73,7 @@ const sync = (): SyncState =>
     },
     Date.now(),
   );
+}
 
 const worked = (ticks: Tick[] = currentTicks()) => workOut(store.todos ?? [], ticks);
 
@@ -90,7 +94,7 @@ function syncLook(state: SyncState): SyncLook {
   if (look.saving.size) return { kind: "busy", text: "Saving" };
   if (look.starting || state.name === "syncing") return { kind: "busy", text: "Syncing" };
   if (state.name === "waiting") return { kind: "info", text: `${count} to sync`, action: "Sync now" };
-  if (state.name === "stuck") return { kind: "warning", text: `${count} not synced`, action: "Try again" };
+  if (state.name === "stuck") return { kind: "warning", text: `${count} not synced`, action: store.list?.syncTaskId ? "Try again" : undefined };
   return { kind: "success", text: store.list?.syncedAt ? `Synced ${clock(store.list.syncedAt)}` : "Up to date" };
 }
 
@@ -105,36 +109,42 @@ function drawMessages(state: SyncState) {
   if (state.name === "stuck" && !look.starting) {
     return drawNotice(notice, { variant: "warning", heading: "Your ticks are safe, but not in the doc yet", text: "Try again, or ask Claude to sync this list. If Claude asks to give this page access, choose Allow." });
   }
+  if (store.damaged.length) {
+    return drawNotice(notice, { variant: "warning", heading: "Part of this page is damaged", text: `The doc is fine. Ask Claude to repair the page's copy of ${store.damaged.join(", ")}.` });
+  }
   if (look.slow) {
     return drawNotice(notice, { variant: "warning", heading: "This is taking longer than usual", text: "The list shows as soon as it arrives." });
   }
   drawNotice(notice);
 }
 
-function drawView({ open, done }: ReturnType<typeof arrange>, view: TodoView) {
+function drawView({ open, done }: ReturnType<typeof arrange>, context: DrawContext) {
   const root = $("list");
-  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.showDone), view);
+  if (look.view === "board") return drawBoard(root, byLane([...open, ...done], store.list!.categories, look.filter.showDone), context);
   if (look.view === "map") {
     const todos = [...open, ...done];
     if (arrows(todos).edges.length) return drawMap(root, todos, (id) => (location.hash = id));
     return drawEmpty(root, "Nothing depends on anything else", "The map draws an arrow when one to-do blocks another.");
   }
+  drawCards(root, [...cardGroups(open, context.today), ...(done.length ? [{ key: "done", name: `${done.length} done`, todos: done }] : [])], context, { tick });
+}
+
+function cardGroups(open: WorkedTodo[], today: string): CardGroup[] {
+  if (look.view === "dates") return byDate(open, today).map((group) => ({ key: group.name, ...group }));
   const left = open.filter((todo) => todo.status !== "Done").length;
-  const groups = look.view === "dates" ? byDate(open, view.today) : open.length ? [{ name: `${left} to do, in order`, todos: open }] : [];
-  drawCards(root, done.length ? [...groups, { name: `${done.length} done`, todos: done }] : groups, view, { tick });
+  return open.length ? [{ key: "open", name: `${left} to do, in order`, todos: open }] : [];
 }
 
 type Drawer = HTMLElement & { open: boolean };
 
-function drawOpenDetail(todos: WorkedTodo[], view: TodoView) {
+function drawOpenDetail(todos: WorkedTodo[], context: DrawContext) {
   const drawer = $("detail") as Drawer;
   const todo = todos.find((each) => each.id === look.detail);
   if (todo) {
-    const own = new RegExp(`${todo.id}(?!\\d)`);
     const { blockedBy, blocks } = related(todos, todo.id);
-    const cameFrom = view.names.get(look.trail.at(-1) ?? "") ?? "";
-    const history = store.history.filter((row) => own.test(row.id));
-    drawDetail(drawer, { ...view, todo, blockedBy, blocks, history, hasOlder: store.hasOlder, cameFrom }, { tick, back: () => window.history.back() });
+    const cameFrom = context.names.get(history.state?.from) ?? "";
+    const rows = store.history.filter((row) => ids(row.id).some((id) => todoOf(id) === todo.id));
+    drawDetail(drawer, { ...context, todo, blockedBy, blocks, history: rows, hasOlder: store.hasOlder, cameFrom }, { tick, back: () => history.back() });
   }
   if (drawer.open !== Boolean(todo)) drawer.open = Boolean(todo);
 }
@@ -142,7 +152,7 @@ function drawOpenDetail(todos: WorkedTodo[], view: TodoView) {
 /** Takes the placeholders away when there is nothing to wait for. */
 function stopLoading() {
   $("main").removeAttribute("aria-busy");
-  $("loading").textContent = "";
+  setText($("loading"), "");
   for (const id of ["list", "filters", "sync"]) $(id).replaceChildren();
 }
 
@@ -154,19 +164,19 @@ function draw() {
   if (look.noDatabase) return stopLoading();
   if (!store.list || !store.todos) return;
   $("main").removeAttribute("aria-busy");
-  $("loading").textContent = "";
+  setText($("loading"), "");
 
   const todos = worked();
   if (todos.some((todo) => !look.order.includes(todo.id))) look.order = orderOf(todos);
   const groups = arrange(todos, look.order, look.filter);
   const names = new Map(todos.flatMap((todo) => [[todo.id, todo.title] as const, ...todo.steps.map((step) => [step.id, step.text] as const)]));
   const count = groups.open.length + groups.done.length;
-  const view: TodoView = { names, neededFor: neededFor(todos), today: today(), touched: look.touched, saving: look.saving };
+  const context: DrawContext = { names, neededFor: neededFor(todos), today: today(), touched: look.touched, saving: look.saving };
   if (!todos.length) drawEmpty($("list"), "No to-dos yet", "Ask Claude to add the first one.");
   else if (!count && isFiltered()) drawEmpty($("list"), "Nothing matches", "No to-do fits this search and these filters.", { label: "Clear filters", run: clearFilters });
   else if (!count) drawEmpty($("list"), "All done", "Every to-do is finished. Turn on Show done to see them.");
-  else drawView(groups, view);
-  drawOpenDetail(todos, view);
+  else drawView(groups, context);
+  drawOpenDetail(todos, context);
 
   drawFilters($("filters"), {
     category: look.filter.category,
@@ -181,8 +191,7 @@ function draw() {
   drawSync($("sync"), $("retry"), { ...syncLook(state), acting: look.starting });
 
   clearTimeout(timer);
-  const wakeAt = state.name === "waiting" ? state.startAt : state.name === "syncing" ? state.checkAgainAt : undefined;
-  if (wakeAt !== undefined) timer = setTimeout(state.name === "waiting" ? startRun : draw, Math.max(0, wakeAt - Date.now()));
+  if ("wakeAt" in state) timer = setTimeout(state.name === "waiting" ? startRun : draw, Math.max(0, state.wakeAt - Date.now()));
 }
 
 // What the person does
@@ -203,13 +212,14 @@ function clearFilters() {
   change({ category: "", tags: [], query: "" });
 }
 
-/** The address names the open detail, so that links, Back and bookmarks work. */
+/**
+ * The address names the open detail, so that links, Back and bookmarks work. The
+ * browser's own history keeps which to-do a link was followed from.
+ */
 function followAddress() {
   const id = location.hash.slice(1);
   const known = /^T-\d+$/.test(id);
-  if (!known) look.trail = [];
-  else if (look.trail.at(-1) === id) look.trail.pop();
-  else if (look.detail && look.detail !== id) look.trail.push(look.detail);
+  if (known && history.state === null) history.replaceState({ from: look.detail }, "");
   look.detail = known ? id : "";
   draw();
 }
@@ -227,7 +237,9 @@ function tick(stepId: string, done: boolean) {
   if (!db || !todo || !step) return draw();
 
   if (arrange(worked(), look.order, look.filter).open.some((each) => each.id === todo.id)) look.filter.keep.add(todo.id);
-  const saved = nextTick({ id: stepId, done, inDoc: step.done, running: sync().name === "syncing", now: Date.now() });
+  const seen = sync().name === "syncing" || isSeen(currentTicks().find((tick) => tick.id === stepId), store.startedAt);
+  const saved = nextTick({ id: stepId, done, inDoc: step.done, seen, now: Date.now() });
+  if (saved) look.madeAt = saved.at;
   store.unsaved.set(stepId, saved);
   look.touched.add(stepId);
   look.saving.add(stepId);
@@ -290,46 +302,8 @@ $("view").addEventListener("acme-change", (event) => {
 $("menu").addEventListener("click", () => (($("sidebar") as HTMLElement & { mobileOpen: boolean }).mobileOpen = true));
 // Leaving the page should not leave ticks behind.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && sync().name === "waiting") void startRun();
+  if (document.hidden && look.madeAt && sync().name === "waiting") void startRun();
 });
-
-// Appearance: the person's choice, or else what Claude and the system say
-
-const APPEARANCE = "todo:appearance";
-const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const readAppearance = () => {
-  try {
-    return localStorage.getItem(APPEARANCE) ?? "auto";
-  } catch {
-    return "auto";
-  }
-};
-let appearance = readAppearance();
-/** One in the header, and one in the drawer that a phone shows. */
-const themeSwitchers = document.querySelectorAll<HTMLElement & { value: string }>(".theme");
-
-function applyAppearance() {
-  const root = document.documentElement;
-  const automatic = root.dataset.theme ?? (systemDark.matches ? "dark" : "light");
-  const shown = appearance === "auto" ? automatic : appearance;
-  if (root.dataset.acmeAppearance !== shown) root.dataset.acmeAppearance = shown;
-  for (const switcher of themeSwitchers) switcher.value = appearance;
-}
-function chooseAppearance(event: Event) {
-  const { action, value } = (event as CustomEvent<{ action: string; value: string }>).detail;
-  if (action !== "appearance") return;
-  appearance = value;
-  try {
-    localStorage.setItem(APPEARANCE, value);
-  } catch {
-    // The choice lasts for this visit only.
-  }
-  applyAppearance();
-}
-for (const switcher of themeSwitchers) switcher.addEventListener("acme-request", chooseAppearance);
-systemDark.addEventListener("change", applyAppearance);
-new MutationObserver(applyAppearance).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-applyAppearance();
 
 // The whole list for an export, also the part that filters hide
 
@@ -377,17 +351,17 @@ async function start() {
     draw();
   };
   db.doc("meta/list").onSnapshot((snapshot) => {
-    if (snapshot.exists) store.list = snapshot.data() as unknown as ListFacts;
+    if (snapshot.exists) store.list = readList(snapshot.data());
     arrived();
   }, failed);
   db.collection("todos").onSnapshot((snapshot) => {
     // An empty answer from the cache can mean that the real one is still on its way.
     if (!snapshot.docs.length && snapshot.metadata?.fromCache) return;
-    store.todos = snapshot.docs.map((doc) => doc.data() as unknown as Todo);
+    ({ todos: store.todos, damaged: store.damaged } = readTodos(snapshot.docs.map((doc) => doc.data())));
     arrived();
   }, failed);
   db.collection("ticks").onSnapshot((snapshot) => {
-    store.ticks = new Map(snapshot.docs.map((doc) => [doc.id, doc.data() as unknown as SavedTick]));
+    store.ticks = new Map(readTicks(snapshot.docs.map((doc) => doc.data())).map((tick) => [tick.id, tick]));
     draw();
   }, failed);
   db.doc("meta/sync").onSnapshot((snapshot) => {
@@ -396,14 +370,13 @@ async function start() {
   }, failed);
   db.doc("meta/history").onSnapshot((snapshot) => {
     if (!snapshot.exists) return;
-    const { rows = [], hasOlder = false } = snapshot.data();
-    store.history = rows as HistoryRow[];
-    store.hasOlder = Boolean(hasOlder);
+    ({ rows: store.history, hasOlder: store.hasOlder } = readHistory(snapshot.data()));
     draw();
   }, failed);
   connectors = await findConnectors();
   draw();
 }
 
+followAppearance();
 followAddress();
 void start();

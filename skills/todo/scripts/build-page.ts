@@ -1,11 +1,10 @@
 import { fillTemplate } from "./fill-template";
-import type { List } from "./list";
+import { HISTORY_ROWS, type HistoryDocument, type List, type ListDocument } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
-const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
+export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
 /** The file that lays out the map. Its name changes with the design system's version. */
 const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
-const HISTORY_ROWS = 500;
 
 /** The design system elements that the page uses, by the name of their definition. */
 const COMPONENTS = [
@@ -59,13 +58,11 @@ export async function buildPage(list: List) {
 /** The documents of the page's database, by path. */
 export function pageDocuments(list: List, now = new Date().toISOString()): Record<string, object> {
   const { title, timeZone, docUrl, syncTaskId, categories, tags } = list;
-  return {
-    "meta/list": {
-      notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
-      title, timeZone, docUrl, syncTaskId, categories, tags,
-      syncedAt: now,
-    },
-    "meta/history": { rows: list.history.slice(0, HISTORY_ROWS), hasOlder: list.history.length > HISTORY_ROWS },
-    ...Object.fromEntries(list.todos.map((todo) => [`todos/${todo.id}`, todo])),
+  const about: ListDocument = {
+    notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
+    title, timeZone, docUrl, syncTaskId, categories, tags,
+    syncedAt: now,
   };
+  const history: HistoryDocument = { rows: list.history.slice(0, HISTORY_ROWS), hasOlder: list.history.length > HISTORY_ROWS };
+  return { "meta/list": about, "meta/history": history, ...Object.fromEntries(list.todos.map((todo) => [`todos/${todo.id}`, todo])) };
 }

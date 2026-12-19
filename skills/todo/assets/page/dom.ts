@@ -13,6 +13,11 @@ export function h(tag: string, attributes: Record<string, string | boolean> = {}
 }
 
 /** Makes a parent hold one child for each item, in order, and keeps the ones it already has. */
+/** Sets an element's words when they are new. Writing the same ones again costs a layout. */
+export function setText(element: Element, text: string) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 export function keyed<T>(
   parent: Element,
   items: T[],

@@ -20,9 +20,11 @@ The user is Peter, with Claude in claude.ai and in Claude Code. It succeeds when
 A page cannot edit a doc that exists, so it starts a Claude session that can (DEC-001):
 
 1. Peter ticks a step. The page saves the tick in its own database, shows it at once, and says "Syncing".
-2. After 20 seconds with no more ticks, the page runs the list's sync task.
+2. After 20 seconds with no more ticks, the page runs the list's sync task. It starts earlier when Peter presses Sync now or leaves the page. Another open page waits 90 seconds, so that one tick starts one run.
 3. The sync run checks the step in the doc and adds a History row.
 4. It then updates the page's copy and deletes the ticks it applied. The open page shows "Synced" by itself.
+
+A sync run writes the page's database, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
 When the sync task is missing, refused or fails, the ticks stay saved and the page says so. The next sync run, or the next session that opens the list, applies them first.
 
@@ -47,9 +49,10 @@ The scripts read the doc strictly. A line that is not a fact, a step or a Histor
   - **Board**: a column for each status and a lane for each category. A card opens its detail. It cannot be dragged, because the status follows from the steps.
   - **Map**: which to-do blocks which, as a diagram.
   - **Dates**: the cards by due date: late, today, the next 7 days, later, and no date.
-- A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all. Its title opens the detail.
+- A card shows what matters at a glance: status, priority, due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links. When it has more than one step, a collapsible section holds them all. What it waits on, what blocks it and what it is needed for stand in a small data list. Its title opens the detail.
 - A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history as a timeline in a collapsible section, what blocks it and what it blocks. Each of those is a link to that to-do's detail. Its header stays in view, with the title, the status, the priority and an icon to close it.
 - Search, a tag filter, show done, and recent History. The search, the views and show done stay in view under the header while the list scrolls; on a phone the search row scrolls away.
+- An export of the page holds every to-do, also the ones that a filter hides.
 - A blocked step cannot be ticked, and names its blocker.
 - Skeletons in the shape of the list while it loads. A spinner on a step while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 

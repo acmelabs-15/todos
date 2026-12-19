@@ -14,12 +14,12 @@ A tick is a document in the page's `ticks` collection: `{id, done, at}`. `id` is
 1. Read all ticks, with their versions. Then read the doc.
 2. For each tick, oldest first, find the step with that ID under To-dos:
    - When its checkbox already says what the tick says, the doc needs no change.
-   - Otherwise check or uncheck it, and add a row at the top of the History table in the same edit: the date of `at` in {{timeZone}}, the step's ID, and `Checked` or `Unchecked`.
+   - Otherwise check or uncheck it, and add a row at the top of the History table in the same edit: today's date in {{timeZone}}, the step's ID, and `Checked` or `Unchecked`.
    - When no step has that ID, leave the doc as it is.
 3. Read the doc again. Go on when every step and History row from 2 stands there. If an edit failed, try it once more. If it fails again, stop here and delete no tick, so that nothing is lost.
 4. Bring the page's copy up to date with database writes, each with the version you read:
    - `todos/<to-do ID>`: the `done` of each step you handled. Keep the rest.
-   - `meta/history`: your new rows at the top of `rows`, as `{date, id, change}`. Keep at most 500 rows, and set `hasOlder` to true when you cut some.
+   - `meta/history`: your new rows at the top of `rows`, as `{date, id, change}`. Keep at most {{historyRows}} rows, and set `hasOlder` to true when you cut some.
 5. Delete each tick you handled, at the version you read in 1. When its version has changed, the person ticked again: leave it for the next run.
 6. Set `syncedAt` in `meta/list` to the time now in UTC, such as 2030-06-01T09:30:00.000Z. Do this last, and also when there was no tick, because the page waits for it.
 

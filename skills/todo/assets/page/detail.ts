@@ -1,12 +1,14 @@
 /** Everything about one to-do, in a drawer. Its steps are a stepper, and its blockers are links. */
 import type { HistoryRow } from "../../scripts/list";
 import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
-import { dueText } from "./arrange";
-import { createBadge, linkOut, linksToTodos, statusMark, type TodoActions, type TodoView, updateBadge } from "./card";
-import { fill, h, keyed } from "./dom";
-import { drawHistory, nameIds } from "./view";
+import { ids } from "../../scripts/doc-format";
+import { dueFact } from "./arrange";
+import type { DrawContext, TodoActions } from "./card";
+import { fill, h, keyed, setText } from "./dom";
+import { drawHistory, nameIds } from "./history";
+import { createPriority, createStatus, linkOut, linksToTodos, updateMarks } from "./marks";
 
-export interface DetailView extends TodoView {
+export interface DetailView extends DrawContext {
   todo: WorkedTodo;
   blockedBy: WorkedTodo[];
   blocks: WorkedTodo[];
@@ -20,8 +22,6 @@ export interface DetailView extends TodoView {
 export interface DetailActions extends TodoActions {
   back(): void;
 }
-
-const sentence = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
 type Steps = HTMLElement & { value: number };
 
@@ -48,13 +48,13 @@ function createPanel(step: WorkedStep, actions: DetailActions) {
 }
 
 function updatePanel(panel: HTMLElement, step: WorkedStep, view: DetailView) {
-  panel.querySelector(".text")!.textContent = step.text;
+  setText(panel.querySelector(".text")!, step.text);
   const why = panel.querySelector(".why") as HTMLElement;
   why.hidden = !step.openBlockers.length;
   fill(why, [step.openBlockers, step.openBlockers.map((id) => view.names.get(id))], "Blocked by: ", ...linksToTodos(step.openBlockers, view.names));
   const button = panel.querySelector("acme-button") as HTMLElement & { disabled: boolean; loading: boolean };
   button.dataset.done = String(step.done);
-  button.textContent = step.done ? "Mark not done" : "Mark done";
+  setText(button, step.done ? "Mark not done" : "Mark done");
   button.setAttribute("variant", step.done ? "secondary" : "default");
   button.disabled = step.openBlockers.length > 0;
   button.loading = view.saving.has(step.id);
@@ -63,25 +63,16 @@ function updatePanel(panel: HTMLElement, step: WorkedStep, view: DetailView) {
 /** Steps owns the choice of a step. The page moves it only to another to-do, or on to the next step after a tick. */
 function updateSteps(steps: Steps, view: DetailView, actions: DetailActions) {
   const { todo } = view;
-  const isStep = (child: Element) => child.localName === "acme-step";
-  const keep = new Set(todo.steps.map((step) => step.id));
-  for (const child of [...steps.children]) {
-    const value = child.getAttribute("value");
-    if (value && !keep.has(value)) child.remove();
-  }
+  const kept = new Set(todo.steps.map((step) => step.id));
+  for (const part of steps.querySelectorAll("acme-step, acme-step-content")) if (!kept.has(part.getAttribute("value")!)) part.remove();
   for (const step of todo.steps) {
-    let mark = [...steps.children].find((child) => isStep(child) && child.getAttribute("value") === step.id) as
-      | (HTMLElement & { completed: boolean })
-      | undefined;
-    let panel = [...steps.children].find((child) => !isStep(child) && child.getAttribute("value") === step.id) as HTMLElement | undefined;
-    if (!mark || !panel) {
-      mark = h("acme-step", { value: step.id }, h("acme-step-trigger")) as HTMLElement & { completed: boolean };
-      panel = createPanel(step, actions);
-      steps.append(mark, panel);
+    if (!steps.querySelector(`acme-step[value="${step.id}"]`)) {
+      steps.append(h("acme-step", { value: step.id }, h("acme-step-trigger")), createPanel(step, actions));
     }
+    const mark = steps.querySelector(`acme-step[value="${step.id}"]`) as HTMLElement & { completed: boolean };
     mark.completed = step.done;
-    mark.querySelector("acme-step-trigger")!.textContent = step.text;
-    updatePanel(panel, step, view);
+    setText(mark.querySelector("acme-step-trigger")!, step.text);
+    updatePanel(steps.querySelector(`acme-step-content[value="${step.id}"]`)!, step, view);
   }
   const next = todo.nextStep ? todo.steps.findIndex((step) => step.id === todo.nextStep!.id) : todo.steps.length;
   const moved = `${todo.id} ${todo.steps.map((step) => Number(step.done)).join("")}`;
@@ -94,13 +85,12 @@ function updateSteps(steps: Steps, view: DetailView, actions: DetailActions) {
 const updateRelated = (element: HTMLElement, todos: WorkedTodo[]) => {
   element.hidden = !todos.length;
   keyed(element.querySelector("ul")!, todos, (todo) => todo.id,
-    () => h("li", {}, h("a"), h("span"), createBadge()),
+    () => h("li", {}, h("a"), createStatus(), createPriority()),
     (row, todo) => {
       const link = row.querySelector("a")!;
       link.href = `#${todo.id}`;
-      link.textContent = todo.title;
-      fill(row.querySelector("a + span")!, todo.status, statusMark(todo));
-      updateBadge(row.querySelector("acme-badge")!, todo);
+      setText(link, todo.title);
+      updateMarks(row, todo);
     });
 };
 
@@ -111,23 +101,22 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   const { todo } = view;
 
   const heading = drawer.querySelector('[slot="heading"]') as HTMLElement;
-  heading.textContent = todo.title;
+  setText(heading, todo.title);
   // The link that was followed is gone, so the focus would be lost with it.
   if (drawer.dataset.todo !== todo.id && (drawer as HTMLElement & { open: boolean }).open) heading.focus();
   drawer.dataset.todo = todo.id;
   const back = find(".back");
   back.hidden = !view.cameFrom;
-  back.textContent = `Back to ${view.cameFrom}`;
-  const state = drawer.querySelector(".state")!;
-  if (!state.firstElementChild) state.append(h("span"), createBadge(), h("span", { class: "id" }));
-  fill(state.querySelector("span")!, todo.status, statusMark(todo));
-  updateBadge(state.querySelector("acme-badge")!, todo);
-  state.querySelector(".id")!.textContent = todo.id;
+  setText(back, `Back to ${view.cameFrom}`);
+  const line = drawer.querySelector(".status-line")!;
+  if (!line.firstElementChild) line.append(createStatus(), createPriority(), h("span", { class: "id" }));
+  updateMarks(line, todo);
+  setText(line.querySelector(".id")!, todo.id);
 
-  const due = todo.due && dueText(todo.due, view.today);
+  const due = dueFact(todo, view.today);
   const facts: [string, (Node | string)[]][] = [
     ["Category", [todo.category]],
-    ["Due", due ? [todo.status === "Done" ? todo.due : `${sentence(due.text.replace(/^Due /, ""))}${due.text.includes("late") ? ` (${todo.due})` : ""}`] : []],
+    ["Due", due ? [due] : []],
     ["Tags", todo.tags.map((tag) => h("acme-tag", { size: "small" }, tag))],
     ["Waiting on", todo.waitingOn ? [todo.waitingOn] : []],
     ["Links", todo.links.map(linkOut)],
@@ -139,7 +128,7 @@ export function drawDetail(drawer: HTMLElement, view: DetailView, actions: Detai
   updateSteps(find("acme-steps") as Steps, view, actions);
   updateRelated(find(".blocked-by"), view.blockedBy);
   updateRelated(find(".blocks"), view.blocks);
-  const ownSteps = (row: HistoryRow) => row.id.split(/,\s*/).filter((id) => id.startsWith(`${todo.id}.`));
+  const ownSteps = (row: HistoryRow) => ids(row.id).filter((id) => id.startsWith(`${todo.id}.`));
   const changes = view.history.length === 1 ? "1 change" : `${view.history.length} changes`;
   drawHistory(find(".past"), view.history, `History, ${changes}`, (row) => nameIds(ownSteps(row).join(", "), view.names), view.hasOlder);
 }

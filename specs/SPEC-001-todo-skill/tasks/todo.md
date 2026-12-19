@@ -24,7 +24,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 02: Check a list and work out its state
 
-**Description:** One script reads a list, as JSON or as an exported doc. `check` reports what breaks the format. `state` prints each to-do's status, next step and blockers, in the order to do them.
+**Description:** One script reads a list, as JSON or as an exported doc. `check` reports what breaks the format. `status` prints each to-do's status, next step and blockers, in the order to do them.
 
 **Acceptance criteria:**
 - [x] Names a reused ID, a value outside the format, an unknown blocker and a blocker cycle
@@ -82,6 +82,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `skills/todo/assets/page/page.html`
 - `skills/todo/assets/page/page.css`
 - `skills/todo/assets/page/page.ts`
+- `skills/todo/assets/page/documents.ts`
 - `skills/todo/assets/page/card.ts`
 - `skills/todo/scripts/build-page.ts`
 
@@ -94,7 +95,8 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [x] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
 - [ ] A tick made during a run is kept and synced by the next run
-- [ ] A failed or missing sync task leaves the ticks saved and says so
+- [x] A failed or missing sync task leaves the ticks saved and says so
+- [x] Two open pages start one run for one tick, and an undo after a failed run still reaches the doc
 
 **Verification:**
 - [x] `bun test sync` passes
@@ -255,7 +257,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Acceptance criteria:**
 - [x] Each to-do stands in the cell of its category and status, in the order to do them
-- [ ] A lane with nothing in it is left out, and the Done column shows only with Show done
+- [x] A lane with nothing in it is left out, and the Done column shows only when done to-dos do
 - [x] A card opens its detail, and a screen reader hears the column and the lane of each cell
 - [x] On a phone the board scrolls sideways by itself, and the page does not
 

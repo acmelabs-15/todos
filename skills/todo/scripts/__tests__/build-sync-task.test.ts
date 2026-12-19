@@ -15,7 +15,7 @@ test("the prompt names the list's doc and page, and nothing else on the web", ()
 });
 
 test("the prompt dates History in the list's time zone", () => {
-  expect(buildSyncTask(paired()).prompt).toContain("in America/New_York");
+  expect(buildSyncTask(paired()).prompt).toContain("today's date in America/New_York");
 });
 
 test("no words of a person stand in the prompt, so that none can act as an instruction", () => {

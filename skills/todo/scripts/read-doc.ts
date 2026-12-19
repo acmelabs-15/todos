@@ -1,4 +1,4 @@
-import { FACTS, ids, links, STEP_BLOCKERS, words } from "./doc-format";
+import { type Fact, FACTS, ids, links, STEP_BLOCKERS, words } from "./doc-format";
 import type { HistoryRow, List, Step, Todo } from "./list";
 
 const FACT = /^[-*] \*\*(.+?)\*\*: (.*)$/;
@@ -19,6 +19,14 @@ function readStep([, box, id, rest]: RegExpMatchArray): Step {
   return { id: id!, text: words(rest!.replace(STEP_BLOCKERS, "")), done: box !== " ", blockedBy: ids(blockers) };
 }
 
+function readFact(id: string, fact: Fact, value: string) {
+  try {
+    return fact.read(value);
+  } catch (error) {
+    throw new Error(`${id} has ${(error as Error).message}`);
+  }
+}
+
 /** Reads every line of a to-do. One that fits nothing is an error, because skipping it would lose what it says. */
 function readTodo(markdown: string): Todo {
   const [heading = "", ...lines] = markdown.split("\n");
@@ -35,7 +43,7 @@ function readTodo(markdown: string): Todo {
     if (step) todo.steps.push(readStep(step));
     else if (!fact) throw new Error(`${id || heading} has a line that is not a fact or a step: ${line}`);
     else if (seen.has(fact.name)) throw new Error(`${id} has ${fact.name} twice`);
-    else Object.assign(todo, fact.read(value));
+    else Object.assign(todo, readFact(id, fact, value));
     if (fact) seen.add(fact.name);
   }
   return todo;
@@ -49,9 +57,17 @@ function readHistoryRow(line: string): HistoryRow {
 }
 
 function readHistory(markdown: string): HistoryRow[] {
-  // The section starts with one sentence, and the table with its heading and a rule.
-  const [, ...lines] = markdown.split("\n").filter((line) => line.trim());
-  return lines.slice(2).map(readHistoryRow);
+  const lines = markdown.split("\n").filter((line) => line.trim());
+  const head = lines.findIndex((line) => /^\|\s*Date\s*\|\s*ID\s*\|\s*Change\s*\|$/.test(line.trim()));
+  if (head < 0) throw new Error("History has no table with Date, ID and Change");
+  // The line under the head is the table's rule.
+  return lines.slice(head + 2).map(readHistoryRow);
+}
+
+function readTodos(markdown: string): Todo[] {
+  const [before = "", ...todos] = markdown.split(/^### /m);
+  if (before.trim()) throw new Error(`To-dos has a line before its first to-do: ${before.trim().split("\n")[0]}`);
+  return todos.map(readTodo);
 }
 
 /** What the Format section allows for a fact, from a line such as "one of Home, Garden." */
@@ -76,7 +92,7 @@ export function readDoc(markdown: string): List {
     syncTaskId: top.get("Sync task")?.match(/trig_\w+/)?.[0] ?? "",
     categories: ids(allowed(format, "Category")),
     tags: allowed(format, "Tags").match(/#\S+/g) ?? [],
-    todos: section(markdown, "To-dos").split(/^### /m).slice(1).map(readTodo),
+    todos: readTodos(section(markdown, "To-dos")),
     history: readHistory(section(markdown, "History")),
   };
 }

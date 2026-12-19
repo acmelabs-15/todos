@@ -63,6 +63,15 @@ export function dueText(due: string, today: string): { text: string; urgent: boo
   return { text: `Due ${format(due, options)}`, urgent: false };
 }
 
+/** The due date as a fact of its own, with no "Due" before it. A late one also shows its date. */
+export function dueFact({ due, status }: WorkedTodo, today: string): string {
+  if (!due || status === "Done") return due;
+  const days = day(due) - day(today);
+  const { text } = dueText(due, today);
+  if (days < 0) return `${text} (${due})`;
+  return text.replace(/^Due (.)/, (_, first: string) => first.toUpperCase());
+}
+
 /** Groups to-dos by when they are due, the earliest first. Groups with nothing in them are left out. */
 export function byDate(todos: WorkedTodo[], today: string): { name: string; todos: WorkedTodo[] }[] {
   const groups: [name: string, belongs: (days: number) => boolean][] = [
