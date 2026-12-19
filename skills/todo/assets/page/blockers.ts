@@ -1,9 +1,6 @@
 /** What a person can do with the blockers of a to-do, as the changes it takes. */
 import type { Change } from "../../scripts/list";
-import { todoOf, type WorkedTodo } from "../../scripts/todo-rules";
-
-/** The other to-dos that a to-do or one of its steps waits for, also the ones that are done. */
-const waitsFor = (todo: WorkedTodo) => [todo, ...todo.steps].flatMap(({ blockedBy }) => blockedBy).map(todoOf).filter((id) => id !== todo.id);
+import { blockersOf, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
 
 /** Whether a to-do waits for another one, also by way of others. */
 function leadsTo(todos: WorkedTodo[], from: string, to: string, seen = new Set<string>()): boolean {
@@ -11,7 +8,7 @@ function leadsTo(todos: WorkedTodo[], from: string, to: string, seen = new Set<s
   if (seen.has(from)) return false;
   seen.add(from);
   const todo = todos.find(({ id }) => id === from);
-  return Boolean(todo) && waitsFor(todo!).some((id) => leadsTo(todos, id, to, seen));
+  return Boolean(todo) && [...blockersOf(todo!)].some((id) => leadsTo(todos, id, to, seen));
 }
 
 /** The to-dos that can block this one: they are open, not picked yet, and don't wait for it themselves. */

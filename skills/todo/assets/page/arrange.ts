@@ -1,7 +1,7 @@
 /** Which to-dos the page shows, and how a view groups them. */
 import type { Priority } from "../../scripts/list";
 import { words } from "../../scripts/doc-format";
-import { type Status, STATUSES, todoOf, type WorkedTodo } from "../../scripts/todo-rules";
+import { blockersOf, type Status, STATUSES, type WorkedTodo } from "../../scripts/todo-rules";
 
 /** A list of values fits a to-do with any of them. An empty list fits every to-do. */
 export interface Filter {
@@ -42,12 +42,11 @@ export function activeFilters({ statuses, priorities, tags }: Filter): ActiveFil
  * or one of its steps, and the ones that it blocks.
  */
 export function related(todos: WorkedTodo[], id: string) {
-  const blockers = (todo: WorkedTodo) => [todo, ...todo.steps].flatMap((item) => item.blockedBy).map(todoOf);
   const own = todos.find((todo) => todo.id === id);
-  const blockedBy = own ? blockers(own) : [];
+  const blockedBy = own ? blockersOf(own) : new Set();
   return {
-    blockedBy: todos.filter((todo) => todo.id !== id && blockedBy.includes(todo.id)),
-    blocks: todos.filter((todo) => todo.id !== id && blockers(todo).includes(id)),
+    blockedBy: todos.filter((todo) => blockedBy.has(todo.id)),
+    blocks: todos.filter((todo) => blockersOf(todo).has(id)),
   };
 }
 
@@ -63,7 +62,7 @@ function matches(todo: WorkedTodo, filter: Filter) {
   );
 }
 
-/** Picks the to-dos to show. `order` is the result of `orderOf`, perhaps from before the last ticks. */
+/** Picks the to-dos to show. `order` is the result of `orderOf`, perhaps from before the last changes. */
 export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
   const place = new Map(order.map((id, index) => [id, index]));
   const shown = todos
@@ -144,5 +143,5 @@ export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sor
   ].filter(({ todos }) => todos.length);
 }
 
-/** The dependencies show what is still in the way, so only the category and the search narrow them. */
+/** The Deps view shows what is still in the way, so only the category and the search narrow them. */
 export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({ ...everything, category, query, keep });

@@ -17,8 +17,8 @@ import { categoryAddress, categoryIn, drawCategories, drawFilterMenu, followFilt
 import { createHistory, nameIds, updateHistory } from "./history";
 import { arrows, drawMap } from "./map";
 import { drawEmpty, drawNotice, drawSync, type SyncLook } from "./messages";
-import { affectedBy, everyone, finish, openedBy, start as startAt, startOver } from "./moves";
-import { askReopen, review } from "./reopen";
+import { affectedBy, everyone, moveTo, openedBy, review, start as startAt } from "./moves";
+import { askReopen } from "./reopen";
 import { askBlock, redrawBlock } from "./block";
 import { unblock } from "./blockers";
 import { isSeen, nextChange, type SavedChange, type SyncState, syncState } from "./sync";
@@ -169,7 +169,8 @@ function drawView(shown: ReturnType<typeof arrange>, context: DrawContext) {
   const root = $("list");
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") return drawBoard(root, byLane(all, store.list!.categories, look.filter.statuses), context, { closed: look.closed, draw });
-  if (arrows(all).edges.length) return drawMap(root, all, (id) => (location.hash = id));
+  const map = arrows(all);
+  if (map.edges.length) return drawMap(root, map, all.length, (id) => (location.hash = id));
   drawEmpty(root, "Nothing depends on anything else", "An arrow shows here when one to-do blocks another.");
 }
 
@@ -377,14 +378,12 @@ const actions: TodoActions = {
   },
   setStatus(id, status: Status) {
     const todo = find(id);
-    if (todo && status === "Blocked") return askBlock($("block") as Drawer, id, worked, actions, (changes) => make(changes, `Blockers changed: ${todo.title}`));
-    if (!todo || status === todo.status) return draw();
-    const message = `${status}: ${todo.title}`;
-    if (status === "Done") return make(finish(todo) ?? [], message);
-    if (status === "To do") return changeTodo(todo, startOver(todo), message);
-    // Only the person knows how far back a done to-do goes.
-    if (todo.status === "Done" && todo.steps.length > 1) return ask(todo, true, (step) => startAt(todo, step));
-    changeTodo(todo, startAt(todo), message);
+    const move = todo && moveTo(todo, status);
+    // The menu shows the choice that was made, so it is drawn again also when nothing changes.
+    if (!move) return draw();
+    if ("changes" in move) return changeTodo(todo, move.changes, `${status}: ${todo.title}`);
+    if (move.asks === "step") return ask(todo, true, (step) => startAt(todo, step));
+    askBlock($("block") as Drawer, id, worked, actions, (changes) => make(changes, `Blockers changed: ${todo.title}`));
   },
   setPriority: (id, value) => make([{ id, fact: "priority", value }]),
   dismiss: (id) => make([{ id, fact: "suggestion", value: "" }]),

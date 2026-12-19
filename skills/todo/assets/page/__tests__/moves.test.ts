@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change, Todo } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
-import { activeStep, affectedBy, everyone, finish, jump, next, openedBy, previous, start, startOver } from "../moves";
+import { activeStep, affectedBy, everyone, finish, jump, moveTo, next, openedBy, previous, start, startOver } from "../moves";
 
 /** The picnic, whose third step waits for the second one and for a blanket. */
 function picnic(done: string[] = ["T-001.1"], { blanket = true, ...parts }: Partial<Todo> & { blanket?: boolean } = {}) {
@@ -102,5 +102,27 @@ describe("what waits for a to-do that is open again", () => {
     const todos = garden();
     todos[1]!.steps[0]!.blockedBy = ["T-001.1"];
     expect(names(affectedBy(todos, opened(), new Set(["T-001", "T-003"])))).toEqual([["T-001", true, ["T-004", false]], ["T-003", true]]);
+  });
+});
+
+describe("a move to another status", () => {
+  const changes = (...all: Change[]) => ({ changes: all });
+  test("is the changes it takes, or none for the status it has", () => {
+    expect(moveTo(picnic(), "Done")).toEqual(changes(...done("T-001.2", "T-001.3")));
+    expect(moveTo(picnic(), "To do")).toEqual(changes(...open("T-001.1")));
+    expect(moveTo(picnic([]), "In progress")).toEqual(changes(started(true)));
+    expect(moveTo(picnic(), "In progress")).toEqual(changes());
+  });
+  test("asks what blocks it, also again, but not a done one", () => {
+    expect(moveTo(picnic(), "Blocked")).toEqual({ asks: "blockers" });
+    expect(moveTo(picnic([], blocked), "Blocked")).toEqual({ asks: "blockers" });
+    expect(moveTo(picnic(all), "Blocked")).toBeUndefined();
+  });
+  test("asks for the step when a done one with several goes back to work", () => {
+    expect(moveTo(picnic(all), "In progress")).toEqual({ asks: "step" });
+    expect(moveTo(picnic([], { steps: [], done: true }), "In progress")).toEqual(changes(...open("T-001"), started(true)));
+  });
+  test("is off while something blocks it", () => {
+    for (const status of ["To do", "In progress", "Done"] as const) expect(moveTo(picnic([], blocked), status)).toBeUndefined();
   });
 });

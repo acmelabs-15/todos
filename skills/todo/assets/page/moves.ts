@@ -1,6 +1,6 @@
 /** What a person can do with a to-do's steps and its status, as the changes it takes. */
 import type { Change } from "../../scripts/list";
-import type { WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
+import type { Status, WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 
 /** The step that a person is on: the next one to do, or the last one when all are done. */
 export const activeStep = ({ steps, nextStep }: WorkedTodo) => nextStep ?? steps.at(-1);
@@ -38,17 +38,41 @@ export function finish(todo: WorkedTodo): Change[] | undefined {
 
 /** To do: no step is done, and nobody has started. */
 export function startOver(todo: WorkedTodo): Change[] {
-  const done = todo.steps.length ? todo.steps.filter((step) => step.done) : todo.done ? [todo] : [];
+  const done = (todo.steps.length ? todo.steps : [todo]).filter((each) => each.done);
   return [...set(done, false), ...(todo.started ? [{ id: todo.id, fact: "started", value: false } as const] : [])];
 }
 
 /** In progress, at a step when the to-do was done. Without a step that is done, the doc has to say that it started. */
 export function start(todo: WorkedTodo, index = todo.steps.length - 1): Change[] {
-  const isDone = todo.status === "Done";
-  const back = !isDone ? [] : todo.steps.length ? jump(todo, index)! : set([todo], false);
-  const says = isDone ? index > 0 : todo.steps.some((step) => step.done);
-  return [...back, ...(says || todo.started ? [] : [{ id: todo.id, fact: "started", value: true } as const])];
+  const says = (hasDoneStep: boolean) => (hasDoneStep || todo.started ? [] : [{ id: todo.id, fact: "started", value: true } as const]);
+  if (todo.status !== "Done") return says(todo.steps.some((step) => step.done));
+  const back = todo.steps.length ? jump(todo, index) : undefined;
+  return [...(back ?? set([todo], false)), ...says(index > 0)];
 }
+
+/** What a new status takes: changes, or first a question that only a person can answer. */
+export type Move = { changes: Change[] } | { asks: "blockers" | "step" };
+
+/** What it takes to give a to-do a status. Nothing when it can't have it now. */
+export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
+  const isDone = todo.status === "Done";
+  // Blockers are chosen, also again. A done to-do has to be opened first.
+  if (status === "Blocked") return isDone ? undefined : { asks: "blockers" };
+  if (status === todo.status) return { changes: [] };
+  if (status === "Done") {
+    const changes = finish(todo);
+    return changes && { changes };
+  }
+  // Only blockers make a to-do Blocked, so it stays so until they are gone.
+  if (todo.status === "Blocked") return undefined;
+  if (status === "To do") return { changes: startOver(todo) };
+  // Only the person knows how far back a done to-do goes.
+  return isDone && todo.steps.length > 1 ? { asks: "step" } : { changes: start(todo) };
+}
+
+/** Asks the sync run to look at the to-dos that wait for one that is open again. */
+export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
+  waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id).join(", ") }] : [];
 
 /** The IDs that are no longer done after these changes to a to-do, its own among them. Others can wait for each. */
 export function openedBy(todo: WorkedTodo, changes: Change[]): string[] {
@@ -69,7 +93,7 @@ export function affectedBy(todos: WorkedTodo[], opened: string[], resets: Set<st
   const own = new Set(opened.map((id) => id.split(".")[0]!));
   const waiting = todos.filter((todo) =>
     !own.has(todo.id) && !seen.has(todo.id) && [todo, ...todo.steps].some(({ blockedBy }) => blockedBy.some((id) => opened.includes(id))));
-  for (const { id } of [...own].map((id) => ({ id })).concat(waiting)) seen.add(id);
+  for (const id of [...own, ...waiting.map((todo) => todo.id)]) seen.add(id);
   return waiting.map((todo) => {
     const over = startOver(todo);
     return { todo, hasProgress: over.length > 0, under: resets.has(todo.id) ? affectedBy(todos, openedBy(todo, over), resets, seen) : [] };

@@ -5,7 +5,7 @@ import type { TodoActions } from "./card";
 import { markChoice, onChoice } from "./choice-menu";
 import { h, setAttribute } from "./dom";
 import { createPriority, createStatus, PRIORITY_MARKS, updatePriority, updateStatus } from "./marks";
-import { finish } from "./moves";
+import { moveTo } from "./moves";
 
 type Item = HTMLElement & { disabled: boolean };
 
@@ -56,9 +56,7 @@ export const createBadgeMenus = (actions: TodoActions) =>
 
 function updateStatusItems(menu: HTMLElement, todo: WorkedTodo) {
   for (const item of menu.querySelectorAll<Item>("acme-menu-item")) {
-    const status = item.getAttribute("value");
-    // Only blockers make a to-do Blocked, so it stays so until they are gone or it is done. A done one has to be opened again first.
-    item.disabled = status === "Done" ? todo.status !== "Done" && !finish(todo) : status === BLOCKED ? todo.status === "Done" : todo.status === BLOCKED;
+    item.disabled = !moveTo(todo, item.getAttribute("value") as Status);
   }
   markChoice(menu, todo.status);
 }

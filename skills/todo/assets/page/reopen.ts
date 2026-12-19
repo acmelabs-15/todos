@@ -6,7 +6,7 @@ import type { Change } from "../../scripts/list";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { h, keyed, setText } from "./dom";
 import { createStatus, updateStatus } from "./marks";
-import { type Affected, affectedBy, everyone, openedBy, startOver } from "./moves";
+import { type Affected, affectedBy, everyone, openedBy, review, startOver } from "./moves";
 
 interface Question {
   todo: WorkedTodo;
@@ -92,7 +92,3 @@ export function askReopen(dialog: Dialog, { todo, todos, asksStep, changes }: Qu
   draw();
   dialog.open = true;
 }
-
-/** Asks the sync run to look at the to-dos that wait for one that is open again. */
-export const review = (id: string, waiting: WorkedTodo[]): Change[] =>
-  waiting.length ? [{ id, fact: "review", value: waiting.map((each) => each.id).join(", ") }] : [];

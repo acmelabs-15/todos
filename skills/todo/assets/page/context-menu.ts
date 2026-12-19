@@ -4,7 +4,7 @@
  */
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { setText } from "./dom";
-import { finish } from "./moves";
+import { moveTo } from "./moves";
 import { toast } from "./toast";
 
 interface Actions {
@@ -12,6 +12,9 @@ interface Actions {
   setStatus(id: string, status: Status): void;
   open(id: string): void;
 }
+
+/** The status that the menu offers. */
+const otherStatus = ({ status }: WorkedTodo): Status => (status === "Done" ? "In progress" : "Done");
 
 /** What a person pastes to tell Claude which to-do they mean. */
 export const nameFor = ({ id, title }: WorkedTodo) => `${id}: ${title}`;
@@ -28,7 +31,7 @@ export async function copy(text: string): Promise<boolean> {
 
 export function followContextMenu(menu: HTMLElement & { disabled: boolean }, actions: Actions) {
   let meant = "";
-  const mark = menu.querySelector('[value="done"]') as HTMLElement & { disabled: boolean };
+  const move = menu.querySelector('[value="done"]') as HTMLElement & { disabled: boolean };
 
   // Before the menu sees the event, so that it opens for the right to-do or not at all.
   addEventListener("contextmenu", (event) => {
@@ -38,9 +41,8 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     menu.disabled = !todo;
     if (!todo) return;
     meant = id;
-    const isDone = todo.status === "Done";
-    mark.disabled = !isDone && !finish(todo);
-    setText(mark, isDone ? "Reopen" : "Mark as done");
+    move.disabled = !moveTo(todo, otherStatus(todo));
+    setText(move, todo.status === "Done" ? "Reopen" : "Mark as done");
   }, { capture: true });
 
   menu.addEventListener("acme-request", (event) => {
@@ -48,7 +50,7 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     const todo = actions.todo(meant);
     if (action !== "select" || !todo) return;
     if (value === "open") actions.open(todo.id);
-    if (value === "done") actions.setStatus(todo.id, todo.status === "Done" ? "In progress" : "Done");
+    if (value === "done") actions.setStatus(todo.id, otherStatus(todo));
     // Where a page can't copy, the detail shows the ID and the title.
     if (value === "copy") void copy(nameFor(todo)).then((copied) => (copied ? void toast({ description: `Copied ${todo.id}` }) : actions.open(todo.id)));
   });
