@@ -9,8 +9,12 @@ export const exportRows = (todos: WorkedTodo[]) =>
     Category: todo.category,
     Priority: todo.priority,
     Due: todo.due,
-    "Blocked by": [...todo.openBlockers, ...todo.externalBlockers.map(({ text }) => text)].join(", "),
-    Steps: todo.steps.map((step) => `[${step.done ? "x" : " "}] ${step.id} ${step.text}`).join("; "),
+    "Blocked by": [...todo.openBlockers, ...todo.externalBlockers.map(({ text }) => text)].join(
+      ", ",
+    ),
+    Steps: todo.steps
+      .map((step) => `[${step.done ? "x" : " "}] ${step.id} ${step.text}`)
+      .join("; "),
     Links: todo.links.map((link) => `${link.text}: ${link.url}`).join("; "),
     Details: todo.details,
   }));

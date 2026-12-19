@@ -224,9 +224,9 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The README, AGENTS.md, the spec and the plan say what the code does
 
 **Verification:**
-- [ ] `bun run check` passes on the pushed commit
-- [ ] An install from the public link works
-- [ ] An install from the ACMElabs marketplace works
+- [x] `bun run check` passes on the pushed commit
+- [x] An install from the public link works
+- [x] An install from the ACMElabs marketplace works
 
 **Files likely touched:**
 - `README.md`

@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change } from "../../../scripts/list";
 import { createChanges } from "../changes";
@@ -20,9 +21,15 @@ async function page({ refuses = "", connector = true } = {}) {
   let now = START;
   const db: Database = {
     doc: (path) => ({
-      get: async () => ({ id: path, exists: written.has(path), data: () => ({ ...written.get(path) }) }),
+      get: async () => ({
+        id: path,
+        exists: written.has(path),
+        data: () => ({ ...written.get(path) }),
+      }),
       async set(data) {
-        if (refuses === "write") throw new Error("refused");
+        if (refuses === "write") {
+          throw new Error("refused");
+        }
         order.push(`set ${path}`);
         written.set(path, data);
       },
@@ -36,14 +43,29 @@ async function page({ refuses = "", connector = true } = {}) {
   };
   const mcp: Connectors = {
     async callTool(...call) {
-      if (refuses === "run") throw new Error("refused");
+      if (refuses === "run") {
+        throw new Error("refused");
+      }
       calls.push(call);
     },
   };
   Object.assign(globalThis, { window: { claude: { use: async () => (connector ? mcp : null) } } });
-  const changes = createChanges(() => {}, () => now);
+  const changes = createChanges(
+    () => {},
+    () => now,
+  );
   await changes.connect(db);
-  return { changes, written, order, calls, save: (...made: Change[]) => changes.save(made, { todos, list }), pass: (ms: number) => void (now += ms), settle: () => Bun.sleep(1) };
+  return {
+    changes,
+    written,
+    order,
+    calls,
+    save: (...made: Change[]) => changes.save(made, { todos, list }),
+    pass: (ms: number) => {
+      now += ms;
+    },
+    settle: () => Bun.sleep(1),
+  };
 }
 
 describe("a change", () => {
@@ -96,17 +118,20 @@ describe("a sync run", () => {
     await changes.startRun({ ...list, syncTaskId: "" });
     expect(calls).toEqual([]);
   });
-  test.each([{ refuses: "run" }, { connector: false }])("that can't start leaves the changes waiting for the person: %p", async (trouble) => {
-    const warn = mock(() => {});
-    console.warn = warn;
-    const { changes, save, settle } = await page(trouble);
-    save(other);
-    await settle();
-    await changes.startRun(list);
-    expect(changes.state(list).name).toBe("stuck");
-    expect(changes.waiting()).toHaveLength(1);
-    expect(warn).toHaveBeenCalled();
-  });
+  test.each([{ refuses: "run" }, { connector: false }])(
+    "that can't start leaves the changes waiting for the person: %p",
+    async (trouble) => {
+      const warn = mock(() => {});
+      console.warn = warn;
+      const { changes, save, settle } = await page(trouble);
+      save(other);
+      await settle();
+      await changes.startRun(list);
+      expect(changes.state(list).name).toBe("stuck");
+      expect(changes.waiting()).toHaveLength(1);
+      expect(warn).toHaveBeenCalled();
+    },
+  );
   test("may have seen a change, so that taking it back is a change too", async () => {
     const { changes, save, pass, settle } = await page();
     save(other);

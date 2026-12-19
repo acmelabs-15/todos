@@ -1,18 +1,24 @@
 import { describe, expect, test } from "bun:test";
+
 import { AGENT_NOTICE } from "../agent-notice";
 import { buildDoc } from "../build-doc";
 import type { List } from "../list";
 import { picnicList } from "./fixtures/lists";
 
-const linked = (): List => ({ ...picnicList(), pageUrl: "https://claude.ai/artifact/page", syncTaskId: "trig_123" });
+const linked = (): List => ({
+  ...picnicList(),
+  pageUrl: "https://claude.ai/artifact/page",
+  syncTaskId: "trig_123",
+});
 const markdownOf = async (list = linked()) => (await buildDoc(list)).doc.markdown;
-const section = (markdown: string, heading: string) => markdown.split(`\n## ${heading}\n`)[1]!.split("\n## ")[0]!.trim();
+const section = (markdown: string, heading: string) =>
+  markdown.split(`\n## ${heading}\n`)[1]!.split("\n## ")[0]!.trim();
 
 describe("the doc", () => {
   test("has the list's name and only its to-dos and History", async () => {
     const { name, doc } = await buildDoc(linked());
     expect(name).toBe("Summer plans");
-    expect(doc.markdown.split("\n").filter((line) => /^##? /.test(line))).toEqual([
+    expect(doc.markdown.split("\n").filter((line) => /^##? /u.test(line))).toEqual([
       "# Summer plans",
       "## To-dos",
       "## History",
@@ -27,8 +33,8 @@ describe("the doc", () => {
 
   test("holds words to replace while the page and the sync task do not exist yet", async () => {
     const markdown = await markdownOf(picnicList());
-    expect(markdown.match(/PAGE_LINK/g)).toHaveLength(1);
-    expect(markdown.match(/SYNC_TASK_ID/g)).toHaveLength(1);
+    expect(markdown.match(/PAGE_LINK/gu)).toHaveLength(1);
+    expect(markdown.match(/SYNC_TASK_ID/gu)).toHaveLength(1);
   });
 
   test("keeps each to-do in one place, and leaves blank facts out", async () => {
@@ -73,7 +79,9 @@ describe("the doc", () => {
   });
 
   test("keeps History as a table, newest first", async () => {
-    const rows = section(await markdownOf(), "History").split("\n").filter((line) => line.startsWith("|"));
+    const rows = section(await markdownOf(), "History")
+      .split("\n")
+      .filter((line) => line.startsWith("|"));
     expect(rows).toEqual([
       "| Date | ID | Change |",
       "| --- | --- | --- |",

@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031]
 ---
 # SPEC-001: The todo skill
 
@@ -86,7 +86,9 @@ bun run check:skill     # the agent-skills structure and trigger checks
 bun run typecheck       # TypeScript
 bun run validate        # Claude Code's own check of the plugin
 bun run changeset       # notes a change for the next release
-bun run check           # the tests, the types, both checks and the versions
+bun run lint            # Oxlint, with the rules of the ACMElabs repositories (DEC-031)
+bun run format          # Oxfmt, the same way
+bun run check           # the types, lint, format, the tests, both checks and the versions
 ```
 
 ## Project Structure

@@ -29,7 +29,9 @@ bun run vendor       # puts a new version of TanStack Virtual into the skill
 bun run check:records  # finds records that have fallen behind the code
 bun run check:skill  # the structure and trigger checks of addyosmani/agent-skills
 bun run typecheck    # TypeScript
-bun run check        # the types, the tests, the records, the skill and the versions
+bun run lint         # Oxlint, with the rules of the ACMElabs repositories (DEC-031)
+bun run format       # writes the format; bun run format:check only looks
+bun run check        # the types, lint, format, the tests, the records, the skill and the versions
 bun run validate     # Claude Code's own check of the plugin, which needs `claude`
 bun run changeset    # notes a change for the next release
 ```

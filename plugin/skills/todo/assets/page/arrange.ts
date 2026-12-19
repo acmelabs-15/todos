@@ -1,10 +1,12 @@
 /** Which to-dos the page shows, and how a view groups them. */
-import type { Priority } from "../../scripts/list";
+
 import { words } from "../../scripts/doc-format";
-import { blockersOf, type Status, STATUSES, type WorkedTodo } from "../../scripts/todo-rules";
+import type { Priority } from "../../scripts/list";
+import { blockersOf, STATUSES } from "../../scripts/todo-rules";
+import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 
 /** A list of values fits a to-do with any of them. An empty list fits every to-do. */
-export interface Filter {
+export type Filter = {
   /** Blank shows every category. */
   category: string;
   statuses: Status[];
@@ -13,25 +15,40 @@ export interface Filter {
   query: string;
   /** To-dos that the person changed on this visit. They stay in place, so that nothing jumps. */
   keep: Set<string>;
-}
+};
 
 const NOT_DONE = STATUSES.filter((status) => status !== "Done");
 
 /** How the page starts: everything that is not done. */
-export const everything: Filter = { category: "", statuses: NOT_DONE, priorities: [], tags: [], query: "", keep: new Set() };
+export const everything: Filter = {
+  category: "",
+  statuses: NOT_DONE,
+  priorities: [],
+  tags: [],
+  query: "",
+  keep: new Set(),
+};
 
-export interface ActiveFilter {
+export type ActiveFilter = {
   name: "Status" | "Priority" | "Tags";
   /** Nothing means that any value fits. */
   chosen: string[];
-}
+};
 
 /** The menu's filters that are on. The category and the search show by themselves that they are. */
 export function activeFilters({ statuses, priorities, tags }: Filter): ActiveFilter[] {
-  const startsSo = statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
+  const startsSo =
+    statuses.length === NOT_DONE.length && NOT_DONE.every((status) => statuses.includes(status));
   const isAny = statuses.length === STATUSES.length;
   return [
-    ...(startsSo ? [] : [{ name: "Status" as const, chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)) }]),
+    ...(startsSo
+      ? []
+      : [
+          {
+            name: "Status" as const,
+            chosen: isAny ? [] : STATUSES.filter((status) => statuses.includes(status)),
+          },
+        ]),
     ...(priorities.length ? [{ name: "Priority" as const, chosen: priorities.toSorted() }] : []),
     ...(tags.length ? [{ name: "Tags" as const, chosen: tags }] : []),
   ];
@@ -50,13 +67,22 @@ export function related(todos: WorkedTodo[], id: string) {
   };
 }
 
-const fits = <T>(chosen: T[], values: T[]) => !chosen.length || values.some((value) => chosen.includes(value));
+const fits = <T>(chosen: T[], values: T[]) =>
+  !chosen.length || values.some((value) => chosen.includes(value));
 
 function matches(todo: WorkedTodo, filter: Filter) {
-  const text = [todo.id, todo.title, ...todo.externalBlockers.map(({ text }) => text), words(todo.details), ...todo.tags, ...todo.steps.map((step) => step.text)];
+  const text = [
+    todo.id,
+    todo.title,
+    ...todo.externalBlockers.map((blocker) => blocker.text),
+    words(todo.details),
+    ...todo.tags,
+    ...todo.steps.map((step) => step.text),
+  ];
   return (
     (!filter.category || todo.category === filter.category) &&
-    (filter.keep.has(todo.id) || (fits(filter.statuses, [todo.status]) && fits(filter.priorities, [todo.priority]))) &&
+    (filter.keep.has(todo.id) ||
+      (fits(filter.statuses, [todo.status]) && fits(filter.priorities, [todo.priority]))) &&
     fits(filter.tags, todo.tags) &&
     text.join("\n").toLowerCase().includes(filter.query.trim().toLowerCase())
   );
@@ -75,75 +101,116 @@ export function arrange(todos: WorkedTodo[], order: string[], filter: Filter) {
 /** A date as the day and the date, such as "Mon, Dec 21". The year stands there only when it is another one. */
 function dateText(date: string, today: string) {
   const year = date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" as const };
-  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...year }).format(new Date(`${date}T00:00:00Z`));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    ...year,
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export interface Due {
+export type Due = {
   /** Such as "Mon, Dec 21", after a nearer word for a day that is close or late: "Today (Fri, Dec 18)". */
   text: string;
   /** The same in a few words, for a small card: "Due today". */
   short: string;
   /** It is due today, or late. */
   urgent: boolean;
-}
+};
 
 /** When a to-do is due, seen from today. Both are YYYY-MM-DD in the list's time zone. Nothing without a date. */
-export function dueOf({ due, status }: Pick<WorkedTodo, "due" | "status">, today: string): Due | undefined {
-  if (!due) return undefined;
+export function dueOf(
+  { due, status }: Pick<WorkedTodo, "due" | "status">,
+  today: string,
+): Due | undefined {
+  if (!due) {
+    return undefined;
+  }
   const date = dateText(due, today);
   const days = (Date.parse(due) - Date.parse(today)) / 86_400_000;
   // A done to-do is no longer late.
-  if (status === "Done" || days > 1) return { text: date, short: `Due ${date}`, urgent: false };
-  if (days === 1) return { text: `Tomorrow (${date})`, short: "Due tomorrow", urgent: false };
-  if (days === 0) return { text: `Today (${date})`, short: "Due today", urgent: true };
+  if (status === "Done" || days > 1) {
+    return { text: date, short: `Due ${date}`, urgent: false };
+  }
+  if (days === 1) {
+    return { text: `Tomorrow (${date})`, short: "Due tomorrow", urgent: false };
+  }
+  if (days === 0) {
+    return { text: `Today (${date})`, short: "Due today", urgent: true };
+  }
   const late = days === -1 ? "1 day late" : `${-days} days late`;
   return { text: `${late} (${date})`, short: late, urgent: true };
 }
 
-export interface Lane {
+export type Lane = {
   name: string;
   /** One for each column, the same ones in every lane. */
   cells: { status: Status; todos: WorkedTodo[] }[];
-}
+};
 
 /** Puts to-dos on a board: a lane for each category that has any, and a column for each chosen status. */
 export function byLane(todos: WorkedTodo[], categories: string[], chosen: Status[]): Lane[] {
-  const columns = STATUSES.filter((status) => fits(chosen, [status]) || todos.some((todo) => todo.status === status));
+  const columns = STATUSES.filter(
+    (status) => fits(chosen, [status]) || todos.some((todo) => todo.status === status),
+  );
   return categories
     .map((name) => ({ name, own: todos.filter((todo) => todo.category === name) }))
     .filter(({ own }) => own.length)
-    .map(({ name, own }) => ({ name, cells: columns.map((status) => ({ status, todos: own.filter((todo) => todo.status === status) })) }));
+    .map(({ name, own }) => ({
+      name,
+      cells: columns.map((status) => ({
+        status,
+        todos: own.filter((todo) => todo.status === status),
+      })),
+    }));
 }
 
 /** How the List view sorts its cards. */
 export type Sort = "priority" | "due" | "title";
 
-export interface CardGroup {
+export type CardGroup = {
   /** Stays the same when the name counts something. */
   key: string;
   name: string;
   todos: WorkedTodo[];
-}
+};
 
 const SORTS: Record<Sort, { name: string; compare?: (a: WorkedTodo, b: WorkedTodo) => number }> = {
   // What `arrange` gives is sorted by priority.
   priority: { name: "priority" },
   // The ones without a date come last.
   due: { name: "due date", compare: (a, b) => (a.due || "9999").localeCompare(b.due || "9999") },
-  title: { name: "title", compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }) },
+  title: {
+    name: "title",
+    compare: (a, b) => a.title.localeCompare(b.title, "en", { numeric: true }),
+  },
 };
 export const sortName = (sort: Sort) => SORTS[sort].name;
 
 /** Sorts what `arrange` found for the List view: first what there is to do, then what is done. */
-export function cardGroups({ open, done }: ReturnType<typeof arrange>, sort: Sort, category: string): CardGroup[] {
+export function cardGroups(
+  { open, done }: ReturnType<typeof arrange>,
+  sort: Sort,
+  category: string,
+): CardGroup[] {
   const { name, compare } = SORTS[sort];
   const sorted = (todos: WorkedTodo[]) => (compare ? todos.toSorted(compare) : todos);
   const left = open.filter((todo) => todo.status !== "Done").length;
   return [
-    { key: "open", name: `${left} to do${category && ` in ${category}`}, by ${name}`, todos: sorted(open) },
+    {
+      key: "open",
+      name: `${left} to do${category && ` in ${category}`}, by ${name}`,
+      todos: sorted(open),
+    },
     { key: "done", name: `${done.length} done`, todos: sorted(done) },
   ].filter(({ todos }) => todos.length);
 }
 
 /** The Deps view shows what is still in the way, so only the category and the search narrow them. */
-export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({ ...everything, category, query, keep });
+export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({
+  ...everything,
+  category,
+  query,
+  keep,
+});

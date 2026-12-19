@@ -12,15 +12,24 @@ export const VENDORED = `${ROOT}/plugin/skills/todo/assets/page/vendor/virtual-c
 export async function vendorVirtualCore() {
   const folder = `${ROOT}/node_modules/${PACKAGE}`;
   const { version } = await Bun.file(`${folder}/package.json`).json();
-  const license = (await Bun.file(`${folder}/LICENSE`).text()).trim().replaceAll(/^/gm, " * ").replaceAll(/ +$/gm, "");
+  const licenseText = await Bun.file(`${folder}/LICENSE`).text();
+  const license = licenseText.trim().replaceAll(/^/gmu, " * ").replaceAll(/ +$/gmu, "");
   const entry = `${ROOT}/virtual-core-entry.ts`;
-  const { outputs } = await Bun.build({
+  const {
+    outputs: [output],
+  } = await Bun.build({
     entrypoints: [entry],
-    files: { [entry]: `export { defaultRangeExtractor, observeWindowOffset, observeWindowRect, Virtualizer, windowScroll } from "${PACKAGE}";` },
+    files: {
+      [entry]: `export { defaultRangeExtractor, observeWindowOffset, observeWindowRect, Virtualizer, windowScroll } from "${PACKAGE}";`,
+    },
     target: "browser",
     define: { "process.env.NODE_ENV": '"production"' },
   });
-  return `/*!\n * ${PACKAGE} ${version}, made by \`bun run vendor\`. Don't edit it.\n *\n${license}\n */\n${(await outputs[0]!.text()).replaceAll(/^\/\/ .*\n/gm, "")}`;
+  if (!output) {
+    throw new Error(`${PACKAGE} was not built`);
+  }
+  const code = await output.text();
+  return `/*!\n * ${PACKAGE} ${version}, made by \`bun run vendor\`. Don't edit it.\n *\n${license}\n */\n${code.replaceAll(/^\/\/ .*\n/gmu, "")}`;
 }
 
 if (import.meta.main) {

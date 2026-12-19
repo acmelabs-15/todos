@@ -7,39 +7,56 @@ import type { Change, Step, Todo } from "./list";
 export const STATUSES = ["To do", "In progress", "Blocked", "Done"] as const;
 export type Status = (typeof STATUSES)[number];
 
-export interface WorkedStep extends Step {
+export type WorkedStep = {
   /** Its own blockers and its to-do's, without the ones that are done. */
   openBlockers: string[];
-}
+} & Step;
 
-export interface WorkedTodo extends Todo {
+export type WorkedTodo = {
   status: Status;
   steps: WorkedStep[];
   openBlockers: string[];
   /** The first open step that nothing blocks, or else the first open step. */
   nextStep: WorkedStep | undefined;
-}
+} & Todo;
 
-const isDone = (todo: Todo) => (todo.steps.length ? todo.steps.every((step) => step.done) : todo.done);
+const isDone = (todo: Todo) =>
+  todo.steps.length ? todo.steps.every((step) => step.done) : todo.done;
+
+/** The to-do that an ID belongs to, its own or a step's. */
+export const todoOf = (id: string) => id.replace(/\..*$/su, "");
 
 /** One name for each fact that can change, so that a newer change takes the place of an older one. */
 export const keyOf = ({ id, fact }: Pick<Change, "id" | "fact">) => `${id}.${fact}`;
 
 /** What a list says about the fact that a change is about. Nothing when the to-do or the step is not there. */
-export function factOf(todos: Todo[], { id, fact }: Pick<Change, "id" | "fact">): Change["value"] | undefined {
+export function factOf(
+  todos: Todo[],
+  { id, fact }: Pick<Change, "id" | "fact">,
+): Change["value"] | undefined {
   const todo = todos.find((each) => each.id === todoOf(id));
-  if (!todo) return undefined;
-  if (fact === "review") return "";
-  if (fact === "blockedBy") return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
-  if (fact !== "done") return todo[fact];
+  if (!todo) {
+    return undefined;
+  }
+  if (fact === "review") {
+    return "";
+  }
+  if (fact === "blockedBy") {
+    return [todo, ...todo.steps].find((item) => item.id === id)?.blockedBy.join(", ");
+  }
+  if (fact !== "done") {
+    return todo[fact];
+  }
   // With steps, only they can be done.
   return todo.steps.length ? todo.steps.find((step) => step.id === id)?.done : todo.done;
 }
 
 function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
   const changed = new Map(changes.map((change) => [keyOf(change), change.value]));
-  const now = <T>(id: string, fact: Change["fact"], value: T) => (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
-  const blockers = ({ id, blockedBy }: { id: string; blockedBy: string[] }) => now(id, "blockedBy", blockedBy.join(", ")).split(", ").filter(Boolean);
+  const now = <T>(id: string, fact: Change["fact"], value: T) =>
+    (changed.get(`${id}.${fact}`) as T | undefined) ?? value;
+  const blockers = ({ id, blockedBy }: { id: string; blockedBy: string[] }) =>
+    now(id, "blockedBy", blockedBy.join(", ")).split(", ").filter(Boolean);
   return todos.map((todo) => ({
     ...todo,
     blockedBy: blockers(todo),
@@ -47,13 +64,21 @@ function applyChanges(todos: Todo[], changes: Change[]): Todo[] {
     started: now(todo.id, "started", todo.started),
     priority: now(todo.id, "priority", todo.priority),
     suggestion: now(todo.id, "suggestion", todo.suggestion),
-    steps: todo.steps.map((step) => ({ ...step, blockedBy: blockers(step), done: now(step.id, "done", step.done) })),
+    steps: todo.steps.map((step) => ({
+      ...step,
+      blockedBy: blockers(step),
+      done: now(step.id, "done", step.done),
+    })),
   }));
 }
 
 function statusOf(todo: Todo, openBlockers: string[]): Status {
-  if (isDone(todo)) return "Done";
-  if (todo.externalBlockers.length || openBlockers.length) return "Blocked";
+  if (isDone(todo)) {
+    return "Done";
+  }
+  if (todo.externalBlockers.length || openBlockers.length) {
+    return "Blocked";
+  }
   return todo.started || todo.steps.some((step) => step.done) ? "In progress" : "To do";
 }
 
@@ -81,26 +106,40 @@ export function workOut(todos: Todo[], changes: Change[] = []): WorkedTodo[] {
     const open = steps.filter((step) => !step.done);
     const nextStep = open.find((step) => !step.openBlockers.length) ?? open[0];
     const openBlockers = isDone(todo) ? [] : stillOpen(todo.blockedBy);
-    return { ...todo, steps, openBlockers, nextStep, status: statusOf(todo, nextStep?.openBlockers ?? openBlockers) };
+    return {
+      ...todo,
+      steps,
+      openBlockers,
+      nextStep,
+      status: statusOf(todo, nextStep?.openBlockers ?? openBlockers),
+    };
   });
 }
 
-/** The to-do that an ID belongs to, its own or a step's. */
-export const todoOf = (id: string) => id.split(".")[0]!;
-
-const otherTodos = (todo: Todo, ids: string[]) => new Set(ids.map(todoOf).filter((id) => id !== todo.id));
+const otherTodos = (todo: Todo, ids: string[]) =>
+  new Set(ids.map(todoOf).filter((id) => id !== todo.id));
 
 /** The other to-dos that a to-do or one of its steps waits for, also the ones that are done. */
-export const blockersOf = (todo: Todo) => otherTodos(todo, [todo, ...todo.steps].flatMap((item) => item.blockedBy));
+export const blockersOf = (todo: Todo) =>
+  otherTodos(
+    todo,
+    [todo, ...todo.steps].flatMap((item) => item.blockedBy),
+  );
 
 /** The other to-dos that still hold up a to-do or one of its steps. */
-export const openBlockersOf = (todo: WorkedTodo) => otherTodos(todo, [todo, ...todo.steps].flatMap((item) => item.openBlockers));
+export const openBlockersOf = (todo: WorkedTodo) =>
+  otherTodos(
+    todo,
+    [todo, ...todo.steps].flatMap((item) => item.openBlockers),
+  );
 
 /** The to-dos that wait for each to-do, by ID. */
 export function neededFor(todos: WorkedTodo[]): Map<string, string[]> {
   const waiting = new Map<string, string[]>();
   for (const todo of todos) {
-    for (const blocker of openBlockersOf(todo)) waiting.set(blocker, [...(waiting.get(blocker) ?? []), todo.id]);
+    for (const blocker of openBlockersOf(todo)) {
+      waiting.set(blocker, [...(waiting.get(blocker) ?? []), todo.id]);
+    }
   }
   return waiting;
 }
@@ -114,11 +153,19 @@ export function orderOf(todos: WorkedTodo[]): string[] {
   const waiting = neededFor(todos);
 
   const urgency = (id: string, seen = new Set<string>()): string => {
-    if (seen.has(id)) return "~";
+    if (seen.has(id)) {
+      return "~";
+    }
     seen.add(id);
     const todo = byId.get(id);
-    const own = todo ? `${todo.priority} ${todo.due || "9999"}` : "~";
-    return [own, ...(waiting.get(id) ?? []).map((other) => urgency(other, seen))].toSorted()[0]!;
+    let most = todo ? `${todo.priority} ${todo.due || "9999"}` : "~";
+    for (const other of waiting.get(id) ?? []) {
+      const theirs = urgency(other, seen);
+      if (theirs < most) {
+        most = theirs;
+      }
+    }
+    return most;
   };
   const left = todos
     .map((todo) => ({ todo, urgency: urgency(todo.id) }))
@@ -127,10 +174,11 @@ export function orderOf(todos: WorkedTodo[]): string[] {
 
   const order: string[] = [];
   while (left.length) {
-    const isFree = (todo: WorkedTodo) => [...openBlockersOf(todo)].every((id) => order.includes(id) || !byId.has(id));
+    const isFree = (todo: WorkedTodo) =>
+      [...openBlockersOf(todo)].every((id) => order.includes(id) || !byId.has(id));
     // Two to-dos can each need one step of the other. Then the more urgent one goes first.
     const next = left.findIndex(isFree);
-    order.push(left.splice(Math.max(next, 0), 1)[0]!.id);
+    order.push(...left.splice(Math.max(next, 0), 1).map((todo) => todo.id));
   }
   return order;
 }

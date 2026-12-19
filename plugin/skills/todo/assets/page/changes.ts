@@ -4,8 +4,10 @@
  */
 import type { Change, ListDocument, Todo } from "../../scripts/list";
 import { factOf, keyOf } from "../../scripts/todo-rules";
-import { type Connectors, type Database, findConnectors } from "./claude";
-import { isSeen, nextChange, type SavedChange, type SyncState, syncState } from "./sync";
+import { findConnectors } from "./claude";
+import type { Connectors, Database } from "./claude";
+import { isSeen, nextChange, syncState } from "./sync";
+import type { SavedChange, SyncState } from "./sync";
 
 type List = Pick<ListDocument, "syncTaskId" | "syncedAt">;
 
@@ -32,7 +34,9 @@ export function createChanges(changed: () => void, now = () => Date.now()) {
   let madeAt = "";
 
   const waiting = (): SavedChange[] =>
-    [...new Map<string, SavedChange | undefined>([...kept, ...unsaved]).values()].filter((change) => change !== undefined);
+    [...new Map<string, SavedChange | undefined>([...kept, ...unsaved]).values()].filter(
+      (change) => change !== undefined,
+    );
 
   function state(list: List | undefined): SyncState {
     const changes = waiting();
@@ -49,27 +53,43 @@ export function createChanges(changed: () => void, now = () => Date.now()) {
     );
   }
 
-  function write(key: string, change: SavedChange | undefined) {
+  /** Writes one change to its document, after the write before it. It always settles, also when the write fails. */
+  async function send(
+    document: ReturnType<Database["doc"]>,
+    key: string,
+    change: SavedChange | undefined,
+  ) {
+    try {
+      await writing.get(key);
+      await (change ? document.set(change) : document.delete());
+      if (change) {
+        kept.set(key, change);
+      } else {
+        kept.delete(key);
+      }
+    } catch {
+      saveFailed = true;
+    }
+  }
+
+  /** Waits for a write. Only the last one for a fact says that the fact is saved. */
+  async function settle(key: string, sent: Promise<void>) {
+    await sent;
+    if (writing.get(key) !== sent) {
+      return;
+    }
+    writing.delete(key);
+    unsaved.delete(key);
+    saving.delete(key);
+    changed();
+  }
+
+  function write(db: Database, key: string, change: SavedChange | undefined) {
     unsaved.set(key, change);
     saving.add(key);
-    const document = database!.doc(`changes/${key}`);
-    const settled = (writing.get(key) ?? Promise.resolve())
-      .then(() => (change ? document.set(change) : document.delete()))
-      .then(() => {
-        if (change) kept.set(key, change);
-        else kept.delete(key);
-      })
-      .catch(() => {
-        saveFailed = true;
-      })
-      .then(() => {
-        if (writing.get(key) !== settled) return;
-        writing.delete(key);
-        unsaved.delete(key);
-        saving.delete(key);
-        changed();
-      });
-    writing.set(key, settled);
+    const sent = send(db.doc(`changes/${key}`), key, change);
+    writing.set(key, sent);
+    void settle(key, sent);
   }
 
   return {
@@ -87,24 +107,37 @@ export function createChanges(changed: () => void, now = () => Date.now()) {
       return Boolean(madeAt);
     },
     save(changes: Change[], { todos, list }: { todos: Todo[]; list: List | undefined }) {
-      if (!database) return changed();
+      if (!database) {
+        return changed();
+      }
       const isSyncing = state(list).name === "syncing";
       startFailed = false;
       saveFailed = false;
       for (const change of changes) {
         const inDoc = factOf(todos, change);
-        if (inDoc === undefined) continue;
+        if (inDoc === undefined) {
+          continue;
+        }
         const key = keyOf(change);
         const last = waiting().find((each) => keyOf(each) === key);
-        const next = nextChange({ change, inDoc, seen: isSyncing || isSeen(last, run.startedAt), now: now() });
-        if (next) madeAt = next.at;
-        write(key, next);
+        const next = nextChange({
+          change,
+          inDoc,
+          seen: isSyncing || isSeen(last, run.startedAt),
+          now: now(),
+        });
+        if (next) {
+          madeAt = next.at;
+        }
+        write(database, key, next);
       }
       changed();
     },
     /** Starts the list's sync task, which brings the changes into the doc. */
     async startRun(list: List | undefined) {
-      if (isStarting || saving.size || !database || !list?.syncTaskId || !waiting().length) return;
+      if (isStarting || saving.size || !database || !list?.syncTaskId || !waiting().length) {
+        return;
+      }
       isStarting = true;
       startFailed = false;
       changed();
@@ -112,8 +145,12 @@ export function createChanges(changed: () => void, now = () => Date.now()) {
       const startedAt = new Date(now()).toISOString();
       try {
         connectors ??= await findConnectors();
-        if (!connectors) throw new Error("this viewer can't start a sync run");
-        await connectors.callTool("Claude Code Remote", "fire_trigger", { trigger_id: list.syncTaskId });
+        if (!connectors) {
+          throw new Error("this viewer can't start a sync run");
+        }
+        await connectors.callTool("Claude Code Remote", "fire_trigger", {
+          trigger_id: list.syncTaskId,
+        });
         run = { ...run, startedAt };
         await database.doc("meta/sync").set({ startedAt });
       } catch (error) {

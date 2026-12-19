@@ -1,39 +1,46 @@
 /** The parts of the artifact runtime that this page uses. */
 
-interface Snapshot {
+type Snapshot = {
   id: string;
   exists: boolean;
-  data(): Record<string, unknown>;
+  data: () => Record<string, unknown>;
   metadata?: { fromCache?: boolean };
-}
+};
 
-interface Snapshots {
+type Snapshots = {
   docs: Snapshot[];
   metadata?: { fromCache?: boolean };
-}
+};
 
 type Unsubscribe = () => void;
 
-export interface Database {
-  doc(path: string): {
-    get(): Promise<Snapshot>;
-    set(data: object): Promise<void>;
-    delete(): Promise<void>;
-    onSnapshot(next: (snapshot: Snapshot) => void, failed: (error: Error) => void): Unsubscribe;
+export type Database = {
+  doc: (path: string) => {
+    get: () => Promise<Snapshot>;
+    set: (data: object) => Promise<void>;
+    delete: () => Promise<void>;
+    onSnapshot: (next: (snapshot: Snapshot) => void, failed: (error: Error) => void) => Unsubscribe;
   };
-  collection(path: string): {
-    onSnapshot(next: (snapshots: Snapshots) => void, failed: (error: Error) => void): Unsubscribe;
+  collection: (path: string) => {
+    onSnapshot: (
+      next: (snapshots: Snapshots) => void,
+      failed: (error: Error) => void,
+    ) => Unsubscribe;
   };
-}
+};
 
-export interface Connectors {
-  callTool(server: string, tool: string, input: object): Promise<unknown>;
-}
+export type Connectors = {
+  callTool: (server: string, tool: string, input: object) => Promise<unknown>;
+};
+
+type Capabilities = { db: Database; mcp: Connectors };
+
+type Claude = {
+  use: <Name extends keyof Capabilities>(name: Name) => Promise<Capabilities[Name] | null>;
+};
 
 declare global {
-  interface Window {
-    claude?: { use(name: "db"): Promise<Database | null>; use(name: "mcp"): Promise<Connectors | null> };
-  }
+  var claude: Claude | undefined;
 }
 
 /** Finds a capability, or null when this viewer does not have it. */

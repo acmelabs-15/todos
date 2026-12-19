@@ -1,8 +1,20 @@
 import { describe, expect, test } from "bun:test";
-import { arrange, byLane, cardGroups, activeFilters, dueOf, everything, type Filter, related, withoutMenu } from "../arrange";
-import type { List } from "../../../scripts/list";
-import { type Status, workOut } from "../../../scripts/todo-rules";
+
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
+import type { List } from "../../../scripts/list";
+import { workOut } from "../../../scripts/todo-rules";
+import type { Status } from "../../../scripts/todo-rules";
+import {
+  arrange,
+  byLane,
+  cardGroups,
+  activeFilters,
+  dueOf,
+  everything,
+  related,
+  withoutMenu,
+} from "../arrange";
+import type { Filter } from "../arrange";
 
 const ids = (todos: { id: string }[]) => todos.map((todo) => todo.id);
 type Change = (todos: List["todos"]) => void;
@@ -11,10 +23,15 @@ function worked(change: Change = () => {}) {
   change(todos);
   return workOut(todos);
 }
-const finishBlanket: Change = (todos) => void (todos[1]!.steps[0]!.done = true);
+const finishBlanket: Change = (todos) => {
+  todos[1]!.steps[0]!.done = true;
+};
 
 function shown(filter: Partial<Filter> = {}, change?: Change) {
-  const { open, done } = arrange(worked(change), ["T-001", "T-002", "T-003"], { ...everything, ...filter });
+  const { open, done } = arrange(worked(change), ["T-001", "T-002", "T-003"], {
+    ...everything,
+    ...filter,
+  });
   return { open: ids(open), done: ids(done) };
 }
 
@@ -29,34 +46,64 @@ describe("what a to-do's detail links to", () => {
     expect(ids(related(worked(finishBlanket), "T-003").blockedBy)).toEqual(["T-002"]);
   });
   test("leaves out the to-do itself when one of its steps waits for another", () => {
-    const own: Change = (todos) => void (todos[0]!.steps[2]!.blockedBy = ["T-001.2"]);
+    const own: Change = (todos) => {
+      todos[0]!.steps[2]!.blockedBy = ["T-001.2"];
+    };
     expect(related(worked(own), "T-001")).toEqual({ blockedBy: [], blocks: [] });
   });
 });
 
 describe("the list", () => {
-  const groups = (sort: "priority" | "due" | "title", filter: Partial<Filter> = {}, change?: Change) =>
-    cardGroups(arrange(worked(change), ["T-002", "T-001", "T-003"], { ...everything, ...filter }), sort, filter.category ?? "").map(({ name, todos }) => [name, ...ids(todos)]);
-  const titles: Change = (todos) => todos.forEach((todo, index) => (todo.title = ["Wash 10 cups", "Wash 9 cups", "Air the tent"][index]!));
+  const groups = (
+    sort: "priority" | "due" | "title",
+    filter: Partial<Filter> = {},
+    change?: Change,
+  ) =>
+    cardGroups(
+      arrange(worked(change), ["T-002", "T-001", "T-003"], { ...everything, ...filter }),
+      sort,
+      filter.category ?? "",
+    ).map(({ name, todos }) => [name, ...ids(todos)]);
+  const titles: Change = (todos) => {
+    for (const [index, title] of ["Wash 10 cups", "Wash 9 cups", "Air the tent"].entries()) {
+      todos[index]!.title = title;
+    }
+  };
   test("keeps the order it is given, by priority, under one heading", () => {
     expect(groups("priority")).toEqual([["3 to do, by priority", "T-002", "T-001", "T-003"]]);
-    expect(groups("priority", { category: "Home" })).toEqual([["2 to do in Home, by priority", "T-002", "T-001"]]);
+    expect(groups("priority", { category: "Home" })).toEqual([
+      ["2 to do in Home, by priority", "T-002", "T-001"],
+    ]);
   });
   test("sorts by title the way a person does, with 9 before 10", () => {
     expect(groups("title", {}, titles)).toEqual([["3 to do, by title", "T-003", "T-002", "T-001"]]);
   });
   test("sorts by due date in one list, with the ones that have none at the end", () => {
-    const dates: Change = (todos) => todos.forEach((todo, index) => (todo.due = ["2030-07-01", "", "2030-05-30"][index]!));
+    const dates: Change = (todos) => {
+      for (const [index, due] of ["2030-07-01", "", "2030-05-30"].entries()) {
+        todos[index]!.due = due;
+      }
+    };
     expect(groups("due", {}, dates)).toEqual([["3 to do, by due date", "T-003", "T-001", "T-002"]]);
   });
   test("puts what is done at the end, and leaves empty groups out", () => {
-    expect(groups("due", { statuses: [] }, finishBlanket)).toEqual([["2 to do, by due date", "T-001", "T-003"], ["1 done", "T-002"]]);
+    expect(groups("due", { statuses: [] }, finishBlanket)).toEqual([
+      ["2 to do, by due date", "T-001", "T-003"],
+      ["1 done", "T-002"],
+    ]);
     expect(groups("title", { query: "zzz" })).toEqual([]);
   });
 });
 
 test("the view without the menus keeps only the category and the search", () => {
-  const filter: Filter = { ...everything, category: "Home", query: "tent", statuses: ["Done"], priorities: ["P0"], tags: ["#quick"] };
+  const filter: Filter = {
+    ...everything,
+    category: "Home",
+    query: "tent",
+    statuses: ["Done"],
+    priorities: ["P0"],
+    tags: ["#quick"],
+  };
   expect(withoutMenu(filter)).toEqual({ ...everything, category: "Home", query: "tent" });
 });
 
@@ -65,7 +112,9 @@ describe("the board", () => {
   const lanes = (change?: Change) =>
     byLane(worked(change), ["Garden", "Home", "Errands"], open).map(({ name, cells }) => [
       name,
-      ...cells.filter(({ todos }) => todos.length).map(({ status, todos }) => `${status}: ${ids(todos)}`),
+      ...cells
+        .filter(({ todos }) => todos.length)
+        .map(({ status, todos }) => `${status}: ${ids(todos)}`),
     ]);
   test("puts each to-do in its category's lane and its status's column, and leaves empty lanes out", () => {
     expect(lanes()).toEqual([
@@ -74,11 +123,13 @@ describe("the board", () => {
     ]);
   });
   test("has the same columns in every lane", () => {
-    for (const { cells } of byLane(worked(), ["Garden", "Home"], open))
+    for (const { cells } of byLane(worked(), ["Garden", "Home"], open)) {
       expect(cells.map(({ status }) => status)).toEqual(open);
+    }
   });
   test("has a column for each chosen status, and for all of them when none is chosen", () => {
-    const columns = (statuses: Status[]) => byLane(worked(), ["Home"], statuses)[0]!.cells.map(({ status }) => status);
+    const columns = (statuses: Status[]) =>
+      byLane(worked(), ["Home"], statuses)[0]!.cells.map(({ status }) => status);
     expect(columns(["Blocked", "To do"])).toEqual(["To do", "In progress", "Blocked"]);
     expect(columns([])).toEqual([...open, "Done"]);
   });
@@ -93,10 +144,17 @@ describe("which to-dos show", () => {
   });
   test("done ones only when they are asked for", () => {
     expect(shown({}, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: [] });
-    expect(shown({ statuses: [] }, finishBlanket)).toEqual({ open: ["T-001", "T-003"], done: ["T-002"] });
+    expect(shown({ statuses: [] }, finishBlanket)).toEqual({
+      open: ["T-001", "T-003"],
+      done: ["T-002"],
+    });
   });
   test("one that was just finished stays where it was", () => {
-    expect(shown({ keep: new Set(["T-002"]) }, finishBlanket).open).toEqual(["T-001", "T-002", "T-003"]);
+    expect(shown({ keep: new Set(["T-002"]) }, finishBlanket).open).toEqual([
+      "T-001",
+      "T-002",
+      "T-003",
+    ]);
   });
   test("by category", () => expect(shown({ category: "Garden" }).open).toEqual(["T-003"]));
   test("with any of the chosen values, in every filter that has one", () => {
@@ -108,12 +166,20 @@ describe("which to-dos show", () => {
   test("only the done ones when Done is the only chosen status", () => {
     expect(shown({ statuses: ["Done"] }, finishBlanket)).toEqual({ open: [], done: ["T-002"] });
   });
-  test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])("by the words %p, wherever they stand", (query) => {
-    expect(shown({ query }).open).toEqual(["T-002"]);
-  });
+  test.each([["blanket"], ["ORDER one"], ["t-002"], ["  online "]])(
+    "by the words %p, wherever they stand",
+    (query) => {
+      expect(shown({ query }).open).toEqual(["T-002"]);
+    },
+  );
   test("by words in its details and in its external blockers", () => {
     expect(shown({ query: "shade" }).open).toEqual(["T-001"]);
-    expect(shown({ query: "permit" }, (todos) => (todos[0]!.externalBlockers = [{ text: "The permit", url: "" }])).open).toEqual(["T-001"]);
+    expect(
+      shown(
+        { query: "permit" },
+        (todos) => (todos[0]!.externalBlockers = [{ text: "The permit", url: "" }]),
+      ).open,
+    ).toEqual(["T-001"]);
   });
 });
 
@@ -127,10 +193,17 @@ describe("a due date in words", () => {
     ["2030-06-05", "Wed, Jun 5", "Due Wed, Jun 5", false],
     ["2030-06-20", "Thu, Jun 20", "Due Thu, Jun 20", false],
     ["2031-01-04", "Sat, Jan 4, 2031", "Due Sat, Jan 4, 2031", false],
-  ])("%s is %p", (due, text, short, urgent) => expect(dueOf({ due, status: "To do" }, today)).toEqual({ text, short, urgent }));
+  ])("%s is %p", (due, text, short, urgent) =>
+    expect(dueOf({ due, status: "To do" }, today)).toEqual({ text, short, urgent }),
+  );
   test("is only the date of a to-do that is done, also a late one", () =>
-    expect(dueOf({ due: "2030-05-30", status: "Done" }, today)).toEqual({ text: "Thu, May 30", short: "Due Thu, May 30", urgent: false }));
-  test("is nothing without a date", () => expect(dueOf({ due: "", status: "To do" }, today)).toBeUndefined());
+    expect(dueOf({ due: "2030-05-30", status: "Done" }, today)).toEqual({
+      text: "Thu, May 30",
+      short: "Due Thu, May 30",
+      urgent: false,
+    }));
+  test("is nothing without a date", () =>
+    expect(dueOf({ due: "", status: "To do" }, today)).toBeUndefined());
 });
 
 describe("the filters that are on", () => {
@@ -138,19 +211,26 @@ describe("the filters that are on", () => {
 
   test("are none when the page starts, and for a category or a search", () => {
     expect(on({})).toEqual([]);
-    expect(on({ statuses: [...everything.statuses].reverse() })).toEqual([]);
+    expect(on({ statuses: everything.statuses.toReversed() })).toEqual([]);
     expect(on({ category: "Home", query: "soil" })).toEqual([]);
   });
 
   test("say what they hold, in the order of the menu", () => {
-    expect(on({ statuses: ["Blocked", "To do"], priorities: ["P1", "P0"], tags: ["#quick"] })).toEqual([
+    expect(
+      on({ statuses: ["Blocked", "To do"], priorities: ["P1", "P0"], tags: ["#quick"] }),
+    ).toEqual([
       { name: "Status", chosen: ["To do", "Blocked"] },
       { name: "Priority", chosen: ["P0", "P1"] },
       { name: "Tags", chosen: ["#quick"] },
     ]);
   });
 
-  test.each([[[]], [["To do", "In progress", "Blocked", "Done"]]])("statuses %p mean any status", (statuses) => {
-    expect(on({ statuses: statuses as Status[] })).toMatchObject([{ name: "Status", chosen: [] }]);
-  });
+  test.each([[[]], [["To do", "In progress", "Blocked", "Done"]]])(
+    "statuses %p mean any status",
+    (statuses) => {
+      expect(on({ statuses: statuses as Status[] })).toMatchObject([
+        { name: "Status", chosen: [] },
+      ]);
+    },
+  );
 });

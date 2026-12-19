@@ -12,7 +12,13 @@ const PROMPT = await Bun.file(`${import.meta.dir}/../assets/sync-prompt.md`).tex
 export function buildSyncTask({ title, docUrl, pageUrl, timeZone }: List) {
   const links = { docUrl, pageUrl };
   // A line break in one of these would be a line of the prompt.
-  for (const [part, url] of Object.entries(links)) if (!isArtifactAddress(url)) throw new Error(`the list's ${part} is not the address of an artifact: ${url || "blank"}`);
-  if (!isTimeZone(timeZone)) throw new Error(`the list's time zone does not exist: ${timeZone}`);
+  for (const [part, url] of Object.entries(links)) {
+    if (!isArtifactAddress(url)) {
+      throw new Error(`the list's ${part} is not the address of an artifact: ${url || "blank"}`);
+    }
+  }
+  if (!isTimeZone(timeZone)) {
+    throw new Error(`the list's time zone does not exist: ${timeZone}`);
+  }
   return { name: `To-do sync: ${title}`, prompt: fillTemplate(PROMPT, { ...links, timeZone }) };
 }
