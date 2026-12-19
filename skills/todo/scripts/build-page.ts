@@ -1,0 +1,66 @@
+import type { List } from "./list";
+
+const PAGE = `${import.meta.dir}/../assets/page`;
+const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
+const HISTORY_ROWS = 50;
+
+/** The design system elements that the page uses, by the name of their definition. */
+const COMPONENTS = [
+  "alert", "app-bar", "badge", "block-icon", "button", "card", "card-body", "checkbox", "collapsible", "collapsible-content",
+  "collapsible-trigger", "description-icon", "empty-state", "icon-button",
+  "link", "menu-icon", "schedule-icon", "search", "sidebar", "sidebar-content", "skeleton", "spinner", "status",
+  "switch", "tag", "theme-switcher", "toggle-button",
+];
+
+/** A placeholder in the shape of one to-do: its title, its facts and its next step. */
+const skeleton = (title: string, facts: string, step: string) => `<div class="todo"><acme-card><acme-card-body><div class="bone">
+          <acme-skeleton width="${title}" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="${facts}" height="1rem"></acme-skeleton>
+          <div class="bone-step"><acme-skeleton width="1rem" height="1rem"></acme-skeleton><acme-skeleton width="${step}" height="1rem"></acme-skeleton></div>
+        </div></acme-card-body></acme-card></div>`;
+
+const SKELETONS = [
+  skeleton("45%", "30%", "38%"),
+  skeleton("38%", "42%", "50%"),
+  skeleton("52%", "26%", "34%"),
+  skeleton("34%", "36%", "44%"),
+].join("\n        ");
+
+async function buildScript() {
+  const { outputs } = await Bun.build({ entrypoints: [`${PAGE}/page.ts`], target: "browser" });
+  // A closing tag inside the code would end the script element early.
+  return (await outputs[0]!.text()).replaceAll("</script", "<\\/script");
+}
+
+/** Builds the page as one HTML document. It holds no to-dos: those are in its database. */
+export async function buildPage(list: List) {
+  const [template, styles, script] = await Promise.all([
+    Bun.file(`${PAGE}/page.html`).text(),
+    Bun.file(`${PAGE}/page.css`).text(),
+    buildScript(),
+  ]);
+  const parts: Record<string, string> = {
+    title: Bun.escapeHTML(list.title),
+    docUrl: Bun.escapeHTML(list.docUrl),
+    designSystem: DESIGN_SYSTEM,
+    components: COMPONENTS.map((name) => `import "${DESIGN_SYSTEM}/dist/define/${name}.js";`).join("\n"),
+    skeletons: SKELETONS,
+    styles: styles.trim(),
+    script: script.trim(),
+  };
+  return template.replace(/\{\{(\w+)\}\}/g, (_, part: string) => parts[part]!);
+}
+
+/** The documents of the page's database, by path. */
+export function pageDocuments(list: List, now = new Date().toISOString()): Record<string, object> {
+  const { title, timeZone, docUrl, syncTaskId, categories, tags } = list;
+  return {
+    "meta/list": {
+      notice: "Agents: load the `todo` skill before you change anything here. The doc is the source of truth.",
+      title, timeZone, docUrl, syncTaskId, categories, tags,
+      syncedAt: now,
+    },
+    "meta/history": { rows: list.history.slice(0, HISTORY_ROWS) },
+    ...Object.fromEntries(list.todos.map((todo) => [`todos/${todo.id}`, todo])),
+  };
+}

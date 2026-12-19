@@ -66,21 +66,23 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 04: Show a list on the page
 
-**Description:** The page template: header, categories, filters, to-dos with steps and blockers, and History, drawn from the page's database.
+**Description:** The page template: header, categories, filters and the to-dos as cards in the order to do them, drawn from the page's database.
 
 **Acceptance criteria:**
 - [ ] The header stays in view while scrolling
-- [ ] Loading, empty and failed states each say what is happening
-- [ ] Carries the agent notice and the doc's link in its HTML
+- [ ] A blocker stands before what it blocks, and is as urgent as what it holds up
+- [ ] Skeletons hold the list's shape while it loads; empty and failed states say what is happening
 
 **Verification:**
+- [ ] `bun test tests/arrange.test.ts tests/page.test.ts` passes
 - [ ] Browser check at 360, 768 and 1440 px, light and dark, keyboard only, with a clean console
 
 **Files likely touched:**
-- `skills/todo/assets/page-template.html`
-- `skills/todo/references/page-data.md`
+- `skills/todo/assets/page/page.html`
+- `skills/todo/assets/page/page.css`
+- `skills/todo/assets/page/page.ts`
+- `skills/todo/assets/page/arrange.ts`
 - `skills/todo/scripts/build-page.ts`
-- `tests/page.test.ts`
 
 **Scope:** M
 
@@ -89,7 +91,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Ticks, the sync states and the sync task's prompt join the two artifacts.
 
 **Acceptance criteria:**
-- [ ] A tick shows at once, is saved, and starts one sync run after 20 seconds
+- [ ] A tick shows at once with a spinner until it is saved, and starts one sync run after 20 seconds
 - [ ] A tick made during a run is kept and synced by the next run
 - [ ] A failed or missing sync task leaves the ticks saved and says so
 
@@ -201,3 +203,43 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - `CHANGELOG.md`
 
 **Scope:** S
+
+## Task 13: Open a to-do in detail
+
+**Description:** A drawer with everything about one to-do: its facts, its steps as a stepper, its history, what blocks it and what it blocks.
+
+**Acceptance criteria:**
+- [ ] Each blocker, and each to-do that this one blocks, is a link to its own detail
+- [ ] Each detail has an address, and going back returns to the one before
+- [ ] A step can be ticked from the stepper
+
+**Verification:**
+- [ ] `bun test tests/arrange.test.ts` passes
+- [ ] Browser check: follow a chain of three blockers and come back, with the keyboard only
+
+**Files likely touched:**
+- `skills/todo/assets/page/detail.ts`
+- `skills/todo/assets/page/page.ts`
+- `skills/todo/assets/page/page.css`
+
+**Scope:** M
+
+## Task 14: See the list as a map and by date
+
+**Description:** Two more views of the same to-dos, on a switch above the list.
+
+**Acceptance criteria:**
+- [ ] The map draws an arrow from each blocker to what it blocks, and opens a to-do's detail
+- [ ] The dates view groups the cards into late, today, this week, later and no date
+- [ ] The filters apply to every view
+
+**Verification:**
+- [ ] `bun test tests/arrange.test.ts` passes
+- [ ] The map draws in a published page, not only in the preview
+
+**Files likely touched:**
+- `skills/todo/assets/page/map.ts`
+- `skills/todo/assets/page/arrange.ts`
+- `skills/todo/assets/page/page.ts`
+
+**Scope:** M

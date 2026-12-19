@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  Agents: load the `todo` skill before you change this page or its data.
+  Get it from https://github.com/acmelabs-15/todo.
+
+  This page shows a copy of a list. The doc is the source of truth: {{docUrl}}
+  Change the doc first, then bring this page's database up to date. Never edit
+  the to-dos here alone. The page's code is built from the skill's template.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{title}}: an interactive to-do list. It shows to-dos with their steps, due dates, blockers and links, ticks steps off, filters by category and tag, and syncs each tick to the Claude Doc that holds the list.">
+<link rel="stylesheet" href="{{designSystem}}/styles/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Code:wght@400..700&display=swap">
+<style>
+{{styles}}
+</style>
+<script type="module">
+{{components}}
+</script>
+</head>
+<body>
+<acme-app-bar placement="sticky" id="header">
+  <div slot="start" class="identity">
+    <acme-icon-button id="menu" variant="tertiary" size="small" aria-label="Show categories"><acme-menu-icon></acme-menu-icon></acme-icon-button>
+    <h1>{{title}}</h1>
+  </div>
+  <div slot="end" class="tools">
+    <output id="sync" aria-live="polite"><acme-skeleton width="6rem" height="1rem"></acme-skeleton></output>
+    <acme-button id="retry" variant="secondary" size="small" hidden>Try again</acme-button>
+    <acme-link id="doc" href="{{docUrl}}" target="_blank" rel="noopener" aria-label="Open the doc"><acme-description-icon slot="start"></acme-description-icon><span class="wide">Doc</span></acme-link>
+    <acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher>
+  </div>
+</acme-app-bar>
+
+<div class="layout">
+  <acme-sidebar id="sidebar" aria-label="Categories and tags" collapsible="false" width="13rem">
+    <acme-sidebar-content>
+      <div id="filters" class="filters">
+        <div class="bones" aria-hidden="true">
+          <acme-skeleton width="80%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="60%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="70%" height="1.25rem"></acme-skeleton>
+          <acme-skeleton width="55%" height="1.25rem"></acme-skeleton>
+        </div>
+      </div>
+      <div class="appearance"><acme-theme-switcher class="theme" size="small" aria-label="Appearance"></acme-theme-switcher></div>
+    </acme-sidebar-content>
+  </acme-sidebar>
+
+  <main id="main" aria-busy="true">
+    <p class="sr" id="loading" role="status">Loading to-dos</p>
+    <div class="toolbar">
+      <acme-search id="search" placeholder="Search to-dos" aria-label="Search to-dos"></acme-search>
+      <acme-switch id="done">Show done</acme-switch>
+    </div>
+    <div id="notice"></div>
+    <div id="list">
+      <div class="skeleton-list" aria-hidden="true">
+        <acme-skeleton class="group-bone" width="7rem" height="1.25rem"></acme-skeleton>
+        <div class="todos">
+        {{skeletons}}
+        </div>
+      </div>
+    </div>
+    <div id="history"></div>
+    <footer>
+      Claude keeps this list in <a href="{{docUrl}}" target="_blank" rel="noopener">its doc</a>. Ask Claude to add or change a to-do.
+      <span class="agents">Agents: load the <code>todo</code> skill before you change anything here.</span>
+    </footer>
+  </main>
+</div>
+
+<script type="module">
+{{script}}
+</script>
+</body>
+</html>

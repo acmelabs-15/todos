@@ -1,0 +1,86 @@
+/* Layout only. Colors, type and controls come from the design system. */
+html { scrollbar-gutter: stable; scroll-padding-top: calc(var(--bar-h) + 16px); }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Placeholders show before the design system has loaded, and hold the same space after. */
+acme-skeleton:not(:defined) { display: block; border-radius: var(--r-sm); background: var(--ds-gray-200); }
+
+#header { z-index: 10; display: block; position: sticky; top: 0; }
+.identity, .tools { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.identity h1 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu { display: none; }
+#sync { display: inline-flex; align-items: center; gap: 8px; min-height: 1.5rem; font-size: .875rem; color: var(--text-2); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 32px; max-width: 64rem; margin: 0 auto; padding: 24px; }
+#sidebar { position: sticky; top: calc(var(--bar-h) + 24px); align-self: start; max-height: calc(100dvh - var(--bar-h) - 48px); overflow: auto; }
+
+.filters { display: grid; gap: 24px; }
+.filters h2 { margin: 0 0 8px 12px; font-size: .8125rem; font-weight: 500; color: var(--text-2); }
+.filters ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.filters .tags { display: flex; flex-wrap: wrap; gap: 6px; padding-inline: 12px; }
+.category { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); font: inherit; font-size: .875rem; text-align: start; cursor: pointer; }
+.category:hover { background: var(--comp); color: var(--text); }
+.category[aria-pressed="true"] { background: var(--comp); color: var(--text); font-weight: 600; }
+.category:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
+.category span:last-child { font-variant-numeric: tabular-nums; font-weight: 400; color: var(--text-2); }
+.appearance { padding-inline: 12px; display: none; }
+.bones { display: grid; gap: 18px; padding: 8px 12px; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+#search { flex: 1; max-width: 24rem; }
+#done { flex: none; }
+#notice:not(:empty) { margin-block: 16px; }
+
+.group > h2, .group-bone { margin: 24px 0 12px; }
+.group > h2 { font-size: .875rem; font-weight: 500; line-height: 1.25rem; color: var(--text-2); }
+.todos, .steps { list-style: none; margin: 0; padding: 0; }
+.todos { display: grid; gap: 12px; }
+.todo acme-card { display: block; --acme-card-padding: 16px; }
+/* The same box while the card's own definition is still loading. */
+.todo acme-card:not(:defined) { padding: 16px; border: 1px solid var(--hair); border-radius: var(--r-lg); }
+.title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.title h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.todo[data-done] .title h3 { color: var(--text-2); font-weight: 400; text-decoration: line-through; }
+.title acme-badge { flex: none; }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .875rem; line-height: 1.5rem; color: var(--text-2); }
+.facts .urgent { color: var(--ds-red-900); font-weight: 500; }
+.held { display: flex; gap: 8px; margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); }
+.held acme-icon, .held > :first-child { flex: none; margin-top: 2px; }
+.needed { margin: 4px 0 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); }
+.steps { display: grid; gap: 2px; margin-top: 8px; }
+.step { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.step acme-checkbox { min-width: 0; overflow-wrap: anywhere; }
+.step[data-done] acme-checkbox { color: var(--text-2); }
+.step acme-spinner { flex: none; color: var(--text-2); }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 4px; font-size: .875rem; }
+.more acme-button { margin-inline-start: -12px; }
+.links { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.links:empty { display: none; }
+.notes { margin: 8px 0 0; max-width: 65ch; font-size: .875rem; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+
+.skeleton-list .bone { display: grid; gap: 10px; min-height: 8rem; align-content: start; }
+.skeleton-list .bone-step { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; gap: 8px; min-height: 36px; }
+
+#history { margin-top: 32px; }
+.rows { list-style: none; margin: 8px 0 0; padding: 0; font-size: .875rem; }
+.rows li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; padding-block: 8px; border-top: 1px solid var(--hair); }
+.rows time { color: var(--text-2); }
+.rows span { overflow-wrap: anywhere; }
+footer { margin-top: 32px; padding-block: 16px; border-top: 1px solid var(--hair); font-size: .8125rem; line-height: 1.5; color: var(--text-2); }
+footer a { color: inherit; text-decoration: underline; }
+footer .agents { display: block; }
+
+/* The sidebar is a drawer below this width, which is the design system's own threshold. */
+@media (max-width: 37.4375rem) {
+  #menu { display: inline-flex; }
+  .wide, #header .theme { display: none; }
+  .filters { padding: 20px 8px 0; }
+  .appearance { display: block; padding: 24px 20px; }
+  .identity, .tools { gap: 8px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 16px; }
+  #sidebar { position: static; max-height: none; }
+  .toolbar { flex-wrap: wrap; gap: 8px 16px; }
+  #search { flex-basis: 100%; max-width: none; }
+}

@@ -25,27 +25,30 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 03 | Create a list's doc | task | resolved | 02 | 31c34cd344dc2099ad575769911134392d6ee47a; `bun test`: 63 pass, and a real doc read back equal |
 | 04 | Show a list on the page | task | open | 02 | — |
 | 05 | Tick on the page and sync to the doc | task | open | 03, 04 | — |
-| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05 | — |
+| 06 | Checkpoint: the doc and page work as a pair | checkpoint | open | 01, 02, 03, 04, 05, 13, 14 | — |
 | 07 | Write the skill | task | open | 03, 05, 06 | — |
 | 08 | Evals for triggers and behavior | task | open | 06, 07 | — |
 | 09 | Install from the repository's link | task | open | 06, 07 | — |
 | 10 | Checkpoint: the skill installs and triggers | checkpoint | open | 07, 08, 09 | — |
 | 11 | Compare runs with and without the skill | task | open | 06, 08, 10 | — |
 | 12 | Review and release | task | open | 06, 09, 10, 11 | — |
+| 13 | Open a to-do in detail | task | open | 04 | — |
+| 14 | See the list as a map and by date | task | open | 04, 13 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
 | 1 | 04 |
-| 2 | 05 |
-| 3 | 06 (checkpoint) |
-| 4 | 07 |
-| 5 | 08, 09 |
-| 6 | 10 (checkpoint) |
-| 7 | 11 |
-| 8 | 12 |
+| 2 | 05, 13 |
+| 3 | 14 |
+| 4 | 06 (checkpoint) |
+| 5 | 07 |
+| 6 | 08, 09 |
+| 7 | 10 (checkpoint) |
+| 8 | 11 |
+| 9 | 12 |
 
-Critical path, 8 rows: 04, 05, 06, 07, 08, 10, 11, 12.
+Critical path, 9 rows: 04, 13, 14, 06, 07, 08, 10, 11, 12.
 
 Files that more than one task in a wave touches: none.
 

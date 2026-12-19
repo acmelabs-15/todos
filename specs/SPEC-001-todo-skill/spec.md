@@ -40,9 +40,15 @@ It is made for agents (DEC-005):
 
 - A sticky app header: the list's name, the sync state, a link to the doc, a theme switcher.
 - Categories with open counts in a sidebar, which is a drawer on a phone.
-- To-dos in order of priority, then due date. Each shows its status, due date, tags, what it waits on, blockers, next step, links, notes and steps.
+- Three views of the same to-dos:
+  - **List**: cards in the order to do them. Priority comes first, then the due date. Whatever blocks a to-do stands before it and is as urgent as what it holds up.
+  - **Map**: which to-do blocks which, as a diagram.
+  - **Dates**: the cards by due date: late, today, this week, later.
+- A card shows what matters at a glance: due date, tags, what it waits on, its blockers, what it is needed for, its next step and its links.
+- A detail view for each to-do, with an address of its own. It shows every fact, its steps as a stepper, its history, what blocks it and what it blocks. Each of those is a link to that to-do's detail.
 - Search, a tag filter, show done, and recent History.
 - A blocked step cannot be ticked, and names its blocker.
+- Skeletons in the shape of the list while it loads. A spinner on a step while its tick is saved, and in the header while a sync run works. Nothing jumps when the content arrives.
 
 ## Tech Stack
 
@@ -112,19 +118,22 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18:
 4. As Peter, I want to see whether the page is synced, so that I can trust it.
 5. As Peter, I want to undo a wrong tick, so that a slip costs nothing.
 6. As Peter, I want to see what is due and what is blocked, so that I know what to do next.
-7. As Peter, I want to filter by category and tag, so that I see only what matters now.
-8. As Peter, I want to search my to-dos, so that I find one without scrolling.
-9. As Peter, I want the header to stay in view, so that the sync state is always visible.
-10. As Peter, I want the page to work on my phone, so that I can tick things off anywhere.
-11. As Peter, I want to open the doc from the page and the page from the doc, so that I never hunt for a link.
-12. As Peter, I want several lists, so that a project can have its own.
-13. As Peter, I want a lost page built again from its doc, so that losing the page costs nothing.
-14. As an agent, I want a notice in both artifacts, so that I load the skill before I edit.
-15. As an agent without the skill, I want the rules in the doc, so that I still edit it correctly.
-16. As an agent, I want one template for each artifact, so that every list comes out the same.
-17. As an agent, I want a checker, so that I catch a bad ID, value or blocker cycle before I save.
-18. As a sync run, I want the waiting ticks in one place, so that I apply each one exactly once.
-19. As a new user, I want to point my agent at the repository, so that it installs the skill for me.
+7. As Peter, I want to open a to-do and follow its blockers from one to the next, so that I find what really holds it up.
+8. As Peter, I want to see my to-dos as a list, as a map and by date, so that I can look at them the way the question needs.
+9. As Peter, I want to filter by category and tag, so that I see only what matters now.
+10. As Peter, I want to search my to-dos, so that I find one without scrolling.
+11. As Peter, I want the header to stay in view, so that the sync state is always visible.
+12. As Peter, I want to see that something is loading, saving or syncing, so that I never wonder whether it worked.
+13. As Peter, I want the page to work on my phone, so that I can tick things off anywhere.
+14. As Peter, I want to open the doc from the page and the page from the doc, so that I never hunt for a link.
+15. As Peter, I want several lists, so that a project can have its own.
+16. As Peter, I want a lost page built again from its doc, so that losing the page costs nothing.
+17. As an agent, I want a notice in both artifacts, so that I load the skill before I edit.
+18. As an agent without the skill, I want the rules in the doc, so that I still edit it correctly.
+19. As an agent, I want one template for each artifact, so that every list comes out the same.
+20. As an agent, I want a checker, so that I catch a bad ID, value or blocker cycle before I save.
+21. As a sync run, I want the waiting ticks in one place, so that I apply each one exactly once.
+22. As a new user, I want to point my agent at the repository, so that it installs the skill for me.
 
 ## Out of scope
 
