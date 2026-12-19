@@ -1,5 +1,5 @@
 {
-  "skill_name": "todo",
+  "skill_name": "todos",
   "trigger": {
     "positive": [
       { "prompt": "Make me a to-do list for getting the house ready before my parents visit", "top_k": 1 },

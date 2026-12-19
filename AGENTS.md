@@ -1,6 +1,6 @@
-# Working on todo
+# Working on todos
 
-This repository holds one agent skill, `todo`. It keeps a to-do list as two linked claude.ai artifacts: a doc for agents, which is the source of truth, and an interactive page for people.
+This repository holds one agent skill, `todos`. It keeps a to-do list as two linked claude.ai artifacts: a doc for agents, which is the source of truth, and an interactive page for people.
 
 This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settings.json` turns the plugin on. Start with `brain:using-brain`, then read `docs/agents/workspace.md` and `docs/agents/capabilities.md`.
 
@@ -8,14 +8,14 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 
 | What | Where |
 |---|---|
-| The skill that people install | `plugin/skills/todo/` |
+| The skill that people install | `plugin/skills/todos/` |
 | The tests of a file | `__tests__/` beside it, under the same name with `.test.ts` |
 | The page with sample to-dos | `scripts/preview/` |
 | Sample lists and the evals | `evals/` |
 | The plugin, which is all that people install, with its manifest | `plugin/` |
 | The marketplace file that makes this repository installable | `.claude-plugin/` |
 | How a version goes out | `.changeset/README.md`, `.github/workflows/` |
-| The spec, plan and tasks | `specs/SPEC-001-todo-skill/` |
+| The spec, plan and tasks | `specs/SPEC-001-todos-skill/` |
 | Decisions and research | `docs/decisions/`, `docs/research/` |
 | The words this project uses | `GLOSSARY.md` |
 
@@ -47,10 +47,10 @@ bun run changeset    # notes a change for the next release
 - A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
 - People install `plugin/` and nothing else. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
-- What an agent reads stands in `SKILL.md`, or in `plugin/skills/todo/references/` when only some runs need it. `plugin/skills/todo/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
-- `plugin/skills/todo/` runs without this repository's tools: its scripts need Bun and nothing else.
-- The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `plugin/skills/todo/scripts/build-page.ts`, or the page never loads it.
+- What an agent reads stands in `SKILL.md`, or in `plugin/skills/todos/references/` when only some runs need it. `plugin/skills/todos/assets/` holds what the scripts fill in: the doc, the sync prompt and the page. The table of changes in the sync prompt serves both, so that there is one copy (DEC-029).
+- `plugin/skills/todos/` runs without this repository's tools: its scripts need Bun and nothing else.
+- The page uses `@acmelabs/design-system-browser` at one exact version. Load its skills (`docs/agents/capabilities.md` names them), and read a component's contract and a matching recipe through its MCP before using it. A new component also goes into the list in `plugin/skills/todos/scripts/build-page.ts`, or the page never loads it.
 - Headings are `acme-heading` and paragraphs `acme-text`. Their size comes from a type style class such as `text-heading-16`, because the `size` attribute leaves the line height as it was. Space between the parts of a stack is its `gap`, not a margin.
 - To match a component's color, use the token that the component uses, such as `--accent` for the solid button, and not the palette's blue: the palette looks different on a screen with more colors (RES-004). A test browser doesn't show that.
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
-- `plugin/skills/todo/scripts/__tests__/fixtures/exported-doc.md` is a real export from Claude Docs. When the doc template or the sample list changes, make a doc from the sample and export it again; don't edit the file by hand.
+- `plugin/skills/todos/scripts/__tests__/fixtures/exported-doc.md` is a real export from Claude Docs. When the doc template or the sample list changes, make a doc from the sample and export it again; don't edit the file by hand.

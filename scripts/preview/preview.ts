@@ -3,8 +3,8 @@ import {
   buildPage,
   DESIGN_SYSTEM,
   pageDocuments,
-} from "../../plugin/skills/todo/scripts/build-page";
-import type { List } from "../../plugin/skills/todo/scripts/list";
+} from "../../plugin/skills/todos/scripts/build-page";
+import type { List } from "../../plugin/skills/todos/scripts/list";
 
 const root = `${import.meta.dir}/../..`;
 const installed = `${root}/node_modules/@acmelabs/design-system-browser`;
@@ -67,7 +67,7 @@ export function servePage(list: List, port = 0) {
 }
 
 if (import.meta.main) {
-  const list = await Bun.file(`${root}/evals/fixtures/todo/spring-projects.json`).json();
+  const list = await Bun.file(`${root}/evals/fixtures/todos/spring-projects.json`).json();
   console.log(
     `The page is at ${servePage({ ...list, docUrl: "https://example.com/doc", syncTaskId: "trig_sample" }, 4173).url}`,
   );

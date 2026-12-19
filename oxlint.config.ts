@@ -31,7 +31,7 @@ export default defineConfig({
     },
     {
       // Its parts call each other: an action draws, and what is drawn acts. No order of them suits the rule.
-      files: ["plugin/skills/todo/assets/page/page.ts"],
+      files: ["plugin/skills/todos/assets/page/page.ts"],
       rules: { "no-use-before-define": "off" },
     },
   ],

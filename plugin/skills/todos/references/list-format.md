@@ -1,6 +1,6 @@
 # List Format
 
-How the `todo` skill writes a list: in its doc, and in its page's database. The skill has the steps; this file has the exact form of what they write. Open the section you need when you reach that step. It is not meant to be read top to bottom.
+How the `todos` skill writes a list: in its doc, and in its page's database. The skill has the steps; this file has the exact form of what they write. Open the section you need when you reach that step. It is not meant to be read top to bottom.
 
 ## Table of Contents
 

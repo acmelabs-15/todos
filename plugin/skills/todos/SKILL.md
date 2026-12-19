@@ -1,6 +1,6 @@
 ---
-name: todo
-description: Keeps a person's to-do list as two linked claude.ai artifacts, a doc that agents edit and an interactive page that the person uses. Use when someone asks to make, track or organize a to-do list, chores or things to get done, or to turn notes into one. Use when they add, change, finish, reopen or drop a to-do, ask what to do next, what is due or what is blocked, or say that the sync of their to-do page failed. Use before you change any doc or page that says to load the `todo` skill. Not for an agent's own working checklist, TODO comments in code, an implementation plan or a timed reminder.
+name: todos
+description: Keeps a person's to-do list as two linked claude.ai artifacts, a doc that agents edit and an interactive page that the person uses. Use when someone asks to make, track or organize a to-do list, chores or things to get done, or to turn notes into one. Use when they add, change, finish, reopen or drop a to-do, ask what to do next, what is due or what is blocked, or say that the sync of their to-do page failed. Use before you change any doc or page that says to load the `todos` skill. Not for an agent's own working checklist, TODO comments in code, an implementation plan or a timed reminder.
 license: MIT
 compatibility: Needs Bun 1.4 and tools for Claude Docs, claude.ai artifacts with a database, and scheduled tasks.
 ---
@@ -58,7 +58,7 @@ Is there a list already?
 
 ## The scripts
 
-They are written for Bun and need no packages. `<skill>` is the folder of this file, `plugin/skills/todo` in its repository. Results go to stdout as JSON, messages to stderr.
+They are written for Bun and need no packages. `<skill>` is the folder of this file, `plugin/skills/todos` in its repository. Results go to stdout as JSON, messages to stderr.
 
 ```
 bun <skill>/scripts/todo-list.ts check <list>           # every problem, by name

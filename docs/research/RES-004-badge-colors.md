@@ -25,7 +25,7 @@ One of each. The pink is a fault of the design system, and the page corrects it.
 
 ## Follow-ups
 
-- The design system can mend the blue badge by taking the hue from a stronger blue. Then the correction in `plugin/skills/todo/assets/page/page.css` can go.
+- The design system can mend the blue badge by taking the hue from a stronger blue. Then the correction in `plugin/skills/todos/assets/page/page.css` can go.
 
 ## Next action
 

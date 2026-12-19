@@ -1,4 +1,4 @@
-# Todo
+# Todos
 
 A to-do list that an agent and a person share. The agent works in a doc, the person works on a page, and the two stay the same.
 

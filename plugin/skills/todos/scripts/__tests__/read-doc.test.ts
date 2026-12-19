@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import sample from "../../../../../evals/fixtures/todo/spring-projects.json";
+import sample from "../../../../../evals/fixtures/todos/spring-projects.json";
 import { buildDoc } from "../build-doc";
 import { fillList } from "../fill-list";
 import type { List } from "../list";

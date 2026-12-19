@@ -6,7 +6,7 @@
 const ROOT = new URL("..", import.meta.url).pathname.slice(0, -1);
 const PACKAGE = "@tanstack/virtual-core";
 
-export const VENDORED = `${ROOT}/plugin/skills/todo/assets/page/vendor/virtual-core.js`;
+export const VENDORED = `${ROOT}/plugin/skills/todos/assets/page/vendor/virtual-core.js`;
 
 /** The parts of TanStack Virtual that `card-list.ts` uses, as one file with its license. */
 export async function vendorVirtualCore() {

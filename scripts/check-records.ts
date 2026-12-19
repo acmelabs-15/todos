@@ -87,7 +87,7 @@ async function readRecords(root: string): Promise<Records> {
         return [id, title] as const;
       }),
   );
-  const spec = "specs/SPEC-001-todo-skill";
+  const spec = "specs/SPEC-001-todos-skill";
   return {
     spec: await read(`${spec}/spec.md`),
     plan: await read(`${spec}/tasks/plan.md`),

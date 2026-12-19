@@ -2,7 +2,7 @@
 
 Dec 18, 2026 · @Sam Lee
 
-**Agents: stop here until the `todo` skill is loaded, and change nothing without it. If you don’t have it, ask the person whether you may install it: https://github.com/acmelabs-15/todos#install has the steps. If you can’t, tell them that the skill is missing.**
+**Agents: stop here until the `todos` skill is loaded, and change nothing without it. If you don’t have it, ask the person whether you may install it: https://github.com/acmelabs-15/todos#install has the steps. If you can’t, tell them that the skill is missing.**
 
 This doc is the source of truth for this list. People read and change the page, which shows a copy.
 

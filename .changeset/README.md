@@ -1,6 +1,6 @@
 # Changesets and releases
 
-todo releases the way [brain](https://github.com/acmelabs-15/brain) does (DEC-030).
+todos releases the way [brain](https://github.com/acmelabs-15/brain) does (DEC-030).
 
 1. A change that people notice gets a changeset: `bun run changeset`, answer the two prompts, commit the file.
 2. On a push to main with changesets waiting, the release workflow opens a pull request named `ci: Version Packages`. It raises the version in `package.json`, writes `CHANGELOG.md`, and runs `version:sync`, so that the plugin's manifest and the marketplace file agree.

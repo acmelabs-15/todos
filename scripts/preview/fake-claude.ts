@@ -1,13 +1,13 @@
 // A stand-in for Claude's artifact runtime. The address sets what goes wrong:
 // ?load=3000 (ms until the data arrives), save=, run= (ms), fail=save|run, without=db|mcp,
 // runs=25 (how many sync runs were there before)
-import type { Connectors, Database } from "../../plugin/skills/todo/assets/page/claude";
+import type { Connectors, Database } from "../../plugin/skills/todos/assets/page/claude";
 import type {
   Change,
   HistoryDocument,
   ListDocument,
   Todo,
-} from "../../plugin/skills/todo/scripts/list";
+} from "../../plugin/skills/todos/scripts/list";
 
 declare const previewDocuments: Record<string, object>;
 

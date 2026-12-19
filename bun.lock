@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@acmelabs/todo",
+      "name": "@acmelabs/todos",
       "devDependencies": {
         "@acmelabs/design-system": "0.3.3",
         "@acmelabs/design-system-browser": "0.3.3",

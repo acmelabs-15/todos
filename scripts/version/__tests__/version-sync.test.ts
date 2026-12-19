@@ -15,13 +15,13 @@ async function fixture(
   await mkdir(root, { recursive: true });
   await Bun.write(
     `${root}/package.json`,
-    `${JSON.stringify({ name: "todo", version }, null, 2)}\n`,
+    `${JSON.stringify({ name: "todos", version }, null, 2)}\n`,
   );
   const bodies: Record<string, unknown> = {
-    "plugin/.claude-plugin/plugin.json": { name: "todo", version: "0.0.1" },
+    "plugin/.claude-plugin/plugin.json": { name: "todos", version: "0.0.1" },
     ".claude-plugin/marketplace.json": {
-      name: "todo",
-      plugins: [{ name: "todo", version: "0.0.1", source: "./plugin" }],
+      name: "todos",
+      plugins: [{ name: "todos", version: "0.0.1", source: "./plugin" }],
     },
   };
   for (const [path, body] of Object.entries(bodies)) {
@@ -33,7 +33,7 @@ async function fixture(
 }
 
 beforeAll(async () => {
-  work = await mkdtemp(`${tmpdir()}/todo-version-`);
+  work = await mkdtemp(`${tmpdir()}/todos-version-`);
 });
 
 afterAll(async () => {
@@ -78,7 +78,7 @@ describe("syncVersions", () => {
 
   test("a manifest without the version field is an error naming it", async () => {
     const root = await fixture("missing", "1.2.3", {
-      "plugin/.claude-plugin/plugin.json": `${JSON.stringify({ name: "todo" })}\n`,
+      "plugin/.claude-plugin/plugin.json": `${JSON.stringify({ name: "todos" })}\n`,
     });
     await expect(syncVersions(root, false)).rejects.toThrow(
       "plugin/.claude-plugin/plugin.json has no version field",
@@ -87,7 +87,7 @@ describe("syncVersions", () => {
 
   test("a marketplace with no plugins entry is an error naming it", async () => {
     const root = await fixture("noplugins", "1.2.3", {
-      ".claude-plugin/marketplace.json": `${JSON.stringify({ name: "todo" })}\n`,
+      ".claude-plugin/marketplace.json": `${JSON.stringify({ name: "todos" })}\n`,
     });
     await expect(syncVersions(root, false)).rejects.toThrow(
       ".claude-plugin/marketplace.json has no plugins.0.version field",

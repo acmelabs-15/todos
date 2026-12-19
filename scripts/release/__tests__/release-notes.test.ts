@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { releaseNotes } from "../release-notes";
 
-const changelog = `# @acmelabs/todo
+const changelog = `# @acmelabs/todos
 
 ## 0.2.0
 

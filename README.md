@@ -1,4 +1,4 @@
-# todo
+# todos
 
 An agent skill that keeps a to-do list you and Claude share.
 
@@ -45,25 +45,25 @@ From the ACMElabs marketplace:
 
 ```
 claude plugin marketplace add https://github.com/acmelabs-15/marketplace.git
-claude plugin install todo@acmelabs
+claude plugin install todos@acmelabs
 ```
 
 Or straight from this repository:
 
 ```
 claude plugin marketplace add https://github.com/acmelabs-15/todos.git#latest
-claude plugin install todo@todo
+claude plugin install todos@todos
 ```
 
 Then run `/reload-plugins` in a session that is open. `claude plugin list` shows the plugin.
 
-To get a newer version, run `claude plugin marketplace update acmelabs` and `claude plugin update todo@acmelabs`, or the same with `todo` and `todo@todo`.
+To get a newer version, run `claude plugin marketplace update acmelabs` and `claude plugin update todos@acmelabs`, or the same with `todos` and `todos@todos`.
 
 ### The Claude app, on the web or the desktop
 
 1. Open **Customize**, then the **Plugins** tab.
 2. Choose **Add**, **Add marketplace**, **Add from a repository**, and enter `acmelabs-15/marketplace`, or `acmelabs-15/todos` for this plugin alone.
-3. Open **Discover**, select **todo**, and choose **Add**.
+3. Open **Discover**, select **todos**, and choose **Add**.
 
 It also reaches Claude Code when you are signed in there with the same account.
 
@@ -91,11 +91,11 @@ bun test
 bun run check     # the types, lint, format, the tests, the records, the skill and the versions
 ```
 
-The skill is in [`plugin/skills/todo/`](plugin/skills/todo/). Its main script also works alone, on a list in JSON or on an exported doc:
+The skill is in [`plugin/skills/todos/`](plugin/skills/todos/). Its main script also works alone, on a list in JSON or on an exported doc:
 
 ```
-bun plugin/skills/todo/scripts/todo-list.ts check <list>   # what breaks the format
-bun plugin/skills/todo/scripts/todo-list.ts status <list>   # status, priority, due date, next step and blockers, in order
+bun plugin/skills/todos/scripts/todo-list.ts check <list>   # what breaks the format
+bun plugin/skills/todos/scripts/todo-list.ts status <list>   # status, priority, due date, next step and blockers, in order
 ```
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repository, [`GLOSSARY.md`](GLOSSARY.md) the words it uses, and [`docs/decisions/`](docs/decisions/) why it is the way it is.

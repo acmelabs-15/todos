@@ -17,9 +17,9 @@ const CATALOG = `${ROOT}.cache/agent-skills`;
 
 /** What goes into the catalog: the skill without its tests, and its evals. */
 const PARTS = [
-  { from: "plugin/skills/todo", to: "skills/todo" },
-  { from: "evals/cases/todo.json", to: "evals/cases/todo.json" },
-  { from: "evals/fixtures/todo", to: "evals/fixtures/todo" },
+  { from: "plugin/skills/todos", to: "skills/todos" },
+  { from: "evals/cases/todos.json", to: "evals/cases/todos.json" },
+  { from: "evals/fixtures/todos", to: "evals/fixtures/todos" },
 ];
 const isShipped = (path: string) => !path.includes("/__tests__");
 
@@ -69,7 +69,7 @@ if (import.meta.main) {
         await run(
           "run-evals.js",
           "--behavioral",
-          "todo",
+          "todos",
           ...process.argv.slice(process.argv.indexOf("--behavioral") + 1),
         ),
       ]
