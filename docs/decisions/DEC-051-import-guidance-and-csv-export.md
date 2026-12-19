@@ -10,12 +10,12 @@ from: IDEA-001#01
 evidence: [RES-011]
 decided: 2026-12-19 by Peter
 ---
-# DEC-051: The skill imports from other trackers, and the page exports a CSV file
+# DEC-051: The skill imports from other trackers, and the page exports a CSV or a JSON file
 
 A to-do is much like a task elsewhere: it has a status, a priority, steps, and what blocks it. So a list can start from something that exists, and can go on somewhere else.
 
 - **Import:** the skill says how to make a new list from Jira, GitHub issues, a brain spec and a brain idea. It also has general guidance for a source that is like one of them.
-- **Export:** a person exports the list by hand, as a CSV file in the form that Jira takes.
+- **Export:** a person exports the list by hand. The CSV file has the form that Jira takes. Peter wanted a JSON file beside it.
 
 Peter decided this. The work stops there. A sync that changes the tracker itself is an idea for later (IDEA-003).
 

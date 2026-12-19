@@ -3,10 +3,10 @@ id: IDEA-001
 status: define # define | specced | done | parked
 result: # with status: done, the DEC-NNN or the commit SHA this idea produced
 ---
-# IDEA-001: Make a list from another tracker, and export one as a CSV file
+# IDEA-001: Make a list from another tracker, and export one as a CSV or a JSON file
 
 ## Intent
-- Outcome: A person asks Claude for a to-do list made from Jira, GitHub issues, a brain spec, a brain idea, or something like them. They export a list as a CSV file that Jira can take (DEC-051).
+- Outcome: A person asks Claude for a to-do list made from Jira, GitHub issues, a brain spec, a brain idea, or something like them. They export a list as a CSV file that Jira can take, or as a JSON file (DEC-051).
 - User: Peter, and everybody who uses the skill.
 - Why now: Version 0.2.0 is out, and Peter asked to design export next.
 - Success: open, rows 03 to 06.
@@ -29,7 +29,9 @@ A spec for the import and the export that Peter confirmed.
 - Row 03, partial. Peter wants a to-do to be a task and a step a sub-task, the list itself to be their parent, and what blocks what as Jira's own links. He pointed out that Jira has a history too.
   - Claude recommends: the list is an epic, with the link of the page in its description. Our IDs stay, and the file has a number made from each, such as 4000 for T-004 and 4002 for T-004.2, because Jira gives each issue a new key anyway (RES-011). The history stays out: Jira's own XML export leaves it out too, and the link in the epic leads to the page that has it.
 - When a to-do is left out that blocks one which goes along, the file can't hold that blocker. The dialog says so.
-- Pending question: whether our own IDs stay, whether the history stays out, and whether Claude may export the test project from Jira as CSV through Peter's Chrome, for the exact columns.
+- Peter said on 2026-12-19 that the epic has the name of the list, as the header of the page shows it, and that there are two formats, CSV and JSON.
+- He then sent three pages of his own that draw an epic with its stories, sub-tasks and blockers from a nested JSON: `key`, `title`, `status`, `blockedBy`, `stories` and `subtasks`. Claude recommends that form for our JSON file, with the details, dates, links and the History added, because the CSV file is there for Jira already.
+- Pending question: whether those pages show the form of the JSON file, or a look for the Deps view.
 
 ## Map
 | # | Question | Type | Status | Blocked by | Result |

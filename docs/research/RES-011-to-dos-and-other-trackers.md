@@ -29,7 +29,7 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 - A brain idea has its questions as rows of a map, with a status, what blocks each, and a result. Source: `docs/ideas/IDEA-001-export.md`, checked 2026-12-19.
 - Jira gives each imported issue a new key of the project, such as CSV-1, and not the one in the file. The ID in the file connects a child with its parent. It "can be any number", and no two rows have the same. Source: https://support.atlassian.com/jira/kb/keep-issue-parent-child-mapping-during-csv-import-to-jira-cloud/, checked 2026-12-19.
 - An epic can be the parent of tasks, and a task of sub-tasks, in one file. The rows go from the top level down. Source: https://support.atlassian.com/jira/kb/keep-issue-parent-child-mapping-during-csv-import-to-jira-cloud/, checked 2026-12-19.
-- No column of a CSV file fills in the history of an issue. Jira's import of a JSON file has a `history` with the author, the time, and the old and the new value. That is documented for Jira on a server of one's own; whether Jira Cloud takes it is open. Source: https://support.atlassian.com/jira-cloud-administration/docs/import-data-from-a-csv-file/ and https://confluence.atlassian.com/adminjiraserver102/importing-data-from-json-1473877096.html, checked 2026-12-19.
+- No column of a CSV file fills in the history of an issue. Jira's import of a JSON file has a `history` with the author, the time, and the old and the new value. The guide for Jira Cloud shows it too. Source: https://support.atlassian.com/jira-cloud-administration/docs/import-data-from-a-csv-file/ and https://confluence.atlassian.com/servicedeskcloud/importing-data-from-json-1097176631.html, checked 2026-12-19.
 - A comment in the file gets the reporter and the time of the import, unless it names an Atlassian account ID and a time. Source: https://confluence.atlassian.com/jirakb/how-to-import-comments-with-author-and-date-using-the-csv-importer-1489144944.html, checked 2026-12-19.
 - Jira gives an issue two IDs: a key to read, such as ABC-2, and a plain number, such as 10038. Parents, links and sub-tasks name both. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
 - A link of the type Blocks stands under the issue as "blocks", with the issues that it blocks. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
@@ -37,10 +37,18 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 - The XML export has no history, although the issue has one on its page. It names the sub-tasks only by their IDs, and not by their titles. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
 - The type of the issue is Story and not Task. It has facts that a to-do has no place for: a reporter, an assignee, a sprint, a start date, story points, a fix version and an attachment. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
 - The description is HTML there. A to-do has Markdown. Source: the XML export of one issue in a test project of Peter's on Jira Cloud, checked 2026-12-19.
+- The CSV export of all fields has the columns `Summary`, `Issue key`, `Issue id`, `Issue Type`, `Status`, `Priority`, `Due date`, `Labels`, `Description`, `Inward issue link (Blocks)`, `Outward issue link (Blocks)`, `Parent`, `Parent key`, `Parent summary`, `Status category` and more. Source: the CSV export of a test project of Peter's on Jira Cloud, with 36 issues, checked 2026-12-19.
+- `Parent` has the number of the parent and `Parent key` its key. Both name the same issue in all 35 rows that have a parent. Source: the CSV export of a test project of Peter's on Jira Cloud, with 36 issues, checked 2026-12-19.
+- Each link stands in the file twice, as an inward one at the issue that is blocked and as an outward one at the blocker. Both name the key. A column stands there once for each link of the issue with the most. Source: the CSV export of a test project of Peter's on Jira Cloud, with 36 issues, checked 2026-12-19.
+- A description is in Jira's own markup: `*Heading*` for bold words and `* ` for a list. A date is `27/Nov/26 12:00 AM`. Source: the CSV export of a test project of Peter's on Jira Cloud, with 36 issues, checked 2026-12-19.
+- The type under a story is called Task in one test project and Subtask in another one, and Sub-task in Jira's guides. So an import goes by the parent and not by the name of the type. Source: two exports of Peter's test projects on Jira Cloud, checked 2026-12-19.
+- The HTML export names linked issues without saying which one blocks the other. So it is no good source for a list. A link can also lead to an issue of another project. Source: the HTML export of a test project of Peter's, checked 2026-12-19.
+- Jira Cloud's page for an import offers CSV, Trello and JSON. It is in the settings for administrators. Source: the page External system import of a Jira Cloud site, opened and not used, checked 2026-12-19.
+- Two people report trouble with Jira Cloud's JSON import: it left out the history without a word, and an epic has to be named by a key that it already has in Jira. Source: https://community.atlassian.com/forums/Jira-questions/JSON-imports-with-history-data/qaq-p/3222287 and https://community.atlassian.com/t5/Jira-Software-questions/What-is-the-correct-way-to-attach-Epic-Links-to-issues-in-Jira/qaq-p/962297, checked 2026-12-19.
 
 ## Follow-ups
 
-- Which form does Jira's CSV import want for a description with lists and bold words? It has to be tried.
+- Does Jira's CSV import take its own markup in a description, as its export writes it? It has to be tried.
 
 ## Next action
 
