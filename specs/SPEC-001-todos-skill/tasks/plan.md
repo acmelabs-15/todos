@@ -55,12 +55,15 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-044: A click anywhere on a to-do opens it
 - DEC-045: The lanes of the Status view group by what a person chooses
 - DEC-051: The skill imports from other trackers, and the page exports a CSV or a JSON file
+- DEC-052: A sync button opens the export, and both files give each to-do a number and a key
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
 On 2026-12-18 Peter wanted changes to count at once, with no permission, and from a voice call. Two tests by voice showed that the page's database can do that (RES-008). He chose to drop the doc, asked for the History to stay, and wanted no support for the old form (DEC-032). He also renamed the skill (DEC-034). He approved tasks 18 to 25 the same day. While they were built he asked for the whole History in place of the recent one, drawn as the List view is (DEC-018).
 
 On 2026-12-19 he tried the page and asked for tasks 26 to 30: outside blockers become to-dos (DEC-039), and the History gets old and new values, the cascade of an action and a way to revert it (DEC-040, DEC-041). He approved how they work before they were built. They change how a list is stored, so they come before the release. The same day he asked that the note from the page has everything between two messages, and that the skill says how to use it (task 31), for a help dialog with the keys (task 32), and for dragging in the Status view (task 33). After he had used that, he asked for the steps and the menus in the other two views (task 34), for columns that collapse and cards that open with a click anywhere (task 35), for a label over each group in the List view (task 36), for other lanes in the Status view (task 37), and for a way to say what a to-do blocks from that to-do (task 38). During the review he found that a to-do with a blocked step could be started, and said that a to-do never has a single step (task 39).
+
+After v0.2.0 he asked for an export, and for lists that start from another tracker (DEC-051). He decided the dialog and the files on 2026-12-19 (DEC-052), and wanted to try the export on a copy of the sample first (tasks 40 and 41).
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -106,6 +109,8 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 37 | Group the Status view | task | resolved | 35 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; each grouping and each kind of drag tried in Chrome |
 | 38 | Add what a to-do blocks from its detail view | task | resolved | 21 | 9c98d4268237081ed9ee9aa81b59534813c8734b; `bun run check`: 396 pass; adding, removing, cancel and undo tried in Chrome from both sections |
 | 39 | Make one open blocker enough, and no step stand alone | task | resolved | 38 | f837b26cb0291acfe588e9eaaaba65f354cc520c; `bun run check`: 408 pass; the drag that Peter reported is refused in Chrome |
+| 40 | Export the to-dos from the page | task | in-progress | 39 | — |
+| 41 | Say in the skill how to make a list from another tracker | task | open | 40 | — |
 
 ## Parallel waves
 No open rows: every row is resolved or superseded.

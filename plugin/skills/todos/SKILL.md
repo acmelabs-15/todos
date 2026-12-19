@@ -69,7 +69,7 @@ Is there a list already?
 ### Step 2: Publish the page
 
 1. Run `page`. It writes `index.html` and the data files, and prints `{html, files}`. Each to-do gets its first History entry there.
-2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare its database and its `room`, through which it tells you what the person does there, and nothing else: the page needs no connector and asks for no permission.
+2. Publish `index.html` as it is, as a new artifact with the list's name and the icon `checklist`. Declare its database, its `room`, through which it tells you what the person does there, and `downloads`, with which the person exports the list. Declare nothing else: the page needs no connector and asks for no permission that stays.
 
    ```json
    {
@@ -77,7 +77,8 @@ Is there a list already?
        { "path": "meta", "read": "view", "write": "admin" },
        { "path": "todos", "read": "view", "write": "interact" }
      ] },
-     "room": {}
+     "room": {},
+     "downloads": {}
    }
    ```
 
@@ -185,8 +186,9 @@ Call the to-dos by their titles, not their IDs. Don't repeat what the page shows
 
 Start with a copy: save `meta` and `todos` as files, and run `read` and then `check`. When the page is gone, run `check` on the copy that they have.
 
+- **They want the to-dos in Jira, a spreadsheet or another tool.** The export button in the page's header saves the ones they select, as CSV or JSON. Only they can press it, and it needs no copy.
 - **They want a copy.** Give them the list file. Deleting a page deletes its list, so say that this file is what can bring it back.
-- **They want the newest page,** after this skill was updated. Run `page` on the copy, and publish only its `index.html` over the same artifact, with the same capabilities. The database stays as it is, so don't write the data files.
+- **They want the newest page,** after this skill was updated. Run `page` on the copy, and publish only its `index.html` over the same artifact, with the capabilities of [step 2](#step-2-publish-the-page): an older page can lack one. The database stays as it is, so don't write the data files.
 - **The page is gone, and there is a copy.** Do steps 2 and 3 of [Create a List](#step-2-publish-the-page) with it. It keeps its History. Say from which day the copy is.
 - **`check` names a problem, or the page says that part of the list is damaged.** `page` and `status` refuse such a list, so [repair it](references/list-format.md#repair-a-to-do) first, in the database, or in the file when the page is gone. Don't guess what is lost. Then copy and check it again.
 

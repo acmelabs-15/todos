@@ -823,6 +823,39 @@ acme-drawer [slot="heading"] {
 .blocked li .rows {
   padding-inline-start: 20px;
 }
+.choices-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.choices,
+.choices ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.choices {
+  gap: 20px;
+  margin-block-start: 12px;
+}
+.choices ul {
+  margin-block-start: 10px;
+  padding-inline-start: 26px;
+}
+/* A long list must not take the buttons away. */
+#export::part(footer) {
+  position: sticky;
+  bottom: 0;
+  padding-block-start: 16px;
+  border-top: 1px solid var(--hair);
+  background: var(--ds-background-100);
+}
+.choices acme-checkbox {
+  overflow-wrap: anywhere;
+}
 .status-line {
   display: block;
   font-size: 0.875rem;

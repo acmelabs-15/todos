@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052]
 ---
 # SPEC-001: The todos skill
 
@@ -38,7 +38,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices.
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the export (DEC-052), one that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). The drawer has the header of the page at the same place, with the same button, which closes it. A button in the header with a side panel icon opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu by priority, status, due date or title. Each group of them has a label over it, such as Now, In progress, Tomorrow or B, and what is done comes last under Done. By priority, whatever blocks a to-do stands before it, under the label of what it holds up. Each sort goes in ascending or descending order. What is done, and without a due date when they are sorted by it, comes last in both (DEC-020). Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
@@ -62,7 +62,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
 - A footer with the way to change the list and the notice for agents, in one paragraph. It stands at the bottom of the window also under a short list.
-- An export of the page holds every to-do, also the ones that a filter hides.
+- The dialog for the export has a method, a format and the to-dos with checkboxes under their categories. It saves a CSV file that Jira can take, or a JSON file with everything (DEC-052). The export of claude.ai itself holds every to-do, also the ones that a filter hides.
 - A message says when a change was not saved, and when the page can't reach its list and may show an older copy.
 - A change that Claude makes shows on the open page by itself, and moves nothing that the person is using.
 - A step that another to-do blocks cannot be completed. Its to-do has the status Blocked until that other one is done, also while other steps on it can still be completed (DEC-028). The section Blocked by of its detail view names the other one.
@@ -71,9 +71,9 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 
 ## Tech Stack
 
-- claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
+- claude.ai artifacts with a database, a room and downloads. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
-- `@tanstack/virtual-core` 3.22.2 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
+- `@tanstack/virtual-core` 3.22.2, `@tanstack/markdown` 0.0.13 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
 - Bun 1.5 for everything: TypeScript, Bun's own APIs, `bun:test`, and its own type check, linter and formatter (DEC-004, DEC-031). The skill's scripts use no packages.
 
 ## Commands
@@ -98,7 +98,7 @@ bun run check           # the types, lint, format, the tests, both checks and th
 plugin/skills/todos/SKILL.md                  the workflow, under 500 lines
 plugin/skills/todos/references/               the exact form of the database, opened when a step needs it
 plugin/skills/todos/assets/page/              the page template: HTML, styles and its TypeScript
-plugin/skills/todos/assets/page/vendor/       the two packages that the page uses, as built files
+plugin/skills/todos/assets/page/vendor/       the packages that the page uses, as built files
 plugin/skills/todos/scripts/                  checks a list, works out its state, builds the page, and reads a list out of its database
 **/__tests__/                         the tests of the files beside them
 evals/cases/todos.json                trigger and behavior evals
@@ -120,7 +120,7 @@ specs/, docs/                         brain's records
 
 ## Code Style
 
-Plain functions over a list, named in the glossary's words. No classes, and no packages but the two files in `vendor/`.
+Plain functions over a list, named in the glossary's words. No classes, and no packages but the files in `vendor/`.
 
 ```ts
 /** Where a to-do stands by itself. Whether something blocks it is not its own doing. */
@@ -191,10 +191,12 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 41. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
 42. As Peter, I want to group the Status view by category, priority or due date, so that I see my to-dos the way the question needs.
 43. As Peter, I want to say from a to-do what it blocks, so that I don't have to open each of the others.
+44. As Peter, I want to export the to-dos that I select as a file, so that I can go on with them in Jira or another tool.
 
 ## Out of scope
 
 - Adding to-dos on the page, or changing anything else than steps, status, priority, category and blockers. Ask Claude for those.
+- A sync with Jira, GitHub or another tracker (IDEA-003).
 - Sharing a list with other people.
 - Reminders and notifications.
 - Peter's current To-dos doc. He decides later how to move it over.
@@ -222,6 +224,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - The steps of a to-do have the same buttons on a card of List, closed or open, and in the detail view. A card of Status has them once its steps are open. All of them act on the same step.
 - Details with paragraphs, lists and links show as formatted text.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
+- An exported CSV file has a row for each selected to-do and step, with its parent before it, and every blocker that goes along on both sides. The JSON file has every fact and the History.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
 - An agent given only the repository's link installs the skill.

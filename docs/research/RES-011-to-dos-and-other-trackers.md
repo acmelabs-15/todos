@@ -45,6 +45,8 @@ Partial. All four have a title, a state and blockers. The file can have a row fo
 - The HTML export names linked issues without saying which one blocks the other. So it is no good source for a list. A link can also lead to an issue of another project. Source: the HTML export of a test project of Peter's, checked 2026-12-19.
 - Jira Cloud's page for an import offers CSV, Trello and JSON. It is in the settings for administrators. Source: the page External system import of a Jira Cloud site, opened and not used, checked 2026-12-19.
 - Two people report trouble with Jira Cloud's JSON import: it left out the history without a word, and an epic has to be named by a key that it already has in Jira. Source: https://community.atlassian.com/forums/Jira-questions/JSON-imports-with-history-data/qaq-p/3222287 and https://community.atlassian.com/t5/Jira-Software-questions/What-is-the-correct-way-to-attach-Epic-Links-to-issues-in-Jira/qaq-p/962297, checked 2026-12-19.
+- A page of claude.ai can read the ID of its own artifact: it is the first part of the address that the page runs at, before `.frame.claudeusercontent.com`. A link of the form `https://claude.ai/artifact/<ID>` opens the artifact. Source: an artifact made to test it, opened in Chrome, checked 2026-12-19.
+- The page's database has no number for itself or for a document. A document has the name that it was given, and a version that goes up. Source: the types of the `db` capability, runtime contract 0.2.111, checked 2026-12-19.
 
 ## Follow-ups
 

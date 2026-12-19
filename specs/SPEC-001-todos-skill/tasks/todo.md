@@ -720,6 +720,42 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 40: Export the to-dos from the page
+
+**Description:** A button in the header opens a dialog, which saves the selected to-dos as a CSV or a JSON file (DEC-052).
+
+**Acceptance criteria:**
+- [x] The dialog has the method, the format and the to-dos with checkboxes under their categories, all on at first
+- [x] The header shows a spinner, and then a message that stays, with a button to try again after a failure
+- [x] Both files have the list as an epic with the artifact's ID, its to-dos as tasks and their steps as sub-tasks
+- [ ] A file that Peter saved from a page of claude.ai opens as it should
+- [ ] Jira takes the CSV file, with the parents and the blockers
+
+**Verification:**
+- [x] `bun test` passes, with tests for both files, Jira's markup and the words of the dialog
+- [x] Browser check: the dialog, a failure and another try, at 390 and 1280 px, light and dark
+
+**Files likely touched:**
+- `export-file.ts`, `export-dialog.ts`, `jira-text.ts`, `claude.ts`, `page.html`, `vendor.ts`, `SKILL.md`
+
+**Scope:** M
+
+## Task 41: Say in the skill how to make a list from another tracker
+
+**Description:** The skill says how a list is made from Jira, GitHub issues, a brain spec or a brain idea, and what holds for a source like them (DEC-051).
+
+**Acceptance criteria:**
+- [ ] The skill names what becomes of each fact, for all four sources
+- [ ] It goes by the parent of an issue and not by the name of its type
+
+**Verification:**
+- [ ] Two evals with invented sources, one from Jira and one from GitHub issues
+
+**Files likely touched:**
+- `SKILL.md`, a file in `references/`, `evals/`
+
+**Scope:** M
+
 ## Checkpoint 24: The page and Claude change the same list
 
 **Acceptance criteria:**

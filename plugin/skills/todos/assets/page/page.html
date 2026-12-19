@@ -40,6 +40,10 @@ document.getElementById("toasts").store = createToastStore();
     <acme-heading as="h1" class="text-heading-16" truncate>{{title}}</acme-heading>
   </div>
   <div slot="end" class="tools">
+    <!-- It shows once the page knows that this person can save a file. -->
+    <acme-tooltip id="export-tip" content="Export the to-dos" side="bottom" hidden>
+      <acme-icon-button id="show-export" variant="secondary" size="small" aria-label="Export"><acme-sync-icon></acme-sync-icon></acme-icon-button>
+    </acme-tooltip>
     <acme-tooltip content="See what changed" side="bottom">
       <acme-icon-button id="show-history" variant="secondary" size="small" aria-label="History"><acme-history-icon></acme-history-icon></acme-icon-button>
     </acme-tooltip>
@@ -238,6 +242,7 @@ document.getElementById("toasts").store = createToastStore();
         <div><dt>Blocked</dt><dd>A to-do stays Blocked until everything that blocks it, or one of its steps, is done. You can still do its other steps. Open it to see or change what blocks it.</dd></div>
         <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside one reverts it. What was added stays.</dd></div>
         <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
+        <div><dt>Export</dt><dd>The arrows in the header save the to-dos you select as a file, for Jira, a spreadsheet or another tool.</dd></div>
         <div><dt>Claude</dt><dd>Ask for a change in any chat or in a voice call, and it shows here at once. Claude also sees what you change here.</dd></div>
       </dl>
     </section>
@@ -257,6 +262,36 @@ document.getElementById("toasts").store = createToastStore();
       </dl>
     </section>
   </acme-v-stack>
+</acme-dialog>
+
+<acme-dialog id="export" size="medium" initial-focus="#export-title">
+  <acme-heading slot="heading" id="export-title" class="text-heading-20" tabindex="-1">Export to-dos</acme-heading>
+  <acme-v-stack gap="24px" align-items="stretch">
+    <acme-field>
+      <span slot="label">Method</span>
+      <acme-select class="method" value="file">
+        <acme-option value="file" label="Export a file">Export a file</acme-option>
+        <acme-option value="jira" label="Sync with a Jira board" disabled>Sync with a Jira board<span slot="description">Not available yet</span></acme-option>
+        <acme-option value="github" label="Sync with GitHub issues" disabled>Sync with GitHub issues<span slot="description">Not available yet</span></acme-option>
+      </acme-select>
+    </acme-field>
+    <acme-v-stack gap="12px" align-items="stretch">
+      <acme-heading as="h3" class="text-heading-14">Format</acme-heading>
+      <acme-radio-group class="format" value="csv" aria-label="Format">
+        <acme-radio value="csv">CSV<span slot="description">For Jira or a spreadsheet. Without the history.</span></acme-radio>
+        <acme-radio value="json">JSON<span slot="description">For other tools. With everything, also the history.</span></acme-radio>
+      </acme-radio-group>
+    </acme-v-stack>
+    <section>
+      <div class="choices-heading">
+        <acme-heading as="h3" class="text-heading-14">To-dos</acme-heading>
+        <acme-text as="span" class="selected-count text-copy-13" color="var(--text-2)" role="status"></acme-text>
+      </div>
+      <ul class="choices"></ul>
+    </section>
+  </acme-v-stack>
+  <acme-button slot="footer" class="cancel" variant="secondary">Cancel</acme-button>
+  <acme-button slot="footer" class="go">Export</acme-button>
 </acme-dialog>
 
 <acme-dialog id="revert" size="medium">

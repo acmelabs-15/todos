@@ -1,8 +1,14 @@
 // A stand-in for Claude's artifact runtime. The address sets what goes wrong:
 // ?load=3000 (ms until the data arrives), save= (ms), fail=save, without=db,
+// file= (ms until a file is saved), fail=file, fail=declined (the person says no to it),
 // history=500 (how many more changes T-001 has).
 // In the console, `claudeChanges("todos/T-001", { priority: "P0" })` does what Claude does in a chat.
-import type { Capabilities, Database, Room } from "../../plugin/skills/todos/assets/page/claude";
+import type {
+  Capabilities,
+  Database,
+  Downloads,
+  Room,
+} from "../../plugin/skills/todos/assets/page/claude";
 import { merge } from "../../plugin/skills/todos/scripts/__tests__/fixtures/merge";
 
 type Parts = Record<string, unknown>;
@@ -12,6 +18,8 @@ declare global {
   var claudeChanges: (path: string, data: Parts) => void;
   /** What the page tells Claude about the person. */
   var claudeHears: Parts;
+  /** The last file that the page saved. */
+  var claudeSaved: { filename: string; data: string };
 }
 
 const wish = new URLSearchParams(location.search);
@@ -119,7 +127,21 @@ const room: Room = {
   },
 };
 
-const capabilities: Capabilities = { db, room };
+const downloads: Downloads = {
+  async save(file) {
+    await wait("file", 600);
+    const fail = wish.get("fail");
+    if (fail === "file" || fail === "declined") {
+      throw Object.assign(new Error("refused"), {
+        code: fail === "file" ? "unavailable" : "declined",
+      });
+    }
+    window.claudeSaved = file;
+    return { status: "saved" };
+  },
+};
+
+const capabilities: Capabilities = { db, room, downloads };
 window.claude = {
   use: (name) => Promise.resolve(wish.get("without") === name ? null : capabilities[name]),
 };

@@ -100,6 +100,10 @@ _Avoid_: Tick, edit
 An action that gives facts back the values they had before an earlier action. Nothing is taken out of the History.
 _Avoid_: Rollback, restore
 
+**Export**:
+A file that a person saves from the page, with the to-dos that they select: CSV with the columns of Jira, or JSON with everything.
+_Avoid_: Backup, copy, download
+
 **Suggestion**:
 What Claude thinks a person should do about a to-do, left there when nobody was there to answer. Only the person acts on it.
 _Avoid_: Recommendation, warning, comment

@@ -11,6 +11,7 @@
         "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
         "@changesets/changelog-github": "^1.0.1",
         "@changesets/cli": "^3.0.2",
+        "@tanstack/markdown": "0.0.13",
         "@tanstack/virtual-core": "3.22.2",
         "@types/bun": "^1.5.0",
         "happy-dom": "21.0.4",

@@ -13,7 +13,7 @@ import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
-import { findDatabase, findRoom } from "./claude";
+import { findDatabase, findDownloads, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
@@ -23,6 +23,7 @@ import type { About } from "./documents";
 import { $, focusTodo, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
 import { effectsOf } from "./effects";
+import { followExport } from "./export-dialog";
 import { exportRows } from "./export-rows";
 import {
   categoryAddress,
@@ -499,8 +500,17 @@ async function tellClaude() {
   }
 }
 
+/** Without a way to save a file, the page has no button for it. */
+async function offerExport() {
+  const downloads = await findDownloads();
+  if (downloads) {
+    followExport(downloads, () => store.list && { about: store.list, todos: worked() });
+  }
+}
+
 followPerson();
 followAddress();
 void componentsReady();
 void readList();
 void tellClaude();
+void offerExport();

@@ -17,6 +17,7 @@ An interactive claude.ai artifact, built with the ACMElabs design system.
 - Right-click a to-do, or hold it on a phone, to open it, give it another status or copy its ID and title for Claude.
 - In Status, drag a to-do to another status. In another lane it also gets that category or priority.
 - Open a to-do to see its steps, its details, its whole history as a timeline, what blocks it and what it blocks. You can add to the last two, open each to-do there, change it, or take it out.
+- The arrows in the header export your to-dos. Select the ones you want, and save them as a CSV file with the columns of Jira, or as a JSON file with everything in it.
 - The clock in the header opens the history of the whole list, and the question mark opens the help, with every key.
 - Revert an action from its place in the history. The page first says what goes back, what stays as it is and why, and what is blocked again.
 
