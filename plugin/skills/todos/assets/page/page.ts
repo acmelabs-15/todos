@@ -14,6 +14,7 @@ import {
   related,
   sortName,
   withoutMenu,
+  withoutStatuses,
 } from "./arrange";
 import type { Filter, Sort } from "./arrange";
 import { arrowsOf } from "./arrows";
@@ -50,9 +51,10 @@ import {
   noMatches,
   noticeFor,
 } from "./messages";
+import { moveTo } from "./moves";
 import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
-import { followToasts } from "./toast";
+import { followToasts, refuse } from "./toast";
 
 const LOAD_LIMIT_MS = 10_000;
 /** How long the placeholders wait for the design system. After that the list shows as plain text, which can be read. */
@@ -86,6 +88,9 @@ const look = {
   /** The to-do whose detail is open, or blank. */
   detail: "",
   filter: { ...everything, keep: new Set() } as Filter,
+  /** The to-do that was refused a status, while the message about it is open. */
+  refused: "",
+  closeRefusal: undefined as (() => void) | undefined,
   /** Set once and kept while the person works, so that no card moves under the pointer. */
   order: [] as string[],
 };
@@ -108,14 +113,34 @@ const actions = createActions({
         look.filter.keep.add(todoOf(id));
       }
     }
+    if (made.some(({ id }) => todoOf(id) === look.refused)) {
+      look.closeRefusal?.();
+    }
     return changes.save(made, worked(), reverts);
   },
   about: () => store.list ?? { categories: [], tags: [] },
   today: () => today(),
+  refuse(id, reason) {
+    look.closeRefusal?.();
+    const close = refuse(reason, () => {
+      look.refused = "";
+      draw();
+    });
+    Object.assign(look, { refused: close ? id : "", closeRefusal: close || undefined });
+  },
   draw: () => draw(),
 });
 const cards = createCardList($("list"), actions);
-const board = createBoard($("list"), { closed: look.closed, draw: () => draw() });
+const board = createBoard($("list"), {
+  closed: look.closed,
+  whole: new Set(),
+  can: (id, status) => {
+    const todo = worked().find((each) => each.id === id);
+    return todo !== undefined && moveTo(todo, status) !== undefined;
+  },
+  drop: actions.setStatus,
+  draw: () => draw(),
+});
 const map = createMap($("list"), actions, open);
 
 /** Hands the place of the list over to another view or a message. */
@@ -138,7 +163,7 @@ function drawView(shown: ReturnType<typeof arrange>, categories: string[], conte
   }
   const all = [...shown.open, ...shown.done];
   if (look.view === "status") {
-    return board.draw(byLane(all, categories, look.filter.statuses), context);
+    return board.draw(byLane(all, categories), context);
   }
   const found = arrowsOf(worked(), all);
   if (found.arrows.length) {
@@ -189,7 +214,7 @@ function drawToolbar({ tags }: About, todos: WorkedTodo[]) {
   drawFilterMenu(
     $("filters"),
     look.filter,
-    tags.filter((tag) => used.has(tag)),
+    { tags: tags.filter((tag) => used.has(tag)), hasStatuses: look.view !== "status" },
     narrow,
   );
 }
@@ -280,6 +305,7 @@ function draw() {
     today: today(),
     timeZone: list.timeZone,
     saving: changes.saving,
+    refused: look.refused,
     effects: isHistoryOpen() ? effectsOf(store.todos) : [],
   };
   drawList(list, todos, context);
@@ -293,7 +319,12 @@ function draw() {
 // What the person looks at
 
 /** A filter counts only in a view that has the button to change it. */
-const shownFilter = () => (look.view === "deps" ? withoutMenu(look.filter) : look.filter);
+function shownFilter() {
+  if (look.view === "deps") {
+    return withoutMenu(look.filter);
+  }
+  return look.view === "status" ? withoutStatuses(look.filter) : look.filter;
+}
 
 function narrow(filter: Partial<Filter>) {
   // Changed to-dos stay in place only while the person looks at the same list.
@@ -381,9 +412,6 @@ function followPerson() {
   const help = $<Openable>("help");
   $("show-help").addEventListener("click", () => {
     help.open = true;
-  });
-  part(help, ".close").addEventListener("click", () => {
-    help.open = false;
   });
   addEventListener("claude:export", (event) =>
     (event as CustomEvent<{ setRows: (selector: string, rows: object[]) => void }>).detail.setRows(

@@ -1,6 +1,20 @@
 /** A dialog that asks one question. */
-import { $ } from "./dom";
+import { $, linkOf } from "./dom";
 import type { Openable } from "./dom";
+
+/**
+ * Where the focus goes when a dialog closes. One that a menu opened can't give it
+ * back to the item, because the menu is closed by then.
+ */
+function cameFrom(): HTMLElement | undefined {
+  const item = document.activeElement;
+  const meant = item?.closest<HTMLElement>("acme-context-menu")?.dataset.meant;
+  return (
+    (meant && linkOf(meant)) ||
+    item?.closest("acme-menu")?.querySelector<HTMLElement>("acme-menu-trigger") ||
+    undefined
+  );
+}
 
 /** The question that each dialog asks now. */
 const questions = new Map<string, { end: () => void; redraw?: () => void }>();
@@ -19,7 +33,7 @@ export function redrawDialogs() {
  */
 export function askDialog(id: string, ended?: () => void) {
   questions.get(id)?.end();
-  const dialog = $<Openable>(id);
+  const dialog = $<Openable & { returnFocus: HTMLElement | undefined }>(id);
   const asked = new AbortController();
   const { signal } = asked;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector(selector) as T;
@@ -49,6 +63,7 @@ export function askDialog(id: string, ended?: () => void) {
       draw?.();
       if (!signal.aborted) {
         questions.set(id, { end, ...(draw && { redraw: draw }) });
+        dialog.returnFocus = cameFrom();
         dialog.open = true;
       }
     },

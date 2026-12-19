@@ -11,8 +11,10 @@ import {
   activeFilters,
   dueOf,
   everything,
+  latest,
   related,
   withoutMenu,
+  withoutStatuses,
 } from "../arrange";
 import type { Due, Filter } from "../arrange";
 
@@ -108,9 +110,8 @@ test("the view without the menus keeps only the category and the search", () => 
 });
 
 describe("the board", () => {
-  const open: Status[] = ["To do", "In progress", "Blocked"];
   const lanes = (change?: Change) =>
-    byLane(worked(change), ["Garden", "Home", "Errands"], open).map(({ name, cells }) => [
+    byLane(worked(change), ["Garden", "Home", "Errands"]).map(({ name, cells }) => [
       name,
       ...cells
         .filter(({ todos }) => todos.length)
@@ -121,20 +122,25 @@ describe("the board", () => {
       ["Garden", "Blocked: T-003"],
       ["Home", "To do: T-002", "In progress: T-001"],
     ]);
+    expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
-  test("has the same columns in every lane", () => {
-    for (const { cells } of byLane(worked(), ["Garden", "Home"], open)) {
-      expect(cells.map(({ status }) => status)).toEqual(open);
+  test("has a column for every status in every lane, because a card can go there", () => {
+    for (const { cells } of byLane(worked(), ["Garden", "Home"])) {
+      expect(cells.map(({ status }) => status)).toEqual([
+        "To do",
+        "In progress",
+        "Blocked",
+        "Done",
+      ]);
     }
   });
-  test("has a column for each chosen status, and for all of them when none is chosen", () => {
-    const columns = (statuses: Status[]) =>
-      byLane(worked(), ["Home"], statuses)[0]!.cells.map(({ status }) => status);
-    expect(columns(["Blocked", "To do"])).toEqual(["To do", "In progress", "Blocked"]);
-    expect(columns([])).toEqual([...open, "Done"]);
+  test("leaves the choice of statuses to the other views", () => {
+    expect(shown(withoutStatuses(everything), finishBlanket).done).toEqual(["T-002"]);
   });
-  test("has a Done column for a to-do that was just finished", () => {
-    expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
+  test("shows what changed last, when there is too much of it", () => {
+    const todos = worked();
+    expect(ids(latest(todos, 1))).toEqual(["T-001"]);
+    expect(latest(todos, 9)).toHaveLength(3);
   });
 });
 

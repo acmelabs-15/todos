@@ -2,7 +2,12 @@
 
 import { $ } from "./dom";
 
-type Message = { description: string };
+type Message = {
+  description: string;
+  variant?: "error";
+  /** In milliseconds. With 0 it stays until the person closes it. */
+  duration?: number;
+};
 
 type ToastStore = {
   add: (message: Message & { action?: { id: string; label: string } }) => string;
@@ -10,6 +15,9 @@ type ToastStore = {
 };
 
 const store = () => $<HTMLElement & { store?: ToastStore }>("toasts").store;
+
+/** What happens when a message that stays is closed. */
+const closed = new Map<string, () => void>();
 
 /** What the button of each message does. */
 const actions = new Map<string, () => void>();
@@ -22,6 +30,15 @@ export function toast(message: Message, action?: { label: string; run: () => voi
   });
   if (id && action) {
     actions.set(id, action.run);
+  }
+  return id && (() => store()?.dismiss(id));
+}
+
+/** Says why something can't be. It stays until the person closes it, and `whenClosed` runs then. */
+export function refuse(reason: string, whenClosed: () => void) {
+  const id = store()?.add({ description: reason, variant: "error", duration: 0 });
+  if (id) {
+    closed.set(id, whenClosed);
   }
   return id && (() => store()?.dismiss(id));
 }
@@ -50,6 +67,11 @@ function followDrawers(viewport: HTMLElement) {
 
 export function followToasts() {
   followDrawers($("toasts"));
+  $("toasts").addEventListener("acme-dismiss", (event) => {
+    const { id } = (event as CustomEvent<{ id: string }>).detail;
+    closed.get(id)?.();
+    closed.delete(id);
+  });
   $("toasts").addEventListener("acme-request", (event) => {
     const { action, id } = (event as CustomEvent<{ action: string; id: string }>).detail;
     if (action === "toast-action") {

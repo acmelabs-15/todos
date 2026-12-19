@@ -157,22 +157,24 @@ export type Lane = {
   cells: { status: Status; todos: WorkedTodo[] }[];
 };
 
-/** Puts to-dos on a board: a lane for each category that has any, and a column for each chosen status. */
-export function byLane(todos: WorkedTodo[], categories: string[], chosen: Status[]): Lane[] {
-  const columns = STATUSES.filter(
-    (status) => fits(chosen, [status]) || todos.some((todo) => todo.status === status),
-  );
-  return categories
+/** Puts to-dos on a board: a lane for each category that has any, and a column for each status. A column is where a card can go, so it is there also when it is empty. */
+export const byLane = (todos: WorkedTodo[], categories: string[]): Lane[] =>
+  categories
     .map((name) => ({ name, own: todos.filter((todo) => todo.category === name) }))
     .filter(({ own }) => own.length)
     .map(({ name, own }) => ({
       name,
-      cells: columns.map((status) => ({
+      cells: STATUSES.map((status) => ({
         status,
         todos: own.filter((todo) => todo.status === status),
       })),
     }));
-}
+
+const changedAt = ({ history: [newest] }: WorkedTodo) => Date.parse(newest?.at ?? "") || 0;
+
+/** The ones that changed last, the newest first. */
+export const latest = (todos: WorkedTodo[], count: number) =>
+  todos.toSorted((a, b) => changedAt(b) - changedAt(a)).slice(0, count);
 
 /** How the List view sorts its cards. */
 export type Sort = "priority" | "due" | "title";
@@ -222,3 +224,6 @@ export const withoutMenu = ({ category, query, keep }: Filter): Filter => ({
   query,
   keep,
 });
+
+/** The Status view has a column for every status, so there is none to choose. */
+export const withoutStatuses = (filter: Filter): Filter => ({ ...filter, statuses: [] });

@@ -11,6 +11,8 @@ export type DrawContext = {
   timeZone: string;
   /** What the actions did to other to-dos, newest first. */
   effects: Effect[];
+  /** The to-do that was just refused a status, until the person closes the message about it. Blank for none. */
+  refused: string;
   /** What is being saved now, as names from `keyOf`. */
   saving: ReadonlySet<string>;
 };

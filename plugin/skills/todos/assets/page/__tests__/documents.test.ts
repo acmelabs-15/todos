@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { added, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { listDocuments } from "../../../scripts/documents";
 import type { Stored } from "../../../scripts/documents";
-import type { Database } from "../claude";
+import type { Database, Snapshots } from "../claude";
 import { follow, readAbout, readTodos } from "../documents";
 
 const documents = () => listDocuments(picnicList());
@@ -65,9 +65,10 @@ test("what the page knows about the list survives an unknown time zone", () => {
   expect(readAbout({})).toMatchObject({ title: "", categories: [], tags: [], history: [] });
 });
 
-test("an empty answer from the cache is not an empty list", () => {
-  const heard: number[] = [];
-  let tell: (from: { docs: []; metadata: { fromCache: boolean } }) => void = () => {};
+/** A database whose answers a test gives, and what the page read from each. */
+function listening() {
+  const heard: ReturnType<typeof readTodos>["todos"][] = [];
+  let tell: (from: Snapshots) => void = () => {};
   const db = {
     doc: () => ({ onSnapshot: () => () => {} }),
     collection: () => ({
@@ -79,13 +80,30 @@ test("an empty answer from the cache is not an empty list", () => {
   } as unknown as Database;
   follow(db, {
     about: () => {},
-    todos: ({ todos }) => heard.push(todos.length),
+    todos: ({ todos }) => heard.push(todos),
     failed: () => {},
   });
+  return { heard, tell: (from: Snapshots) => tell(from) };
+}
+
+test("an empty answer from the cache is not an empty list", () => {
+  const { heard, tell } = listening();
   tell({ docs: [], metadata: { fromCache: true } });
   expect(heard).toEqual([]);
   tell({ docs: [], metadata: { fromCache: false } });
-  expect(heard).toEqual([0]);
+  expect(heard).toEqual([[]]);
+});
+
+test("a to-do whose document did not change stays the same, so that nothing is worked out again", () => {
+  const { heard, tell } = listening();
+  const snapshots = () =>
+    todoDocuments().map(({ id, data }) => ({ id, exists: true, data: () => data }));
+  const [first, ...others] = snapshots();
+  tell({ docs: [first!, ...others] });
+  tell({ docs: [snapshots()[0]!, ...others] });
+  expect(heard[1]).toEqual(heard[0]);
+  expect(heard[1]![0]).not.toBe(heard[0]![0]);
+  expect(heard[1]![1]).toBe(heard[0]![1]);
 });
 
 test("a to-do that waits for something that can never be done is named", () => {

@@ -587,6 +587,26 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 33: Change the status by dragging
+
+**Description:** Cards in the Status view can be dragged to another status of their lane, and a status that can't be is refused with the reason (DEC-042).
+
+**Acceptance criteria:**
+- [ ] A card goes to another column of its own lane only, and the same dialogs come as from the status menu
+- [ ] All four columns show, and their names stay in sight while the page scrolls, also when the table scrolls sideways
+- [ ] A refused status gives a message with the reason that stays until it is closed, and the card has a red outline until then
+- [ ] The same can be done without dragging, with the keyboard and on a phone
+- [ ] The counts beside the statuses and the categories are badges
+
+**Verification:**
+- [ ] `bun test` passes, with a test for each reason
+- [ ] Browser check at 390 and 1440 px, light and dark: each kind of move, a refused one, another lane, and Escape
+
+**Files likely touched:**
+- `board.ts`, a new `drag.ts`, `moves.ts`, `actions.ts`, `toast.ts`, `arrange.ts`, `vendor.ts`
+
+**Scope:** M
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

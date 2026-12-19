@@ -6,7 +6,7 @@ export type Snapshot = {
   data: () => Record<string, unknown>;
 };
 
-type Snapshots = {
+export type Snapshots = {
   docs: Snapshot[];
   metadata?: { fromCache?: boolean };
 };

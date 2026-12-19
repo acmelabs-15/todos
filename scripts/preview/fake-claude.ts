@@ -47,11 +47,23 @@ function seen(path: string) {
   return structuredClone(data);
 }
 
-const snapshot = (path: string) => ({
-  id: path.slice(path.lastIndexOf("/") + 1),
-  exists: documents.has(path),
-  data: () => seen(path),
-});
+const take = (path: string) => {
+  const data = seen(path);
+  return {
+    id: path.slice(path.lastIndexOf("/") + 1),
+    exists: documents.has(path),
+    data: () => data,
+  };
+};
+
+/** As on claude.ai, a document that didn't change comes as the same snapshot again. */
+const taken = new Map<string, ReturnType<typeof take>>();
+
+function snapshot(path: string) {
+  const found = taken.get(path) ?? take(path);
+  taken.set(path, found);
+  return found;
+}
 function listen(listener: () => void) {
   const start = async () => {
     await wait("load", 0);
@@ -67,6 +79,7 @@ function listen(listener: () => void) {
 
 window.claudeChanges = (path, data) => {
   documents.set(path, merge(documents.get(path) ?? {}, data));
+  taken.delete(path);
   tell();
 };
 
@@ -75,9 +88,11 @@ const db: Database = {
     async update(data) {
       const write = { path, data: structuredClone(data) as Parts };
       onTheWay.add(write);
+      taken.delete(path);
       queueMicrotask(tell);
       await wait("save", 200);
       onTheWay.delete(write);
+      taken.delete(path);
       if (wish.get("fail") === "save" || !documents.has(path)) {
         tell();
         throw new Error("refused");

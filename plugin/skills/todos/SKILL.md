@@ -133,7 +133,7 @@ In a voice call, do steps 1 to 3 with as few calls as you can, and say the resul
 
 Use the person's link, or search their artifacts for a page that names this skill. Several lists fit? Ask which one.
 
-Read `meta/list` and all of `todos`, with their versions. Read them again even when you read them a minute ago: the person works on the open page while you talk. Match what they say to a title or a step. When two fit, ask.
+Read `meta/list` and all of `todos`, with their versions. Read them again even when you read them a minute ago: the person works on the open page while you talk. With a long list, more than about 50 to-dos, save `todos` as a file instead, because most of it is History that you don't need. Search the file for the to-do, and read that one and the ones it touches by themselves. Match what they say to a title or a step. When two fit, ask.
 
 Every entry in `history` that is newer than your last read is something that they or another chat did. Take it into account without being asked. A [note from the page](#use-the-note-from-the-page) tells you the same sooner, and which to-do they look at.
 

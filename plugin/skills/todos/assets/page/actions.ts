@@ -1,13 +1,13 @@
 /** What a person can do with a to-do. Some of it needs an answer first, which a dialog asks for. */
 import type { Change, List } from "../../scripts/list";
-import { todoOf } from "../../scripts/todo-rules";
+import { namesOf, todoOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import { askBlock } from "./block-dialog";
 import { unblock } from "./blockers";
 import type { DetailActions } from "./context";
 import { askDialog } from "./dialog";
 import { setText } from "./dom";
-import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start } from "./moves";
+import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start, whyNot } from "./moves";
 import { askReopen } from "./reopen-dialog";
 import { reversalOf } from "./revert";
 import { askRevert } from "./revert-dialog";
@@ -22,6 +22,8 @@ export type Host = {
   /** What the list itself has. */
   about: () => Pick<List, "categories" | "tags">;
   today: () => string;
+  /** Says why a to-do can't have a status. */
+  refuse: (id: string, reason: string) => void;
   draw: () => void;
 };
 
@@ -32,7 +34,15 @@ async function dismissUnless(saved: Promise<boolean>, dismiss: () => void) {
   }
 }
 
-export function createActions({ todos, after, save, about, today, draw }: Host): DetailActions {
+export function createActions({
+  todos,
+  after,
+  save,
+  about,
+  today,
+  refuse,
+  draw,
+}: Host): DetailActions {
   const find = (id: string) => todos().find((todo) => todo.id === id);
   /** The same, for an ID that the page took from the list. */
   const known = (id: string) => {
@@ -103,6 +113,9 @@ export function createActions({ todos, after, save, about, today, draw }: Host):
       const todo = find(id);
       const move = todo && moveTo(todo, status);
       if (!move) {
+        if (todo) {
+          refuse(id, whyNot(todo, status, namesOf(todos())));
+        }
         return draw();
       }
       if ("changes" in move) {

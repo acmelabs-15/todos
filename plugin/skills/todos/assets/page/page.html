@@ -147,7 +147,8 @@ document.getElementById("toasts").store = createToastStore();
     <acme-context-menu id="context">
     <acme-menu-content slot="content" aria-label="To-do">
       <acme-menu-item value="open">Open</acme-menu-item>
-      <acme-menu-item value="done">Mark as done</acme-menu-item>
+      <acme-menu-section heading="Status"></acme-menu-section>
+      <acme-menu-separator></acme-menu-separator>
       <acme-menu-item value="copy">Copy ID and title</acme-menu-item>
     </acme-menu-content>
     <div id="list">
@@ -204,11 +205,14 @@ document.getElementById("toasts").store = createToastStore();
 
 <acme-dialog id="help" size="medium" initial-focus="#help-title">
   <acme-heading slot="heading" id="help-title" class="text-heading-20" tabindex="-1">Help</acme-heading>
+  <acme-tooltip slot="header" content="Close the help" side="bottom" align="end">
+    <acme-dialog-close id="help-close" variant="tertiary" size="small" shape="square" aria-label="Close"><acme-close-icon></acme-close-icon></acme-dialog-close>
+  </acme-tooltip>
   <acme-v-stack gap="24px" align-items="stretch">
     <section>
       <acme-heading as="h3" class="text-heading-14">Good to know</acme-heading>
       <dl class="tips">
-        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do.</dd></div>
+        <div><dt>Change something</dt><dd>Click a status or a priority, or right-click a to-do for its menu. On a phone, hold the to-do. In the Status view, you can also drag it to another column.</dd></div>
         <div><dt>Finish a to-do</dt><dd>It is done when its last step is. One without steps has only its status.</dd></div>
         <div><dt>Take something back</dt><dd>Every change is in the History. The arrow beside it reverts it.</dd></div>
         <div><dt>Due dates</dt><dd>Red is due today or late. Amber is due in the next 3 days.</dd></div>
@@ -231,7 +235,6 @@ document.getElementById("toasts").store = createToastStore();
       </dl>
     </section>
   </acme-v-stack>
-  <acme-button slot="footer" class="close" variant="secondary">Close</acme-button>
 </acme-dialog>
 
 <acme-dialog id="revert" size="medium">

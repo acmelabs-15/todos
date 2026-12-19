@@ -466,34 +466,48 @@ acme-steps::part(root) {
 /* When the board needs more width than it gets, it scrolls by itself. */
 /* The space around the table's columns goes into the margins, so that its edges line up with the toolbar. */
 .board {
-  overflow-x: auto;
   margin-inline: -8px;
 }
-.board:focus-visible {
+.board-scroller {
+  overflow-x: auto;
+}
+.board-scroller:focus-visible {
   outline: none;
   border-radius: 6px;
   box-shadow: var(--ds-focus-ring);
 }
 .board table {
   width: 100%;
-  min-width: calc(var(--columns) * 12rem);
+  min-width: calc(4 * 12rem);
   table-layout: fixed;
   border-spacing: 8px 0;
   font-size: 0.875rem;
 }
-.board thead th {
+/* The names of the columns stay in sight under the toolbar, while the page scrolls. */
+.board-head {
+  position: sticky;
+  top: calc(var(--bar-h) + 56px);
+  z-index: 1;
+  overflow: hidden;
+  background: var(--ds-background-100);
+}
+.board-head > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: calc(4 * 12rem);
+  padding: 0 8px 4px;
+}
+.board-head > div > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 12px;
-  text-align: start;
-  font-weight: 500;
   background: var(--ds-background-200);
   border-radius: 6px;
 }
-.board thead acme-badge {
-  margin-inline-end: 6px;
-}
-.board .count {
-  color: var(--text-2);
-  font-weight: 400;
+.count {
   font-variant-numeric: tabular-nums;
 }
 .lane th {
@@ -527,6 +541,34 @@ acme-steps::part(root) {
   vertical-align: top;
   background: var(--ds-background-200);
   border-radius: 6px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.1s;
+}
+/* Where the card can go while somebody drags it, and whether it can stay there. */
+[data-dragging] td {
+  outline: 1px dashed var(--ds-gray-500);
+}
+[data-dragging] td[data-over] {
+  outline: 2px solid var(--ds-blue-700);
+}
+[data-dragging] td[data-over="no"] {
+  outline-color: var(--ds-red-700);
+}
+.board li[draggable="true"] {
+  cursor: grab;
+}
+.board li[data-dragged] {
+  opacity: 0.4;
+}
+.board td .more {
+  margin-top: 8px;
+}
+/* A to-do that was just refused a status, as long as the message about it is open. */
+[data-refused] acme-card {
+  border-radius: var(--r-lg);
+  outline: 2px solid var(--ds-red-700);
+  outline-offset: 1px;
 }
 .board ul {
   display: grid;
@@ -605,7 +647,8 @@ acme-steps::part(root) {
   color: var(--text-2);
 }
 
-acme-drawer::part(header) {
+acme-drawer::part(header),
+#help::part(header) {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -996,7 +1039,8 @@ footer a {
     position: static;
     max-height: none;
   }
-  .board table {
-    min-width: calc(var(--columns) * 13rem);
+  .board table,
+  .board-head > div {
+    min-width: calc(4 * 13rem);
   }
 }

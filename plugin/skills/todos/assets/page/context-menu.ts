@@ -3,8 +3,9 @@
  * whole list: it looks up which to-do was meant when it opens.
  */
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
-import { setText } from "./dom";
-import { moveTo } from "./moves";
+import { followStatuses, STATUS_CHOICES } from "./badge-menus";
+import { markChoice } from "./choice-menu";
+import { focusTodo, h, part } from "./dom";
 import { toast } from "./toast";
 
 type Actions = {
@@ -12,10 +13,6 @@ type Actions = {
   setStatus: (id: string, status: Status) => void;
   open: (id: string) => void;
 };
-
-/** The status that the menu offers. */
-const otherStatus = ({ status }: WorkedTodo): Status =>
-  status === "Done" ? "In progress" : "Done";
 
 /** What a person pastes to tell Claude which to-do they mean. */
 export const nameFor = ({ id, title }: WorkedTodo) => `${id}: ${title}`;
@@ -41,9 +38,17 @@ async function skipRegion(menu: HTMLElement) {
   );
 }
 
+const asksForMenu = ({ key, shiftKey }: KeyboardEvent) =>
+  key === "ContextMenu" || (key === "F10" && shiftKey);
+
 export function followContextMenu(menu: HTMLElement & { disabled: boolean }, actions: Actions) {
-  let meant = "";
-  const move = menu.querySelector('[value="done"]') as HTMLElement & { disabled: boolean };
+  const meant = () => menu.dataset.meant ?? "";
+  part(menu, "acme-menu-section").append(
+    ...STATUS_CHOICES.map(({ value, label }) =>
+      h("acme-menu-item", { type: "radio", name: "Status", value }, label),
+    ),
+  );
+  followStatuses(menu, () => actions.todo(meant()), actions);
 
   /** Where a page can't copy, the detail shows the ID and the title. */
   async function copyName(todo: WorkedTodo) {
@@ -54,35 +59,42 @@ export function followContextMenu(menu: HTMLElement & { disabled: boolean }, act
     }
   }
 
-  // Before the menu sees the event, so that it opens for the right to-do or not at all.
-  addEventListener(
-    "contextmenu",
-    (event) => {
-      const target = event.target as Element;
-      const id = target.closest?.<HTMLElement>("[data-todo]")?.dataset.todo ?? "";
-      const todo = target.closest?.('a[target="_blank"]') ? undefined : actions.todo(id);
-      menu.disabled = !todo;
-      if (!todo) {
-        return;
-      }
-      meant = id;
-      move.disabled = !moveTo(todo, otherStatus(todo));
-      setText(move, todo.status === "Done" ? "Reopen" : "Mark as done");
-    },
-    { capture: true },
-  );
+  /**
+   * The menu opens by itself after a long press or Shift+F10, and no `contextmenu`
+   * event comes then. So each of these says which to-do is meant, before the menu
+   * sees it, and the menu opens for the right one or not at all.
+   */
+  function notice(event: Event) {
+    const target = event.target as Element;
+    if (
+      target.closest('[slot="content"]') ||
+      (event instanceof KeyboardEvent && !asksForMenu(event))
+    ) {
+      return;
+    }
+    const id = target.closest<HTMLElement>("[data-todo]")?.dataset.todo ?? "";
+    const todo = target.closest('a[target="_blank"]') ? undefined : actions.todo(id);
+    menu.disabled = !todo;
+    if (todo) {
+      menu.dataset.meant = id;
+      markChoice(menu, todo.status);
+    }
+  }
+  for (const kind of ["contextmenu", "pointerdown", "keydown"]) {
+    addEventListener(kind, notice, { capture: true });
+  }
+
+  // The menu gives the focus back to its region, which is no stop for the Tab key.
+  menu.addEventListener("acme-after-close", () => focusTodo(meant()));
 
   menu.addEventListener("acme-request", (event) => {
     const { action, value } = (event as CustomEvent<{ action: string; value?: string }>).detail;
-    const todo = actions.todo(meant);
+    const todo = actions.todo(meant());
     if (action !== "select" || !todo) {
       return;
     }
     if (value === "open") {
       actions.open(todo.id);
-    }
-    if (value === "done") {
-      actions.setStatus(todo.id, otherStatus(todo));
     }
     if (value === "copy") {
       void copyName(todo);

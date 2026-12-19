@@ -19,35 +19,49 @@ const withTime = (history: Entry[]) =>
   history.filter(({ at }) => isTime(at) && !isAhead(at, Date.now()));
 
 const isWhole = (todo: Todo) =>
-  isTodoId(todo.id) &&
-  todo.title &&
+  Boolean(todo.title) &&
   todo.steps.every(({ id }) => isStepId(id)) &&
   (!todo.due || isDate(todo.due)) &&
   withTime(todo.history).length === todo.history.length;
 
-/**
- * `damaged` names the to-dos that lost something on the way, or that are
- * blocked by something that can never be done. They are drawn with what is left. One whose ID is wrong is left out, because everything about a
- * to-do goes by its ID.
- */
-export function readTodos(documents: Stored[]): { todos: Todo[]; damaged: string[] } {
-  const { list, problems } = fillList({
-    todos: documents.map(({ id, data }) => readTodoDocument(id, data)),
-  });
-  const damaged = new Set([
-    ...[...problems, ...blockerProblems(list.todos)].map(({ id }) => todoOf(id)),
-    ...list.todos.filter((todo) => !isWhole(todo)).map(({ id }) => id),
-  ]);
-  const todos = list.todos
-    .filter(({ id }) => isTodoId(id))
-    .map((todo) => ({
+type Read = { todo: Todo; isDamaged: boolean };
+
+function readTodo({ id, data }: Stored): Read {
+  const { list, problems } = fillList({ todos: [readTodoDocument(id, data)] });
+  const [todo] = list.todos as [Todo];
+  return {
+    isDamaged: problems.length > 0 || !isWhole(todo),
+    todo: {
       ...todo,
       due: isDate(todo.due) ? todo.due : "",
-      steps: todo.steps.filter(({ id }) => isStepId(id)),
+      steps: todo.steps.filter((step) => isStepId(step.id)),
       history: withTime(todo.history),
-    }));
-  return { todos, damaged: [...damaged] };
+    },
+  };
 }
+
+type Todos = { todos: Todo[]; damaged: string[] };
+
+function together(read: Read[]): Todos {
+  const all = read.map(({ todo }) => todo);
+  const lost = read.filter(({ todo, isDamaged }) => isDamaged || !isTodoId(todo.id));
+  return {
+    todos: all.filter(({ id }) => isTodoId(id)),
+    damaged: [
+      ...new Set([
+        ...lost.map(({ todo }) => todo.id),
+        ...blockerProblems(all).map(({ id }) => todoOf(id)),
+      ]),
+    ],
+  };
+}
+
+/**
+ * `damaged` names the to-dos that lost something on the way, or that are
+ * blocked by something that can never be done. They are drawn with what is left.
+ * One whose ID is wrong is left out, because everything about a to-do goes by its ID.
+ */
+export const readTodos = (documents: Stored[]) => together(documents.map(readTodo));
 
 export function readAbout(data: Stored["data"]): About {
   const { todos: _, ...about } = fillList(readListDocument(data)).list;
@@ -60,11 +74,22 @@ export function readAbout(data: Stored["data"]): About {
 
 type Handlers = {
   about: (about: About) => void;
-  todos: (read: ReturnType<typeof readTodos>) => void;
+  todos: (read: Todos) => void;
   failed: (error: Error) => void;
 };
 
-const stored = (snapshot: Snapshot): Stored => ({ id: snapshot.id, data: snapshot.data() });
+/**
+ * A document that didn't change comes as the same snapshot again, and stays the
+ * same to-do. So one change costs one to-do, and what the page worked out from the
+ * others is kept.
+ */
+const known = new WeakMap<Snapshot, Read>();
+
+function readSnapshot(snapshot: Snapshot): Read {
+  const read = known.get(snapshot) ?? readTodo({ id: snapshot.id, data: snapshot.data() });
+  known.set(snapshot, read);
+  return read;
+}
 
 /** Reads the whole database, and again each time a part of it changes. */
 export function follow(db: Database, { about, todos, failed }: Handlers) {
@@ -75,7 +100,7 @@ export function follow(db: Database, { about, todos, failed }: Handlers) {
   db.collection("todos").onSnapshot(({ docs, metadata }) => {
     // An empty answer from the cache can mean that the real one is still on its way.
     if (docs.length || !metadata?.fromCache) {
-      todos(readTodos(docs.map(stored)));
+      todos(together(docs.map(readSnapshot)));
     }
   }, failed);
 }

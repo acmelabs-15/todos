@@ -28,6 +28,7 @@
     "@acmelabs/design-system": "0.3.3",
     "@acmelabs/design-system-browser": "0.3.3",
     "@acmelabs/design-system-mcp": "0.3.3",
+    "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.2",
     "@tanstack/virtual-core": "3.22.2",

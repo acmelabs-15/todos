@@ -62,7 +62,7 @@ A fact with no value can be left out. To take a value away, write it blank: `""`
 | `details` | Markdown: paragraphs, lists, bold words and links |
 | `started` | `true`, once somebody works on it. It matters only while no step is done |
 | `done` | `true`, only for a to-do without steps. With steps, they decide it |
-| `suggestion` | What Claude suggests, in one or two sentences, when the person is not there to answer |
+| `suggestion` | What an agent suggests, in one or two sentences, when the person is not there to answer |
 | `review` | The IDs of the to-dos that this one blocks, left there when the person opened it again on the page |
 
 ## Steps
@@ -238,6 +238,6 @@ The person can revert an action on the page, and ask you to do it. You do the sa
 
 1. **Find all of it.** An entry with the same time in another to-do, with this ID as its `because`, belongs to it. For a change of the list itself that is `list`. Each of them gets its old values back, and `reverts` too.
 2. **Leave out what can't go back**, and say why: a fact that changed again later, a step that would be done while something open blocks it, a category or tag that the list no longer has, and a blocker that would make a circle. What an action added also stays, because nothing is deleted.
-3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of [Change a list](../SKILL.md#change-a-list) says.
+3. **Look at what it opens.** When a to-do is open again, the ones that it blocks are blocked again by themselves. For one that somebody worked on already, ask whether it should start over, as step 3 of "Change a list" in the skill says.
 
 The old entry stays as it is. A revert can be reverted in the same way.

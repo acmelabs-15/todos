@@ -138,15 +138,25 @@ export function followFilterMenu(root: HTMLElement) {
 const labelOf = (value: string) =>
   PRIORITY_MARKS[value as keyof typeof PRIORITY_MARKS]?.label ?? tagName(value);
 
-export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[], narrow: Narrow) {
-  const active = activeFilters(filter);
+/** The menu of filters. Without statuses, the view has a column for each. */
+export function drawFilterMenu(
+  root: HTMLElement,
+  filter: Filter,
+  { tags, hasStatuses }: { tags: string[]; hasStatuses: boolean },
+  narrow: Narrow,
+) {
+  const active = activeFilters(filter).filter(({ name }) => hasStatuses || name !== "Status");
   const trigger = part(root, "acme-menu-trigger");
   trigger.toggleAttribute("data-on", active.length > 0);
   setAttribute(trigger, "aria-label", active.length ? `Filters, ${active.length} on` : "Filters");
   const says = active
     .map(({ name, chosen }) => `${name}: ${chosen.map(labelOf).join(", ") || "Any"}`)
     .join(" · ");
-  setAttribute(part(root, "acme-tooltip"), "content", says || "Filter by status, priority or tag");
+  setAttribute(
+    part(root, "acme-tooltip"),
+    "content",
+    says || `Filter by ${hasStatuses ? "status, " : ""}priority or tag`,
+  );
   const count = root.querySelector(".count") as HTMLElement;
   count.hidden = !active.length;
   setText(count, String(active.length));
@@ -156,7 +166,7 @@ export function drawFilterMenu(root: HTMLElement, filter: Filter, tags: string[]
     {
       name: "Status",
       chosen: filter.statuses,
-      choices: choices(STATUSES),
+      choices: choices(hasStatuses ? STATUSES : []),
       choose: (statuses) => narrow({ statuses: statuses as Filter["statuses"] }),
     },
     {

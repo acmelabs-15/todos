@@ -30,7 +30,10 @@ const storedEntries = (entries: Entry[]) =>
 
 /** The newest first. Two times are compared as times, because only some have milliseconds. */
 export const byTime = <T extends Pick<Entry, "at">>(entries: T[]) =>
-  entries.toSorted((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+  entries
+    .map((entry) => ({ entry, time: Date.parse(entry.at) || 0 }))
+    .toSorted((a, b) => b.time - a.time)
+    .map(({ entry }) => entry);
 
 function todoDocument(todo: Todo) {
   const { id: _, steps, history, ...facts } = todo;

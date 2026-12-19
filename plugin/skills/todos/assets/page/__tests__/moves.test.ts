@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { Change, Todo } from "../../../scripts/list";
-import { workOut } from "../../../scripts/todo-rules";
+import { namesOf, workOut } from "../../../scripts/todo-rules";
+import type { Status } from "../../../scripts/todo-rules";
 import {
   activeStep,
   affectedBy,
@@ -16,6 +17,7 @@ import {
   reviewAfter,
   start,
   startOver,
+  whyNot,
 } from "../moves";
 
 /** The picnic, whose third step waits for the second one and for a blanket. */
@@ -199,4 +201,35 @@ describe("what Claude looks at", () => {
     expect(reviewAfter(blanket, [], finished)).toEqual([]);
     expect(reviewAfter(asked, [], todos)).toEqual([]);
   });
+});
+
+describe("the reason why a to-do can't have a status", () => {
+  const refused = (id: string, status: Status, change: (todos: Todo[]) => void = () => {}) => {
+    const { todos } = picnicList();
+    change(todos);
+    const list = workOut(todos);
+    const todo = list.find((each) => each.id === id)!;
+    expect(moveTo(todo, status)).toBeUndefined();
+    return whyNot(todo, status, namesOf(list));
+  };
+  test("names what blocks it, and what to do about it", () => {
+    expect(refused("T-003", "Done")).toBe(
+      "“Water the tomatoes” can’t be done yet. It is blocked by “Buy a blanket”.",
+    );
+    expect(refused("T-003", "In progress")).toBe(
+      "“Water the tomatoes” stays blocked by “Buy a blanket”. Finish that first, or change what blocks it.",
+    );
+  });
+  test("names every open blocker, also of a step", () =>
+    expect(
+      refused("T-001", "Done", (todos) => {
+        todos[0]!.blockedBy = ["T-003"];
+      }),
+    ).toContain("It is blocked by “Water the tomatoes” and “Buy a blanket”."));
+  test("says that a done one has to be opened first", () =>
+    expect(
+      refused("T-002", "Blocked", (todos) => {
+        todos[1]!.steps[0]!.done = true;
+      }),
+    ).toBe("“Buy a blanket” is done, so nothing can block it. Give it another status first."));
 });

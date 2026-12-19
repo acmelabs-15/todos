@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042]
 ---
 # SPEC-001: The todos skill
 
@@ -42,7 +42,7 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 - Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). The drawer has the header of the page at the same place, with the same button, which closes it. A button in the header with a side panel icon opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu. By priority, whatever blocks a to-do stands before it and is as urgent as what it holds up. By due date, the ones without a date come last. By title, they stand from A to Z. Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
-  - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view. It cannot be dragged, because the status follows from the steps.
+  - **Status**: a board with a column for each status and a lane for each category, which can be closed. A card opens its detail view, and can be dragged to another status.
   - **Deps**: a map of all that is still in the way. An arrow says which step is blocked when it is not the whole to-do. The to-dos without a dependency stand under it in a table (DEC-038).
 - All views have the same width. Below 768 px the switch between them is a menu behind an icon, so that the search and every button stand in one row.
 - A card shows what matters at a glance: its title, status and priority, then its due date, category and tags, then one step. A due date is red when it is today or late, and amber in the three days before (DEC-037). What blocks it shows as the Blocked badge. Its title opens the detail view.
@@ -56,7 +56,9 @@ The page asks at once which of the to-dos that it blocks start over, and leaves 
 - An entry that can be reverted has a button for it at the end of its first line. A dialog says what goes back, what stays and why, and which to-dos are blocked again. One of those with progress can start over, with a switch that starts off. The revert is an entry of its own with a link to the one it reverted, and that one shows Reverted (DEC-041).
 - The History of the list and of a to-do holds every action, however many. Only the rows near the screen are in the page (DEC-026). A long one has a search, and in the detail view the name of a section stays in sight, so that it can be closed from anywhere (DEC-018).
 - A toolbar with the search at its start, and the views at its end beside two icon buttons. Sort is there in List, and Filters in List and Status. The Filters button shows how many filters are on and its menu has a section for status, priority and tags, with every choice in sight. Done starts off. The toolbar stays in view under the header while the list scrolls.
-- A context menu on a to-do: open it, mark it as done or open it again, copy its ID and title. A short message confirms the last two, with an Undo for the status.
+- A context menu on a to-do: open it, give it another status, copy its ID and title. A short message confirms the last two, with an Undo for the status.
+- In the Status view, a card can be dragged with a mouse or a pen to another column of its lane, with the same result and the same dialogs as the status menu (DEC-042). All four columns show, and their names stay in sight. Beside each status and each category stands how many to-dos it has, as a badge.
+- A status that a to-do can't have now is refused with the reason. The message stays until the person closes it, and the card has a red outline until then.
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
 - A footer with the way to change the list and the notice for agents, in one paragraph. It stands at the bottom of the window also under a short list.
@@ -179,7 +181,9 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 36. As Peter, I want to revert an action from the History, so that I can fix a slip or something that Claude misheard, also days later.
 37. As Peter, I want to see what a revert does before it happens, so that it never surprises me.
 38. As Peter, I want to see whether Claude or I did something, so that I find its mistakes.
-39. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
+39. As Peter, I want to drag a to-do to another status, so that the board is also where I change things.
+40. As Peter, I want to read why a to-do can't have a status, so that I know what to do first.
+41. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
 
 ## Out of scope
 
@@ -207,7 +211,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - Two changes to different facts of one to-do at the same moment are both kept.
 - A list that `read` took from a page makes a new page that shows the same to-dos and the same History.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
-- List and Status show the same to-dos under the same filters, and Deps shows everything that is still in the way.
+- List and Status show the same open to-dos under the same filters, Status also the ones that are done, and Deps shows everything that is still in the way.
 - The steps of a to-do have the same buttons on a closed card, an open one and in the detail view, and they act on the same step.
 - Details with paragraphs, lists and links show as formatted text.
 - The header stays visible while scrolling, at 360 px and at 1440 px.

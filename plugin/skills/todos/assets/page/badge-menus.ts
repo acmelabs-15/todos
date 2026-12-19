@@ -13,9 +13,6 @@ import {
   updatePriority,
   updateStatus,
 } from "./marks";
-import { moveTo } from "./moves";
-
-type Item = HTMLElement & { disabled: boolean };
 
 /** The to-do that each menu shows now. */
 const shows = new WeakMap<HTMLElement, WorkedTodo>();
@@ -29,7 +26,6 @@ function badgeMenu(
   name: string,
   mark: HTMLElement,
   choices: { value: string; label: string }[],
-  choose: (todo: WorkedTodo, value: string) => void,
   update: (menu: HTMLElement, todo: WorkedTodo) => void,
 ) {
   const menu = h(
@@ -55,49 +51,59 @@ function badgeMenu(
   for (const kind of ["pointerover", "pointerdown", "focusin"]) {
     menu.addEventListener(kind, fill);
   }
-  onChoice(menu, (value) => choose(noted(shows, menu), value));
   return menu;
 }
 
 const BLOCKED: Status = "Blocked";
 
-function updateStatusItems(menu: HTMLElement, todo: WorkedTodo) {
-  for (const item of menu.querySelectorAll<Item>("acme-menu-item")) {
-    item.disabled = !moveTo(todo, item.getAttribute("value") as Status);
-  }
-  markChoice(menu, todo.status);
+/** What a person can choose as the status. The dots say that a dialog comes next, which asks for what blocks it. */
+export const STATUS_CHOICES = STATUSES.map((value) => ({
+  value,
+  label: value === BLOCKED ? "Blocked…" : value,
+}));
+
+/**
+ * Follows the statuses in a menu. A choice that is made already sends no change,
+ * but the blockers of a to-do can still be changed.
+ */
+export function followStatuses(
+  menu: HTMLElement,
+  shown: () => WorkedTodo | undefined,
+  { setStatus }: Pick<TodoActions, "setStatus">,
+) {
+  onChoice(menu, (value) => {
+    const todo = shown();
+    if (todo) {
+      setStatus(todo.id, value as Status);
+    }
+  });
+  menu.addEventListener("click", (event) => {
+    const todo = shown();
+    const isBlocked = (event.target as Element).closest(`acme-menu-item[value="${BLOCKED}"]`);
+    if (isBlocked && todo?.status === BLOCKED) {
+      setStatus(todo.id, BLOCKED);
+    }
+  });
 }
 
 export function createStatusMenu(actions: TodoActions) {
-  // The dots say that a dialog comes next, which asks for what blocks it.
-  const menu = badgeMenu(
-    "Status",
-    createStatus(),
-    STATUSES.map((value) => ({ value, label: value === BLOCKED ? "Blocked…" : value })),
-    ({ id }, value) => actions.setStatus(id, value as Status),
-    updateStatusItems,
+  const menu = badgeMenu("Status", createStatus(), STATUS_CHOICES, (each, todo) =>
+    markChoice(each, todo.status),
   );
-  // A choice that is made already sends no change, but its blockers can still be changed.
-  menu.addEventListener("click", (event) => {
-    if (!(event.target as Element).closest(`acme-menu-item[value="${BLOCKED}"]`)) {
-      return;
-    }
-    const { id, status } = noted(shows, menu);
-    if (status === BLOCKED) {
-      actions.setStatus(id, BLOCKED);
-    }
-  });
+  followStatuses(menu, () => noted(shows, menu), actions);
   return menu;
 }
 
-export const createPriorityMenu = (actions: TodoActions) =>
-  badgeMenu(
+export function createPriorityMenu(actions: TodoActions) {
+  const menu = badgeMenu(
     "Priority",
     createPriority(),
     PRIORITIES.map((value) => ({ value, label: PRIORITY_MARKS[value].label })),
-    ({ id }, value) => actions.setPriority(id, value as Priority),
-    (menu, { priority }) => markChoice(menu, priority),
+    (each, { priority }) => markChoice(each, priority),
   );
+  onChoice(menu, (value) => actions.setPriority(noted(shows, menu).id, value as Priority));
+  return menu;
+}
 
 export const createBadgeMenus = (actions: TodoActions) =>
   h(
@@ -110,7 +116,7 @@ export const createBadgeMenus = (actions: TodoActions) =>
 export function updateStatusMenu(menu: HTMLElement, todo: WorkedTodo) {
   shows.set(menu, todo);
   updateStatus(part(menu, ".status"), todo);
-  updateStatusItems(menu, todo);
+  markChoice(menu, todo.status);
   setAttribute(part(menu, "acme-menu-trigger"), "aria-label", `Status: ${todo.status}`);
 }
 

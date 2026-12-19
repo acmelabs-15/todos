@@ -1,6 +1,6 @@
 /** What a person can do with a to-do's steps and its status, as the changes it takes. */
 import type { Change } from "../../scripts/list";
-import { todoOf } from "../../scripts/todo-rules";
+import { openBlockersOf, todoOf } from "../../scripts/todo-rules";
 import type { Status, WorkedStep, WorkedTodo } from "../../scripts/todo-rules";
 
 /** The step that a person is on: the next one to do, or the last one when all are done. */
@@ -102,6 +102,20 @@ export function moveTo(todo: WorkedTodo, status: Status): Move | undefined {
   }
   // Only the person knows how far back a done to-do goes.
   return isDone && todo.steps.length > 1 ? { asks: "step" } : { changes: start(todo) };
+}
+
+const list = (names: string[]) => new Intl.ListFormat("en-US").format(names);
+
+/** Says why a to-do can't have a status that `moveTo` refuses, and what to do about it. */
+export function whyNot(todo: WorkedTodo, status: Status, names: Map<string, string>): string {
+  const title = `“${todo.title}”`;
+  if (status === "Blocked") {
+    return `${title} is done, so nothing can block it. Give it another status first.`;
+  }
+  const blockers = list([...openBlockersOf(todo)].map((id) => `“${names.get(id) ?? id}”`));
+  return status === "Done"
+    ? `${title} can’t be done yet. It is blocked by ${blockers}.`
+    : `${title} stays blocked by ${blockers}. Finish that first, or change what blocks it.`;
 }
 
 /** Asks Claude to look at the to-dos that one blocks which is open again. */

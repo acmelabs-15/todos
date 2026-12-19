@@ -130,7 +130,6 @@ function contentOf(item: Item, history: History): RowContent {
     because && because !== "list"
       ? { icon: "because", pieces: ["Together with ", nameOf(history, because)] }
       : undefined;
-  const reverted = isList ? undefined : revertedBy(todo).get(at);
   return {
     ...shared,
     by: by === PERSON ? "" : by,
@@ -145,10 +144,16 @@ function contentOf(item: Item, history: History): RowContent {
         pieces: [`${name} changed after this without an entry`],
       })),
     ],
-    owner: todo.id,
-    reverted,
-    canRevert: !isList && !reverted && mayRevert(todo, at),
   };
+}
+
+/** The button of an entry. A search goes through every entry and needs none of them. */
+function buttonOf({ at, todo, moment }: Item): Partial<RowContent> {
+  if (!moment || todo.id === "list") {
+    return {};
+  }
+  const reverted = revertedBy(todo).get(at);
+  return { owner: todo.id, reverted, canRevert: !reverted && mayRevert(todo, at) };
 }
 
 /** From this many entries on, a History has a search. Fewer are read faster than a search is typed. */
@@ -205,7 +210,7 @@ function drawRows(root: HTMLElement) {
     if (!item) {
       throw new Error(`The History has no entry ${index}`);
     }
-    return contentOf(item, last);
+    return { ...contentOf(item, last), ...buttonOf(item) };
   };
   timeline.draw({ owner: `${last.owner} ${query}`, count: items.length, contentAt });
 }

@@ -7,3 +7,5 @@ A list is now one page, and the skill is called `todos`. What you change on the 
 The skill has the exact write for every kind of change. The page tells the chat beside it everything you did since your last message, and the skill says what to make of it. A due date that is close has the warning color. Something outside the list, such as an order, is a to-do of its own now. Deps shows which step is blocked, and a table of what depends on nothing. A long history has a search.
 
 The history has one entry for each action, with who did it and the old and the new values, and it shows what else an action did: the steps it completed and the to-dos it blocked or unblocked, with links. Each action can be reverted, on the page or by asking Claude.
+
+In the Status view a to-do can be dragged to another status. One that it can't have is refused, with the reason.

@@ -35,6 +35,7 @@ const COMPONENTS = [
   "data-list",
   "desktop-windows-icon",
   "dialog",
+  "dialog-close",
   "drawer",
   "drawer-close",
   "edit-icon",
@@ -132,12 +133,16 @@ const SKELETONS = [
   skeleton("34%", "36%", "44%"),
 ].join("\n        ");
 
-/** An installed skill has no packages, so it brings the one that the page uses (`bun run vendor`). */
+/** An installed skill has no packages, so it brings the ones that the page uses (`bun run vendor`). */
+const VENDORED: Record<string, string> = {
+  "@tanstack/virtual-core": "virtual-core",
+  "@atlaskit/pragmatic-drag-and-drop/element/adapter": "pragmatic-drag-and-drop",
+};
 const vendored: Bun.BunPlugin = {
   name: "vendored",
   setup: (build) => {
-    build.onResolve({ filter: /^@tanstack\/virtual-core$/u }, () => ({
-      path: Bun.resolveSync("./vendor/virtual-core.js", PAGE),
+    build.onResolve({ filter: /^@(?:tanstack|atlaskit)\//u }, ({ path }) => ({
+      path: Bun.resolveSync(`./vendor/${VENDORED[path]}.js`, PAGE),
     }));
   },
 };

@@ -40,6 +40,7 @@ function updateTodo(element: HTMLElement, todo: WorkedTodo, context: DrawContext
   element.dataset.entry = todo.id;
   element.dataset.todo = todo.id;
   element.toggleAttribute("data-done", todo.status === "Done");
+  element.toggleAttribute("data-refused", todo.id === context.refused);
   const title = find(".title a");
   setText(title, todo.title);
   setAttribute(title, "href", `#${todo.id}`);
