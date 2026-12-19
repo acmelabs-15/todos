@@ -84,6 +84,7 @@ export function restoreList(
     allProblems()
       .filter((each) => todoOf(each.id) === id)
       .map(({ problem }) => problem);
+  const currentOf = (id: string) => documents.find((each) => each.id === id)?.data;
   const restored: Restored[] = [];
   const cant: { id: string; title: string; problems: string[] }[] = [];
   const writes: Write[] = [];
@@ -102,8 +103,27 @@ export function restoreList(
     return isBetter;
   }
 
+  /** Leaves one as it is, and says why. What is gone has its name and its problems from its backup. */
+  function giveUp(id: string, isWrong: boolean, current?: Parts, newest?: Parts) {
+    if (current) {
+      held.set(id, current);
+    }
+    const problems = isWrong ? problemsOf(id) : ["there is no earlier version of it"];
+    cant.push({
+      id,
+      title: titleOf(current ?? newest),
+      problems: current || newest ? problems : ["its backup can't be read"],
+    });
+    if (!current) {
+      held.delete(id);
+    }
+  }
+
   function restore(id: string, isAsked: boolean) {
-    const current = held.get(id);
+    const current = currentOf(id);
+    if (current) {
+      held.set(id, current);
+    }
     const isWrong = !current || problemsOf(id).length > 0;
     const versions = versionsIn(saved.get(id)?.data);
     const index = versions.findIndex((version) => {
@@ -115,13 +135,7 @@ export function restoreList(
     });
     const version = versions[index];
     if (!version) {
-      if (current) {
-        held.set(id, current);
-      } else {
-        held.delete(id);
-      }
-      const problems = isWrong ? problemsOf(id) : ["there is no earlier version of it"];
-      cant.push({ id, title: titleOf(current), problems });
+      giveUp(id, isWrong, current, versions[0]);
       return;
     }
     const data = id === "list" ? { ...version, notice: LIST_NOTICE } : version;
@@ -159,23 +173,45 @@ export function restoreList(
     });
   }
 
-  if (ids.length) {
-    for (const id of ids) {
-      restore(id, true);
-    }
-  } else {
-    // What is gone comes first: a to-do that it blocks looks damaged only because of that.
-    for (const id of [...saved.keys()].filter((each) => !held.has(each))) {
-      restore(id, false);
-    }
-    if (hasListLost()) {
-      restore("list", false);
-    }
-    for (const id of new Set(allProblems().map((each) => todoOf(each.id)))) {
-      if (problemsOf(id).length) {
-        restore(id, false);
+  /** Puts the newest version of each in its place. The ones that have none stay as they are. */
+  function putBack(all: string[]) {
+    for (const id of all) {
+      const [newest] = versionsIn(saved.get(id)?.data);
+      if (newest) {
+        held.set(id, newest);
       }
     }
+  }
+
+  /**
+   * What is damaged or gone. A to-do can look damaged only because of another one, such as
+   * one that blocks it. So each is judged with the others as they will be.
+   */
+  function findWrong() {
+    const gone = [...saved.keys()].filter((id) => !held.has(id));
+    putBack(gone);
+    const suspects = hasListLost() ? ["list"] : [];
+    putBack(suspects);
+    suspects.push(...allProblems().map((each) => todoOf(each.id)));
+    putBack(suspects);
+    const damaged = [...new Set(suspects)].filter((id) => {
+      const current = currentOf(id);
+      const newest = held.get(id);
+      if (!current || !newest) {
+        return false;
+      }
+      held.set(id, current);
+      const isDamaged = problemsOf(id).length > 0 || (id === "list" && hasListLost());
+      if (isDamaged) {
+        held.set(id, newest);
+      }
+      return isDamaged;
+    });
+    return [...gone, ...damaged];
+  }
+
+  for (const id of ids.length ? ids : findWrong()) {
+    restore(id, ids.length > 0);
   }
   return { restored, cant, writes };
 }

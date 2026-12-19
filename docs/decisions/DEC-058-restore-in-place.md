@@ -18,6 +18,7 @@ A list that was damaged comes back in the same page, so its address, its sharing
 - When the list itself lost a category or a tag, every to-do that has it looks damaged. Then the list comes back, and those to-dos stay as they are.
 - Claude doesn't ask for the file: the backups are in the database.
 - When a change that the person made is in the damaged to-do and not in its backup, Claude tells them what it was and asks first. The other to-dos don't wait for that answer.
+- Each to-do is judged with the others as they will be. So a to-do that waits for another one that is damaged or gone comes back in its newest version.
 - A person can also ask for an earlier version of a to-do that is not damaged.
 
 The script's `restore` works this out, and prints what comes back, what would be lost, and the writes. What would be lost is in two parts: `lost` has the actions that only the damaged to-do has, and `replaced` the values that changed without an entry. Somebody may have meant one of those, so Claude tells the person about them too.

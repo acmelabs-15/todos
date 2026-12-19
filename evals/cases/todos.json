@@ -89,7 +89,7 @@
         "The skill's own check command is run on out/list.json and prints \"ok\":true",
         "Getting the old couch out has several steps, every step of the list starts with a verb, and no to-do has a single step",
         "Painting the living room is blocked by the to-do or the step that moves the old couch out, through its ID in blockedBy",
-        "The new couch's delivery, whose day the store has yet to confirm, is a to-do of its own with no made-up date, named by what the person does about it. If the list has a to-do or a step that needs the new couch to be there, the delivery blocks it; a list without one is right too",
+        "The new couch's delivery is a to-do of its own with no made-up date, named by what the person does about it, and it blocks whatever needs the new couch to be there",
         "A to-do has a due date only when the notes give one: the library books on 2030-03-08 and nothing for the gutters",
         "out/page/index.html and its data files come from the skill's page command and were not written by hand",
         "The final reply names what was guessed, such as a priority or a category, in a few sentences"

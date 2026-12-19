@@ -131,7 +131,7 @@ People never check their own changes: that is your part. Do this before you answ
 
    | They | Look at | It can mean |
    |---|---|---|
-   | Opened a to-do or a step again | Its `toCheck`: the to-dos that it blocks and somebody worked on. Read their History in the saved file | Work there no longer fits, and a step has to be done again |
+   | Opened a to-do or a step again | The to-dos in its `toCheck`, which wait for it and have work in them. Their History is in the saved file | Work there no longer fits, and a step has to be done again |
    | Finished something | What it blocked | Something is free now, maybe the thing to do next |
    | Moved a due date | The due dates of what blocks it, and of what it blocks | One of them is now later than it can be |
    | Raised a priority | What still blocks it | That is just as urgent now |
@@ -180,7 +180,7 @@ It adds the old values, the time, the History entry and the backup, and looks at
 | Finish a step, or open it again | `{"T-004.2": {"done": false}}` |
 | Drop a to-do | `{"T-004": {"dropped": "The garden center plants them for us."}}` |
 | Add a to-do | `{"T-010": {"title": "…", "category": "…", "priority": "P2", "steps": [{"text": "…"}, {"text": "…"}]}}`, under the next unused ID |
-| Add a step | `{"T-004.3": {"text": "Water them"}}`, with `"order": 1.5` to stand between two others. The first ones are at least two: what the to-do was, and the new one |
+| Add a step | `{"T-004.3": {"text": "Water them"}}`, with `"order": 1.5` to stand between two others. A to-do without steps gets two at once: the action that it was, with `"done": true` when that is done, and the new one |
 | Change the list itself | `{"list": {"tags": ["#outside", "#quick"]}}`, with every tag or category that stays |
 | Give a category or a tag another name | `{"list": {"categories": ["Garden", "Home"]}, "T-003": {"category": "Home"}}`, with the list first and then every to-do that has it |
 | Take an action back | `{"revert": "T-004", "at": "2030-04-03T08:10:00Z"}`, with the time of its entry, and nothing else in the same object |
@@ -234,7 +234,7 @@ Every to-do, and the list itself, has its last three versions in `backups`, each
 2. Run `restore <folder> <meta> <todos> <backups>`. It finds what is damaged or gone, also a category that the list lost, and takes the newest version that is right. A to-do that isn't damaged needs another way back:
    - Some of its actions: [revert them](#step-2-prepare-the-change).
    - All of it, as it was one version earlier: put its ID at the end, but only when the person wants that. What happened since goes out of its History.
-3. Read what goes away with each to-do. When a person made it or may have meant it, ask about it before you write that to-do, and put it in again afterwards when they want it. The other to-dos need no answer, so they go back at once.
+3. Read what goes away with each to-do. Ask about a change that a person made or may have meant before you write its to-do. When they want it, make it again afterwards. The other to-dos need no answer, so they go back at once.
    - `lost` has the actions that only the damaged to-do has.
    - `replaced` has the values that no action explains, as `[what it says now, what it gets]`. Some are the damage itself.
 4. Hand `files` to `db_write_files`, without the ones of a to-do that waits for an answer. Then save the collections again, and run `check`.
@@ -300,12 +300,14 @@ bun <skill-dir>/scripts/todo-list.ts read <list> > list.json            # the li
 bun <skill-dir>/scripts/todo-list.ts page list.json <folder> [<name>]   # the page, and its data as files
 ```
 
-- **`<saved>`** are the files of the collections `meta`, `todos` and `backups` of the page's database: one document in each line, as JSON with its `id`, its `data` and its `version`, as `db_list` saves them. When a long collection is in several files, name all of them.
+- **`<saved>`** are the files of the collections `meta`, `todos` and `backups` of the page's database, as `db_list` saves them. When a long collection is in several files, name all of them. Each line is one document in JSON, with its `id`, its `data` and its `version`.
 - **`<list>`** is a list file, a JSON export, or the files of `meta` and `todos`.
 - **`<folder>`** takes what the command writes.
 - **`<slug>`** is the ID of the page, such as `0a1b2c3d-0000-4000-8000-000000000000`. The exported file links back to the page with it.
 - **`<time>`** is in UTC with a `Z`, such as `2030-04-03T08:10:00Z`, as in the note and in the History.
 - **`<name>`** stands as `by` in the first History entry of each to-do. Give your own when you are not Claude.
+
+The exit code says how it went:
 
 | Exit code | It means | What to do |
 |---|---|---|

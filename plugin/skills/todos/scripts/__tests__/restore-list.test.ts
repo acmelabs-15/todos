@@ -45,6 +45,8 @@ function write({ documents, backups }: Database, writes: ReturnType<typeof chang
 const dataOf = ({ documents }: Database, id: string) =>
   documents.find((each) => each.id === id)?.data as Parts;
 
+const picnicDocument = (id: string) => dataOf(database(), id);
+
 test("a right list needs nothing", () =>
   expect(restoreList(database(), [], NOW)).toEqual({ restored: [], cant: [], writes: [] }));
 
@@ -73,6 +75,27 @@ describe("what comes back", () => {
     expect(restoreList(held, [], NOW).writes).toEqual([
       { op: "set", path: "todos/T-002", data: right },
     ]);
+  });
+
+  test("is every to-do that is gone, also one that waits for another", () => {
+    const held = database();
+    const right = held.documents.filter(({ id }) => id !== "list");
+    held.documents = held.documents.filter(({ id }) => id === "list");
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toEqual(right.map(({ id, data }) => ({ op: "set", path: `todos/${id}`, data })));
+  });
+
+  test("is a to-do that is gone and waits for a step that a damaged one lost", () => {
+    const held = database();
+    write(held, changeList(held, { "T-002": { blockedBy: ["T-001.2"] } }, NOW).writes);
+    held.documents = held.documents.filter(({ id }) => id !== "T-002");
+    dataOf(held, "T-001").steps = "none";
+    const { cant, writes } = restoreList(held, [], NOW);
+    expect(cant).toEqual([]);
+    expect(writes).toMatchObject([{ path: "todos/T-002" }, { path: "todos/T-001" }]);
+    // Its newest version, and not an older one from before it waited for that step.
+    expect(writes[0]!.data).toMatchObject({ blockedBy: ["T-001.2"] });
   });
 
   test("is the list itself", () => {
@@ -184,5 +207,14 @@ test("says what it can't bring back", () => {
   });
   expect(restoreList(held, ["T-001"], NOW).cant[0]!.problems).toEqual([
     "there is no earlier version of it",
+  ]);
+  // One that is gone has nothing of its own any more, so its name and its problems come from the backup.
+  held.documents = held.documents.filter(({ id }) => id !== "T-003");
+  Object.assign(held.backups.find(({ id }) => id === "T-003")!.data, {
+    versions: { "1": [{ ...picnicDocument("T-003"), category: "Work" }] },
+  });
+  expect(restoreList(held, [], NOW).cant).toMatchObject([
+    { id: "T-003", title: "Water the tomatoes", problems: [expect.stringContaining("Work")] },
+    { id: "T-002" },
   ]);
 });

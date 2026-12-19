@@ -18,6 +18,8 @@ Do you have no shell, or only this file? Before your first change, read from her
 
 ## The Database
 
+It has three kinds of documents:
+
 | Document | Holds |
 |---|---|
 | `meta/list` | The list itself: `title`, `timeZone` such as `America/New_York`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
@@ -86,7 +88,7 @@ A status, a next step and the order are never written, because they follow from 
 - **In progress:** a step is done, or it is started.
 - **To do:** none of these.
 
-In a Blocked to-do, the steps that nothing blocks can still be completed. The others can't, unless the to-do is dropped.
+In a Blocked to-do, the steps that nothing blocks can still be completed. The others can't, and neither can a Blocked to-do without steps, unless it is dropped.
 
 The next step is the first open step that nothing blocks, or the first open one when all are blocked.
 
@@ -98,6 +100,8 @@ The order to do them in is by priority, then by due date, with no date last. A t
 
 - **The form of the time** is `2030-04-02T16:05:00Z`: in UTC, with `Z` at the end, and with milliseconds or without. With an offset such as `+02:00`, or with microseconds, the page can't read the entry, and calls the to-do damaged.
 - **A new entry is the latest in its to-do,** because a revert follows the order. When the newest one is ahead of your clock, use a time a moment after it. When it is more than a day ahead, the page doesn't read that one: use the time now, and tell the person.
+
+An entry has these parts:
 
 | In an entry | Holds |
 |---|---|
@@ -134,6 +138,8 @@ The examples change the to-do at the top of this file.
 
 ### One fact of a to-do
 
+Each row is the `data` of one `update`, without its entry:
+
 | To | Write |
 |---|---|
 | Rename it | `{"title": "Plant both beds"}` |
@@ -155,6 +161,8 @@ The examples change the to-do at the top of this file.
 | Take one away that the person decided on | `{"suggestion": ""}` |
 
 ### Its steps
+
+A step stands under its ID in `steps`:
 
 | To | Write |
 |---|---|

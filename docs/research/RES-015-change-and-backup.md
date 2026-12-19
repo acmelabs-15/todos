@@ -29,6 +29,7 @@ Claude can, in one call. The page can't, so its backup follows the change a mome
 - `change` takes 25 milliseconds for a list of 9 to-dos. Source: `time` in the workspace of a claude.ai chat, checked 2026-12-19.
 - 9 to-dos with their backups have 18 KB in the database, where they had 8 KB before. Source: `db_usage` and the answer of `db_write_files`, checked 2026-12-19.
 - `db_list` gives 100 documents unless `limit` asks for more, up to 1,000, and names the next page in `nextCursor`. With only a part of the to-dos saved, the list looks damaged. Source: the tool's description, and a list of 120 to-dos, checked 2026-12-19.
+- The page of 4e651dd replaced the one of that test page, and its database stayed as it was. A step completed there was in the backup too, and Claude's revert of it, prepared by `change`, showed on the open page without a reload. Source: the same page in Chrome, checked 2026-12-19.
 
 ## Follow-ups
 
