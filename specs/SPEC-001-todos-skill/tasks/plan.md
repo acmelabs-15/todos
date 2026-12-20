@@ -151,6 +151,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 56 | Stamp a list, and upgrade it before any change | task | resolved | — | 13121a7 after a2d071c; `bun run check`: 596 pass, and the 4 failures that main has too; `upgrade` tried on saved lists with no stamp, the current one, a newer format and a damaged one; five-axis review, its findings fixed |
 | 57 | Tell the agent to upgrade first, and guard a newer format in the page | task | resolved | 56 | b51f7a3 after 513a689, 5d37d2f; `bun run check`: 606 pass, and the 4 failures that main has too; behavioral eval 16 passed 6 of 6; a newer stamp refused a change in the preview; RES-019 has the republish trial; five-axis review, its findings fixed |
 | 58 | Let restore bring back a lost meta/list before the upgrade | task | resolved | 57 | 00d5058 after 4b90b0e; `bun run check`: 608 pass, and the 4 failures that main has too; `restore` tried on an older list and on a stamped list with an older page, both without `meta/list`; five-axis review, its findings fixed |
+| 59 | Install from the ACMElabs marketplace only | task | resolved | — | b854052 after 4e162da; `bun run check`: 607 pass, and the 4 failures that main has too; `bun run validate` passed on `plugin/` alone; five-axis review, its findings fixed |
 | 60 | Tell people on todos@todos to move, one release before task 59 | task | resolved | — | 0bb4a64 on `todos-at-todos-moves`, cut from main; `bun run validate` passed on the marketplace and the plugin; five-axis review, its findings fixed |
 
 ## Parallel waves

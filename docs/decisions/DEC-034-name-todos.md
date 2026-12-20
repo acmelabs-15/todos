@@ -20,5 +20,5 @@ The skill, its plugin and its place in the marketplace are called `todos`, as th
 
 ## Consequences
 
-- It installs as `todos@acmelabs` and `todos@todos`. The old name goes from the marketplace, and nothing leads from it to the new one.
+- It installs as `todos@acmelabs`. It also installed as `todos@todos` until DEC-068 removed that name. The old name goes from the marketplace, and nothing leads from it to the new one.
 - The skill's folder is `plugin/skills/todos/`, the package is `@acmelabs/todos`, and the folders of the spec, the evals and Peter's copy of the repository carry the name too.

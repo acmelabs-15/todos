@@ -19,10 +19,6 @@ async function fixture(
   );
   const bodies: Record<string, unknown> = {
     "plugin/.claude-plugin/plugin.json": { name: "todos", version: "0.0.1" },
-    ".claude-plugin/marketplace.json": {
-      name: "todos",
-      plugins: [{ name: "todos", version: "0.0.1", source: "./plugin" }],
-    },
   };
   for (const [path, body] of Object.entries(bodies)) {
     await mkdir(`${root}/${path}`.replace(/\/[^/]+$/u, ""), { recursive: true });
@@ -41,28 +37,25 @@ afterAll(async () => {
 });
 
 describe("syncVersions", () => {
-  test("names the two versioned manifests", () => {
-    expect(manifests.map((m) => m.path)).toEqual([
-      "plugin/.claude-plugin/plugin.json",
-      ".claude-plugin/marketplace.json",
-    ]);
+  test("names the plugin's manifest alone, because the repository has no marketplace of its own (DEC-068)", async () => {
+    expect(manifests.map((m) => m.path)).toEqual(["plugin/.claude-plugin/plugin.json"]);
+    expect(
+      await Bun.file(`${import.meta.dir}/../../../.claude-plugin/marketplace.json`).exists(),
+    ).toBe(false);
   });
 
-  test("writes package.json's version into every manifest, nested or not", async () => {
+  test("writes package.json's version into the plugin's manifest", async () => {
     const root = await fixture("write", "1.2.3");
-    const drifted = await syncVersions(root, false);
-    expect(drifted.toSorted()).toEqual(manifests.map((m) => m.path).toSorted());
+    expect(await syncVersions(root, false)).toEqual(["plugin/.claude-plugin/plugin.json"]);
     const plugin = await Bun.file(`${root}/plugin/.claude-plugin/plugin.json`).json();
-    const market = await Bun.file(`${root}/.claude-plugin/marketplace.json`).json();
     expect(plugin.version).toBe("1.2.3");
-    expect(market.plugins[0].version).toBe("1.2.3");
   });
 
   test("check mode lists the drifted files and writes nothing", async () => {
     const root = await fixture("check", "1.2.3");
     const before = await Bun.file(`${root}/plugin/.claude-plugin/plugin.json`).text();
     const drifted = await syncVersions(root, true);
-    expect(drifted).toHaveLength(2);
+    expect(drifted).toEqual(["plugin/.claude-plugin/plugin.json"]);
     expect(await Bun.file(`${root}/plugin/.claude-plugin/plugin.json`).text()).toBe(before);
   });
 
@@ -82,15 +75,6 @@ describe("syncVersions", () => {
     });
     await expect(syncVersions(root, false)).rejects.toThrow(
       "plugin/.claude-plugin/plugin.json has no version field",
-    );
-  });
-
-  test("a marketplace with no plugins entry is an error naming it", async () => {
-    const root = await fixture("noplugins", "1.2.3", {
-      ".claude-plugin/marketplace.json": `${JSON.stringify({ name: "todos" })}\n`,
-    });
-    await expect(syncVersions(root, false)).rejects.toThrow(
-      ".claude-plugin/marketplace.json has no plugins.0.version field",
     );
   });
 });

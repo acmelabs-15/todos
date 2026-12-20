@@ -13,7 +13,6 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 | The page with sample to-dos | `scripts/preview/` |
 | Sample lists and the evals | `evals/` |
 | The plugin, which is all that people install, with its manifest | `plugin/` |
-| The marketplace file that makes this repository installable | `.claude-plugin/` |
 | How a version goes out | `.changeset/README.md`, `.github/workflows/` |
 | The checks, and what makes a version and its notes | `scripts/` |
 | The spec, plan and tasks | `specs/SPEC-001-todos-skill/` |
@@ -46,8 +45,8 @@ bun run changeset    # notes a change for the next release
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills. It is also written like the 26 skills there: `skill-style.test.ts` holds what they have in common and their checks don't look at.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`, and its own type check, linter and formatter. No Node scripts and no shell scripts (DEC-004).
 - `main` only takes pull requests, each merged as one commit once the organization's shared checks pass (DEC-061). They run the `test` script of `package.json`, so a check that only this repository needs goes in there.
-- A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
-- People install `plugin/` and nothing else. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).
+- A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into the plugin's manifest.
+- People install `plugin/` from the ACMElabs marketplace, and nothing else: this repository has no marketplace of its own (DEC-068). To try a branch before a release, run `claude --plugin-dir plugin/`. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
 - What an agent reads stands in `SKILL.md`, or in `plugin/skills/todos/references/` when only some runs need it. `plugin/skills/todos/assets/` holds the page (DEC-029).
 - `plugin/skills/todos/` runs without this repository's tools: its scripts need Bun and nothing else.

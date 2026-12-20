@@ -183,7 +183,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Files likely touched:**
 - `plugin/.claude-plugin/plugin.json`
-- `.claude-plugin/marketplace.json`
+- `marketplace.json` in `.claude-plugin/`, gone since DEC-068
 - `README.md`
 - `CHANGELOG.md`
 
@@ -1103,6 +1103,29 @@ What task 56 left for this one:
 - `marketplace.json` in `.claude-plugin/`, `.changeset/`
 
 **Scope:** XS
+
+## Task 59: Install from the ACMElabs marketplace only
+
+**Description:** The repository drops its own marketplace file, `marketplace.json` in `.claude-plugin/`, and the install name `todos@todos` with it (DEC-068). `plugin/` stays the plugin, and the ACMElabs entry keeps fetching it alone. A changeset tells people on `todos@todos` to move to `todos@acmelabs`.
+
+**Acceptance criteria:**
+- [x] `marketplace.json` in `.claude-plugin/` is gone, and `version:sync` writes and checks the plugin's manifest alone.
+- [x] `bun run validate` checks `plugin/` alone.
+- [x] The README, `AGENTS.md`, `.changeset/README.md` and the release workflow name `todos@acmelabs` only, and the README says how to leave `todos@todos` and how to try a branch with `claude --plugin-dir plugin/`.
+- [x] A changeset tells people on `todos@todos` how to move.
+
+**Verification:**
+- [x] Tests pass: `bun test scripts`
+- [x] `bun run check` passes, apart from the 4 failures that main has too
+- [x] `bun run validate` passes
+
+**Files likely touched:**
+- `marketplace.json` in `.claude-plugin/`, `scripts/version/`, `scripts/validate.ts`
+- `README.md`, `AGENTS.md`, `.changeset/`, `.github/workflows/release.yml`
+
+**Scope:** S
+
+Its pull request merges only after the release of task 60, which stands on the branch `todos-at-todos-moves` with its own records. When this branch moves onto `main` then, it keeps what `main` has of DEC-068, DEC-030 and task 60.
 
 ## Task 25: Review, release and clean up
 
