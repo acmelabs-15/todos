@@ -1,7 +1,17 @@
 /** The Status view, a board: a table with a column for each status and a lane for each group. */
+import {
+  defaultRangeExtractor,
+  observeWindowOffset,
+  observeWindowRect,
+  Virtualizer,
+  windowScroll,
+} from "@tanstack/virtual-core";
+import type { VirtualizerOptions } from "@tanstack/virtual-core";
+
 import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { createPriorityMenu, updatePriorityMenu } from "./badge-menus";
+import { withFocused } from "./card-list";
 import type { DrawContext, TodoActions } from "./context";
 import { dueOf } from "./dates";
 import {
@@ -21,9 +31,8 @@ import { letDrag, letDrop } from "./drag";
 import type { Dropping } from "./drag";
 import { latest } from "./lanes";
 import type { Lane } from "./lanes";
-import { createDue, PRIORITY_MARKS, statusMark, updateDue } from "./marks";
-import { whileNear } from "./near";
-import { createSteps, updateStepLine, updateSteps } from "./steps";
+import { createDue, statusMark, updateDue } from "./marks";
+import { createSteps, updateSteps } from "./steps";
 import { hushTooltip } from "./tooltips";
 
 const createCount = () => h("acme-badge", { class: "count", size: "small", contrast: "low" });
@@ -31,113 +40,61 @@ const createCount = () => h("acme-badge", { class: "count", size: "small", contr
 /** What each card shows now. */
 const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; context: DrawContext }>();
 
-/**
- * The body of a card far from what is in sight: the same facts and step line in plain
- * HTML, of the same size. The design system's parts cost too much for every card
- * (RES-016), so only a card that comes near gets them.
- */
-type Far = { body: HTMLElement; due: HTMLElement; priority: HTMLElement; line: HTMLElement };
-/** The body of a card that is near, built like a card in the List view (DEC-062). */
-type Near = { body: HTMLElement; due: HTMLElement; menu: HTMLElement; steps: HTMLElement };
-const fars = new WeakMap<HTMLElement, Far>();
-const nears = new WeakMap<HTMLElement, Near>();
-/** The bodies of cards that went away, for the next ones that come near. */
-const spareNears: Near[] = [];
-
 const createFact = (name: string, value: HTMLElement) =>
   h("div", { class: `${name.toLowerCase()}-fact` }, h("dt", {}, name), h("dd", {}, value));
 
-function createFar(): Far {
-  const due = h("span", { class: "due" });
-  const priority = h("span");
-  const line = h(
-    "span",
-    { class: "step-line" },
-    h("span", { class: "section-name" }),
-    " ",
-    h("span", { class: "text" }),
-  );
-  const facts = h(
-    "dl",
-    { class: "facts" },
-    createFact("Due", due),
-    createFact("Priority", priority),
-  );
-  return { body: h("div", { class: "far" }, facts, line), due, priority, line };
-}
-
-function createNear(actions: TodoActions): Near {
-  const due = createDue();
-  const menu = createPriorityMenu(actions);
-  const steps = createSteps(actions, { buttons: "content" });
-  const facts = h(
-    "acme-data-list",
-    { class: "facts", size: "small" },
-    h("dl", {}, createFact("Due", due), createFact("Priority", menu)),
-  );
-  // The gap is the only space between the parts of a card, as on a list card.
-  const body = h("acme-v-stack", { gap: "16px", "align-items": "stretch" }, facts, steps);
-  return { body, due, menu, steps };
-}
-
+/** A card is built like a card in the List view, with the due date and the priority as its facts (DEC-062). */
 function updateFacts(card: HTMLElement) {
   const { todo, context } = noted(shows, card);
   const isDone = todo.status === "Done";
   const due = isDone ? undefined : dueOf(todo, context.today);
-  const near = nears.get(card);
-  const far = noted(fars, card);
-  const body = near?.body ?? far.body;
-  setHidden(part(body, ".due-fact"), !due);
-  setHidden(part(body, ".priority-fact"), isDone);
-  // A done to-do has no due date either.
-  setHidden(part(body, ".facts"), isDone);
-  // The card has no room for the date in brackets, and the name Due says the rest.
-  if (near) {
-    if (due) {
-      updateDue(near.due, { ...due, text: due.short });
-    }
-    updatePriorityMenu(near.menu, todo);
-    updateSteps(near.steps, todo, context);
-  } else {
-    setText(far.due, due?.short ?? "");
-    setAttribute(far.due, "data-level", due?.level ?? "");
-    setText(far.priority, (PRIORITY_MARKS[todo.priority] ?? PRIORITY_MARKS.P2).label);
-    updateStepLine(far.line, todo);
+  const dueFact = part(card, ".due-fact");
+  setHidden(dueFact, !due);
+  if (due) {
+    // The card has no room for the date in brackets, and the name Due says the rest.
+    updateDue(part(dueFact, "acme-badge"), { ...due, text: due.short });
   }
+  setHidden(part(card, ".priority-fact"), isDone);
+  // A done to-do has no due date either.
+  setHidden(part(card, ".facts"), isDone);
+  updatePriorityMenu(part(card, ".priority-menu"), todo);
+  updateSteps(part(card, ".steps"), todo, context);
 }
 
 function createBoardCard(actions: TodoActions) {
-  // The browser would drag the link by itself, and not the card.
-  const link = h("a", { class: "todo-link", draggable: "false" });
-  const far = createFar();
-  far.body.prepend(link);
-  const card = h("li", {}, h("acme-card", {}, h("acme-card-body", {}, far.body)));
-  fars.set(card, far);
+  const facts = h(
+    "acme-data-list",
+    { class: "facts", size: "small" },
+    h(
+      "dl",
+      {},
+      createFact("Due", createDue()),
+      createFact("Priority", createPriorityMenu(actions)),
+    ),
+  );
+  const card = h(
+    "li",
+    {},
+    h(
+      "acme-card",
+      {},
+      h(
+        "acme-card-body",
+        {},
+        // The gap is the only space between the parts of a card, as on a list card.
+        h(
+          "acme-v-stack",
+          { gap: "16px", "align-items": "stretch" },
+          // The browser would drag the link by itself, and not the card.
+          h("a", { class: "todo-link", draggable: "false" }),
+          facts,
+          // The card is narrow, so the step's words take the heading, and the buttons stand after the steps (DEC-064).
+          createSteps(actions, { buttons: "content" }),
+        ),
+      ),
+    ),
+  );
   letDrag(card);
-  whileNear(card, {
-    arrive() {
-      if (nears.has(card)) {
-        return;
-      }
-      const near = spareNears.pop() ?? createNear(actions);
-      near.body.prepend(link);
-      far.body.replaceWith(near.body);
-      nears.set(card, near);
-      updateFacts(card);
-    },
-    // Without this, cards that are used again would spread the menus to every to-do (RES-005).
-    leave() {
-      const near = nears.get(card);
-      if (!near || card.contains(document.activeElement)) {
-        return;
-      }
-      far.body.prepend(link);
-      near.body.replaceWith(far.body);
-      nears.delete(card);
-      spareNears.push(near);
-      updateFacts(card);
-    },
-  });
   return card;
 }
 
@@ -158,31 +115,140 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
 
 type BoardActions = Dropping & TodoActions;
 
-const drawCards = (
+/** A card is about this high before it is measured, in pixels. Its real height replaces it. */
+const GUESS = 160;
+/** The space between two cards, in pixels. */
+const GAP = 8;
+
+/** A group's column, which draws only its cards near the screen (DEC-065). */
+type Column = {
+  virtualizer: Virtualizer<Window, HTMLElement>;
+  todos: WorkedTodo[];
+  context: DrawContext;
+  actions: BoardActions;
+  placing: boolean;
+};
+const columns = new WeakMap<HTMLElement, Column>();
+
+const top = (list: HTMLElement) => list.getBoundingClientRect().top + scrollY;
+
+/** The cards that stay drawn while a person holds them: the one with the focus, and the one that is dragged. */
+const heldIndexes = (list: HTMLElement, todos: WorkedTodo[]) =>
+  [...list.querySelectorAll<HTMLElement>("li[data-dragged], li:focus-within")].map((card) =>
+    todos.findIndex(({ id }) => id === card.dataset.todo),
+  );
+
+/** Draws the cards near the screen where they belong, and makes the list as tall as all of them. */
+function place(list: HTMLElement) {
+  const column = columns.get(list);
+  if (!column || column.placing) {
+    return;
+  }
+  column.placing = true;
+  const { virtualizer, todos, context, actions } = column;
+  // What stands above it grows and shrinks as its cards are measured.
+  if (Math.abs(top(list) - virtualizer.options.scrollMargin) > 1) {
+    virtualizer.setOptions({ ...virtualizer.options, scrollMargin: top(list) });
+  }
+  const near = virtualizer.getVirtualItems();
+  const starts = new Map(near.map(({ index, start }) => [todos[index]?.id, { index, start }]));
+  keyed(
+    list,
+    near.map(({ index }) => todos[index]).filter((todo): todo is WorkedTodo => Boolean(todo)),
+    (todo) => todo.id,
+    () => spares.take(() => createBoardCard(actions)),
+    (card, todo) => {
+      updateBoardCard(card, todo, context);
+      const { index, start } = starts.get(todo.id) ?? { index: 0, start: 0 };
+      card.dataset.index = String(index);
+      card.style.top = `${start - virtualizer.options.scrollMargin}px`;
+    },
+    spares.putAside,
+  );
+  list.style.height = `${virtualizer.getTotalSize()}px`;
+  // It holds on to every card that it measured. This lets go of the ones that are gone.
+  virtualizer.measureElement(null);
+  column.placing = false;
+  // The components draw themselves right after this, and have their height only then.
+  requestAnimationFrame(() => {
+    for (const card of list.querySelectorAll<HTMLElement>(":scope > li")) {
+      virtualizer.measureElement(card);
+    }
+  });
+}
+
+/** Stops following the window, and gives the cards back. */
+function leaveColumn(list: HTMLElement) {
+  const column = columns.get(list);
+  if (column) {
+    column.virtualizer._didMount()();
+    columns.delete(list);
+  }
+  keyed(
+    list,
+    [] as WorkedTodo[],
+    (todo) => todo.id,
+    () => h("li"),
+    undefined,
+    spares.putAside,
+  );
+  list.style.height = "";
+}
+
+function drawColumn(
   list: HTMLElement,
   todos: WorkedTodo[],
   context: DrawContext,
   actions: BoardActions,
-) =>
-  keyed(
-    list,
-    todos,
-    (todo) => todo.id,
-    () => spares.take(() => createBoardCard(actions)),
-    (card, todo) => updateBoardCard(card, todo, context),
-    spares.putAside,
-  );
+) {
+  if (!todos.length) {
+    leaveColumn(list);
+    return;
+  }
+  const column = columns.get(list);
+  const options: VirtualizerOptions<Window, HTMLElement> = {
+    count: todos.length,
+    getScrollElement: () => window,
+    observeElementRect: observeWindowRect,
+    observeElementOffset: observeWindowOffset,
+    // The page scrolls smoothly, and a correction must not be seen.
+    scrollToFn: (offset, how, instance) =>
+      windowScroll(offset, { ...how, behavior: how.behavior ?? "instant" }, instance),
+    getItemKey: (index) => todos[index]?.id ?? index,
+    estimateSize: () => GUESS,
+    scrollMargin: top(list),
+    gap: GAP,
+    overscan: 2,
+    rangeExtractor(range) {
+      let indexes = defaultRangeExtractor(range);
+      for (const held of heldIndexes(list, todos)) {
+        indexes = withFocused(indexes, held);
+      }
+      return indexes;
+    },
+    onChange: () => place(list),
+  };
+  if (column) {
+    Object.assign(column, { todos, context, actions });
+    column.virtualizer.setOptions(options);
+  } else {
+    columns.set(list, {
+      virtualizer: new Virtualizer(options),
+      todos,
+      context,
+      actions,
+      placing: false,
+    });
+  }
+  // What a framework would call after each draw: it finds the window and follows its scrolling.
+  noted(columns, list).virtualizer._willUpdate();
+  place(list);
+}
 
 /** Which lanes a person closed. */
 const closed = new Set<string>();
 /** Which columns a person collapsed. They stay as a strip that still takes a card. */
 const collapsed = new Set<Status>();
-/** In which lanes a person wants to see all that is done. */
-const whole = new Set<string>();
-
-/** What is done piles up, so a lane shows only this many of it at first. */
-const MOST_DONE = 10;
-
 const turn = <T>(names: Set<T>, name: T) => names.delete(name) || names.add(name);
 
 function createLane({ key, gives }: Lane, { draw }: BoardActions) {
@@ -206,17 +272,11 @@ function createLane({ key, gives }: Lane, { draw }: BoardActions) {
   );
 }
 
-function createCell({ key, gives }: Lane, status: Status, actions: BoardActions) {
-  const more = h("acme-button", { class: "more", variant: "tertiary", size: "small" });
-  more.addEventListener("click", () => {
-    turn(whole, key);
-    actions.draw();
-  });
+function createCell({ gives }: Lane, status: Status, actions: BoardActions) {
   const cell = h(
     "td",
     { "data-status": status },
     h("ul"),
-    status === "Done" && more,
     h("div", { class: "strip" }, h("span", {}, status), createCount()),
   );
   letDrop(cell, actions, gives);
@@ -238,15 +298,10 @@ function updateCell(
   const isCollapsed = collapsed.has(status);
   cell.toggleAttribute("data-collapsed", isCollapsed);
   setText(part(cell, ".strip .count"), String(all.length));
-  const isWhole = whole.has(lane);
-  const more = cell.querySelector<HTMLElement>(".more");
-  const todos = more ? latest(all, isWhole ? all.length : MOST_DONE) : all;
-  if (more) {
-    more.hidden = isCollapsed || all.length <= MOST_DONE;
-    setText(more, isWhole ? "Show fewer" : `Show ${all.length - MOST_DONE} more`);
-  }
-  // What is out of sight draws nothing, which keeps a long list fast.
-  drawCards(part(cell, "ul"), isCollapsed || closed.has(lane) ? [] : todos, context, actions);
+  // Done shows all of it, the last changed first (DEC-065).
+  const todos = status === "Done" ? latest(all, all.length) : all;
+  // A collapsed column and a closed lane draw nothing.
+  drawColumn(part(cell, "ul"), isCollapsed || closed.has(lane) ? [] : todos, context, actions);
 }
 
 function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
@@ -299,6 +354,13 @@ function createFrame() {
   bar.addEventListener("scroll", () => {
     scroller.scrollLeft = bar.scrollLeft;
   });
+  // A lane that grows moves the columns under it, which then draw other cards.
+  const table = part(scroller, "table");
+  new ResizeObserver(() => {
+    for (const list of table.querySelectorAll<HTMLElement>("td ul")) {
+      place(list);
+    }
+  }).observe(table);
   return h("section", { class: "board" }, bar, scroller);
 }
 
@@ -382,7 +444,7 @@ function updateBoard(
   for (const body of table.tBodies) {
     // A lane that goes away gives its cards to the others.
     for (const list of shown.has(markOf(body, "key")) ? [] : body.querySelectorAll("ul")) {
-      drawCards(list, [], context, actions);
+      leaveColumn(list);
     }
   }
   keyedParts<Lane | HTMLElement>(
@@ -414,7 +476,12 @@ export function createBoard(root: HTMLElement, actions: BoardActions) {
         focusTodo(held);
       }
     },
-    /** Hands the place over to another view or a message. */
-    leave: () => board?.remove(),
+    /** Hands the place over to another view or a message, and stops following the window. */
+    leave() {
+      for (const list of board?.querySelectorAll<HTMLElement>("td ul") ?? []) {
+        leaveColumn(list);
+      }
+      board?.remove();
+    },
   };
 }

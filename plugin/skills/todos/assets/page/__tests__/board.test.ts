@@ -6,32 +6,6 @@ import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { byLane } from "../lanes";
 
-/** happy-dom never says that a card is near the screen. This one does when a test asks. */
-const watched: { report: IntersectionObserverCallback; targets: Set<Element> }[] = [];
-globalThis.IntersectionObserver = class {
-  readonly targets = new Set<Element>();
-  constructor(report: IntersectionObserverCallback) {
-    watched.push({ report, targets: this.targets });
-  }
-  observe(target: Element) {
-    this.targets.add(target);
-  }
-  unobserve(target: Element) {
-    this.targets.delete(target);
-  }
-  disconnect() {
-    this.targets.clear();
-  }
-} as unknown as typeof IntersectionObserver;
-
-/** Brings every card near the screen. */
-function bringNear() {
-  for (const { report, targets } of watched) {
-    const entries = [...targets].map((target) => ({ target, isIntersecting: true }));
-    report(entries as unknown as IntersectionObserverEntry[], {} as IntersectionObserver);
-  }
-}
-
 /** A board, and what stands in each of its lanes. The page's parts look for a browser when they load. */
 async function boardOf() {
   const { createBoard } = await import("../board");
@@ -115,12 +89,10 @@ test("a card without a due date or steps shows only its priority", async () => {
   expect(card("T-002")).toEqual({ facts: [["Priority", "Soon"]], step: [], buttons: [] });
 });
 
-test("a card near the screen shows the same facts and step, and its buttons once its steps are open", async () => {
+test("a card has the data list and the steps of a list card, and its buttons once its steps are open", async () => {
   const { draw, card, root } = await boardOf();
   draw();
-  bringNear();
-  const near = card("T-001");
-  expect(near).toEqual({
+  expect(card("T-001")).toEqual({
     facts: [
       ["Due", "In 2 days"],
       ["Priority", "Now"],
@@ -148,4 +120,40 @@ test("a done card shows no facts, and its last step as done", async () => {
     step: ["Step 2 of 2, done Measure the old one"],
     buttons: [],
   });
+});
+
+/** Copies of "Buy a blanket", without steps, in its lane and its column. */
+const copies =
+  (count: number, done = false) =>
+  (todos: List["todos"]) => {
+    for (let index = 0; index < count; index += 1) {
+      todos.push({ ...structuredClone(todos[1]!), id: `T-${100 + index}`, steps: [], done });
+    }
+  };
+
+/** The height of a list in pixels, as its style says. */
+const heightOf = (list: HTMLElement) => Number(list.style.height.replace("px", "") || "0");
+
+/** The cards in the page and the room of the list of the column with the most to-dos. */
+function longestColumn(root: HTMLElement) {
+  const [list] = [...root.querySelectorAll<HTMLElement>("td ul")].toSorted(
+    (a, b) => heightOf(b) - heightOf(a),
+  );
+  return { cards: list!.querySelectorAll("li").length, height: heightOf(list!) };
+}
+
+test("a group's column with many to-dos draws only the cards near the screen, and keeps the room of all", async () => {
+  const { draw, root } = await boardOf();
+  draw(copies(60));
+  const { cards, height } = longestColumn(root);
+  expect(cards).toBeGreaterThan(0);
+  expect(cards).toBeLessThan(30);
+  expect(height).toBeGreaterThan(60 * 100);
+});
+
+test("Done keeps room for all of its cards, and has no button for more", async () => {
+  const { draw, root } = await boardOf();
+  draw(copies(12, true));
+  expect(root.querySelector(".more")).toBeNull();
+  expect(longestColumn(root).height).toBeGreaterThan(12 * 100);
 });

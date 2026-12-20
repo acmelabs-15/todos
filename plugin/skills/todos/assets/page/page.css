@@ -386,55 +386,8 @@ acme-badge[variant="blue"]::part(root)::before {
   grid-column: 2;
 }
 /* A card in the Status view is narrow. Its names take only the room they need, which leaves enough for a due date with its year. */
-.board li acme-data-list > dl,
-.board .far .facts {
+.board li acme-data-list > dl {
   grid-template-columns: max-content minmax(0, 1fr);
-}
-/* A card far from what is in sight is plain HTML, the same size as the card near it, with the data list's own tokens (RES-016). */
-.board .far {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.board .far .facts {
-  display: grid;
-  gap: var(--acme-spacing-2) var(--acme-spacing-4);
-  margin: 0;
-  font-size: 13px;
-  line-height: 20px;
-}
-.board .far .facts > div {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-}
-.board .far dt {
-  color: var(--ds-gray-900);
-  font-weight: var(--acme-font-weight-500);
-}
-.board .far dd {
-  margin: 0;
-  color: var(--ds-gray-1000);
-}
-/* As high as the priority menu that comes in its place. */
-.board .far .priority-fact > * {
-  line-height: 24px;
-}
-.board .far .due[data-level="urgent"] {
-  color: var(--ds-red-900);
-}
-.board .far .due[data-level="close"] {
-  color: var(--ds-amber-900);
-}
-/* As high as the heading of the steps, which takes back the padding around it. It leaves the room of the arrow that opens the steps. */
-.board .far .step-line {
-  display: block;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 24px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 /* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
 .steps-head,
@@ -700,20 +653,20 @@ acme-steps::part(root) {
 .board li[data-dragged] {
   opacity: 0.4;
 }
-.board td .more {
-  margin-top: 8px;
-}
 /* A to-do that was just refused a status, as long as the message about it is open. A card draws its border as a shadow. */
 [data-todo][data-refused] acme-card::part(root) {
   box-shadow: 0 0 0 1px var(--ds-red-700);
 }
+/* Only the cards near the screen are in a group's column, each at its place in all of them (DEC-065). */
 .board ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.board ul > li {
+  position: absolute;
+  inset-inline: 0;
 }
 .board acme-card {
   --acme-card-padding: 16px;
