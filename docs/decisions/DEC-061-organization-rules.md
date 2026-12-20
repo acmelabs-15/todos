@@ -6,7 +6,7 @@ adr-test:
   hard-to-reverse: false
   surprising: true
   real-trade-off: true
-from: null
+from: user
 evidence: []
 decided: 2026-12-19 by Peter
 ---
@@ -14,7 +14,9 @@ decided: 2026-12-19 by Peter
 
 The rules for `main` stand in the settings of the acmelabs-15 organization, not in this repository. A change comes in through a pull request, is merged as one commit, and only once the shared checks pass: types, lint, format and tests. Nobody can push to `main`, force a push or delete it, and there are no exceptions. No approval is needed, because GitHub doesn't let anyone approve their own pull request.
 
-The shared checks are one workflow for every repository, `.github/workflows/check.yml` in acmelabs-15/.github. Each check is Bun's own command, unless `package.json` has a script named `typecheck`, `lint`, `format:check` or `test`.
+The shared checks are one workflow for every repository, [Shared checks](https://github.com/acmelabs-15/.github/blob/main/.github/workflows/check.yml) in acmelabs-15/.github. Each check is Bun's own command, unless `package.json` has a script named `typecheck`, `lint`, `format:check` or `test`.
+
+This repository adds one rule of its own: its `check` must pass too, on a branch that is up to date with `main`. It holds what only this repository has, such as the checks of the records and of the skill.
 
 Peter wanted these rules to apply to every repository by themselves, so one place holds them. His GitHub plan includes rules for a whole organization.
 
