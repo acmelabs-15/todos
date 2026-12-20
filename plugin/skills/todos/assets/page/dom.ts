@@ -128,12 +128,22 @@ export function keyed<T>(
   update?: (element: HTMLElement, item: T) => void,
   removed?: (element: HTMLElement) => void,
 ) {
-  const old = new Map(
-    [...parent.children].map((child) => [(child as HTMLElement).dataset.key, child as HTMLElement]),
-  );
+  const names = items.map((item, index) => key(item, index));
+  const wanted = new Set(names);
+  // What goes goes first. Otherwise each child that stays would be put in again before it, and its components would connect again.
+  const old = new Map<string, HTMLElement>();
+  for (const child of [...parent.children] as HTMLElement[]) {
+    const name = child.dataset.key;
+    if (name !== undefined && wanted.has(name) && !old.has(name)) {
+      old.set(name, child);
+    } else {
+      child.remove();
+      removed?.(child);
+    }
+  }
   let place = parent.firstElementChild;
   for (const [index, item] of items.entries()) {
-    const name = key(item, index);
+    const name = names[index] as string;
     const element = old.get(name) ?? create(item, name);
     element.dataset.key = name;
     old.delete(name);
@@ -145,10 +155,6 @@ export function keyed<T>(
     } else {
       parent.append(element);
     }
-  }
-  for (const element of old.values()) {
-    element.remove();
-    removed?.(element);
   }
 }
 
