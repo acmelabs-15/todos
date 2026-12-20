@@ -211,6 +211,40 @@ test("the button of the lane bar closes the lane that the bar shows", async () =
   expect(lanes()[0]).toBe("");
 });
 
+/*
+ * The button of the design system moves `aria-expanded` from its own element to the
+ * native button inside it, so the page's styles can't see it there. A closed lane's
+ * button says so in `data-closed`, which turns its arrow.
+ */
+describe("a closed lane's button carries data-closed", () => {
+  // Which lanes are closed stays from one test to the next, so each looks at a change.
+  test("in the lane's heading", async () => {
+    const { draw, lanes, toggle, root } = await boardOf();
+    draw();
+    const heading = () => root.querySelector<HTMLElement>("tbody .lane-toggle")!;
+    for (const _ of [1, 2]) {
+      toggle(0);
+      expect("closed" in heading().dataset).toBe(lanes()[0] === "");
+    }
+  });
+  test("in the lane bar, which shows that lane", async () => {
+    const { draw, toggle, root } = await boardOf();
+    draw();
+    // The first lane's heading went up past the bar's line, so the bar shows that lane.
+    const [row] = root.querySelectorAll<HTMLElement>("tr.lane");
+    row!.getBoundingClientRect = () => new DOMRect(0, -10, 0, 0);
+    const closed = (where: string) =>
+      "closed" in root.querySelector<HTMLElement>(`${where} .lane-toggle`)!.dataset;
+    const seen = new Set<boolean>();
+    for (const _ of [1, 2]) {
+      toggle(0);
+      expect(closed(".lane-bar")).toBe(closed("tbody"));
+      seen.add(closed(".lane-bar"));
+    }
+    expect(seen).toEqual(new Set([true, false]));
+  });
+});
+
 describe("the lane in sight under the names of the columns", () => {
   test("is the last lane whose heading went past the line", async () => {
     const { laneInSight } = await import("../board");

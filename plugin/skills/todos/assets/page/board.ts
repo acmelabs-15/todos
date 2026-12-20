@@ -364,6 +364,8 @@ function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions
   const count = groupsColumns.flatMap((groupsColumn) => groupsColumn.todos).length;
   part<HTMLTableCellElement>(body, "th").colSpan = groupsColumns.length;
   setAttribute(toggle, "aria-expanded", String(!isClosed));
+  // The button moves aria-expanded inside itself, where the page's styles can't see it.
+  toggle.toggleAttribute("data-closed", isClosed);
   setAttribute(toggle, "aria-label", `${name} ${count}`);
   setText(part(toggle, "span"), name);
   setText(part(toggle, ".count"), String(count));
@@ -462,6 +464,7 @@ function followLane(board: HTMLElement) {
   setText(part(to, "span"), part(from, "span").textContent ?? "");
   setText(part(to, ".count"), part(from, ".count").textContent ?? "");
   setAttribute(to, "aria-expanded", from.getAttribute("aria-expanded") ?? "true");
+  to.toggleAttribute("data-closed", "closed" in from.dataset);
   setAttribute(laneBar, "data-lane", markOf(row, "lane"));
 }
 
