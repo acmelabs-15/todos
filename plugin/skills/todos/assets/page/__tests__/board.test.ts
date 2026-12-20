@@ -40,7 +40,19 @@ async function boardOf() {
     );
   const toggle = (lane: number) =>
     root.querySelectorAll<HTMLElement>(".lane-toggle")[lane]!.click();
-  return { draw, lanes, toggle };
+  /** What a person reads on the card of a to-do: its facts by name, and its step. */
+  const card = (id: string) => {
+    const element = root.querySelector(`[data-todo="${id}"]`)!;
+    const shown = (each: Element) => !each.closest("[hidden]");
+    const text = (each: Element) => each.textContent.replaceAll(/\s+/gu, " ").trim();
+    return {
+      facts: [...element.querySelectorAll("acme-data-list dl > div")]
+        .filter(shown)
+        .map((row) => [text(row.querySelector("dt")!), text(row.querySelector("dd")!)]),
+      step: [...element.querySelectorAll(".step-line")].filter(shown).map(text),
+    };
+  };
+  return { draw, lanes, toggle, card };
 }
 
 test("a lane that was closed and opened again keeps its cards when another one gets a new to-do", async () => {
@@ -53,4 +65,24 @@ test("a lane that was closed and opened again keeps its cards when another one g
   expect(lanes()).toEqual(["T-002 T-001", "T-003"]);
   draw((todos) => todos.push({ ...structuredClone(todos[2]!), id: "T-004", blockedBy: [] }));
   expect(lanes()).toEqual(["T-002 T-001", "T-004 T-003"]);
+});
+
+test("a card names its due date and its priority, and shows its active step", async () => {
+  const { draw, card } = await boardOf();
+  draw();
+  expect(card("T-001")).toEqual({
+    facts: [
+      ["Due", "In 2 days"],
+      ["Priority", "Now"],
+    ],
+    step: ["Step 2 of 3 Invite two friends"],
+  });
+});
+
+test("a card without a due date or steps shows only its priority", async () => {
+  const { draw, card } = await boardOf();
+  draw((todos) => {
+    todos[1]!.steps = [];
+  });
+  expect(card("T-002")).toEqual({ facts: [["Priority", "Soon"]], step: [] });
 });

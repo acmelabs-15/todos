@@ -1,8 +1,7 @@
 /**
- * The steps of a to-do, as a stepper that opens and closes. In the list and in the
- * detail view the heading names the active step and has the buttons to go back and
- * on. A card of the Status view is small: it says how many steps are done, and the
- * buttons stand under the steps.
+ * The steps of a to-do, as a stepper that opens and closes. Its heading names the
+ * active step and has the buttons to go back and on. It is the same on every card
+ * and in the detail view.
  */
 import { keyOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
@@ -19,8 +18,8 @@ type Section = {
   toggle: Toggle;
   /** A card shows another to-do once its own scrolls away, and brings back what was open. */
   isOnCard: boolean;
-  /** Puts its parts where they belong, and hands back what holds them. */
-  place: () => HTMLElement;
+  /** Puts the buttons where they belong. */
+  place: () => void;
   /** The to-do that it shows now. */
   todo?: WorkedTodo;
 };
@@ -137,6 +136,19 @@ function follow(root: HTMLElement, section: Section, actions: TodoActions) {
   });
 }
 
+/**
+ * Only the heading, as text. A card of the Status view far from what is in sight
+ * shows this, and gets the steps when it comes near (RES-005).
+ */
+export const createStepLine = () =>
+  h(
+    "acme-text",
+    { as: "span", truncate: true, class: "step-line" },
+    h("span", { class: "section-name" }),
+    " ",
+    h("span", { class: "text" }),
+  );
+
 /** In the detail view the steps start open, and stay as the person left them from one to-do to the next. */
 export function createSteps(actions: TodoActions, inDetail: boolean) {
   const content = h("acme-collapsible-content");
@@ -144,21 +156,7 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
     "acme-collapsible",
     { class: "steps", expanded: inDetail },
     // A button can't hold others, so the arrows stand over the heading, not in it.
-    h(
-      "div",
-      { class: "steps-head" },
-      h(
-        "acme-collapsible-trigger",
-        {},
-        h(
-          "acme-text",
-          { as: "span", truncate: true, class: "step-line" },
-          h("span", { class: "section-name" }),
-          " ",
-          h("span", { class: "text" }),
-        ),
-      ),
-    ),
+    h("div", { class: "steps-head" }, h("acme-collapsible-trigger", {}, createStepLine())),
     content,
   );
   content.append(createStepper(root, actions));
@@ -167,31 +165,6 @@ export function createSteps(actions: TodoActions, inDetail: boolean) {
     { toggle: root as Toggle, isOnCard: !inDetail, place: () => placeMovers(root, actions) },
     actions,
   );
-  return root;
-}
-
-/** The facts of a card in the Status view. How many steps are done stands between them, and opens the steps under them. */
-export function createBoardSteps(actions: TodoActions, due: HTMLElement, priority: HTMLElement) {
-  const steps = h("div");
-  const show = h("acme-show", { "aria-label": "Steps" });
-  // It comes back as it was, because the design system would keep every one that is thrown away in memory (RES-006).
-  Object.assign(show, { renderContent: () => steps });
-  const toggle = h("acme-show-more", { variant: "tertiary", size: "tiny" }, h("span"));
-  toggle.ariaControlsElements = [show];
-  const root = h(
-    "div",
-    { class: "board-steps" },
-    h("div", { class: "board-card-facts" }, h("div", {}, due, toggle), priority),
-    show,
-  );
-  // A board has many cards and few that were ever opened, so their steps are made when they are needed.
-  const place = () => {
-    if (!steps.firstElementChild) {
-      steps.append(createStepper(root, actions), createArrows(mover(root, actions)));
-    }
-    return steps;
-  };
-  follow(root, { toggle: toggle as Toggle, isOnCard: true, place }, actions);
   return root;
 }
 
@@ -259,41 +232,38 @@ function updateMovers(
   }
 }
 
+/** The heading of the steps: the bold name, and the words of the active step. Nothing without steps. */
+function stepLineOf(todo: WorkedTodo) {
+  const step = activeStep(todo);
+  const active = step ? todo.steps.indexOf(step) : -1;
+  return (
+    step && {
+      active,
+      name: `Step ${active + 1} of ${todo.steps.length}${step.done ? ", done" : ""}`,
+      text: step.text,
+    }
+  );
+}
+
+export function updateStepLine(line: HTMLElement, todo: WorkedTodo) {
+  const shown = stepLineOf(todo);
+  line.hidden = !shown;
+  setText(part(line, ".section-name"), shown?.name ?? "");
+  setText(part(line, ".text"), shown?.text ?? "");
+}
+
 export function updateSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
   turnTo(root, todo);
-  const step = activeStep(todo);
-  root.hidden = !step;
-  if (!step) {
+  const shown = stepLineOf(todo);
+  root.hidden = !shown;
+  if (!shown) {
     return;
   }
-  const active = todo.steps.indexOf(step);
-  const heading = `Step ${active + 1} of ${todo.steps.length}${step.done ? ", done" : ""}`;
-  setText(part(root, ".section-name"), heading);
-  setText(part(root, ".text"), step.text);
+  const { active } = shown;
+  updateStepLine(part(root, ".step-line"), todo);
   noted(sections, root).place();
   updateMovers(root, part(root, "acme-collapsible-trigger"), todo, context.saving);
   if (isOpen(root)) {
     updateStepper(part(root, "acme-steps"), todo, active);
-  }
-}
-
-/** How far a to-do is. */
-export const progressOf = ({ steps }: WorkedTodo) =>
-  `${steps.filter(({ done }) => done).length} of ${steps.length} steps`;
-
-export function updateBoardSteps(root: HTMLElement, todo: WorkedTodo, context: DrawContext) {
-  turnTo(root, todo);
-  const step = activeStep(todo);
-  const toggle = part(root, "acme-show-more");
-  toggle.hidden = !step;
-  Object.assign(part(root, "acme-show"), { when: Boolean(step) && isOpen(root) });
-  if (!step) {
-    return;
-  }
-  setText(part(toggle, "span"), progressOf(todo));
-  if (isOpen(root)) {
-    const holder = noted(sections, root).place();
-    updateMovers(holder, toggle, todo, context.saving);
-    updateStepper(part(holder, "acme-steps"), todo, todo.steps.indexOf(step));
   }
 }
