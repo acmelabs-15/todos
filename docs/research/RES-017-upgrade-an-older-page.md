@@ -64,7 +64,7 @@ People install a new release of the `todos` skill. A page that an older release 
 ## Follow-ups
 - Does a step that changes documents write a History entry, or is it like Restore, with none?
 - Where does the script find its own release: in `plugin.json`, or in a constant that `version:sync` writes?
-- Does publishing over the same artifact reload a page that is open? Try it on a throwaway page.
+- Does publishing over the same artifact reload a page that is open? Try it on a throwaway page. RES-019 answers it: the page loads the new one by itself.
 - Renew on each release, or only when the built `index.html` differs, with a hash in the stamp?
 
 ## Next action

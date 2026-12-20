@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015, DEC-061, DEC-062, DEC-064, RES-016, DEC-065, RES-017, DEC-066]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015, DEC-061, DEC-062, DEC-064, RES-016, DEC-065, RES-017, DEC-066, RES-019]
 ---
 # SPEC-001: The todos skill
 
@@ -45,7 +45,7 @@ The database goes when the page is deleted, and the backups with it. A JSON expo
 
 ### Upgrades
 
-A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it. A page from now on writes nothing to a list whose format is newer than it knows.
+A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it. A page from now on writes nothing to a list whose format is newer than it knows, and says so. A page that is open loads the new one by itself, within about a second, and keeps the database (RES-019).
 
 ### After a to-do is opened again
 
@@ -243,6 +243,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - After any change, by the page or by Claude, the newest version in `backups` is what the database holds.
 - A to-do whose document was ruined or deleted comes back with one `restore`, with its last change.
 - A list that an older release published gets the new page from one `upgrade`, keeps every document as it was, and no command changes it before that.
+- A page that reads a newer format than it knows shows a message that asks for the newest release, and none of its actions writes to the list.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
 - With the same search, category, priorities and tags, List as it starts and Status show the same open to-dos. Status also shows the ones that are done, and ignores the statuses chosen in List. Deps shows everything that is still in the way.
 - The steps of a to-do have the same buttons on a card of List, closed or open, and in the detail view. A card of Status has them once its steps are open. All of them act on the same step.
