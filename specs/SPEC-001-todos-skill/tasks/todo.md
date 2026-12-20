@@ -978,15 +978,15 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** Each group's column of the Status view draws only its cards near the screen with TanStack Virtual, as the List view does (DEC-026, DEC-065). Every card it draws is the whole card, so the plain form of far cards goes away. Done shows all its cards, with no button for more. The heading of the lane in sight stays under the names of the columns in a bar of its own, until the next lane's heading pushes it out.
 
 **Acceptance criteria:**
-- [ ] A group's column with many to-dos has only the cards near the screen in the page, each a whole card, and its height is that of all its cards. Dragging a card to another status or lane, the focus on a card, and cards that are used again work as before.
-- [ ] Done shows all its cards, the last changed first, and has no button for more.
-- [ ] Under the names of the columns, a bar shows the heading of the lane in sight, with its name, count and button. The next heading pushes it out. Closing a lane there scrolls back to that lane's heading.
-- [ ] With 300 to-dos the Status view opens and a search ends at least as fast as before task 53: 330 to 340 ms and 70 to 190 ms in RES-016's measurement.
+- [x] A group's column with many to-dos has only the cards near the screen in the page, each a whole card, and its height is that of all its cards. Dragging a card to another status or lane, the focus on a card, and cards that are used again work as before.
+- [x] Done shows all its cards, the last changed first, and has no button for more.
+- [x] Under the names of the columns, a bar shows the heading of the lane in sight, with its name, count and button. The next heading pushes it out. Closing a lane there scrolls back to that lane's heading.
+- [x] With 300 to-dos the Status view opens and a search ends at least as fast as before task 53: 330 to 340 ms and 70 to 190 ms in RES-016's measurement.
 
 **Verification:**
-- [ ] Tests pass: `bun test plugin/skills/todos/assets/page`
-- [ ] `bun run check` passes
-- [ ] Manual check: in `bun run preview` with 300 to-dos, scroll the Status view through every lane at 1440 and 390 px, drag a card from far down, close a lane from the bar, and measure as RES-016 did
+- [x] Tests pass: `bun test plugin/skills/todos/assets/page`
+- [x] `bun run check` passes
+- [x] Manual check: in `bun run preview` with 300 to-dos, scroll the Status view through every lane at 1440 and 390 px, drag a card from far down, close a lane from the bar, and measure as RES-016 did
 
 **Files likely touched:**
 - `plugin/skills/todos/assets/page/board.ts`
