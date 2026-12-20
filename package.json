@@ -1,6 +1,6 @@
 {
   "name": "@acmelabs/todos",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "An agent skill that keeps a to-do list as one interactive claude.ai page that you and Claude both change.",
   "license": "MIT",
