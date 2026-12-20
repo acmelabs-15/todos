@@ -40,8 +40,24 @@ _Avoid_: Copy, snapshot
 How a to-do, or the list itself, was right after one action. A backup holds the last three.
 _Avoid_: Revision, state
 
+**Release**:
+One published version of the skill, such as 0.4.0. A list keeps the page of the release that last built it until it is upgraded.
+_Avoid_: Build
+
+**Format**:
+The shape of the documents of a list, as a whole number. Many releases share one format; a new one comes only when the documents change.
+_Avoid_: Schema, version
+
+**Stamp**:
+What a list says about how up to date it is: its format, and which page it has.
+_Avoid_: Marker, label
+
+**Upgrade**:
+To bring a list that an older release made up to date before anything else changes it: a new page, and its documents in the new format when that changed. It is not an action, so it has no entry.
+_Avoid_: Migrate, convert
+
 **Restore**:
-To put a damaged or missing to-do back as its backup has it, in the same page. It is not an action, so it has no entry.
+To put a damaged or missing to-do, or the document `meta/list`, back as its backup has it, in the same page. It is not an action, so it has no entry.
 _Avoid_: Recover, roll back
 
 **Repair**:
@@ -53,7 +69,7 @@ One way the page shows the same to-dos: List, Status or Deps.
 _Avoid_: Tab, mode, board
 
 **Card**:
-The short form of a to-do on the page: what matters at a glance, and its active step or how many steps are done.
+The short form of a to-do on the page: what matters at a glance, and its active step.
 _Avoid_: Row, tile
 
 **Lane**:
@@ -67,6 +83,10 @@ _Avoid_: Stage, list
 **Group**:
 The to-dos that stand together because they share something, such as a priority: under one label in List, in one lane in Status.
 _Avoid_: Section, bucket
+
+**Group's column**:
+The to-dos of one group in one column of the Status view: where a lane crosses a column, such as Garden in Blocked.
+_Avoid_: Cell, column group
 
 **Filter**:
 A choice that narrows what a view shows: a category, statuses, priorities or tags.

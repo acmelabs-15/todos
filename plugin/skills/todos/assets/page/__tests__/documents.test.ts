@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { added, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { listDocuments } from "../../../scripts/documents";
 import type { Stored } from "../../../scripts/documents";
-import type { Database, Snapshots } from "../claude";
+import type { Database, Snapshot, Snapshots } from "../claude";
 import { follow, readAbout } from "../documents";
 
 const documents = () => listDocuments(picnicList());
@@ -26,6 +26,7 @@ function listening() {
   follow(db, {
     about: () => {},
     todos: (read) => heard.push(read),
+    format: () => {},
     failed: () => {},
   });
   return { heard, tell: (from: Snapshots) => tell(from) };
@@ -140,4 +141,29 @@ test("an entry that is far ahead of the clock is left out, and its to-do is name
   const { todos, damaged } = readTodos([{ id: "T-001", data: { ...first!.data, history } }]);
   expect(todos[0]!.history.map(({ at }) => at.slice(0, 4))).not.toContain("2999");
   expect(damaged).toEqual(["T-001"]);
+});
+
+test("the page hears the format of the list from its stamp, and format 1 when it has none", () => {
+  const formats: number[] = [];
+  const answers = new Map<string, (snapshot: Snapshot) => void>();
+  const db = {
+    doc: (path: string) => ({
+      onSnapshot(next: (snapshot: Snapshot) => void) {
+        answers.set(path, next);
+        return () => {};
+      },
+    }),
+    collection: () => ({ onSnapshot: () => () => {} }),
+  } as unknown as Database;
+  follow(db, {
+    about: () => {},
+    todos: () => {},
+    format: (format) => formats.push(format),
+    failed: () => {},
+  });
+  const stamp = answers.get("meta/stamp")!;
+  stamp({ id: "stamp", exists: false, data: () => ({}) });
+  stamp({ id: "stamp", exists: true, data: () => ({ format: 2, page: "4b77dd5b046b4324" }) });
+  stamp({ id: "stamp", exists: true, data: () => ({ format: "two" }) });
+  expect(formats).toEqual([1, 2, 1]);
 });

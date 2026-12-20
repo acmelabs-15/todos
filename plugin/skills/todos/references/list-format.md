@@ -18,13 +18,14 @@ Do you have no shell, or only this file? Before your first change, read from her
 
 ## The Database
 
-It has three kinds of documents:
+It has four kinds of documents:
 
 | Document | Holds |
 |---|---|
 | `meta/list` | The list itself: `title`, `timeZone` such as `America/New_York`, `categories`, `tags`, the `notice` for agents, and `history` for what changed about any of them |
 | `todos/<ID>` | One to-do. Its ID is the document's name, and not a fact in it |
 | `backups/<ID>`, `backups/list` | The last three versions of that to-do, or of `meta/list`, as `{"versions": {"0": [{…}], "1": [{…}], "2": [{…}]}}`. The page and the skill's script write them. |
+| `meta/stamp` | How up to date the list is, as `{"format": 1, "page": "4b77dd5b046b4324"}`: the format of its documents, and a fingerprint of the files that its page is built from. Only `upgrade` and `page` write it. A list without one, or with a format that isn't a whole number from 1, has format 1 and a page from before the stamp. |
 
 This to-do, `todos/T-004`, has everything that one with steps can have:
 

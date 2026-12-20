@@ -65,23 +65,23 @@ export function letDrag(card: HTMLElement) {
   });
 }
 
-/** Makes a cell a place to drop a card, also one of another lane when this one gives something. While a card is over it, the cell says whether it can stay there. */
-export function letDrop(cell: HTMLElement, { can, drop }: Dropping, gives?: LaneFact) {
-  const status = () => markOf(cell, "status") as Status;
+/** Makes a group's column a place to drop a card, also one of another lane when this one gives something. While a card is over it, the column says whether it can stay there. */
+export function letDrop(groupsColumn: HTMLElement, { can, drop }: Dropping, gives?: LaneFact) {
+  const status = () => markOf(groupsColumn, "status") as Status;
   const leave = () => {
-    delete cell.dataset.over;
+    delete groupsColumn.dataset.over;
   };
   dropTargetForElements({
-    element: cell,
+    element: groupsColumn,
     canDrop: ({ source: { data } }) =>
-      data.lane === laneOf(cell) ? data.status !== status() : gives !== undefined,
+      data.lane === laneOf(groupsColumn) ? data.status !== status() : gives !== undefined,
     onDragEnter({ source: { data } }) {
-      cell.dataset.over = can(data.todo as string, status()) ? "yes" : "no";
+      groupsColumn.dataset.over = can(data.todo as string, status()) ? "yes" : "no";
     },
     onDragLeave: leave,
     onDrop({ source: { data } }) {
       leave();
-      drop(data.todo as string, status(), data.lane === laneOf(cell) ? undefined : gives);
+      drop(data.todo as string, status(), data.lane === laneOf(groupsColumn) ? undefined : gives);
     },
   });
 }

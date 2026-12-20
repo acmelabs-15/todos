@@ -14,8 +14,12 @@ export class CallError extends Error {
 
 export type SavedDocument = Stored & { version?: number };
 
-/** A page's database as it was saved. */
-export type Database = { documents: SavedDocument[]; backups: SavedDocument[] };
+/** A page's database as it was saved. `stamp` is `meta/stamp`, which says how up to date the list is (DEC-066). */
+export type Database = {
+  documents: SavedDocument[];
+  backups: SavedDocument[];
+  stamp?: SavedDocument;
+};
 
 type Input = { value: unknown } | { database: Database };
 
@@ -68,11 +72,19 @@ async function readInput(paths: string[]): Promise<Input> {
   if (list && !Array.isArray(list)) {
     return list;
   }
-  const all = files.filter((file) => Array.isArray(file)).flat();
+  const saved = files.filter((file) => Array.isArray(file));
+  const all = saved.flat();
+  // The stamp stands in meta beside the list, and is neither the list nor a to-do. One anywhere else is a wrong to-do.
+  // When the list itself is gone, meta holds the stamp alone, so that restore can still bring the list back.
+  const meta =
+    saved.find((file) => file.some((document) => document.id === "list" && !isBackup(document))) ??
+    saved.find((file) => file.length === 1 && file[0]?.id === "stamp");
+  const stamp = meta?.find(({ id }) => id === "stamp");
   return {
     database: {
-      documents: all.filter((document) => !isBackup(document)),
+      documents: all.filter((document) => !isBackup(document) && document !== stamp),
       backups: all.filter(isBackup),
+      ...(stamp && { stamp }),
     },
   };
 }

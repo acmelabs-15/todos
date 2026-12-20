@@ -948,6 +948,128 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Verification:**
 - [x] `bun run check` passes
 
+## Task 53: Give a card in the Status view the facts and the steps of a list card
+
+**Description:** A card in the Status view gets the parts of a card in the List view, in the same order: the title, the due date and the priority as a data list, and the steps (DEC-062). The steps part places its buttons by a responsive option, so that the narrow card has them after its steps (DEC-064). The steps are the part that a list card and the detail view already share, so the Status view's own steps go away. A card far from what is in sight is plain HTML of the same height until it comes near (RES-005, RES-016).
+
+**Acceptance criteria:**
+- [x] A card shows Due and Priority as a data list, the due date without the date in brackets, and the priority as a menu. A fact the to-do lacks is left out, and so is the data list when both are.
+- [x] Under them stands the same steps part as on a list card, with "Step 2 of 3" and the step's words across the whole width. A to-do without steps shows no steps.
+- [x] The steps part takes an option for where its buttons go, with responsive values (DEC-064). In the heading they are the joined arrows; in the content they are "Prev" and "Next" (on the last step "Complete"), outline buttons side by side and not joined, as wide as their words, left after the steps and hidden while the steps are closed. A status card has them in the content; a list card and the detail view in the heading, and in the content on a phone.
+- [x] A card far from what is in sight shows the same facts and the same step line as plain text of the same height, and gets the data list, the menu and the steps when it comes near.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos/assets/page`
+- [x] `bun run check` passes
+- [x] Manual check: in the Status view of `bun run preview`, cards with and without steps and due dates, the priority menu, the step buttons and opening the steps, at 1440 and 390 px. How fast 300 to-dos open and search is task 54's.
+
+**Files likely touched:**
+- `plugin/skills/todos/assets/page/board.ts`
+- `plugin/skills/todos/assets/page/steps.ts`
+- `plugin/skills/todos/assets/page/dates.ts`
+- `plugin/skills/todos/assets/page/page.css`
+- `plugin/skills/todos/assets/page/card.ts`, `detail-view.ts`, `build-page.ts` (the group component)
+- `plugin/skills/todos/assets/page/__tests__/board.test.ts`, `__tests__/dates.test.ts`, `__tests__/steps.test.ts`
+
+**Scope:** L
+
+## Task 54: Draw only the cards of the Status view near the screen
+
+**Description:** Each group's column of the Status view draws only its cards near the screen with TanStack Virtual, as the List view does (DEC-026, DEC-065). Every card it draws is the whole card, so the plain form of far cards goes away. Done shows all its cards, with no button for more. The heading of the lane in sight stays under the names of the columns in a bar of its own, until the next lane's heading pushes it out.
+
+**Acceptance criteria:**
+- [x] A group's column with many to-dos has only the cards near the screen in the page, each a whole card, and its height is that of all its cards. Dragging a card to another status or lane, the focus on a card, and cards that are used again work as before.
+- [x] Done shows all its cards, the last changed first, and has no button for more.
+- [x] Under the names of the columns, a bar shows the heading of the lane in sight, with its name, count and button. The next heading pushes it out. Closing a lane there scrolls back to that lane's heading.
+- [x] With 300 to-dos the Status view opens and a search ends at least as fast as before task 53: 330 to 340 ms and 70 to 190 ms in RES-016's measurement.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos/assets/page`
+- [x] `bun run check` passes
+- [x] Manual check: in `bun run preview` with 300 to-dos, scroll the Status view through every lane at 1440 and 390 px, drag a card from far down, close a lane from the bar, and measure as RES-016 did
+
+**Files likely touched:**
+- `plugin/skills/todos/assets/page/board.ts`
+- `plugin/skills/todos/assets/page/page.css`
+- `plugin/skills/todos/assets/page/lanes.ts`
+- `plugin/skills/todos/assets/page/__tests__/board.test.ts`
+
+**Scope:** L
+
+## Task 56: Stamp a list, and upgrade it before any change
+
+**Description:** The script stamps each list it builds a page for, and brings an older list up to date before anything else (DEC-066). `meta/stamp` holds the format of the documents, a whole number, and a fingerprint of the built page. A new command `upgrade` reads the saved collections and says what to do: `none`, `page` (the page differs: it writes the new page and stamp), `documents` (it runs the format steps from the stored format to the current one, with their backups, and then does `page`), or `skill` (the format is newer than the script knows: it writes nothing and exits with an error). `change` and `restore` refuse a list that isn't up to date, and name `upgrade`. `page` writes a new list's first stamp.
+
+**Acceptance criteria:**
+- [x] A list without `meta/stamp` counts as format 1. `upgrade` on it writes the new page and the first stamp, and no other document.
+- [x] `upgrade` says `none` for a list whose stamp matches, and `page` only when the built page's fingerprint differs from the stamp's.
+- [x] A list with a newer format than the script knows gets `skill`, and no command writes to it. `change` and `restore` refuse a list that isn't up to date and name `upgrade`; `read`, `export` and `history` still work. `page` gives a new list its first stamp.
+- [x] Format steps run in order from the stored format, each safe to run twice, with backups and no History entry. The step list is empty in this release, and a test step proves the order.
+- [x] `references/list-format.md` describes `meta/stamp`, and its examples pass the tests that read them.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos/scripts`
+- [x] `bun run check` passes
+- [x] Manual check: `upgrade` on the saved collections of the sample list, before and after a stamp
+
+**Files likely touched:**
+- `plugin/skills/todos/scripts/upgrade.ts`, `plugin/skills/todos/scripts/__tests__/upgrade.test.ts`
+- `plugin/skills/todos/scripts/todo-list.ts`, `plugin/skills/todos/scripts/__tests__/todo-list.test.ts`
+- `plugin/skills/todos/scripts/documents.ts`, `plugin/skills/todos/scripts/build-page.ts`
+- `plugin/skills/todos/references/list-format.md`
+
+**Scope:** M
+
+## Task 57: Tell the agent to upgrade first, and guard a newer format in the page
+
+**Description:** The skill tells the agent to run `upgrade` after it saves the list and before anything else, and to do what it says: publish the page over the same artifact with the capabilities of a new one, write the stamp, or ask for the newest release (DEC-066). This replaces "They want the newest page". A page built from now on reads `meta/stamp`, and when the format is newer than it knows, it shows a message and writes nothing.
+
+What task 56 left for this one:
+- `scripts/upgrade.ts` uses `Bun.Glob` and `Bun.CryptoHasher`, so the page can't import it. Put `FORMAT` in a module without Bun APIs that both import.
+- `upgrade` prints `next`: publish `html` over the same artifact, then hand the files to the database, the stamp last. Its results are `none`, `page`, `documents` and `skill` (exit 2). `change` and `restore` refuse a list that isn't up to date.
+- The page reads only `meta/list` and `todos` today (`assets/page/documents.ts:100`), so it needs its own subscription to `meta/stamp`.
+- Trying a republish over an open page needs a page open on claude.ai, so it may need Peter.
+
+**Acceptance criteria:**
+- [x] `SKILL.md` has the upgrade as the first step of every run with a list, with the exact command, and no other place renews a page.
+- [x] A page whose list has a newer format shows a message that names the newest release, and its actions write nothing.
+- [x] An eval case has an older list and a request for a change, and the agent upgrades first.
+- [x] What publishing over the same artifact does to a page that is open is tried on a throwaway page and written down.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos`
+- [x] `bun run check` passes, also `check:skill`
+- [x] Manual check: in `bun run preview`, a list with a newer format shows the message and refuses a change
+
+**Files likely touched:**
+- `plugin/skills/todos/SKILL.md`
+- `plugin/skills/todos/assets/page/documents.ts`, `plugin/skills/todos/assets/page/messages.ts`, `plugin/skills/todos/assets/page/page.ts`
+- `evals/cases/`
+- `.changeset/`
+
+**Scope:** M
+
+## Task 58: Let restore bring back a lost meta/list before the upgrade
+
+**Description:** An older list, with no `meta/stamp`, whose `meta/list` is gone, had no way back: `upgrade` needs `meta/list`, and `restore` refused until `upgrade` had run. Peter decided that `restore` brings back `meta/list` alone in that case, and names `upgrade` as next (DEC-067). A list that is up to date keeps the whole restore, and one that is newer than the skill stays refused.
+
+**Acceptance criteria:**
+- [x] `restore` on an older list without `meta/list` writes `meta/list` alone, from its backup, and its output names `upgrade` as next.
+- [x] A to-do that is damaged in the same list is not restored in that run.
+- [x] A list with a newer format is refused, also without `meta/list`.
+- [x] IDs are refused on that path, and a `meta/list` with no backup is named as such.
+- [x] `SKILL.md` says what to do when `upgrade` finds no `meta/list`.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos`
+- [x] `bun run check` passes, apart from the 4 failures that main has too
+
+**Files likely touched:**
+- `plugin/skills/todos/scripts/todo-list.ts`, `plugin/skills/todos/scripts/__tests__/todo-list.test.ts`
+- `plugin/skills/todos/SKILL.md`
+
+**Scope:** XS
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

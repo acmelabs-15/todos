@@ -20,12 +20,14 @@ type News = {
   /** The to-dos that lost something. */
   damaged: string[];
   isSlow: boolean;
+  /** A newer release of the skill made the list, so the page writes nothing to it. */
+  isNewer: boolean;
   todos: WorkedTodo[];
 };
 
 /** The most important thing to say, or nothing. */
 export function noticeFor(
-  { cantRead, isOld, hasFailed, isSaveSlow, damaged, isSlow, todos }: News,
+  { cantRead, isOld, hasFailed, isSaveSlow, damaged, isSlow, isNewer, todos }: News,
   open: (id: string) => void,
 ): Notice | undefined {
   if (cantRead) {
@@ -33,6 +35,13 @@ export function noticeFor(
       variant: "error",
       heading: "This page can't reach its list",
       text: "Open it in Claude while you are signed in.",
+    };
+  }
+  if (isNewer) {
+    return {
+      variant: "warning",
+      heading: "A newer release of the skill made this list",
+      text: "This page can't change it. Ask Claude to install the newest release of the todos skill, and to publish this page again.",
     };
   }
   if (hasFailed) {
