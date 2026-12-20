@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
 import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { List } from "../../../scripts/list";
@@ -39,7 +39,7 @@ async function boardOf() {
       [...lane.querySelectorAll("li")].map((card) => card.dataset.todo).join(" "),
     );
   const toggle = (lane: number) =>
-    root.querySelectorAll<HTMLElement>(".lane-toggle")[lane]!.click();
+    root.querySelectorAll<HTMLElement>("tbody .lane-toggle")[lane]!.click();
   /** What a person reads on the card of a to-do: its facts by name, and its step. */
   const card = (id: string) => {
     const element = root.querySelector(`[data-todo="${id}"]`)!;
@@ -156,4 +156,21 @@ test("Done keeps room for all of its cards, and has no button for more", async (
   draw(copies(12, true));
   expect(root.querySelector(".more")).toBeNull();
   expect(longestColumn(root).height).toBeGreaterThan(12 * 100);
+});
+
+describe("the lane in sight under the names of the columns", () => {
+  test("is the last lane whose heading went past the line", async () => {
+    const { laneInSight } = await import("../board");
+    expect(laneInSight([100, 900], 200, 40)).toEqual({ index: 0, push: 0 });
+    expect(laneInSight([100, 150, 900], 200, 40)).toEqual({ index: 1, push: 0 });
+  });
+  test("is pushed up by the next heading as it comes to the line", async () => {
+    const { laneInSight } = await import("../board");
+    expect(laneInSight([100, 220], 200, 40)).toEqual({ index: 0, push: -20 });
+  });
+  test("is none while the first heading is still under the line", async () => {
+    const { laneInSight } = await import("../board");
+    expect(laneInSight([300, 900], 200, 40)).toBeUndefined();
+    expect(laneInSight([], 200, 40)).toBeUndefined();
+  });
 });

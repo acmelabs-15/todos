@@ -251,8 +251,9 @@ const closed = new Set<string>();
 const collapsed = new Set<Status>();
 const turn = <T>(names: Set<T>, name: T) => names.delete(name) || names.add(name);
 
-function createLane({ key, gives }: Lane, { draw }: BoardActions) {
-  const toggle = h(
+/** The button that names a lane, says how many to-dos it has, and closes or opens it. */
+const createLaneToggle = () =>
+  h(
     "acme-button",
     { class: "lane-toggle", variant: "tertiary", size: "small" },
     h("acme-keyboard-arrow-down-icon", { slot: "start" }),
@@ -260,6 +261,9 @@ function createLane({ key, gives }: Lane, { draw }: BoardActions) {
     " ",
     createCount(),
   );
+
+function createLane({ key, gives }: Lane, { draw }: BoardActions) {
+  const toggle = createLaneToggle();
   toggle.addEventListener("click", () => {
     turn(closed, key);
     draw();
@@ -267,7 +271,7 @@ function createLane({ key, gives }: Lane, { draw }: BoardActions) {
   return h(
     "tbody",
     gives ? { "data-gives": "" } : {},
-    h("tr", { class: "lane" }, h("th", { scope: "rowgroup" }, toggle)),
+    h("tr", { class: "lane", "data-lane": key }, h("th", { scope: "rowgroup" }, toggle)),
     h("tr", { class: "lane-cells" }),
   );
 }
@@ -331,6 +335,81 @@ function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions
 }
 
 /**
+ * Which lane's heading the bar under the names of the columns shows: the last one
+ * whose heading went past the bar's line, at the places `tops` on the screen. The
+ * next heading pushes the bar up as it comes to the line (DEC-065).
+ */
+export function laneInSight(tops: number[], line: number, height: number) {
+  const index = tops.findLastIndex((at) => at < line);
+  const next = tops[index + 1];
+  const push = next === undefined ? 0 : Math.min(0, next - line - height);
+  return index === -1 ? undefined : { index, push };
+}
+
+/** The lane's heading rows that a person can see, in order. */
+const laneRows = (board: HTMLElement) =>
+  [...board.querySelectorAll<HTMLElement>(".board-scroller tr.lane")].filter((row) => !row.hidden);
+
+/** Where the bar shows a lane: right under the names of the columns. */
+const lineOf = (board: HTMLElement) => part(board, ".board-head").getBoundingClientRect().bottom;
+
+/**
+ * The heading of the lane in sight, which stays under the names of the columns. It is
+ * apart from the table, because the table scrolls sideways in its own box and so can't
+ * hold anything in place while the page scrolls. A screen reader has the heading in
+ * the table, so this one is hidden from it.
+ */
+function createLaneBar() {
+  const toggle = createLaneToggle();
+  toggle.tabIndex = -1;
+  const laneBar = h(
+    "div",
+    { class: "lane-bar", "aria-hidden": "true", hidden: true },
+    h("div", {}, toggle),
+  );
+  toggle.addEventListener("click", () => {
+    const board = laneBar.closest<HTMLElement>(".board");
+    const row =
+      board && laneRows(board).find((each) => markOf(each, "lane") === laneBar.dataset.lane);
+    if (!board || !row) {
+      return;
+    }
+    part(row, ".lane-toggle").click();
+    // The person keeps their place: the lane's heading comes right under the names of the columns.
+    scrollTo({
+      top: scrollY + row.getBoundingClientRect().top - lineOf(board),
+      behavior: "instant",
+    });
+  });
+  return laneBar;
+}
+
+/** Shows the heading of the lane in sight in the bar, or hides the bar. */
+function followLane(board: HTMLElement) {
+  const laneBar = part(board, ".lane-bar");
+  const inner = part(laneBar, ":scope > div");
+  board.style.setProperty("--board-head", `${part(board, ".board-head").offsetHeight}px`);
+  const rows = laneRows(board);
+  const shown = laneInSight(
+    rows.map((row) => row.getBoundingClientRect().top),
+    lineOf(board),
+    inner.offsetHeight,
+  );
+  const row = shown && rows[shown.index];
+  setHidden(laneBar, !row);
+  if (!shown || !row) {
+    return;
+  }
+  inner.style.transform = shown.push ? `translateY(${shown.push}px)` : "";
+  const from = part(row, ".lane-toggle");
+  const to = part(laneBar, ".lane-toggle");
+  setText(part(to, "span"), part(from, "span").textContent ?? "");
+  setText(part(to, ".count"), part(from, ".count").textContent ?? "");
+  setAttribute(to, "aria-expanded", from.getAttribute("aria-expanded") ?? "true");
+  laneBar.dataset.lane = markOf(row, "lane");
+}
+
+/**
  * The table scrolls sideways where it has too little room, and what scrolls one way
  * holds on to everything in it. So the names that stay in sight while the page
  * scrolls stand in a bar over it. The table has them for a screen reader.
@@ -361,7 +440,22 @@ function createFrame() {
       place(list);
     }
   }).observe(table);
-  return h("section", { class: "board" }, bar, scroller);
+  const board = h("section", { class: "board" }, bar, createLaneBar(), scroller);
+  let waiting = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if (!waiting && board.isConnected) {
+        waiting = true;
+        requestAnimationFrame(() => {
+          waiting = false;
+          followLane(board);
+        });
+      }
+    },
+    { passive: true },
+  );
+  return board;
 }
 
 /** The name of a column, and the button that collapses it. Collapsed, only the button is left, with the count in the color of the status. */
@@ -471,6 +565,7 @@ export function createBoard(root: HTMLElement, actions: BoardActions) {
       }
       const held = document.activeElement?.closest<HTMLElement>(".board li")?.dataset.todo;
       updateBoard(board, lanes, context, actions);
+      followLane(board);
       // In another column, a to-do gets another card, and the focus goes with it.
       if (held) {
         focusTodo(held);

@@ -523,7 +523,7 @@ acme-steps::part(root) {
 .board-head {
   position: sticky;
   top: calc(var(--bar-h) + 56px);
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   background: var(--ds-background-100);
 }
@@ -578,6 +578,17 @@ acme-steps::part(root) {
 }
 .count {
   font-variant-numeric: tabular-nums;
+}
+/* The heading of the lane in sight stays under the names of the columns until the next one pushes it out (DEC-065). It takes no room of its own, and slides under the names when it is pushed. */
+.lane-bar {
+  position: sticky;
+  top: calc(var(--bar-h) + 56px + var(--board-head, 44px));
+  z-index: 1;
+  height: 0;
+}
+.lane-bar > div {
+  padding: 4px 8px;
+  background: var(--ds-background-100);
 }
 .lane th {
   padding: 16px 0 4px;
