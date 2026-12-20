@@ -426,6 +426,10 @@ acme-badge[variant="blue"]::part(root)::before {
   gap: 8px;
   padding: 6px 8px;
 }
+/* A card in the Status view is too narrow for both beside each other. */
+.board li .steps > .movers {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* As a block it has no space for a line under it, so it stands in the middle like the arrows. A card far from what is in sight has the line alone, where the steps come. */
 :is(.steps, .board li) .step-line {
   display: block;
