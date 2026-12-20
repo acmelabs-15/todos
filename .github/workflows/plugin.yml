@@ -1,15 +1,14 @@
-name: CI
+# The types, lint, format and tests are the organization's shared checks (DEC-061).
+# This is what they leave out: Claude Code's own check of the plugin, which needs `claude`.
+name: Plugin
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: pull_request
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -17,7 +16,5 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun install --frozen-lockfile
-      - run: bun run check
-      - name: Install Claude Code for the plugin validator
-        run: bun add -g @anthropic-ai/claude-code
+      - run: bun add -g @anthropic-ai/claude-code
       - run: bun run validate

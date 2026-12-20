@@ -25,6 +25,7 @@ This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settin
 ```
 bun install
 bun test             # the scripts and the page's rules
+bun run test         # bun test, and the checks of the records, the skill and the versions
 bun run preview      # the page with sample to-dos, at http://localhost:4173
 bun run vendor       # puts the packages that the page uses into the skill
 bun run check:records  # finds records that have fallen behind the code
@@ -44,6 +45,7 @@ bun run changeset    # notes a change for the next release
 - Record each decision when it is made, with `brain new-doc DEC <slug>`. A task is resolved only after its review (`brain:code-review-and-quality`).
 - The skill follows the [skill anatomy](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md) and [eval format](https://github.com/addyosmani/agent-skills/blob/main/evals/README.md) of addyosmani/agent-skills. It is also written like the 26 skills there: `skill-style.test.ts` holds what they have in common and their checks don't look at.
 - Everything is written for Bun: TypeScript, Bun's own APIs, `bun:test`, and its own type check, linter and formatter. No Node scripts and no shell scripts (DEC-004).
+- `main` only takes pull requests, each merged as one commit once the organization's shared checks pass (DEC-061). They run the `test` script of `package.json`, so a check that only this repository needs goes in there.
 - A change that people notice gets a changeset in the same pull request (DEC-030). Never write a version by hand: `package.json` holds it, and `version:sync` copies it into both manifests.
 - People install `plugin/` and nothing else. Keep `package.json`, the lockfile and everything else for contributors out of it: Claude Code installs the packages of a plugin that has both, also the ones for development (DEC-030).
 - This repository is public. Samples, fixtures and tests use invented to-dos only.
