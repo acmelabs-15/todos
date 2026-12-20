@@ -213,35 +213,51 @@ test("the button of the lane bar closes the lane that the bar shows", async () =
 
 /*
  * The button of the design system moves `aria-expanded` from its own element to the
- * native button inside it, so the page's styles can't see it there. A closed lane's
- * button says so in `data-closed`, which turns its arrow.
+ * native button inside it, where the page's styles can't see it (RES-018). So a closed
+ * lane's button says so in `data-closed`, which turns its arrow.
  */
 describe("a closed lane's button carries data-closed", () => {
-  // Which lanes are closed stays from one test to the next, so each looks at a change.
+  /**
+   * Clicks a lane's button twice and gives what `closed` read after each click. Which
+   * lanes are closed stays from one test to the next, so a test looks at both states.
+   */
+  const twice = (click: () => void, closed: () => boolean) =>
+    [1, 2].map(() => {
+      click();
+      return closed();
+    });
+
   test("in the lane's heading", async () => {
     const { draw, lanes, toggle, root } = await boardOf();
     draw();
     const heading = () => root.querySelector<HTMLElement>("tbody .lane-toggle")!;
-    for (const _ of [1, 2]) {
-      toggle(0);
-      expect("closed" in heading().dataset).toBe(lanes()[0] === "");
-    }
+    // A closed lane draws no card.
+    const states = twice(
+      () => toggle(0),
+      () => {
+        expect("closed" in heading().dataset).toBe(lanes()[0] === "");
+        return "closed" in heading().dataset;
+      },
+    );
+    expect(new Set(states)).toEqual(new Set([false, true]));
   });
-  test("in the lane bar, which shows that lane", async () => {
+
+  test("in the lane bar, which shows that lane, from either button", async () => {
     const { draw, toggle, root } = await boardOf();
     draw();
     // The first lane's heading went up past the bar's line, so the bar shows that lane.
     const [row] = root.querySelectorAll<HTMLElement>("tr.lane");
     row!.getBoundingClientRect = () => new DOMRect(0, -10, 0, 0);
-    const closed = (where: string) =>
-      "closed" in root.querySelector<HTMLElement>(`${where} .lane-toggle`)!.dataset;
-    const seen = new Set<boolean>();
-    for (const _ of [1, 2]) {
-      toggle(0);
+    const button = (where: string) => root.querySelector<HTMLElement>(`${where} .lane-toggle`)!;
+    const closed = (where: string) => "closed" in button(where).dataset;
+    const inStep = () => {
       expect(closed(".lane-bar")).toBe(closed("tbody"));
-      seen.add(closed(".lane-bar"));
-    }
-    expect(seen).toEqual(new Set([true, false]));
+      return closed(".lane-bar");
+    };
+    expect(new Set(twice(() => toggle(0), inStep))).toEqual(new Set([false, true]));
+    expect(new Set(twice(() => button(".lane-bar").click(), inStep))).toEqual(
+      new Set([false, true]),
+    );
   });
 });
 
