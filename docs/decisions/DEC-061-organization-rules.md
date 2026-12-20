@@ -16,7 +16,7 @@ The rules for `main` stand in the settings of the acmelabs-15 organization, not 
 
 The shared checks are one workflow for every repository, [Shared checks](https://github.com/acmelabs-15/.github/blob/main/.github/workflows/check.yml) in acmelabs-15/.github. Each check is Bun's own command, unless `package.json` has a script named `typecheck`, `lint`, `format:check` or `test`.
 
-This repository adds one rule of its own: its `check` must pass too, on a branch that is up to date with `main`. It holds what only this repository has, such as the checks of the records and of the skill.
+They run on a branch that is up to date with `main`, so what gets merged is what was checked. This repository needs no rule of its own: its `test` script also runs the checks that only it has, of the records, the skill and the versions.
 
 Peter wanted these rules to apply to every repository by themselves, so one place holds them. His GitHub plan includes rules for a whole organization.
 

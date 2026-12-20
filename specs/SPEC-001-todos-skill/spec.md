@@ -92,6 +92,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 ```
 bun install
 bun test                # the scripts and the page's rules
+bun run test            # bun test, and the checks of the records, the skill and the versions
 bun run preview         # the page with sample to-dos and a stand-in for Claude
 bun run vendor          # puts the packages that the page uses into the skill
 bun run check:records   # finds records that have fallen behind the code
