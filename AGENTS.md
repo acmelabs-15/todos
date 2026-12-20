@@ -2,7 +2,7 @@
 
 This repository holds one agent skill, `todos`. It keeps a to-do list as one interactive claude.ai page. The to-dos stand in the page's own database, where the person and any agent change them.
 
-This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settings.json` turns the plugin and its statusline on (DEC-063). Start with `brain:using-brain`, then read `docs/agents/workspace.md` and `docs/agents/capabilities.md`.
+This is a [brain](https://github.com/acmelabs-15/brain) project. `.claude/settings.json` turns the plugin and its statusline on (DEC-063), and the `marketplace@acmelabs` plugin, whose `publishing-plugins` skill holds the rules for a plugin repository of the ACMElabs marketplace (DEC-069). Install it once with `claude plugin install marketplace@acmelabs --scope project`. Start with `brain:using-brain`, then read `docs/agents/workspace.md` and `docs/agents/capabilities.md`.
 
 ## Where things live
 
