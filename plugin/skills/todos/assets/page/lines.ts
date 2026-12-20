@@ -19,7 +19,7 @@ import type { Line, Piece } from "./words";
 
 /**
  * Elements by kind, used again for whatever comes next in the same place. The
- * design system (0.3.3) keeps each one that it ever made in memory (RES-006).
+ * design system (0.3.5) keeps each one that it ever made in memory (RES-006).
  */
 export function createPool() {
   const made = new Map<string, HTMLElement[]>();

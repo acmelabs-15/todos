@@ -19,7 +19,7 @@ const shows = new WeakMap<HTMLElement, WorkedTodo>();
 
 /**
  * A menu whose choices are made when a person points at its badge or reaches it
- * with the Tab key. Each menu of the design system (0.3.3) reads the whole theme
+ * with the Tab key. Each menu of the design system (0.3.5) reads the whole theme
  * again when anything around it changes, so a list full of them takes seconds.
  */
 function badgeMenu(

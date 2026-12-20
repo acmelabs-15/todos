@@ -36,7 +36,7 @@ describe("the page's HTML", () => {
     const versions = [
       ...(await buildPage(linked())).matchAll(/design-system-browser@(?<version>[^/"]+)/gu),
     ].map((match) => group(match, "version"));
-    expect(new Set(versions)).toEqual(new Set(["0.3.3"]));
+    expect(new Set(versions)).toEqual(new Set(["0.3.5"]));
     expect(versions.length).toBeGreaterThan(10);
   });
 
@@ -49,7 +49,7 @@ describe("the page's HTML", () => {
     expect(
       hosts.filter(
         (url) =>
-          !url.startsWith("https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3/"),
+          !url.startsWith("https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.5/"),
       ),
     ).toEqual([]);
   });

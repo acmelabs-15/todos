@@ -61,7 +61,7 @@ export function h(
   return element;
 }
 
-/** The width from which each band of the design system starts, in rem (`defaultBreakpoints` of 0.3.3). */
+/** The width from which each band of the design system starts, in rem (`defaultBreakpoints` of 0.3.5). */
 export const BANDS = {
   compact: 0,
   medium: 37.5,
@@ -160,7 +160,7 @@ export function keyed<T>(
 
 /**
  * Elements that were taken out, for the next ones that are needed. The design
- * system (0.3.3) never lets go of some of its elements, such as icons and badges,
+ * system (0.3.5) never lets go of some of its elements, such as icons and badges,
  * and each would keep everything around it in memory (RES-006).
  */
 export function createSpares() {

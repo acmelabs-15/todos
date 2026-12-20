@@ -51,7 +51,7 @@ const listen = (button: HTMLElement, which: Which, move: (which: Which) => void)
 
 /** Two joined arrows. */
 function createArrows(move: (which: Which) => void) {
-  // The styles join the two. The design system's group (0.3.3) measures its buttons so often that each card takes five times as long (RES-006).
+  // The styles join the two. The design system's group (0.3.5) measures its buttons so often that each card takes five times as long (RES-006).
   // One tooltip serves both, and takes the words of the one that is meant.
   const movers = h(
     "acme-tooltip",

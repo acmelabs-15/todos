@@ -18,7 +18,7 @@ const nearby = new IntersectionObserver(
 
 /**
  * Runs once, when an element first comes near what is in sight. Menus and buttons of
- * the design system (0.3.3) take long to make and to draw, and a long map has most of
+ * the design system (0.3.5) take long to make and to draw, and a long map has most of
  * its to-dos out of sight (RES-005).
  */
 export function whenNear(element: HTMLElement, run: () => void) {
