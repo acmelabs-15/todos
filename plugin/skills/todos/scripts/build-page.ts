@@ -3,7 +3,7 @@ import { fillTemplate } from "./fill-template";
 import type { List } from "./list";
 
 const PAGE = `${import.meta.dir}/../assets/page`;
-export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.3";
+export const DESIGN_SYSTEM = "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.5";
 /** The file that lays out the map. Its name changes with the design system's version. */
 const LAYOUT_WORKER = "assets/elk-worker-4d2t87j4.js";
 

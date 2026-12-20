@@ -365,7 +365,7 @@ acme-timeline-item acme-heading a:focus-visible,
   border-radius: 50%;
   background: currentColor;
 }
-/* The design system (0.3.3) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */
+/* The design system (0.3.5) derives this color from a blue so pale that its hue gets lost, and it comes out pink. */
 acme-badge[variant="blue"]::part(root)::before {
   background-color: var(--ds-blue-200);
 }

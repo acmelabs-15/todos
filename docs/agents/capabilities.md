@@ -24,4 +24,4 @@ Load a library's skills before you write code that uses the library. `plugin:*` 
 
 | Server | Configured in | Prove with |
 |---|---|---|
-| `acme-design-system` | `.mcp.json` | `resolve_version` with `packageVersion: 0.3.3`, `framework: html` |
+| `acme-design-system` | `.mcp.json` | `resolve_version` with `packageVersion: 0.3.5`, `framework: html` |

@@ -5,9 +5,9 @@
     "": {
       "name": "@acmelabs/todos",
       "devDependencies": {
-        "@acmelabs/design-system": "0.3.3",
-        "@acmelabs/design-system-browser": "0.3.3",
-        "@acmelabs/design-system-mcp": "0.3.3",
+        "@acmelabs/design-system": "0.3.5",
+        "@acmelabs/design-system-browser": "0.3.5",
+        "@acmelabs/design-system-mcp": "0.3.5",
         "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
         "@changesets/changelog-github": "^1.0.1",
         "@changesets/cli": "^3.0.2",
@@ -21,11 +21,11 @@
     },
   },
   "packages": {
-    "@acmelabs/design-system": ["@acmelabs/design-system@0.3.3", "", { "dependencies": { "@floating-ui/dom": "^1", "@internationalized/date": "3.12.4", "@internationalized/number": "3.6.8", "@lit-labs/motion": "^1.1.0", "@lit/context": "1.1.6", "@tanstack/charts": "0.16.2", "@tanstack/highlight": "^0.0.10", "@tanstack/lit-form": "^1.25.5", "@tanstack/lit-hotkeys": "^0.11.0", "@tanstack/lit-store": "^0.13.2", "@tanstack/markdown": "^0.0.13", "@tanstack/pacer": "^0.22.0", "@zag-js/remove-scroll": "^1.43.3", "d3-scale": "4.0.2", "elkjs": "0.12.0", "focus-trap": "8.2.2", "lit": "^3.3.3", "match-sorter": "8.3.0", "tabbable": "6.5.0" } }, "sha512-LNPN4abb4NJEvo0sVYl7J2tWcBSV1dfyCZNVemRF1Q3wi5YixHuwUkUfLlxiSV8KAtLFOaAEJuyJcDMO6G4vsA=="],
+    "@acmelabs/design-system": ["@acmelabs/design-system@0.3.5", "", { "dependencies": { "@floating-ui/dom": "^1", "@internationalized/date": "3.12.4", "@internationalized/number": "3.6.8", "@lit-labs/motion": "^1.1.0", "@lit/context": "1.1.6", "@tanstack/charts": "0.16.2", "@tanstack/highlight": "^0.0.10", "@tanstack/lit-form": "^1.25.5", "@tanstack/lit-hotkeys": "^0.11.0", "@tanstack/lit-store": "^0.13.2", "@tanstack/markdown": "^0.0.13", "@tanstack/pacer": "^0.22.0", "@zag-js/remove-scroll": "^1.43.3", "d3-scale": "4.0.2", "elkjs": "0.12.0", "focus-trap": "8.2.2", "lit": "^3.3.3", "match-sorter": "8.3.0", "tabbable": "6.5.0" } }, "sha512-xNnKuFhj3eu3gYoLhIGSjks3Brsksp3ou0Nr3HXcqSJhR760r7emNhznRBp7jtZ6ts4SKOGpFYm/j0jrhNvrTA=="],
 
-    "@acmelabs/design-system-browser": ["@acmelabs/design-system-browser@0.3.3", "", {}, "sha512-35MmR7vPdI9sl2r25wFEwxTbNhZ+T9qzOpKCF49gUs2TJpOJxt6qv15MlBFEuT3Ngms6IUdO6VhP2R70s5ZJXQ=="],
+    "@acmelabs/design-system-browser": ["@acmelabs/design-system-browser@0.3.5", "", {}, "sha512-kIDwr85HO3FGjB0B4R/yEvtoNOju/ZIkk4zWhS9iCut/lt4NT6i+RJURzySAKuOvyqPjPojj1Q9K4Xqb3aXpjg=="],
 
-    "@acmelabs/design-system-mcp": ["@acmelabs/design-system-mcp@0.3.3", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.0", "zod": "^4.6.7" }, "peerDependencies": { "@acmelabs/design-system": "0.3.3" }, "bin": { "acme-design-system-mcp": "dist/cli.js" } }, "sha512-k1pv3B3n6jQzniox/fVMWc30iok99vZxOcWz/CB58HzrCrFlWwFfMRXZ/os3f6TxNrTYnhOUEshcn8Xl+upt0Q=="],
+    "@acmelabs/design-system-mcp": ["@acmelabs/design-system-mcp@0.3.5", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.0", "zod": "^4.6.7" }, "peerDependencies": { "@acmelabs/design-system": "0.3.5" }, "bin": { "acme-design-system-mcp": "dist/cli.js" } }, "sha512-Hnoh2LWo4QPCS9fsPQu03JpGIGg7bH0dv1OaF2luVeXxjYSKPFzVo6wIoFLRh2lRcDMhEfm1U43jMuEJY2Zm5w=="],
 
     "@atlaskit/pragmatic-drag-and-drop": ["@atlaskit/pragmatic-drag-and-drop@4.0.1", "", { "dependencies": { "@babel/runtime": "^7.0.0", "bind-event-listener": "^3.0.0", "raf-schd": "^4.0.3" } }, "sha512-vDy5GW9XvwE8ponhrGFMgDb1DmsiHlbspmpE9B38uIIrhZ8YKVy6IvwKYgdDNnm8Sh4pMwdTIvBZT0lu0MC3JQ=="],
 
