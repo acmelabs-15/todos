@@ -14,6 +14,8 @@ export type Records = {
   files: Set<string>;
   /** The names of the scripts in package.json. */
   commands: Set<string>;
+  /** The decisions that belong to no spec, which the spec and its plan leave out. */
+  apart: Set<string>;
 };
 
 /** Paths in code marks that end in a file name. One with a placeholder or a star in it names no real file. */
@@ -28,6 +30,7 @@ export function recordProblems({
   guides,
   files,
   commands,
+  apart,
 }: Records): string[] {
   // A guide may name a file by the end of its path, such as `__tests__/documents.test.ts`.
   const exists = (path: string) =>
@@ -38,14 +41,18 @@ export function recordProblems({
       ({ groups }) => groups?.number,
     ),
   );
+  const ofSpec = new Map([...titles].filter(([id]) => !apart.has(id)));
   return [
-    ...[...titles.keys()]
+    ...[...apart]
+      .filter((id) => !titles.has(id))
+      .map((id) => `check-records.ts names ${id} as a decision of no spec, which does not exist`),
+    ...[...ofSpec.keys()]
       .filter((id) => !sources.includes(id))
       .map((id) => `spec.md does not list ${id} in its sources`),
     ...sources
       .filter((id) => !titles.has(id))
       .map((id) => `spec.md lists ${id} in its sources, which does not exist`),
-    ...[...titles]
+    ...[...ofSpec]
       .filter(([id]) => id.startsWith("DEC"))
       .map(([id, title]) => `- ${id}: ${title}`)
       .filter((line) => !plan.split("\n").includes(line))
@@ -72,6 +79,8 @@ export function recordProblems({
 }
 
 const SPEC = "specs/SPEC-001-todos-skill";
+/** Decisions about how people work on the repository, which no spec builds. */
+const APART = new Set(["DEC-063"]);
 const GUIDES = [
   "README.md",
   "AGENTS.md",
@@ -114,6 +123,7 @@ async function readRecords(root: string): Promise<Records> {
     ]),
     files: new Set(files),
     commands: new Set(Object.keys(scripts)),
+    apart: APART,
   };
 }
 
