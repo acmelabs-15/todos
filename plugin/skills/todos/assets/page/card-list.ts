@@ -2,13 +2,7 @@
  * The cards of the List view. TanStack Virtual works out which ones are near the
  * screen and where they stand, and only those are in the page (DEC-026).
  */
-import {
-  defaultRangeExtractor,
-  observeWindowOffset,
-  observeWindowRect,
-  Virtualizer,
-  windowScroll,
-} from "@tanstack/virtual-core";
+import { defaultRangeExtractor, Virtualizer } from "@tanstack/virtual-core";
 import type { VirtualizerOptions } from "@tanstack/virtual-core";
 
 import type { WorkedTodo } from "../../scripts/todo-rules";
@@ -16,6 +10,7 @@ import { clearCards, drawCards, headingId } from "./card";
 import type { DrawContext, TodoActions } from "./context";
 import { isPhone, part } from "./dom";
 import type { CardGroup } from "./sorts";
+import { followsWindow, withFocused } from "./virtual";
 
 /** What stands in the list from top to bottom: the label of each group, and its cards. */
 export type Entry = {
@@ -31,10 +26,6 @@ export const entriesOf = (groups: CardGroup[]): Entry[] =>
     { key: headingId(label), place: 0, of: todos.length },
     ...todos.map((todo, index) => ({ key: todo.id, todo, place: index + 1, of: todos.length })),
   ]);
-
-/** What to draw, with the one that has the focus, so that scrolling never takes the focus away. */
-export const withFocused = (near: number[], focused: number) =>
-  focused < 0 || near.includes(focused) ? near : [...near, focused].toSorted((a, b) => a - b);
 
 /** A first guess for a card that was never drawn, in pixels. Its real height replaces it. */
 function guessHeight({ todo }: Entry) {
@@ -121,12 +112,7 @@ export function createCardList(root: HTMLElement, actions: TodoActions) {
       root.toggleAttribute("data-virtual", true);
       const options: VirtualizerOptions<Window, HTMLElement> = {
         count: entries.length,
-        getScrollElement: () => window,
-        observeElementRect: observeWindowRect,
-        observeElementOffset: observeWindowOffset,
-        // The page scrolls smoothly, and a correction must not be seen.
-        scrollToFn: (offset, how, instance) =>
-          windowScroll(offset, { ...how, behavior: how.behavior ?? "instant" }, instance),
+        ...followsWindow,
         getItemKey: (index) => entryAt(index).key,
         estimateSize: (index) => guessHeight(entryAt(index)),
         scrollMargin: root.getBoundingClientRect().top + scrollY,

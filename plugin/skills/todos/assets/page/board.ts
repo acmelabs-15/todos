@@ -1,17 +1,10 @@
 /** The Status view, a board: a table with a column for each status and a lane for each group. */
-import {
-  defaultRangeExtractor,
-  observeWindowOffset,
-  observeWindowRect,
-  Virtualizer,
-  windowScroll,
-} from "@tanstack/virtual-core";
+import { defaultRangeExtractor, Virtualizer } from "@tanstack/virtual-core";
 import type { VirtualizerOptions } from "@tanstack/virtual-core";
 
 import { STATUSES } from "../../scripts/todo-rules";
 import type { Status, WorkedTodo } from "../../scripts/todo-rules";
 import { createPriorityMenu, updatePriorityMenu } from "./badge-menus";
-import { withFocused } from "./card-list";
 import type { DrawContext, TodoActions } from "./context";
 import { dueOf } from "./dates";
 import {
@@ -34,6 +27,7 @@ import type { Lane } from "./lanes";
 import { createDue, statusMark, updateDue } from "./marks";
 import { createSteps, updateSteps } from "./steps";
 import { hushTooltip } from "./tooltips";
+import { followsWindow, withFocused } from "./virtual";
 
 const createCount = () => h("acme-badge", { class: "count", size: "small", contrast: "low" });
 
@@ -208,12 +202,7 @@ function drawList(
   const virtual = virtualLists.get(list);
   const options: VirtualizerOptions<Window, HTMLElement> = {
     count: todos.length,
-    getScrollElement: () => window,
-    observeElementRect: observeWindowRect,
-    observeElementOffset: observeWindowOffset,
-    // The page scrolls smoothly, and a correction must not be seen.
-    scrollToFn: (offset, how, instance) =>
-      windowScroll(offset, { ...how, behavior: how.behavior ?? "instant" }, instance),
+    ...followsWindow,
     getItemKey: (index) => todos[index]?.id ?? index,
     estimateSize: () => GUESS,
     scrollMargin: top(list),
