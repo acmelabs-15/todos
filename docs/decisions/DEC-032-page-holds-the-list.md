@@ -25,8 +25,8 @@ Peter wanted three things that the doc could not give: a change on the page has 
 
 ## Consequences
 
-- There is one copy, so nothing can drift apart, and nothing has to be synced, repaired or allowed.
-- Deleting the page deletes the list. `read` turns the database into a file, and `page` makes a new page from such a file. That is the backup.
+- The list stands in one place, so nothing can drift apart, and nothing has to be synced or allowed.
+- Deleting the page deletes the list. The backups in the same database go with it (DEC-057). A JSON export of every to-do can bring the list back (DEC-056).
 - Nobody can read the list as a document any more, or comment on it there.
-- No Claude session runs after a change on the page. So what used to happen there happens in the next chat that works on the list: Claude looks at a to-do that was opened again, and says what else to check (DEC-025).
+- No Claude session runs after a change on the page. So what used to happen there happens in the next chat that works on the list: Claude looks at what people did on the page, and suggests what follows from it (DEC-055).
 - Nothing supports a list that was made with a doc. Only samples exist.

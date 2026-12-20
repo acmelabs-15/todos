@@ -4,13 +4,13 @@ import { $, h } from "./dom";
 
 type Message = {
   description: string;
-  variant?: "error";
+  variant?: "error" | "success";
   /** In milliseconds. With 0 it stays until the person closes it. */
   duration?: number;
 };
 
 type Doing = {
-  action?: { label: string; run: () => void };
+  action?: { label: string; run: () => unknown };
   /** Runs when it is gone, whoever took it away. */
   closed?: () => void;
 };

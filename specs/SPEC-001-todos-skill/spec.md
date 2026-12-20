@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015]
 ---
 # SPEC-001: The todos skill
 
@@ -20,25 +20,36 @@ The database is the only copy, and the page shows it live:
 |---|---|
 | `meta/list` | The list's title, time zone, categories and tags, the notice for agents, and the History of the list itself |
 | `todos/<ID>` | One to-do: its facts, its details, its steps under their IDs, and its own History |
+| `backups/<ID>`, `backups/list` | The last three versions of that to-do or of the list, each as it was after a change (DEC-057) |
 
 An action is one write for each to-do that it changes, with the new values and its History entry in it (DEC-033). The entry says who did it, and each fact that changed with its old and its new value (DEC-040). This holds for a click on the page and for Claude. Status, next step and "blocked" are not written, because they follow from the facts (DEC-005).
 
 - **The page** writes a change to the database and shows what the database says (DEC-035). That takes a few milliseconds. When saving fails, the change goes away again and a message says so.
 - **The open chat** can get a note from the page with the person's next message: every action by a person with its old and new values, as many as fit, how many more there are, and which to-do they look at (DEC-036). The skill says how Claude works through it.
-- **Claude** reads a to-do, changes it, and reads it again. A chat with Bun runs `check` on the whole list after a larger change.
+- **Claude** saves the database as files and says what should change. The skill's script prepares the writes, each with its History entry and its backup, and refuses a change that would break the list (DEC-059). Without Bun, Claude writes by hand, as the skill's reference says.
 - **An agent without the skill** finds the notice in `meta/list`. It asks whether to install the skill. When it can't, and the person still wants the change, the notice says how a change and its History entry go into one write.
 
 An agent can write the database wrongly, so the page reads it with care: a damaged to-do is drawn with what is left of it, and a message names it.
 
-The database goes when the page is deleted. `read` turns what stands in it into a list file, and `page` makes a new page from such a file. The skill uses the same file to check a list, so a copy needs nothing of its own.
+### Lists from other trackers
+
+A list can start from Jira, GitHub issues, a brain spec, a brain idea or something like them (DEC-051). A reference of the skill says what becomes of each fact (DEC-060). The list is a copy from that moment, and each to-do links back to where it came from.
+
+### Backups
+
+Whoever changes a to-do also backs it up: the page for a person, Claude for itself (DEC-057). When the page opens, it makes the backups that are missing. A damaged to-do is never backed up.
+
+When a list is damaged, Claude's script restores what is damaged from its newest right version, in the same page (DEC-058). Claude asks first when a change that the person made would be lost, also one that has no entry.
+
+The database goes when the page is deleted, and the backups with it. A JSON export of every to-do holds the whole list, and the script makes the same list from it again (DEC-056).
 
 ### After a to-do is opened again
 
-When somebody worked on a to-do that it blocks, the page asks at once which of those start over. It leaves a `review` on the one that is open again, with all that it blocks. The next chat that works on the list looks at it, says what the person should check, and takes the `review` away. It writes a Suggestion when the person is not there to decide (DEC-025).
+When somebody worked on a to-do that it blocks, the page asks at once which of those start over. What to check on them is not for the person to work out. Claude sees in the note and in the History what was opened, looks at what it blocks, and suggests what to check, redo or change. It changes nothing until the person says yes (DEC-055). It writes a Suggestion when the person is not there to decide (DEC-025).
 
 ### The page template
 
-- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices.
+- A sticky app header: a white checklist icon on a small tile in the blue of the solid buttons, the list's name, an icon button that opens the export (DEC-052), one that opens the History in a drawer, with a tooltip as every icon button on the page has, and an icon button that opens the help, and a theme switcher (DEC-018). The help is a dialog with what is good to know and what each key does, drawn as key caps. All of them, and the parts of the toolbar, are as tall as a small button, 32 px. On a phone the switcher is an icon button that opens a menu with the same three choices.
 - Categories with open counts in a sidebar, as a table of contents, which is a drawer on a phone (DEC-027). The drawer has the header of the page at the same place, with the same button, which closes it. A button in the header with a side panel icon opens it.
 - Three views of the same to-dos (DEC-020):
   - **List**: cards, sorted from a menu by priority, status, due date or title. Each group of them has a label over it, such as Now, In progress, Tomorrow or B, and what is done comes last under Done. By priority, whatever blocks a to-do stands before it, under the label of what it holds up. Each sort goes in ascending or descending order. What is done, and without a due date when they are sorted by it, comes last in both (DEC-020). Only the cards near the screen are in the page, so that a list of hundreds stays fast (DEC-026).
@@ -62,7 +73,7 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 - Light or dark, as the person chooses or the system says. The whole page stands in the design system's theme scope, so that every component knows which (RES-004).
 - Headings, text, tags, stacks and rows are the design system's components, with its type styles.
 - A footer with the way to change the list and the notice for agents, in one paragraph. It stands at the bottom of the window also under a short list.
-- An export of the page holds every to-do, also the ones that a filter hides.
+- The dialog for the export has a method, a format and the to-dos with checkboxes under their categories. It saves a CSV file that Jira can take, or a JSON file with everything, from which the list can be made again (DEC-052, DEC-056). The export of claude.ai itself holds every to-do, also the ones that a filter hides.
 - A message says when a change was not saved, and when the page can't reach its list and may show an older copy.
 - A change that Claude makes shows on the open page by itself, and moves nothing that the person is using.
 - A step that another to-do blocks cannot be completed. Its to-do has the status Blocked until that other one is done, also while other steps on it can still be completed (DEC-028). The section Blocked by of its detail view names the other one.
@@ -71,9 +82,9 @@ When somebody worked on a to-do that it blocks, the page asks at once which of t
 
 ## Tech Stack
 
-- claude.ai artifacts with a database and a room. No connector, no scheduled task and no Claude Doc.
+- claude.ai artifacts with a database, a room and downloads. No connector, no scheduled task and no Claude Doc.
 - `@acmelabs/design-system-browser` 0.3.3, loaded from jsDelivr.
-- `@tanstack/virtual-core` 3.22.2 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
+- `@tanstack/virtual-core` 3.22.2, `@tanstack/markdown` 0.0.13 and `@atlaskit/pragmatic-drag-and-drop` 4.0.1, each as a built file in the skill (`bun run vendor`).
 - Bun 1.5 for everything: TypeScript, Bun's own APIs, `bun:test`, and its own type check, linter and formatter (DEC-004, DEC-031). The skill's scripts use no packages.
 
 ## Commands
@@ -96,10 +107,10 @@ bun run check           # the types, lint, format, the tests, both checks and th
 
 ```
 plugin/skills/todos/SKILL.md                  the workflow, under 500 lines
-plugin/skills/todos/references/               the exact form of the database, opened when a step needs it
+plugin/skills/todos/references/               the exact form of the database, and what becomes of an issue from another tracker, opened when a step needs it
 plugin/skills/todos/assets/page/              the page template: HTML, styles and its TypeScript
-plugin/skills/todos/assets/page/vendor/       the two packages that the page uses, as built files
-plugin/skills/todos/scripts/                  checks a list, works out its state, builds the page, and reads a list out of its database
+plugin/skills/todos/assets/page/vendor/       the packages that the page uses, as built files
+plugin/skills/todos/scripts/                  checks a list, works out its state, prepares a change, restores, exports, and builds the page
 **/__tests__/                         the tests of the files beside them
 evals/cases/todos.json                trigger and behavior evals
 evals/fixtures/todos/                 inputs for the behavior evals
@@ -120,7 +131,7 @@ specs/, docs/                         brain's records
 
 ## Code Style
 
-Plain functions over a list, named in the glossary's words. No classes, and no packages but the two files in `vendor/`.
+Plain functions over a list, named in the glossary's words. No classes, and no packages but the files in `vendor/`.
 
 ```ts
 /** Where a to-do stands by itself. Whether something blocks it is not its own doing. */
@@ -142,8 +153,8 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 
 ## Boundaries
 
-- Always: write a change and its History entry together; read a to-do right before changing it.
-- Ask first: a change to a list the person already has; a new category or tag; splitting a to-do into steps.
+- Always: write an action, its History entry and its backup together; read a to-do right before changing it.
+- Ask first: what nobody asked for, such as what follows from a change on the page; a new category, tag or blocker; splitting a to-do into steps; a restore that loses a change of the person.
 - Never: put real to-dos in this public repository; ask the person for a permission; delete a to-do or a History entry; make an artifact public.
 
 ## User Stories
@@ -164,7 +175,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 14. As Peter, I want the page to work on my phone, so that I can finish things anywhere.
 15. As Peter, I want the whole history of a to-do, also of changes that Claude made, so that I can see how it got where it is.
 16. As Peter, I want several lists, so that a project can have its own.
-17. As Peter, I want a copy of a list in a file when I ask for one, so that deleting the page doesn't lose it.
+17. As Peter, I want a copy of a list in a file, from the page or from Claude, so that deleting the page doesn't lose it.
 18. As an agent, I want a notice in the list, so that I load the skill before I change it.
 19. As an agent, I want the format and the rules in the skill, so that every list follows the newest ones.
 20. As an agent, I want to change one fact with one small write, so that I can do it in the middle of a conversation.
@@ -177,7 +188,7 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 27. As Peter, I want something outside my list to count as a blocker, with a link to it, so that everything in the way stands in one place.
 28. As Peter, I want to change a to-do's status and priority where I see them, so that I don't have to ask Claude.
 29. As Peter, I want to open a to-do again and say what else has to start over, so that work that no longer fits is not lost sight of.
-30. As Peter, I want Claude to tell me what to check after that, the next time we work on the list, so that I don't have to work it out alone.
+30. As Peter, I want Claude to look at what I changed on the page and suggest what follows from it, so that I never have to check my own changes.
 31. As Peter, I want Claude to know what I changed on the page without telling it, so that we talk about the same list.
 32. As Peter, I want to ask for any kind of change in a voice call and see it on the page, so that I never have to stop and type.
 33. As Peter, I want a due date that is close to stand out, so that it doesn't surprise me.
@@ -191,10 +202,16 @@ Three seams, highest first, approved by Peter with this spec on 2026-12-18. Each
 41. As Peter, I want Claude to know everything that I changed on the page since my last message, so that I never have to repeat it.
 42. As Peter, I want to group the Status view by category, priority or due date, so that I see my to-dos the way the question needs.
 43. As Peter, I want to say from a to-do what it blocks, so that I don't have to open each of the others.
+44. As Peter, I want to export the to-dos that I select as a file, so that I can go on with them in Jira or another tool.
+45. As Peter, I want Claude to make the same export when I ask for it, so that I can have the file without opening the page.
+46. As Peter, I want every change backed up without asking for it, so that a mistake never costs me my list.
+47. As Peter, I want Claude to restore a damaged list in the same page, so that its address and everything that links to it still work.
+48. As Peter, I want a list made from Jira or GitHub issues, so that I don't have to type what exists already.
 
 ## Out of scope
 
 - Adding to-dos on the page, or changing anything else than steps, status, priority, category and blockers. Ask Claude for those.
+- A sync with Jira, GitHub or another tracker (IDEA-003).
 - Sharing a list with other people.
 - Reminders and notifications.
 - Peter's current To-dos doc. He decides later how to move it over.
@@ -216,12 +233,16 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - A value that doesn't fit the entries about it is named by `check` and in the History, and is never reverted by guessing. A fact that no entry names yet can change without being noticed.
 - After several changes on the page, the note with the next message has all of them, or says how many are missing, and Claude's answer fits the list after the last one.
 - Two changes to different facts of one to-do at the same moment are both kept.
-- A list that `read` took from a page makes a new page that shows the same to-dos and the same History.
+- A list that `read` took from a page, or from a JSON export of every to-do, gives the same database again.
+- After any change, by the page or by Claude, the newest version in `backups` is what the database holds.
+- A to-do whose document was ruined or deleted comes back with one `restore`, with its last change.
 - From any to-do's detail view, a person reaches what blocks it, and comes back, with the keyboard alone.
 - With the same search, category, priorities and tags, List as it starts and Status show the same open to-dos. Status also shows the ones that are done, and ignores the statuses chosen in List. Deps shows everything that is still in the way.
 - The steps of a to-do have the same buttons on a card of List, closed or open, and in the detail view. A card of Status has them once its steps are open. All of them act on the same step.
 - Details with paragraphs, lists and links show as formatted text.
 - The header stays visible while scrolling, at 360 px and at 1440 px.
+- A list from another tracker has every to-do that was asked for, with its steps, its blockers and a link back, and says what was left out.
+- An exported CSV file has a row for each selected to-do and step, with its parent before it, and every blocker that goes along on both sides. The JSON file has every fact and the History. Claude's file is the same as the page's.
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
 - An agent given only the repository's link installs the skill.
@@ -229,4 +250,4 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 
 ## Open Questions
 
-- What to check after a to-do was opened again waits until the person next writes or speaks to Claude. Peter wants Claude to bring it up at once, in the conversation. IDEA-002 looks for a way.
+None.

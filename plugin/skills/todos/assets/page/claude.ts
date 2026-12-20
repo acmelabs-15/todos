@@ -17,9 +17,12 @@ export type Database = {
   doc: (path: string) => {
     /** Merges into what is there, by name at every depth. A list is replaced as a whole. */
     update: (data: object) => Promise<void>;
+    /** Writes the whole document, also one that isn't there yet. */
+    set: (data: object) => Promise<void>;
     onSnapshot: (next: (snapshot: Snapshot) => void, failed: (error: Error) => void) => Unsubscribe;
   };
   collection: (path: string) => {
+    get: () => Promise<Snapshots>;
     onSnapshot: (
       next: (snapshots: Snapshots) => void,
       failed: (error: Error) => void,
@@ -32,7 +35,12 @@ export type Room = {
   presence: (patch: Record<string, unknown>) => Promise<void>;
 };
 
-export type Capabilities = { db: Database; room: Room };
+/** Offers a file to the person. claude.ai can ask them first, and they can say no. */
+export type Downloads = {
+  save: (file: { filename: string; data: string }) => Promise<{ status: string }>;
+};
+
+export type Capabilities = { db: Database; room: Room; downloads: Downloads };
 
 type Claude = {
   use: <Name extends keyof Capabilities>(name: Name) => Promise<Capabilities[Name] | null>;
@@ -47,3 +55,6 @@ export const findDatabase = async () => (await window.claude?.use("db")) ?? null
 
 /** Finds the way to tell Claude what happens here, or null. */
 export const findRoom = async () => (await window.claude?.use("room")) ?? null;
+
+/** Finds the way to save a file, or null. Somebody who has only the public link gets none. */
+export const findDownloads = async () => (await window.claude?.use("downloads")) ?? null;

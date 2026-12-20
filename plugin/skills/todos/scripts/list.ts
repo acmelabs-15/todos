@@ -45,6 +45,9 @@ export type Step = {
  */
 export type Changed = Record<string, Record<string, [from: unknown, to: unknown]>>;
 
+/** Who acts on the page. Everybody else writes a name of their own. */
+export const PERSON = "person";
+
 /** One action on a to-do, or on the list itself. */
 export type Entry = {
   /** When, in UTC, such as 2030-03-29T10:30:00Z. A to-do has one entry at most for each time. */
@@ -83,8 +86,6 @@ export type Todo = {
   started: boolean;
   /** What Claude suggests to do about it, for a person to decide. Blank most of the time. */
   suggestion: string;
-  /** The to-dos that this one blocked when it was opened again. Claude still has to say what to check on them. */
-  review: string[];
   /** Newest first. */
   history: Entry[];
 };
@@ -147,7 +148,6 @@ export const asTodo = (about: Omit<List, "todos">): Todo & Omit<List, "todos"> =
   done: false,
   started: false,
   suggestion: "",
-  review: [],
   ...about,
   id: "list",
 });

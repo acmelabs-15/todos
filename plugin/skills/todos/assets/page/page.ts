@@ -1,3 +1,4 @@
+import type { Parts } from "../../scripts/documents";
 /** The page: it holds what it read and what the person chose, and draws the list from both. */
 import { asTodo, isTodoId } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
@@ -8,12 +9,13 @@ import { followAppearance } from "./appearance";
 import { activeFilters, arrange, cleared, everything, shownIn } from "./arrange";
 import type { Filter, View } from "./arrange";
 import { arrowsOf } from "./arrows";
+import { createBackups } from "./backups";
 import { related } from "./blockers";
 import { createBoard } from "./board";
 import { createCardList } from "./card-list";
 import { createChanges } from "./changes";
 import { drawChoiceMenu, followChoiceMenu } from "./choice-menu";
-import { findDatabase, findRoom } from "./claude";
+import { findDatabase, findDownloads, findRoom } from "./claude";
 import type { DrawContext } from "./context";
 import { followContextMenu } from "./context-menu";
 import { drawDetail } from "./detail-view";
@@ -23,6 +25,7 @@ import type { About } from "./documents";
 import { $, focusTodo, part, PHONE, setText } from "./dom";
 import type { Openable } from "./dom";
 import { effectsOf } from "./effects";
+import { followExport } from "./export-dialog";
 import { exportRows } from "./export-rows";
 import {
   categoryAddress,
@@ -62,6 +65,8 @@ const store = {
   list: undefined as About | undefined,
   todos: undefined as Todo[] | undefined,
   damaged: [] as string[],
+  /** The same as it stands in the database, by ID. The list itself is `list`. */
+  documents: new Map<string, Parts>(),
   cantRead: false,
   isOld: false,
   isSlow: false,
@@ -89,7 +94,13 @@ const look = {
 };
 
 const note = createNote();
-const changes = createChanges(() => draw());
+const backups = createBackups(() => store);
+const changes = createChanges(
+  () => draw(),
+  (id) => {
+    void backups.save(id);
+  },
+);
 /** The to-dos as the database has them, or as they would be with more changes. */
 const worked = (more: Change[] = []) => workOut(store.todos ?? [], more);
 const open = (id: string) => {
@@ -460,6 +471,7 @@ async function readList() {
   }
   const arrived = () => {
     if (store.list && store.todos) {
+      backups.connect(db);
       clearTimeout(slow);
       store.isSlow = false;
       store.cantRead = false;
@@ -468,17 +480,21 @@ async function readList() {
     draw();
   };
   follow(db, {
-    about(about) {
+    about(about, data) {
       const isFirst = !store.list;
       store.list = about;
+      store.documents.set("list", data);
       // Only now is it known which category the address means.
       if (isFirst) {
         followAddress();
       }
       arrived();
     },
-    todos({ todos, damaged }) {
+    todos({ todos, damaged }, stored) {
       Object.assign(store, { todos, damaged });
+      for (const { id, data } of stored) {
+        store.documents.set(id, data);
+      }
       note.update(todos, look.detail);
       arrived();
     },
@@ -499,8 +515,17 @@ async function tellClaude() {
   }
 }
 
+/** Without a way to save a file, the page has no button for it. */
+async function offerExport() {
+  const downloads = await findDownloads();
+  if (downloads) {
+    followExport(downloads, () => store.list && { about: store.list, todos: worked() });
+  }
+}
+
 followPerson();
 followAddress();
 void componentsReady();
 void readList();
 void tellClaude();
+void offerExport();

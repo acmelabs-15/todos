@@ -17,7 +17,7 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import { askDialog } from "./dialog";
 import { isNew, setText } from "./dom";
 import { createPool, fillLines } from "./lines";
-import { affectedBy, everyone, openedBy, reviewAfter, startOver } from "./moves";
+import { affectedBy, everyone, openedBy, startOver } from "./moves";
 import type { Affected } from "./moves";
 import { drawAffected, followResets } from "./reopen-dialog";
 import { reversalOf } from "./revert";
@@ -151,11 +151,9 @@ export function askRevert({ id, at, list, today }: Reverting, revert: (changes: 
 
   on(".blocked", "acme-change", followResets(resets, draw));
   on(".go", "click", () => {
-    const { todos, changes, affected, starting } = workOutRevert();
-    const all = [...changes, ...starting];
-    const todo = todos.find((each) => each.id === id);
+    const { changes, starting } = workOutRevert();
     end();
-    revert([...all, ...(todo ? reviewAfter(todo, affected, workOut(todos, all)) : [])]);
+    revert([...changes, ...starting]);
   });
   open(draw);
 }

@@ -1,0 +1,12 @@
+Summary,Issue key,Issue id,Issue Type,Status,Priority,Due date,Assignee,Labels,Labels,Description,Inward issue link (Blocks),Parent,Parent key,Status category
+Community garden website,WEB-1,10010,Epic,Building,Medium,,,,,,,,,In Progress
+Let members book a garden plot,WEB-2,10011,Story,Ready for dev,High,20/Apr/30 12:00 AM,Robin,members,,Members pick a *free plot* on the map. See [the sketch|https://example.com/sketch].,WEB-5,10010,WEB-1,To Do
+Draw the map of the plots,WEB-3,10012,Task,Shipped,High,,Robin,,,,,10011,WEB-2,Done
+Show which plots are free,WEB-4,10013,Task,Ready for dev,High,,,,,,,10011,WEB-2,To Do
+Set up the member login,WEB-5,10014,Story,Code review,Highest,05/Apr/30 12:00 AM,Sam,members,,,,10010,WEB-1,In Progress
+Choose how members sign in,WEB-6,10015,Task,Shipped,Medium,,,,,,,10014,WEB-5,Done
+Send a welcome email,WEB-7,10016,Task,Ready for dev,Medium,,,,,,OPS-3,10014,WEB-5,To Do
+Write the planting calendar,WEB-8,10017,Story,Ready for dev,Low,,,content,quick,,,10010,WEB-1,To Do
+Import the old calendar file,WEB-9,10018,Task,Ready for dev,Low,,,,,The file is on the shared drive.,,10017,WEB-8,To Do
+Move the site to the new host,WEB-10,10019,Story,Shipped,High,,Sam,,,,,10010,WEB-1,Done
+Add a dark mode,WEB-11,10020,Story,Won't do,Lowest,,,,,,,10010,WEB-1,Done

@@ -60,7 +60,7 @@ export function noticeFor(
     return {
       variant: "warning",
       heading: "Part of this list is damaged",
-      text: `Ask Claude to repair ${damaged.join(", ")}.`,
+      text: `Ask Claude to restore ${damaged.join(", ")}.`,
     };
   }
   if (isSlow) {

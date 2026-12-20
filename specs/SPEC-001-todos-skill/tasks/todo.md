@@ -720,6 +720,225 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** S
 
+## Task 40: Export the to-dos from the page
+
+**Description:** A button in the header opens a dialog, which saves the selected to-dos as a CSV or a JSON file (DEC-052).
+
+**Acceptance criteria:**
+- [x] The dialog has the method, the format and the to-dos with checkboxes under their categories, all on at first
+- [x] The header shows a spinner, and then a message that stays, with a button to try again after a failure
+- [x] Both files have the list as an epic with the artifact's ID, its to-dos as tasks and their steps as sub-tasks
+- [ ] A file that Peter saved from a page of claude.ai opens as it should
+- [ ] Jira takes the CSV file, with the parents and the blockers
+
+**Verification:**
+- [x] `bun test` passes, with tests for both files, Jira's markup and the words of the dialog
+- [x] Browser check: the dialog, a failure and another try, at 390 and 1280 px, light and dark
+
+**Files likely touched:**
+- `export-file.ts`, `export-dialog.ts`, `jira-text.ts`, `claude.ts`, `page.html`, `vendor.ts`, `SKILL.md`
+
+**Scope:** M
+
+## Task 41: Say in the skill how to make a list from another tracker
+
+**Description:** The skill says how a list is made from Jira, GitHub issues, a brain spec or a brain idea, and what holds for a source like them (DEC-051).
+
+**Acceptance criteria:**
+- [x] The skill names what becomes of each fact, for all four sources
+- [x] It goes by the parent of an issue and not by the name of its type
+
+**Verification:**
+- [x] Two evals with invented sources, one from Jira and one from GitHub issues
+
+**Files likely touched:**
+- `SKILL.md`, `references/other-trackers.md`, `evals/`
+
+**Scope:** M
+
+## Task 42: Write down what agent-skills asks of a skill
+
+**Description:** One checklist has every rule and every pattern of agent-skills, so an audit can go through it.
+
+**Acceptance criteria:**
+- [x] The four documents, the 26 skills with their files, the shared references and the eval cases are read in full
+- [x] Each rule names its document and its line, and each pattern has examples from at least five skills, or from all that can have it
+
+**Verification:**
+- [x] A script finds each example in its file and writes its line
+
+**Files likely touched:**
+- `docs/research/RES-013-agent-skills-standard.md`
+
+**Scope:** S
+
+## Task 43: Audit the skill against that list
+
+**Description:** Each file of the skill gets a result for each item that is for it.
+
+**Acceptance criteria:**
+- [x] Each item has pass, fail or not applicable for each file, with the line or the reason
+- [x] Each deviation and its reason stand in a decision record
+
+**Verification:**
+- [x] A script finds no item without a result
+
+**Files likely touched:**
+- `docs/research/`, `docs/decisions/`
+
+**Scope:** M
+
+## Task 44: Fix what the audit found
+
+**Description:** Every fail is fixed, and what reads worse than the examples is written anew. What the skill does stays the same.
+
+**Acceptance criteria:**
+- [x] No fail is left
+- [x] Peter decided each change of behavior before it was made
+
+**Verification:**
+- [x] `bun run check` passes
+
+**Files likely touched:**
+- `SKILL.md`, `list-format.md`, `plugin/skills/todos/scripts/`, `evals/`
+
+**Scope:** M
+
+## Task 45: Audit the finished skill again, and run all evals
+
+**Description:** An agent that made none of the edits audits the finished files from scratch.
+
+**Acceptance criteria:**
+- [x] The second audit has no fail
+- [x] The structural, the trigger and the behavioral evals pass
+
+**Verification:**
+- [x] `bun run check:skill` passes, and a fresh agent for each behavior case meets every expectation (RES-009)
+
+**Files likely touched:**
+- `docs/research/`, `evals/cases/todos.json`
+
+**Scope:** M
+
+## Task 46: Bring the rest of the repository in line with the skill
+
+**Description:** Every other tracked file is compared with the finished skill.
+
+**Acceptance criteria:**
+- [x] Every tracked file has been checked, and no stale reference is left
+- [x] `GLOSSARY.md` has every term that the skill uses, and the skill uses it in that sense
+
+**Verification:**
+- [x] `bun run check` and `brain check` pass
+
+**Files likely touched:**
+- `README.md`, `AGENTS.md`, `GLOSSARY.md`, `scripts/`, `specs/`, `docs/`, `plugin/`, `.changeset/`
+
+**Scope:** M
+
+## Task 47: Let Claude make the same export as the page
+
+**Description:** The script makes the CSV and the JSON file from the saved database, with the code that the page uses (DEC-054).
+
+**Acceptance criteria:**
+- [x] The file is the same as the one that the page saves for the same list and the same selection
+- [x] The skill says when Claude makes it, and when the button is quicker for the person
+
+**Verification:**
+- [x] `bun test` passes, with a test that compares both files
+- [x] An eval asks for a file for Jira
+
+**Files likely touched:**
+- `todo-list.ts`, `export-file.ts`, `SKILL.md`, `evals/`
+
+**Scope:** S
+
+## Task 48: Let Claude work out what follows from the History
+
+**Description:** The `review` is gone from the database, the page and the skill. Claude takes what is new from the note and the History, works out what follows, and suggests it (DEC-055).
+
+**Acceptance criteria:**
+- [x] Nothing writes, reads or checks a `review`
+- [x] `status` names the to-dos to check after one that they wait for was opened again, worked out from the History
+- [x] The skill says how to find what is new, what can follow from each kind of change, and that only the person decides
+
+**Verification:**
+- [x] `bun test` passes
+- [x] An eval brings a note with several changes, and the answer names what follows without changing anything
+
+**Files likely touched:**
+- `moves.ts`, `reopen-dialog.ts`, `revert-dialog.ts`, `todo-rules.ts`, `todo-list.ts`, `SKILL.md`, `evals/`
+
+**Scope:** M
+
+## Task 49: Let the script prepare a change
+
+**Description:** `change` takes what should change and the saved database, and prints the writes with their entries (DEC-059).
+
+**Acceptance criteria:**
+- [x] It does every kind of change that `list-format.md` has a write for, and a revert with the rules of the page
+- [x] It refuses a change that breaks the list, or that completes something blocked, and says why
+
+**Verification:**
+- [x] `bun test` passes, with a test that merges the writes and checks the list
+- [x] A change is written to a real page with its output
+
+**Files likely touched:**
+- `change-list.ts`, `documents.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
+
+**Scope:** M
+
+## Task 50: Back up every change
+
+**Description:** The page backs up what a person changes, and `change` what Claude changes (DEC-057).
+
+**Acceptance criteria:**
+- [x] After any change, the newest version in `backups` is what the database holds
+- [x] The page makes the missing ones when it opens, and never backs up a damaged to-do
+- [x] A backup that fails stops nothing and shows no message
+
+**Verification:**
+- [x] `bun test` passes
+- [x] On a real page, a change by the page and one by Claude each have their backup
+
+**Files likely touched:**
+- `backups.ts`, `assets/page/backups.ts`, `documents.ts`, `page.ts`, `claude.ts`, `fake-claude.ts`
+
+**Scope:** M
+
+## Task 51: Restore a damaged list in its own page
+
+**Description:** `restore` finds what is damaged or gone, and prepares the writes that bring it back (DEC-058).
+
+**Acceptance criteria:**
+- [x] A ruined, a deleted and a chosen to-do come back as they were, and the others stay as they are
+- [x] It names every action that would be lost, and who did it
+
+**Verification:**
+- [x] `bun test` passes
+- [x] On a real page, a ruined to-do comes back, and the open page shows it
+
+**Files likely touched:**
+- `restore-list.ts`, `todo-list.ts`, `SKILL.md`, `list-format.md`
+
+**Scope:** M
+
+## Task 52: Make the JSON export whole, and read it back
+
+**Description:** The JSON file of every to-do has all that the database has, and `read` makes the same list from it (DEC-056).
+
+**Acceptance criteria:**
+- [x] Exported and read back, a list gives the same database
+- [x] A file that leaves a to-do out says so, and `read` does too
+
+**Verification:**
+- [x] `bun test` passes, with the round trip of a list that has every fact
+
+**Files likely touched:**
+- `export-file.ts`, `read-export.ts`, `todo-list.ts`
+
+**Scope:** S
+
 ## Checkpoint 24: The page and Claude change the same list
 
 **Acceptance criteria:**

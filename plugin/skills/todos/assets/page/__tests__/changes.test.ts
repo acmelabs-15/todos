@@ -26,9 +26,13 @@ function page() {
       },
     }),
   } as unknown as Database;
-  const changes = createChanges(() => {});
+  const taken: string[] = [];
+  const changes = createChanges(
+    () => {},
+    (id) => taken.push(id),
+  );
   changes.connect(db);
-  return { changes, writes, save: (...made: Change[]) => changes.save(made, todos) };
+  return { changes, writes, taken, save: (...made: Change[]) => changes.save(made, todos) };
 }
 
 /** Lets everything run that only waits for a promise. */
@@ -48,6 +52,17 @@ afterEach(() => {
   jest.useRealTimers();
   setSystemTime();
   console.warn = warn;
+});
+
+test("the page hears which to-dos were changed in the database, and not of a refused change", async () => {
+  const { save, writes, taken } = page();
+  save(urgent);
+  save({ id: "T-002", fact: "priority", value: "P0" });
+  expect(taken).toEqual([]);
+  writes[0]!.answer();
+  writes[1]!.answer(new Error("refused"));
+  await settle();
+  expect(taken).toEqual(["T-001"]);
 });
 
 describe("a change", () => {

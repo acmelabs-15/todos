@@ -16,5 +16,5 @@ A test lives in a `__tests__` folder next to the file it tests, with the same na
 
 ## Consequences
 
-- The skill's folder holds its tests. A plugin install copies the plugin's whole folder, so it brings them along, unread and unused: 32 files, about 140 KB. None of the 26 skills of addyosmani/agent-skills does that. A packaged `.skill` file leaves them out.
+- The skill's folder holds its tests. A plugin install copies the plugin's whole folder, so it brings them along, unread and unused: 39 files, about 180 KB. None of the 26 skills of addyosmani/agent-skills does that. A packaged `.skill` file leaves them out.
 - What several tests share stands in `plugin/skills/todos/scripts/__tests__/fixtures/`.

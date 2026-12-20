@@ -8,7 +8,7 @@ import type { DetailActions } from "./context";
 import { askDialog } from "./dialog";
 import { setText } from "./dom";
 import { PRIORITY_MARKS } from "./marks";
-import { affectedBy, blockedAgain, moveTo, openedBy, reviewAfter, start, whyNot } from "./moves";
+import { affectedBy, blockedAgain, moveTo, openedBy, start, whyNot } from "./moves";
 import { askReopen } from "./reopen-dialog";
 import { reversalOf } from "./revert";
 import { askRevert } from "./revert-dialog";
@@ -57,11 +57,9 @@ export function createActions({
 
   /** Reverts an action that was just made. Nobody has to be asked, because it is clear what it was. */
   function undo(id: string, at: string) {
-    const todo = find(id);
     const { changes } = reversalOf({ ...about(), todos: todos() }, id, at);
-    if (todo && changes.length) {
-      const affected = affectedBy(todos(), openedBy(todo, changes), new Set());
-      save([...changes, ...reviewAfter(todo, affected, after(changes))], at);
+    if (changes.length) {
+      save(changes, at);
     }
   }
 
@@ -94,14 +92,10 @@ export function createActions({
     if (affected.some(({ hasProgress }) => hasProgress)) {
       return ask(todo, false, () => changes);
     }
-    const then = after(changes);
-    const titles = blockedAgain(affected, then)
+    const titles = blockedAgain(affected, after(changes))
       .map(({ title }) => title)
       .join(", ");
-    make(
-      [...changes, ...reviewAfter(todo, affected, then)],
-      titles ? `Blocked again: ${titles}` : message,
-    );
+    make(changes, titles ? `Blocked again: ${titles}` : message);
   }
 
   const actions: DetailActions = {

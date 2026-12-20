@@ -4,15 +4,13 @@
  * database answers at once with the new value, and takes it back when it is refused.
  */
 import { writesFor } from "../../scripts/documents";
+import { PERSON } from "../../scripts/list";
 import type { Change, Todo } from "../../scripts/list";
 import { keyOf, todoOf } from "../../scripts/todo-rules";
 import type { Database } from "./claude";
 
 /** How long a write may take before the page says that it is not saved yet. A lost connection can keep it waiting for minutes. */
 export const SLOW_MS = 10_000;
-
-/** Who acts on the page. Everybody else writes a name of their own. */
-export const PERSON = "person";
 
 /**
  * The time for an action: now, or just after the newest entry of the to-dos that it
@@ -27,8 +25,8 @@ function timeFor(changes: Change[], todos: Todo[]) {
   return new Date(Math.max(Date.now(), ...newest)).toISOString();
 }
 
-/** `changed` is called when something about the saving is new. */
-export function createChanges(changed: () => void) {
+/** `changed` is called when something about the saving is new, and `wasSaved` with each to-do whose change the database took. */
+export function createChanges(changed: () => void, wasSaved: (id: string) => void) {
   let database: Database | undefined;
   /** How many writes are on their way for each fact, by `keyOf`. */
   const onTheWay = new Map<string, number>();
@@ -58,6 +56,7 @@ export function createChanges(changed: () => void) {
     count(changes, 1);
     try {
       await db.doc(`todos/${id}`).update(data);
+      wasSaved(id);
     } catch (error) {
       console.warn(`A change to ${id} was not saved:`, error);
       hasFailed = true;

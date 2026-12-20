@@ -55,3 +55,4 @@ bun run changeset    # notes a change for the next release
 - Parts with even spacing stand in `acme-v-stack` or `acme-h-stack`. Keep plain CSS where a list needs `ol` or `ul`, and in the header and the toolbar, which have to hold their place before the components load.
 - How a list stands in the database is in `plugin/skills/todos/scripts/documents.ts`, for the scripts and the page alike, and in words in `plugin/skills/todos/references/list-format.md`. Change both. Tests read the examples in those words.
 - Every action is one write for each to-do that it changes, with its History entry in it (DEC-033). A test checks the entry of each kind of change, so add one for a new kind.
+- Whoever makes a change also backs it up, the page its own and the script Claude's (DEC-057). Nobody puts a History entry or a backup together by hand while there is a script for it (DEC-059).

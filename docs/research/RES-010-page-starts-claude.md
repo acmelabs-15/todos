@@ -3,7 +3,7 @@ id: RES-010
 status: resolved
 outcome: answered
 kind: research
-from: IDEA-002#01
+from: user
 date: 2026-12-19
 ---
 # RES-010: How something done on the page can make Claude speak up
@@ -14,7 +14,7 @@ Peter opens a to-do again on the page. How can Claude bring up what to check in 
 
 ## Answer
 
-There is no feature that does it by itself. These routes are left, and each has to be tried before one is built (IDEA-002, rows 02 and 03):
+There is no feature that does it by itself. Peter read the routes on 2026-12-19 and wants none of them: the note that comes with his next message is enough (DEC-036). These were the closest, and none was tried as a whole:
 
 - In a text chat: a connector of Peter's own with a task that ends when something changed, or the page moving the time of a reminder that belongs to the chat. The first needs a small server, the second one approval.
 - In a voice call: Claude watches the list after Peter asked for it aloud. He heard that work for 30 seconds.
@@ -50,8 +50,8 @@ There is no feature that does it by itself. These routes are left, and each has 
 
 ## Follow-ups
 
-- Does a call speak a wake-up that is not work Peter asked for aloud? A reminder of the chat, with nobody talking, shows it (IDEA-002, row 03).
-- How long does a small helper live after Claude's answer, in a chat and in a call (rows 02 and 03)?
+- Does a call speak a wake-up that is not work Peter asked for aloud? A reminder of the chat, with nobody talking, shows it.
+- How long does a small helper live after Claude's answer, in a chat and in a call?
 - What does watching for half an hour cost?
 - Peter wants to set it up once instead of asking each time. An instruction in the skill can do that. Does a call still speak an answer when Claude goes on watching after it in the same turn?
 

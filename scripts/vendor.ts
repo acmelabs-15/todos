@@ -14,12 +14,20 @@ type Vendored = {
   name: string;
   /** What else goes into its file. Each has a license of its own. */
   brings?: string[];
+  /** Its authors' package that has the license as a text, when its own one only names it. */
+  licensedLike?: string;
   /** What the page imports, and the parts of it that it uses. */
   from: keyof typeof VENDORED;
   uses: string[];
 };
 
 export const PACKAGES: Vendored[] = [
+  {
+    name: "@tanstack/markdown",
+    licensedLike: "@tanstack/virtual-core",
+    from: "@tanstack/markdown/parser",
+    uses: ["parseMarkdown"],
+  },
   {
     name: "@tanstack/virtual-core",
     from: "@tanstack/virtual-core",
@@ -45,9 +53,11 @@ export const PACKAGES: Vendored[] = [
 /** The file of a package in the skill. */
 export const fileOf = ({ from }: Vendored) => `${FOLDER}/${VENDORED[from]}`;
 
-async function licenseOf(name: string) {
-  const folder = `${ROOT}/node_modules/${name}`;
-  const { version } = (await Bun.file(`${folder}/package.json`).json()) as { version: string };
+async function licenseOf(name: string, textFrom = name) {
+  const { version } = (await Bun.file(`${ROOT}/node_modules/${name}/package.json`).json()) as {
+    version: string;
+  };
+  const folder = `${ROOT}/node_modules/${textFrom}`;
   const plain = Bun.file(`${folder}/LICENSE`);
   const text = await ((await plain.exists()) ? plain : Bun.file(`${folder}/LICENSE.md`)).text();
   const license = text.trim().replaceAll(/^/gmu, " * ").replaceAll(/ +$/gmu, "");
@@ -55,15 +65,18 @@ async function licenseOf(name: string) {
 }
 
 /** The versions and licenses of what is in a package's file. They stand at its top. */
-export async function noticeOf({ name, brings = [] }: Vendored) {
-  const own = await licenseOf(name);
+export async function noticeOf({ name, brings = [], licensedLike }: Vendored) {
+  const own = await licenseOf(name, licensedLike);
+  const like = licensedLike
+    ? ` * Its package names the license without the text. This is the text of ${licensedLike}, by the same authors.\n *\n`
+    : "";
   const others = await Promise.all(
     brings.map(async (each) => {
       const { version, license } = await licenseOf(each);
       return `/*!\n * It brings ${each} ${version} along.\n *\n${license}\n */\n`;
     }),
   );
-  return `/*!\n * ${name} ${own.version}, made by \`bun run vendor\`. Don't edit it.\n *\n${own.license}\n */\n${others.join("")}`;
+  return `/*!\n * ${name} ${own.version}, made by \`bun run vendor\`. Don't edit it.\n *\n${like}${own.license}\n */\n${others.join("")}`;
 }
 
 /** Holds the code to what the build made, also where another version of Bun would write it differently. */

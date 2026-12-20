@@ -19,7 +19,7 @@ type Why =
   | "blocked"
   /** Two to-dos would block each other. */
   | "circle"
-  /** The list no longer has the category or the tag. */
+  /** The list no longer has the category or the tag, also not after this revert. */
   | "gone"
   /** The action added it, and nothing is ever deleted. */
   | "added";
@@ -106,6 +106,11 @@ export function reversalOf(
   );
   let changes: Change[] = [];
   const stays: Stay[] = [];
+  // The list itself comes first when the action was about it, so what it gets back counts here.
+  const listHas = (fact: "categories" | "tags", now: string[], name: string) => {
+    const back = changes.find((change) => change.id === "list" && change.fact === fact);
+    return ((back?.value as string[] | undefined) ?? now).includes(name);
+  };
   const stay = ({ id, fact }: Pick<Stay, "id" | "fact">, why: Why) => stays.push({ id, fact, why });
   for (const todo of [...main, ...others]) {
     for (const [id] of changedAt(todo, at).filter(([, facts]) => isAdded(facts))) {
@@ -115,8 +120,10 @@ export function reversalOf(
       const { id, fact, from } = part;
       const change = { id, fact, value: from } as Change;
       const isGone =
-        (fact === "category" && !categories.includes(String(from))) ||
-        (fact === "tags" && !(from as string[]).every((tag) => tags.includes(tag)));
+        (fact === "category" && !listHas("categories", categories, String(from))) ||
+        (fact === "tags" &&
+          id !== "list" &&
+          !(from as string[]).every((tag) => listHas("tags", tags, tag)));
       const why = whyKept(todo, at, part) ?? (isGone ? "gone" : undefined);
       if (why) {
         stay(part, why);

@@ -23,6 +23,7 @@ const COMPONENTS = [
   "change-circle-icon",
   "check-circle-icon",
   "check-icon",
+  "checkbox",
   "checklist-icon",
   "chevron-left-icon",
   "chevron-right-icon",
@@ -43,6 +44,7 @@ const COMPONENTS = [
   "empty-state",
   "empty-state-indicator",
   "event-icon",
+  "field",
   "filter-list-icon",
   "flag-icon",
   "flex",
@@ -85,6 +87,7 @@ const COMPONENTS = [
   "search-icon",
   "segmented-control",
   "segmented-control-item",
+  "select",
   "sell-icon",
   "show",
   "show-more",
@@ -98,6 +101,7 @@ const COMPONENTS = [
   "subdirectory-arrow-right-icon",
   "swap-vert-icon",
   "switch",
+  "sync-icon",
   "table",
   "tag",
   "text",
@@ -137,10 +141,11 @@ const SKELETONS = [
 
 /** An installed skill has no packages, so it brings the ones that the page uses (`bun run vendor`), each as a file in `vendor`. */
 export const VENDORED = {
+  "@tanstack/markdown/parser": "markdown-parser.js",
   "@tanstack/virtual-core": "virtual-core.js",
   "@atlaskit/pragmatic-drag-and-drop/element/adapter": "pragmatic-drag-and-drop.js",
 };
-const vendored: Bun.BunPlugin = {
+export const vendored: Bun.BunPlugin = {
   name: "vendored",
   setup: (build) => {
     for (const [name, file] of Object.entries(VENDORED)) {

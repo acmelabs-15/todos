@@ -11,7 +11,7 @@ const isListOf = (value: unknown, is: (each: unknown) => boolean) =>
   Array.isArray(value) && value.every(is);
 
 /** Whether a value in a History entry can be shown, and written back by a revert. */
-const IS_KIND: Record<Kind, (value: unknown) => boolean> = {
+export const IS_KIND: Record<Kind, (value: unknown) => boolean> = {
   text: isText,
   priority: (value) => value === "" || PRIORITIES.includes(value as Priority),
   date: (value) => value === "" || (typeof value === "string" && isDate(value)),
@@ -152,7 +152,6 @@ export function fillList(value: unknown): { list: List; problems: Problem[] } {
       done: read.flag("done"),
       started: read.flag("started"),
       suggestion: read.text("suggestion"),
-      review: read.texts("review"),
       history: read.each("history", "an entry", entry(id)),
     };
   };

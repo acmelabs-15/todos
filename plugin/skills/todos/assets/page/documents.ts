@@ -73,8 +73,9 @@ export function readAbout(data: Stored["data"]): About {
 }
 
 type Handlers = {
-  about: (about: About) => void;
-  todos: (read: Todos) => void;
+  /** Each comes with what stands in the database, for the backups. */
+  about: (about: About, data: Stored["data"]) => void;
+  todos: (read: Todos, stored: Stored[]) => void;
   failed: (error: Error) => void;
 };
 
@@ -97,13 +98,16 @@ function readSnapshot(snapshot: Snapshot): Read {
 /** Reads the whole database, and again each time a part of it changes. */
 export function follow(db: Database, { about, todos, failed }: Handlers) {
   db.doc("meta/list").onSnapshot(
-    (snapshot) => snapshot.exists && about(readAbout(snapshot.data())),
+    (snapshot) => snapshot.exists && about(readAbout(snapshot.data()), snapshot.data()),
     failed,
   );
   db.collection("todos").onSnapshot(({ docs, metadata }) => {
     // An empty answer from the cache can mean that the real one is still on its way.
     if (docs.length || !metadata?.fromCache) {
-      todos(together(docs.map(readSnapshot)));
+      todos(
+        together(docs.map(readSnapshot)),
+        docs.map((snapshot) => ({ id: snapshot.id, data: snapshot.data() })),
+      );
     }
   }, failed);
 }

@@ -1,0 +1,25 @@
+[
+  {
+    "op": "set",
+    "path": "todos/T-002",
+    "ifVersion": 2,
+    "data": {
+      "title": "Fix the garden gate",
+      "category": "Garden",
+      "priority": "P1",
+      "due": "2030-03-15",
+      "steps": {
+        "T-002.1": {
+          "text": "Buy a new hinge",
+          "done": true,
+          "order": 1
+        },
+        "T-002.2": {
+          "text": "Screw the hinge on",
+          "done": true,
+          "order": 2
+        }
+      }
+    }
+  }
+]

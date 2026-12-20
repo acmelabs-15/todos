@@ -7,7 +7,7 @@ import type { WorkedTodo } from "../../scripts/todo-rules";
 import { askDialog } from "./dialog";
 import { around, h, keyed, markOf, part, setText } from "./dom";
 import { createStatus, updateStatus } from "./marks";
-import { affectedBy, everyone, openedBy, review, startOver } from "./moves";
+import { affectedBy, everyone, openedBy, startOver } from "./moves";
 import type { Affected } from "./moves";
 
 type Question = {
@@ -123,13 +123,9 @@ export function askReopen(
   });
   on(".blocked", "acme-change", followResets(resets, draw));
   on(".go", "click", () => {
-    const blocked = everyone(affected());
-    const all = [
-      ...changes(step),
-      ...blocked.filter(({ id }) => resets.has(id)).flatMap(startOver),
-    ];
+    const starting = everyone(affected()).filter(({ id }) => resets.has(id));
     end();
-    reopen([...all, ...review(todo.id, blocked)]);
+    reopen([...changes(step), ...starting.flatMap(startOver)]);
   });
   open(draw);
 }
