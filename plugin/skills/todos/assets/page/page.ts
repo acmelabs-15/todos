@@ -47,7 +47,7 @@ import {
   noMatches,
   noticeFor,
 } from "./messages";
-import { guarded, isNewer } from "./newer";
+import { canWrite, guarded, isNewer } from "./newer";
 import { createNote } from "./note";
 import { closeSidebar, followSidebar } from "./sidebar";
 import { cardGroups, placesOf, sortSays, withNew } from "./sorts";
@@ -71,8 +71,8 @@ const store = {
   cantRead: false,
   isOld: false,
   isSlow: false,
-  /** The format of the list. The page writes nothing to one that is newer than it knows. */
-  format: 1,
+  /** The format of the list, once read. The page writes nothing before, nor to a list that is newer than it knows. */
+  format: undefined as number | undefined,
 };
 
 /** The order to do things in. */
@@ -473,7 +473,7 @@ async function readList() {
     store.cantRead = true;
     return draw();
   }
-  const db = guarded(found, () => isNewer(store.format));
+  const db = guarded(found, () => canWrite(store.format));
   const arrived = () => {
     if (store.list && store.todos) {
       backups.connect(db);
@@ -504,8 +504,10 @@ async function readList() {
       arrived();
     },
     format(format) {
-      store.format = format;
-      draw();
+      if (format !== store.format) {
+        store.format = format;
+        draw();
+      }
     },
     failed(error) {
       console.warn("The list could not be read:", error);

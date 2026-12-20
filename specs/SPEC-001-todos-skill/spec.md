@@ -45,7 +45,7 @@ The database goes when the page is deleted, and the backups with it. A JSON expo
 
 ### Upgrades
 
-A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it. A page from now on writes nothing to a list whose format is newer than it knows, and says so. A page that is open loads the new one by itself, within about a second, and keeps the database (RES-019).
+A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it. A page from now on writes nothing before it has read the format, nor to a list whose format is newer than it knows, and then it says so. A page that is open loads the new one by itself, within about a second, and keeps the database (RES-019).
 
 ### After a to-do is opened again
 

@@ -4,7 +4,7 @@ import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import { FORMAT } from "../../../scripts/format";
 import { createChanges } from "../changes";
 import type { Database } from "../claude";
-import { guarded, isNewer } from "../newer";
+import { canWrite, guarded, isNewer } from "../newer";
 
 /** A database that counts what reaches it. */
 function counting() {
@@ -41,12 +41,19 @@ test("a list is newer than the page only when its format is higher than the page
   expect(isNewer(FORMAT)).toBe(false);
   expect(isNewer(FORMAT - 1)).toBe(false);
   expect(isNewer(FORMAT + 1)).toBe(true);
+  expect(isNewer()).toBe(false);
+});
+
+test("the page writes only once it knows the format, and only to a list that isn't newer", () => {
+  expect(canWrite()).toBe(false);
+  expect(canWrite(FORMAT)).toBe(true);
+  expect(canWrite(FORMAT + 1)).toBe(false);
 });
 
 test("the guarded database refuses every write while the list is newer, and lets reads through", async () => {
   const { db, reached } = counting();
-  let locked = true;
-  const guard = guarded(db, () => locked);
+  let writable = false;
+  const guard = guarded(db, () => writable);
   await expect(guard.doc("todos/T-001").update({ title: "Plan the picnic" })).rejects.toThrow(
     "newer release",
   );
@@ -60,7 +67,7 @@ test("the guarded database refuses every write while the list is newer, and lets
   ).toBe("function");
   expect(await guard.collection("backups").get()).toEqual({ docs: [] });
 
-  locked = false;
+  writable = true;
   await guard.doc("todos/T-001").update({ title: "Plan the picnic" });
   expect(reached).toEqual(["update todos/T-001"]);
 });
@@ -71,7 +78,7 @@ test("an action on a newer list writes nothing, and says that it was not saved",
     () => {},
     () => {},
   );
-  changes.connect(guarded(db, () => true));
+  changes.connect(guarded(db, () => false));
   const { saved } = changes.save(
     [{ id: "T-001", fact: "priority", value: "P0" }],
     picnicList().todos,

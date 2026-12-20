@@ -1,27 +1,27 @@
 /**
  * A list that a newer release of the skill made (DEC-066). The page still shows it,
  * but it writes nothing to it, because it can't know what a newer format means.
+ * Until the page has read the format, it writes nothing either.
  */
 import { FORMAT } from "../../scripts/format";
 import type { Database } from "./claude";
 
-export const isNewer = (format: number) => format > FORMAT;
+/** `format` is undefined until the page has read the stamp. */
+export const isNewer = (format?: number) => format !== undefined && format > FORMAT;
 
-const refused = () =>
-  Promise.reject(
-    Object.assign(new Error("a newer release of the skill made this list"), {
-      code: "newer_format",
-    }),
-  );
+export const canWrite = (format?: number) => format !== undefined && !isNewer(format);
 
-/** The database, with every write refused while `isLocked` says so. Each writer of the page gets this one. */
-export function guarded(db: Database, isLocked: () => boolean): Database {
+const refuseWrite = () =>
+  Promise.reject(new Error("a newer release of the skill made this list, or its format is unread"));
+
+/** The database, with every write refused while `isWritable` says no. Each writer of the page gets this one. */
+export function guarded(db: Database, isWritable: () => boolean): Database {
   return {
     doc(path) {
       const doc = db.doc(path);
       return {
-        update: (data) => (isLocked() ? refused() : doc.update(data)),
-        set: (data) => (isLocked() ? refused() : doc.set(data)),
+        update: (data) => (isWritable() ? doc.update(data) : refuseWrite()),
+        set: (data) => (isWritable() ? doc.set(data) : refuseWrite()),
         onSnapshot: (next, failed) => doc.onSnapshot(next, failed),
       };
     },

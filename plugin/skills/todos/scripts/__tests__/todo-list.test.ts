@@ -436,6 +436,29 @@ test("restore prints what comes back, and fails when something can't", async () 
   expect((await run(["restore", "restored", ...ruined])).err).toContain("no file has a backup");
 });
 
+test("restore brings back a deleted meta/list, because the stamp beside it says the list is up to date", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("listless.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = await Promise.all(
+    files
+      .filter(({ path }) => path.startsWith("backups/"))
+      .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+  );
+  const gone = await database("gone", documents);
+  const backup = await saved(
+    "listless-backups.txt",
+    savedBy(Object.fromEntries(backups), "backups"),
+  );
+  const { exitCode, out, err } = await run(["restore", "restored", ...gone, backup]);
+  expect(err).toBe("");
+  expect(exitCode).toBe(0);
+  const { files: writes } = JSON.parse(out) as { files: { path: string; file_path: string }[] };
+  const written = writes.find(({ path }) => path === "meta/list");
+  expect(await Bun.file(written!.file_path).json()).toEqual(list);
+});
+
 const ADDRESS = "https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000";
 
 test.each(["csv", "json"] as const)(

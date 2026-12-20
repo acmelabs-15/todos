@@ -34,7 +34,7 @@ Apply this skill when:
 
 - **The list lives on claude.ai.** You need tools for artifacts and for an artifact's database, such as `db_list` and `db_write_files`. Look for them before you start. When they are missing, say so, prepare what you can as files, and stop before the step that needs them.
 - **The script needs Bun 1.5.** It prepares each change, restores, exports, checks, and makes the page. When `bun --version` says less, or there is none, install it with `npm install -g bun@1.5`: without asking in a cloud workspace of your own, and on the person's computer only after they say yes.
-- **Without a shell, write by hand.** Some chats can't run code. Change a to-do there with [these writes](references/list-format.md#writes), and answer a question from what the database says, by [these rules](references/list-format.md#status-next-step-and-order). The page makes the backup when it opens. Leave a new list, a restore and an export for a chat that has a shell.
+- **Without a shell, write by hand.** Some chats can't run code. Change a to-do there with [these writes](references/list-format.md#writes), and answer a question from what the database says, by [these rules](references/list-format.md#status-next-step-and-order). The page makes the backup when it opens. Leave a new list, a restore, an export and `upgrade` for a chat that has a shell: the page stays as it is until then.
 
 ## Core Rules
 
@@ -165,7 +165,7 @@ Take all four steps, also for a small change. In a voice call the person waits w
 
    Do what it prints:
    - **`none`:** go on.
-   - **`page` or `documents`:** publish `html` over the same artifact, with the [capabilities of a new one](#step-2-publish-the-page), because an older page can lack one. An open page loads it by itself. Then hand `files` to `db_write_files` in their order, at most 50 in one call, so that the stamp comes last. Save the collections again, and say in one sentence that their page is up to date now.
+   - **`page` or `documents`:** publish the `html` that it names over the same artifact, with the [capabilities of a new one](#step-2-publish-the-page), because an older page can lack one. An open page loads it by itself. Then hand its `files` to `db_write_files` in their order, at most 50 in one call, so that the stamp comes last. Save the collections again, and say in one sentence that their page is up to date now.
    - **Exit code 2, with "install the newest release":** a newer release of the skill made the list. Change nothing, and ask the person to install that release.
 4. Run `status` on the files, unless you know the ID already. It prints every to-do with its facts, without its History. When the list has more than about 50, search the file instead.
 5. [Restore](#restore-a-list) what is damaged first when `status` refuses the list. A change to a damaged to-do gets no backup, so `change` refuses it too.
@@ -326,7 +326,7 @@ The exit code says how it went:
 |---|---|---|
 | 0 | It is right, or the files are ready | Go on |
 | 1 | `check` found problems, or `restore` can't bring everything back | Read `problems` or `cant` |
-| 2 | Nothing was prepared: a wrong call, a file that can't be read or written, a list with problems or newer than this skill, a list that `upgrade` hasn't brought up to date, or a change that would break the list or changes nothing | Read the message, which says why |
+| 2 | Nothing was prepared: a wrong call, a file that can't be read or written, a list with problems or one that `upgrade` hasn't brought up to date, or a change that would break the list or changes nothing | Read the message, which says why |
 
 ## Common Rationalizations
 
@@ -335,10 +335,10 @@ The exit code says how it went:
 | "I can't reach claude.ai, so I'll keep the list in a file for now" | It looks finished, and nobody finds it. Say what is missing, prepare the files, and stop. |
 | "The message is about something else, so the note can wait" | The note can change your answer: a blocker is finished, or a suggestion is decided. Take it in first. |
 | "I read the list earlier in this chat" | The person works on the open page while you talk, so your write is refused, or your answer is about an old list. Save it again. |
-| "It's one checkbox, so I'll write it by hand" | By hand it is easy to miss the entry, the old value or the backup, and then nobody can take it back or restore it. Run `change`: it is one command. |
+| "It's one checkbox, so I'll write it by hand" | By hand it is easy to miss the entry, the old value or the backup, and then nobody can take it back or restore it. Run `change`, and when it refuses, do what its message names. |
 | "They changed it themselves, so they know what it means" | They did one thing on the page, and you can see everything around it. Look at what follows, and suggest it. |
 | "It's clear what has to follow, so I'll change that too" | You see what they did, and not why. Say what you would do, and wait for their yes. |
-| "`change` refuses it, so I'll write past it" | It refuses a list that `upgrade` hasn't brought up to date, and what would break the list, which the page would show as damaged. Read the message, and do what it names. |
+| "They only asked a question, so I'll skip `upgrade`" | An older list keeps its old page until you publish a new one, and the next change is refused. Run it first: it says `none` when nothing is to do. |
 | "They said they're done with it, so I'll delete it" | The List view hides done to-dos by itself, and their History is worth keeping. Complete it. |
 | "The list is damaged, so I'll make a new page" | Every link to the old one would still show the damaged list. Restore it in its own page. |
 | "The restore is ready, so I'll write it and tell them after" | What stands in `lost` and `replaced` is gone with that write, and only the person knows whether it mattered. Ask first. |
