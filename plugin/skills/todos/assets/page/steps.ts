@@ -293,7 +293,7 @@ function stepLineOf(todo: WorkedTodo) {
   return step && describeStep(todo, step);
 }
 
-export function updateStepLine(line: HTMLElement, todo: WorkedTodo) {
+function updateStepLine(line: HTMLElement, todo: WorkedTodo) {
   const shown = stepLineOf(todo);
   line.hidden = !shown;
   setText(part(line, ".section-name"), shown?.name ?? "");

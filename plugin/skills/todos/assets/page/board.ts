@@ -22,7 +22,7 @@ import {
 } from "./dom";
 import { letDrag, letDrop } from "./drag";
 import type { Dropping } from "./drag";
-import { latest } from "./lanes";
+import { latestFirst } from "./lanes";
 import type { Lane } from "./lanes";
 import { createDue, statusMark, updateDue } from "./marks";
 import { createSteps, updateSteps } from "./steps";
@@ -37,7 +37,7 @@ const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; context: DrawContext 
 const createFact = (name: string, value: HTMLElement) =>
   h("div", { class: `${name.toLowerCase()}-fact` }, h("dt", {}, name), h("dd", {}, value));
 
-/** A card is built like a card in the List view, with the due date and the priority as its facts (DEC-062). */
+/** Shows a card's due date and priority, and its steps. */
 function updateFacts(card: HTMLElement) {
   const { todo, context } = noted(shows, card);
   const isDone = todo.status === "Done";
@@ -55,6 +55,7 @@ function updateFacts(card: HTMLElement) {
   updateSteps(part(card, ".steps"), todo, context);
 }
 
+/** A card is built like a card in the List view, with the due date and the priority as its facts (DEC-062). */
 function createBoardCard(actions: TodoActions) {
   const facts = h(
     "acme-data-list",
@@ -345,7 +346,7 @@ function updateGroupsColumn(
   groupsColumn.toggleAttribute("data-collapsed", isCollapsed);
   setText(part(groupsColumn, ".strip .count"), String(all.length));
   // Done shows all of it, the last changed first (DEC-065).
-  const todos = status === "Done" ? latest(all, all.length) : all;
+  const todos = status === "Done" ? latestFirst(all) : all;
   // A collapsed column and a closed lane draw nothing.
   drawList(
     part(groupsColumn, "ul"),
@@ -356,24 +357,24 @@ function updateGroupsColumn(
 }
 
 function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
-  const { key, name, columns } = lane;
+  const { key, name, groupsColumns } = lane;
   const isClosed = closed.has(key);
   part(body, ".lane").hidden = !name;
   const toggle = body.querySelector(".lane-toggle") as HTMLElement;
-  const count = columns.flatMap((groupsColumn) => groupsColumn.todos).length;
-  part<HTMLTableCellElement>(body, "th").colSpan = columns.length;
+  const count = groupsColumns.flatMap((groupsColumn) => groupsColumn.todos).length;
+  part<HTMLTableCellElement>(body, "th").colSpan = groupsColumns.length;
   setAttribute(toggle, "aria-expanded", String(!isClosed));
   setAttribute(toggle, "aria-label", `${name} ${count}`);
   setText(part(toggle, "span"), name);
   setText(part(toggle, ".count"), String(count));
   const row = body.querySelector(".lane-columns") as HTMLElement;
   row.hidden = isClosed;
-  const hasRefused = columns.some((groupsColumn) =>
+  const hasRefused = groupsColumns.some((groupsColumn) =>
     groupsColumn.todos.some(({ id }) => id === context.refused?.id),
   );
   keyedParts(
     row,
-    columns,
+    groupsColumns,
     (groupsColumn) => groupsColumn.status,
     ({ status }) => createGroupsColumn(lane, status, actions),
     (groupsColumn, { status, todos }) => {
@@ -440,7 +441,10 @@ function createLaneBar() {
 function followLane(board: HTMLElement) {
   const laneBar = part(board, ".lane-bar");
   const inner = part(laneBar, ":scope > div");
-  board.style.setProperty("--board-head", `${part(board, ".board-head").offsetHeight}px`);
+  const headHeight = `${part(board, ".board-head").offsetHeight}px`;
+  if (board.style.getPropertyValue("--board-head") !== headHeight) {
+    board.style.setProperty("--board-head", headHeight);
+  }
   const rows = laneRows(board);
   const shown = laneInSight(
     rows.map((row) => row.getBoundingClientRect().top),
@@ -568,8 +572,8 @@ function updateBoard(
     STATUSES.map((status) => ({
       status,
       count: lanes.flatMap(
-        ({ columns }) =>
-          columns.find((groupsColumn) => groupsColumn.status === status)?.todos ?? [],
+        ({ groupsColumns }) =>
+          groupsColumns.find((groupsColumn) => groupsColumn.status === status)?.todos ?? [],
       ).length,
       isCollapsed: collapsed.has(status),
     })),

@@ -1,18 +1,14 @@
-/** Waits with what takes long until a person can nearly see it, and lets go of it again. */
+/** Waits with what takes long until a person can nearly see it. */
 import { noted } from "./dom";
 
-type Visit = { arrive: () => void; leave?: () => void };
-const visits = new WeakMap<HTMLElement, Visit>();
+const runs = new WeakMap<HTMLElement, () => void>();
 /** What is up to a window away counts as near, so that it is ready when it is scrolled to. */
 const nearby = new IntersectionObserver(
   (entries) => {
-    // What the ones that left give back serves the ones that came.
-    for (const isNear of [false, true]) {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting === isNear) {
-          const { arrive, leave } = noted(visits, target as HTMLElement);
-          (isNear ? arrive : leave)?.();
-        }
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) {
+        nearby.unobserve(target);
+        noted(runs, target as HTMLElement)();
       }
     }
   },
@@ -21,20 +17,11 @@ const nearby = new IntersectionObserver(
 );
 
 /**
- * Says each time when an element comes near what is in sight and when it leaves.
- * Menus and buttons of the design system (0.3.3) take long to make and to draw,
- * and a long list has most of its to-dos out of sight (RES-005).
+ * Runs once, when an element first comes near what is in sight. Menus and buttons of
+ * the design system (0.3.3) take long to make and to draw, and a long map has most of
+ * its to-dos out of sight (RES-005).
  */
-export function whileNear(element: HTMLElement, visit: Visit) {
-  visits.set(element, visit);
+export function whenNear(element: HTMLElement, run: () => void) {
+  runs.set(element, run);
   nearby.observe(element);
 }
-
-/** Runs once, when an element first comes near. */
-export const whenNear = (element: HTMLElement, run: () => void) =>
-  whileNear(element, {
-    arrive() {
-      nearby.unobserve(element);
-      run();
-    },
-  });

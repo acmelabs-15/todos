@@ -16,8 +16,8 @@ export type Lane = {
   name: string;
   /** What a to-do gets that is dropped here from another lane. Without it, the lane takes only its own. */
   gives?: LaneFact;
-  /** One for each column, the same ones in every lane. */
-  columns: { status: Status; todos: WorkedTodo[] }[];
+  /** The lane's group's columns, one for each status, the same ones in every lane. */
+  groupsColumns: { status: Status; todos: WorkedTodo[] }[];
 };
 export type LaneFact = { fact: "category"; value: string } | { fact: "priority"; value: Priority };
 
@@ -29,7 +29,7 @@ export const groupingSays: Record<Grouping, string> = {
   none: "Not grouped",
 };
 
-type LaneOf = Omit<Lane, "key" | "columns"> & { has: (todo: WorkedTodo) => boolean };
+type LaneOf = Omit<Lane, "key" | "groupsColumns"> & { has: (todo: WorkedTodo) => boolean };
 
 /** Every lane that a grouping can have, from top to bottom. */
 const LANES: Record<Grouping, (categories: string[], today: string) => LaneOf[]> = {
@@ -58,7 +58,7 @@ const LANES: Record<Grouping, (categories: string[], today: string) => LaneOf[]>
   none: () => [{ name: "", has: () => true }],
 };
 
-/** Puts to-dos on a board: a lane for each group that has any, and a column for each status. Where a card can go stands there also when it is empty: each column, and each of the few priorities. */
+/** Puts to-dos on a board: a lane for each group that has any, and a column for each status. Where a card can go stands there also when it is empty: each group's column, and each of the few priorities. */
 export const byLane = (
   todos: WorkedTodo[],
   grouping: Grouping,
@@ -70,18 +70,19 @@ export const byLane = (
       return {
         ...lane,
         key: `${grouping} ${lane.name}`,
-        columns: STATUSES.map((status) => ({
+        groupsColumns: STATUSES.map((status) => ({
           status,
           todos: own.filter((todo) => todo.status === status),
         })),
       };
     })
     .filter(
-      ({ columns }) => grouping === "priority" || columns.some((column) => column.todos.length),
+      ({ groupsColumns }) =>
+        grouping === "priority" || groupsColumns.some((groupsColumn) => groupsColumn.todos.length),
     );
 
 const changedAt = ({ history: [newest] }: WorkedTodo) => Date.parse(newest?.at ?? "") || 0;
 
-/** The ones that changed last, the newest first. */
-export const latest = (todos: WorkedTodo[], count: number) =>
-  todos.toSorted((a, b) => changedAt(b) - changedAt(a)).slice(0, count);
+/** All of them, the one that changed last first. */
+export const latestFirst = (todos: WorkedTodo[]) =>
+  todos.toSorted((a, b) => changedAt(b) - changedAt(a));

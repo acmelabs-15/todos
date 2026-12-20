@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, test } from "bun:test";
 
-import { picnicList } from "../../../scripts/__tests__/fixtures/lists";
+import { entry, picnicList } from "../../../scripts/__tests__/fixtures/lists";
 import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { byLane } from "../lanes";
@@ -137,7 +137,7 @@ const copies =
 const heightOf = (list: HTMLElement) => Number(list.style.height.replace("px", "") || "0");
 
 /** The cards in the page and the room of the list of the column with the most to-dos. */
-function longestColumn(root: HTMLElement) {
+function longestGroupsColumn(root: HTMLElement) {
   const [list] = [...root.querySelectorAll<HTMLElement>("td ul")].toSorted(
     (a, b) => heightOf(b) - heightOf(a),
   );
@@ -147,7 +147,7 @@ function longestColumn(root: HTMLElement) {
 test("a group's column with many to-dos draws only the cards near the screen, and keeps the room of all", async () => {
   const { draw, root } = await boardOf();
   draw(copies(60));
-  const { cards, height } = longestColumn(root);
+  const { cards, height } = longestGroupsColumn(root);
   expect(cards).toBeGreaterThan(0);
   expect(cards).toBeLessThan(30);
   expect(height).toBeGreaterThan(60 * 100);
@@ -157,7 +157,58 @@ test("Done keeps room for all of its cards, and has no button for more", async (
   const { draw, root } = await boardOf();
   draw(copies(12, true));
   expect(root.querySelector(".more")).toBeNull();
-  expect(longestColumn(root).height).toBeGreaterThan(12 * 100);
+  expect(longestGroupsColumn(root).height).toBeGreaterThan(12 * 100);
+});
+
+test("a to-do with the focus keeps its card when it moves to a place that isn't drawn", async () => {
+  const { draw, root } = await boardOf();
+  draw(copies(60));
+  const [first] = root.querySelectorAll<HTMLElement>('td[data-status="To do"] li[data-index="0"]');
+  const id = first!.dataset.todo!;
+  first!.querySelector<HTMLElement>(".todo-link")!.focus();
+  // Forty to-dos come before it, as the page would sort ones of a higher priority.
+  draw((todos) => {
+    const before = Array.from({ length: 40 }, (_, index) => ({
+      ...structuredClone(todos[1]!),
+      id: `T-${300 + index}`,
+      steps: [],
+    }));
+    todos.unshift(...before);
+  });
+  const card = root.querySelector<HTMLElement>(`li[data-todo="${id}"]`);
+  expect(Number(card?.dataset.index)).toBeGreaterThan(30);
+  expect(card?.contains(document.activeElement)).toBe(true);
+});
+
+test("Done shows the to-do that changed last first", async () => {
+  const { draw, root } = await boardOf();
+  const doneAt = (id: string, at: string) => (todos: List["todos"]) => {
+    todos.push({
+      ...structuredClone(todos[1]!),
+      id,
+      steps: [],
+      done: true,
+      history: [entry(at, { [id]: { done: [false, true] } })],
+    });
+  };
+  draw((todos) => {
+    doneAt("T-150", "2025-06-01T10:00:00Z")(todos);
+    doneAt("T-151", "2025-07-01T10:00:00Z")(todos);
+  });
+  const done = [...root.querySelectorAll<HTMLElement>('td[data-status="Done"] li')]
+    .toSorted((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
+    .map((card) => card.dataset.todo);
+  expect(done).toEqual(["T-151", "T-150"]);
+});
+
+test("the button of the lane bar closes the lane that the bar shows", async () => {
+  const { draw, lanes, root } = await boardOf();
+  draw();
+  const [row] = root.querySelectorAll<HTMLElement>("tr.lane");
+  const bar = root.querySelector<HTMLElement>(".lane-bar")!;
+  bar.dataset.lane = row!.dataset.lane;
+  bar.querySelector<HTMLElement>(".lane-toggle")!.click();
+  expect(lanes()[0]).toBe("");
 });
 
 describe("the lane in sight under the names of the columns", () => {
