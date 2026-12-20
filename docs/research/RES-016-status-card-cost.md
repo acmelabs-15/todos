@@ -1,0 +1,33 @@
+---
+id: RES-016
+status: resolved
+outcome: answered
+kind: research
+from: SPEC-001#53
+date: 2026-12-20
+---
+# RES-016: What does a status card built like a list card cost?
+
+## Question
+
+A card in the Status view now has a data list, badges and the steps part of a list card (DEC-062, DEC-064). How much slower does that make the view with 300 to-dos, and what keeps it close to the card before?
+
+## Answer
+
+Every part of the design system costs about as much as a menu did in RES-005, so a card far from what is in sight must stay plain HTML. Only a card that comes near gets the real body, from a pool. With that, the view opens in 440 to 500 ms instead of 330 to 340, and a search that ends takes 90 to 300 ms instead of 70 to 190. What is left is the steps part of the about 60 cards near the screen, which the decision asks for. Neither making the stepper later nor a plain stack in place of `acme-v-stack` moved the numbers out of the noise, so both stayed as they were.
+
+## Findings
+
+- 277 of each part, added at once and drawn, take 43 ms as `span`, 300 as `acme-v-stack`, 204 as `acme-data-list`, 303 as `acme-text`, 194 as `acme-badge` and 321 as a badge with an icon. Source: each added alone to the page in headless Chrome through Playwright, checked 2026-12-20.
+- With these parts on every card, the Status view with 300 to-dos opened in 1,188 ms instead of 329, and a search that ends took up to 1,208 ms instead of 175. Source: a list of 300 to-dos made from the sample, the card before (60ef2c4) and after on two ports, the same script in headless Chrome, checked 2026-12-20.
+- With a plain far card and a pooled near body, it opens in 443 to 497 ms over four runs, against 329 and 341 before. A search that ends takes 86 to 297 ms against 70 to 187, and the page has 6,000 nodes instead of 3,860. Source: the same script, checked 2026-12-20.
+- Making the stepper only when the steps first open gave 491 and 497 ms, so it was reverted. A plain stack in place of `acme-v-stack` gave 389 and 436 ms, within the same noise, and Peter kept the stack. Source: the same script, checked 2026-12-20.
+- The buttons after the steps are made only when the steps first open, because they are hidden while the steps are closed. Source: `plugin/skills/todos/assets/page/steps.ts`, checked 2026-12-20.
+
+## Follow-ups
+
+- The design system could connect its parts more cheaply, as RES-005 and RES-006 ask too. Then a far card could use the real parts again.
+
+## Next action
+
+None.

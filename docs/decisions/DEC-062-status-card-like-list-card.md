@@ -7,7 +7,7 @@ adr-test:
   surprising: false
   real-trade-off: true
 from: user
-evidence: [RES-005]
+evidence: [RES-005, RES-016]
 decided: 2026-12-19 by Peter
 ---
 # DEC-062: A card in the Status view has the facts and the steps of a list card

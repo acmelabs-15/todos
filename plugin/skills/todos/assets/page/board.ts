@@ -20,9 +20,9 @@ import { letDrag, letDrop } from "./drag";
 import type { Dropping } from "./drag";
 import { latest } from "./lanes";
 import type { Lane } from "./lanes";
-import { createDue, createPriority, statusMark, updateDue, updatePriority } from "./marks";
+import { createDue, PRIORITY_MARKS, statusMark, updateDue } from "./marks";
 import { whileNear } from "./near";
-import { createStepLine, createSteps, updateStepLine, updateSteps } from "./steps";
+import { createSteps, updateStepLine, updateSteps } from "./steps";
 import { hushTooltip } from "./tooltips";
 
 const createCount = () => h("acme-badge", { class: "count", size: "small", contrast: "low" });
@@ -30,69 +30,86 @@ const createCount = () => h("acme-badge", { class: "count", size: "small", contr
 /** What each card shows now. */
 const shows = new WeakMap<HTMLElement, { todo: WorkedTodo; context: DrawContext }>();
 
-/** The priority as a badge and the step as a line of text, which is all that a card far away needs. */
-type Far = { priority: HTMLElement; line: HTMLElement };
-/** The priority menu and the steps of a card that is near. */
-type Near = { menu: HTMLElement; steps: HTMLElement };
+/**
+ * The body of a card far from what is in sight: the same facts and step line in plain
+ * HTML, of the same size. The design system's parts cost too much for every card
+ * (RES-016), so only a card that comes near gets them.
+ */
+type Far = { body: HTMLElement; due: HTMLElement; priority: HTMLElement; line: HTMLElement };
+/** The body of a card that is near, built like a card in the List view (DEC-062). */
+type Near = { body: HTMLElement; due: HTMLElement; menu: HTMLElement; steps: HTMLElement };
 const fars = new WeakMap<HTMLElement, Far>();
 const nears = new WeakMap<HTMLElement, Near>();
-/** The menus and the steps of cards that went away, for the next ones that come near. */
+/** The bodies of cards that went away, for the next ones that come near. */
 const spareNears: Near[] = [];
 
 const createFact = (name: string, value: HTMLElement) =>
   h("div", { class: `${name.toLowerCase()}-fact` }, h("dt", {}, name), h("dd", {}, value));
 
-/** A card is built like a card in the List view, with the due date and the priority as its facts (DEC-062). */
+function createFar(): Far {
+  const due = h("span", { class: "due" });
+  const priority = h("span");
+  const line = h(
+    "span",
+    { class: "step-line" },
+    h("span", { class: "section-name" }),
+    " ",
+    h("span", { class: "text" }),
+  );
+  const facts = h(
+    "dl",
+    { class: "facts" },
+    createFact("Due", due),
+    createFact("Priority", priority),
+  );
+  return { body: h("div", { class: "far" }, facts, line), due, priority, line };
+}
+
+function createNear(actions: TodoActions): Near {
+  const due = createDue();
+  const menu = createPriorityMenu(actions);
+  const steps = createSteps(actions, { buttons: "content" });
+  const facts = h(
+    "acme-data-list",
+    { class: "facts", size: "small" },
+    h("dl", {}, createFact("Due", due), createFact("Priority", menu)),
+  );
+  // The gap is the only space between the parts of a card, as on a list card.
+  const body = h("acme-v-stack", { gap: "16px", "align-items": "stretch" }, facts, steps);
+  return { body, due, menu, steps };
+}
+
 function updateFacts(card: HTMLElement) {
   const { todo, context } = noted(shows, card);
   const isDone = todo.status === "Done";
   const due = isDone ? undefined : dueOf(todo, context.today);
-  const dueFact = part(card, ".due-fact");
-  dueFact.hidden = !due;
-  if (due) {
-    // The card has no room for the date in brackets, and the name Due says the rest.
-    updateDue(part(dueFact, "acme-badge"), { ...due, text: due.short });
-  }
-  part(card, ".priority-fact").hidden = isDone;
-  part(card, "acme-data-list").hidden = !due && isDone;
   const near = nears.get(card);
+  const far = noted(fars, card);
+  const body = near?.body ?? far.body;
+  part(body, ".due-fact").hidden = !due;
+  part(body, ".priority-fact").hidden = isDone;
+  part(body, ".facts").hidden = !due && isDone;
+  // The card has no room for the date in brackets, and the name Due says the rest.
   if (near) {
+    if (due) {
+      updateDue(near.due, { ...due, text: due.short });
+    }
     updatePriorityMenu(near.menu, todo);
     updateSteps(near.steps, todo, context);
   } else {
-    const far = noted(fars, card);
-    updatePriority(far.priority, todo);
+    setText(far.due, due?.short ?? "");
+    setAttribute(far.due, "data-level", due?.level ?? "");
+    setText(far.priority, PRIORITY_MARKS[todo.priority]?.label ?? todo.priority);
     updateStepLine(far.line, todo);
   }
 }
 
 function createBoardCard(actions: TodoActions) {
-  const far = { priority: createPriority(), line: createStepLine() };
-  const card = h(
-    "li",
-    {},
-    h(
-      "acme-card",
-      {},
-      h(
-        "acme-card-body",
-        {},
-        // The gap is the only space between the parts of a card, as on a list card.
-        h(
-          "acme-v-stack",
-          { gap: "16px", "align-items": "stretch" },
-          // The browser would drag the link by itself, and not the card.
-          h("a", { class: "todo-link", draggable: "false" }),
-          h(
-            "acme-data-list",
-            { size: "small" },
-            h("dl", {}, createFact("Due", createDue()), createFact("Priority", far.priority)),
-          ),
-          far.line,
-        ),
-      ),
-    ),
-  );
+  // The browser would drag the link by itself, and not the card.
+  const link = h("a", { class: "todo-link", draggable: "false" });
+  const far = createFar();
+  far.body.prepend(link);
+  const card = h("li", {}, h("acme-card", {}, h("acme-card-body", {}, far.body)));
   fars.set(card, far);
   letDrag(card);
   whileNear(card, {
@@ -100,12 +117,9 @@ function createBoardCard(actions: TodoActions) {
       if (nears.has(card)) {
         return;
       }
-      const near = spareNears.pop() ?? {
-        menu: createPriorityMenu(actions),
-        steps: createSteps(actions, false),
-      };
-      far.priority.replaceWith(near.menu);
-      far.line.replaceWith(near.steps);
+      const near = spareNears.pop() ?? createNear(actions);
+      near.body.prepend(link);
+      far.body.replaceWith(near.body);
       nears.set(card, near);
       updateFacts(card);
     },
@@ -115,8 +129,8 @@ function createBoardCard(actions: TodoActions) {
       if (!near || card.contains(document.activeElement)) {
         return;
       }
-      near.menu.replaceWith(far.priority);
-      near.steps.replaceWith(far.line);
+      far.body.prepend(link);
+      near.body.replaceWith(far.body);
       nears.delete(card);
       spareNears.push(near);
       updateFacts(card);

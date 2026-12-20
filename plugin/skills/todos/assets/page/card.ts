@@ -33,7 +33,7 @@ const createTodo = (actions: TodoActions) =>
           ),
           // What blocks it, what it blocks and its links are only in the detail view.
           createFacts(),
-          createSteps(actions, false),
+          createSteps(actions),
         ),
       ),
     ),

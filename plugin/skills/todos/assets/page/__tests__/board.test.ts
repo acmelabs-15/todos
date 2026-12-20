@@ -46,7 +46,7 @@ async function boardOf() {
     const shown = (each: Element) => !each.closest("[hidden]");
     const text = (each: Element) => each.textContent.replaceAll(/\s+/gu, " ").trim();
     return {
-      facts: [...element.querySelectorAll("acme-data-list dl > div")]
+      facts: [...element.querySelectorAll(".facts > div, .facts > dl > div")]
         .filter(shown)
         .map((row) => [text(row.querySelector("dt")!), text(row.querySelector("dd")!)]),
       step: [...element.querySelectorAll(".step-line")].filter(shown).map(text),

@@ -53,7 +53,7 @@ function createDetail(actions: DetailActions, shown: () => string) {
     createFacts(),
     // First what it is, then what to do, then what is in the way, and last what belongs to it.
     createDetails(),
-    createSteps(actions, true),
+    createSteps(actions, { inDetail: true }),
     createTodoSection("blockedBy", () => actions.askBlockers(shown(), "blockedBy")),
     createTodoSection("blocks", () => actions.askBlockers(shown(), "blocks")),
     createLinks(),
