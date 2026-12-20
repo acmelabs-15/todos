@@ -14,6 +14,7 @@ const records = (change: Partial<Records> = {}): Records => ({
   guides: new Map([["README.md", "See `src/a.ts` and run `bun run preview`."]]),
   files: new Set(["src/a.ts"]),
   commands: new Set(["preview"]),
+  apart: new Set(),
   ...change,
 });
 
@@ -38,6 +39,24 @@ describe("the records", () => {
     const { plan } = records();
     expect(recordProblems(records({ plan: plan.replace("Use a doc", "Use a sheet") }))).toEqual([
       "plan.md has no line “- DEC-001: Use a doc”",
+    ]);
+  });
+
+  test("leave out a decision that belongs to no spec", () => {
+    const { titles } = records();
+    expect(
+      recordProblems(
+        records({
+          titles: new Map([...titles, ["DEC-002", "Turn the statusline on"]]),
+          apart: new Set(["DEC-002"]),
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  test("name a decision of no spec that does not exist", () => {
+    expect(recordProblems(records({ apart: new Set(["DEC-009"]) }))).toEqual([
+      "check-records.ts names DEC-009 as a decision of no spec, which does not exist",
     ]);
   });
 
