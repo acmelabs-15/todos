@@ -1,5 +1,6 @@
 /**
- * Runs Claude Code's own check of the plugin and of its marketplace file: bun run validate
+ * Runs Claude Code's own check of the plugin: bun run validate. The repository has no
+ * marketplace of its own (DEC-068).
  *
  * The skill needs a claude.ai account and its artifacts, so it is a plugin for Claude only, and no other host's check runs here.
  */
@@ -11,9 +12,5 @@ if (!Bun.which("claude")) {
   );
   process.exit(1);
 }
-for (const folder of [".", "plugin"]) {
-  const { exitCode } = await $`claude plugin validate ${folder} --strict`.nothrow();
-  if (exitCode) {
-    process.exitCode = 1;
-  }
-}
+const { exitCode } = await $`claude plugin validate plugin --strict`.nothrow();
+process.exitCode = exitCode;

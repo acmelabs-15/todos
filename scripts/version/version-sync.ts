@@ -1,5 +1,6 @@
 /**
- * Write package.json's version into every host manifest.
+ * Write package.json's version into the plugin's manifest. The repository has no
+ * marketplace of its own: todos installs from the ACMElabs marketplace (DEC-068).
  *
  *   bun run version:sync            write
  *   bun run version:sync -- --check exit 1 if any manifest disagrees
@@ -9,7 +10,6 @@ type Manifest = { path: string; field: string };
 
 export const manifests: readonly Manifest[] = [
   { path: "plugin/.claude-plugin/plugin.json", field: "version" },
-  { path: ".claude-plugin/marketplace.json", field: "plugins.0.version" },
 ];
 
 type Json = Record<string, unknown> | unknown[];

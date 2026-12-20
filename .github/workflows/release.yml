@@ -4,7 +4,7 @@ name: Release
 #
 # On a push to main with pending changesets, changesets/action opens a pull request
 # named `ci: Version Packages`. That pull request bumps the version, rewrites
-# CHANGELOG.md, and runs version:sync so the plugin's manifest and the marketplace file agree.
+# CHANGELOG.md, and runs version:sync so the plugin's manifest has the same version.
 #
 # Merging it lands a commit with no changesets left. This workflow then cuts:
 #

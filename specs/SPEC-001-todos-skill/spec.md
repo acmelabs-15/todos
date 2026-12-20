@@ -125,7 +125,6 @@ scripts/check-skill.ts                runs the agent-skills checks
 scripts/validate.ts                   runs Claude Code's own check of the plugin
 scripts/vendor.ts                     puts the packages that the page uses into the skill
 plugin/.claude-plugin/plugin.json      the plugin's manifest; people install the folder plugin/ and nothing else (DEC-030)
-.claude-plugin/marketplace.json       so that the repository installs directly
 .changeset/, .github/workflows/       versions, checks and releases, as in brain
 scripts/version/, scripts/release/    copies the version into the manifests, and writes a release's notes
 README.md                             for people
@@ -254,7 +253,7 @@ None in this repository. The evals follow `evals/cases/` in addyosmani/agent-ski
 - `bun run check` passes, which includes the agent-skills structure and trigger checks.
 - Test runs with the skill meet more of their expectations than runs without it.
 - An agent given only the repository's link installs the skill.
-- `todos@acmelabs` installs from the ACMElabs marketplace and `todos@todos` from this repository, and a release reaches both.
+- `todos@acmelabs` installs from the ACMElabs marketplace, and a release reaches it. The repository has no marketplace of its own (DEC-068).
 
 ## Open Questions
 
