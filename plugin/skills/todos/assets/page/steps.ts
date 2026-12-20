@@ -77,7 +77,7 @@ function createArrows(move: (which: Which) => void) {
 const createWordButtons = (move: (which: Which) => void) =>
   h(
     "acme-h-stack",
-    { class: "movers", gap: "8px" },
+    { class: "movers", gap: "6px" },
     listen(createWordButton("previous"), goBack, move),
     listen(createWordButton("next"), goOn, move),
   );
