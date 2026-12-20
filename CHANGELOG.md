@@ -1,5 +1,30 @@
 # @acmelabs/todos
 
+## 0.4.0
+
+### Minor Changes
+
+- [#18](https://github.com/acmelabs-15/todos/pull/18) [`59ab96e`](https://github.com/acmelabs-15/todos/commit/59ab96e49bc9cc9b39cd73832b2e5b1cfe6c0f6b) - After you install a new release, Claude brings a list that an older release made up to date before it does anything else with it. It publishes the new page over the same one, only when the page changed, and a page that is open loads it by itself. A list that a newer release made stays as it is: its page shows a message and changes nothing, and Claude asks you to install the newest release.
+
+### Patch Changes
+
+- [#19](https://github.com/acmelabs-15/todos/pull/19) [`1323af9`](https://github.com/acmelabs-15/todos/commit/1323af97190e8257978cfa1d38e4bdf1571762f1) - In the Status view, the arrow of a closed lane now points right, in the lane's heading and in the bar that keeps it in sight. Before, it pointed down whether the lane was open or closed.
+
+- [#18](https://github.com/acmelabs-15/todos/pull/18) [`59ab96e`](https://github.com/acmelabs-15/todos/commit/59ab96e49bc9cc9b39cd73832b2e5b1cfe6c0f6b) - A card in the Status view now looks like a card in the List view: its due date and priority stand in a list of facts, and under them its active step with the step's words. Its "Prev" and "Next" buttons stand after the steps when you open them. On a phone, list cards and the detail view have the same two buttons after the steps, in place of the wide ones under the heading.
+
+- [#20](https://github.com/acmelabs-15/todos/pull/20) [`da93472`](https://github.com/acmelabs-15/todos/commit/da934725178401c996ef77b7e3cc1d6faf96bafe) - This is the last version of `todos@todos`, the install from this repository's own marketplace. Nothing changes for you if you installed `todos@acmelabs`.
+  
+  From the next release, todos installs from the ACMElabs marketplace only. To move:
+  
+  1. `claude plugin uninstall todos@todos`
+  2. `claude plugin marketplace remove todos`
+  3. `claude plugin marketplace add https://github.com/acmelabs-15/marketplace.git`
+  4. `claude plugin install todos@acmelabs`
+  
+  If you installed it for a project, add `--scope project` to steps 1 and 4.
+
+- [#18](https://github.com/acmelabs-15/todos/pull/18) [`59ab96e`](https://github.com/acmelabs-15/todos/commit/59ab96e49bc9cc9b39cd73832b2e5b1cfe6c0f6b) - The Status view stays fast with a long list: each lane's column draws only the cards near the screen. Done now shows all of its cards, with no button for more. While you scroll, the heading of the lane you are in stays under the names of the columns, and you can close the lane from there.
+
 ## 0.3.0
 
 ### Minor Changes
