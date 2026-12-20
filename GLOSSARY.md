@@ -68,6 +68,10 @@ _Avoid_: Stage, list
 The to-dos that stand together because they share something, such as a priority: under one label in List, in one lane in Status.
 _Avoid_: Section, bucket
 
+**Group's column**:
+The to-dos of one group in one column of the Status view: where a lane crosses a column, such as Garden in Blocked.
+_Avoid_: Cell, column group
+
 **Filter**:
 A choice that narrows what a view shows: a category, statuses, priorities or tags.
 _Avoid_: Facet, query
