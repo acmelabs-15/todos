@@ -8,9 +8,9 @@ import type { Grouping } from "../lanes";
 describe("the lanes of the Status view", () => {
   const list = { categories: ["Garden", "Home", "Errands"], today: "2030-05-30" };
   const lanes = (change?: ListChange, grouping: Grouping = "category") =>
-    byLane(worked(change), grouping, list).map(({ name, cells }) => [
+    byLane(worked(change), grouping, list).map(({ name, columns }) => [
       name,
-      ...cells
+      ...columns
         .filter(({ todos }) => todos.length)
         .map(({ status, todos }) => `${status}: ${ids(todos).join(",")}`),
     ]);
@@ -22,8 +22,8 @@ describe("the lanes of the Status view", () => {
     expect(lanes(finishBlanket)).toContainEqual(["Home", "In progress: T-001", "Done: T-002"]);
   });
   test("has a column for every status in every lane, because a card can go there", () => {
-    for (const { cells } of byLane(worked(), "category", list)) {
-      expect(cells.map(({ status }) => status)).toEqual([
+    for (const { columns } of byLane(worked(), "category", list)) {
+      expect(columns.map(({ status }) => status)).toEqual([
         "To do",
         "In progress",
         "Blocked",

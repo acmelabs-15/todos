@@ -120,15 +120,15 @@ const GUESS = 160;
 /** The space between two cards, in pixels. */
 const GAP = 8;
 
-/** A group's column, which draws only its cards near the screen (DEC-065). */
-type Column = {
+/** The list of a group's column, which draws only its cards near the screen (DEC-065). */
+type VirtualList = {
   virtualizer: Virtualizer<Window, HTMLElement>;
   todos: WorkedTodo[];
   context: DrawContext;
   actions: BoardActions;
   placing: boolean;
 };
-const columns = new WeakMap<HTMLElement, Column>();
+const virtualLists = new WeakMap<HTMLElement, VirtualList>();
 
 const top = (list: HTMLElement) => list.getBoundingClientRect().top + scrollY;
 
@@ -140,12 +140,12 @@ const heldIndexes = (list: HTMLElement, todos: WorkedTodo[]) =>
 
 /** Draws the cards near the screen where they belong, and makes the list as tall as all of them. */
 function place(list: HTMLElement) {
-  const column = columns.get(list);
-  if (!column || column.placing) {
+  const virtual = virtualLists.get(list);
+  if (!virtual || virtual.placing) {
     return;
   }
-  column.placing = true;
-  const { virtualizer, todos, context, actions } = column;
+  virtual.placing = true;
+  const { virtualizer, todos, context, actions } = virtual;
   // What stands above it grows and shrinks as its cards are measured.
   if (Math.abs(top(list) - virtualizer.options.scrollMargin) > 1) {
     virtualizer.setOptions({ ...virtualizer.options, scrollMargin: top(list) });
@@ -168,7 +168,7 @@ function place(list: HTMLElement) {
   list.style.height = `${virtualizer.getTotalSize()}px`;
   // It holds on to every card that it measured. This lets go of the ones that are gone.
   virtualizer.measureElement(null);
-  column.placing = false;
+  virtual.placing = false;
   // The components draw themselves right after this, and have their height only then.
   requestAnimationFrame(() => {
     for (const card of list.querySelectorAll<HTMLElement>(":scope > li")) {
@@ -178,11 +178,11 @@ function place(list: HTMLElement) {
 }
 
 /** Stops following the window, and gives the cards back. */
-function leaveColumn(list: HTMLElement) {
-  const column = columns.get(list);
-  if (column) {
-    column.virtualizer._didMount()();
-    columns.delete(list);
+function leaveList(list: HTMLElement) {
+  const virtual = virtualLists.get(list);
+  if (virtual) {
+    virtual.virtualizer._didMount()();
+    virtualLists.delete(list);
   }
   keyed(
     list,
@@ -195,17 +195,17 @@ function leaveColumn(list: HTMLElement) {
   list.style.height = "";
 }
 
-function drawColumn(
+function drawList(
   list: HTMLElement,
   todos: WorkedTodo[],
   context: DrawContext,
   actions: BoardActions,
 ) {
   if (!todos.length) {
-    leaveColumn(list);
+    leaveList(list);
     return;
   }
-  const column = columns.get(list);
+  const virtual = virtualLists.get(list);
   const options: VirtualizerOptions<Window, HTMLElement> = {
     count: todos.length,
     getScrollElement: () => window,
@@ -228,11 +228,11 @@ function drawColumn(
     },
     onChange: () => place(list),
   };
-  if (column) {
-    Object.assign(column, { todos, context, actions });
-    column.virtualizer.setOptions(options);
+  if (virtual) {
+    Object.assign(virtual, { todos, context, actions });
+    virtual.virtualizer.setOptions(options);
   } else {
-    columns.set(list, {
+    virtualLists.set(list, {
       virtualizer: new Virtualizer(options),
       todos,
       context,
@@ -241,7 +241,7 @@ function drawColumn(
     });
   }
   // What a framework would call after each draw: it finds the window and follows its scrolling.
-  noted(columns, list).virtualizer._willUpdate();
+  noted(virtualLists, list).virtualizer._willUpdate();
   place(list);
 }
 
@@ -272,64 +272,74 @@ function createLane({ key, gives }: Lane, { draw }: BoardActions) {
     "tbody",
     gives ? { "data-gives": "" } : {},
     h("tr", { class: "lane", "data-lane": key }, h("th", { scope: "rowgroup" }, toggle)),
-    h("tr", { class: "lane-cells" }),
+    h("tr", { class: "lane-columns" }),
   );
 }
 
-function createCell({ gives }: Lane, status: Status, actions: BoardActions) {
-  const cell = h(
+function createGroupsColumn({ gives }: Lane, status: Status, actions: BoardActions) {
+  const groupsColumn = h(
     "td",
     { "data-status": status },
     h("ul"),
     h("div", { class: "strip" }, h("span", {}, status), createCount()),
   );
-  letDrop(cell, actions, gives);
+  letDrop(groupsColumn, actions, gives);
   // For the mouse only. The button in the column's head does the same.
-  cell.addEventListener("click", () => {
+  groupsColumn.addEventListener("click", () => {
     if (collapsed.delete(status)) {
       actions.draw();
     }
   });
-  return cell;
+  return groupsColumn;
 }
 
-function updateCell(
-  cell: HTMLElement,
+function updateGroupsColumn(
+  groupsColumn: HTMLElement,
   { lane, status, todos: all }: { lane: string; status: Status; todos: WorkedTodo[] },
   context: DrawContext,
   actions: BoardActions,
 ) {
   const isCollapsed = collapsed.has(status);
-  cell.toggleAttribute("data-collapsed", isCollapsed);
-  setText(part(cell, ".strip .count"), String(all.length));
+  groupsColumn.toggleAttribute("data-collapsed", isCollapsed);
+  setText(part(groupsColumn, ".strip .count"), String(all.length));
   // Done shows all of it, the last changed first (DEC-065).
   const todos = status === "Done" ? latest(all, all.length) : all;
   // A collapsed column and a closed lane draw nothing.
-  drawColumn(part(cell, "ul"), isCollapsed || closed.has(lane) ? [] : todos, context, actions);
+  drawList(
+    part(groupsColumn, "ul"),
+    isCollapsed || closed.has(lane) ? [] : todos,
+    context,
+    actions,
+  );
 }
 
 function updateLane(body: HTMLElement, lane: Lane, context: DrawContext, actions: BoardActions) {
-  const { key, name, cells } = lane;
+  const { key, name, columns } = lane;
   const isClosed = closed.has(key);
   part(body, ".lane").hidden = !name;
   const toggle = body.querySelector(".lane-toggle") as HTMLElement;
-  const count = cells.flatMap((cell) => cell.todos).length;
-  part<HTMLTableCellElement>(body, "th").colSpan = cells.length;
+  const count = columns.flatMap((groupsColumn) => groupsColumn.todos).length;
+  part<HTMLTableCellElement>(body, "th").colSpan = columns.length;
   setAttribute(toggle, "aria-expanded", String(!isClosed));
   setAttribute(toggle, "aria-label", `${name} ${count}`);
   setText(part(toggle, "span"), name);
   setText(part(toggle, ".count"), String(count));
-  const row = body.querySelector(".lane-cells") as HTMLElement;
+  const row = body.querySelector(".lane-columns") as HTMLElement;
   row.hidden = isClosed;
-  const hasRefused = cells.some((cell) => cell.todos.some(({ id }) => id === context.refused?.id));
+  const hasRefused = columns.some((groupsColumn) =>
+    groupsColumn.todos.some(({ id }) => id === context.refused?.id),
+  );
   keyedParts(
     row,
-    cells,
-    (cell) => cell.status,
-    ({ status }) => createCell(lane, status, actions),
-    (cell, { status, todos }) => {
-      cell.toggleAttribute("data-refused", hasRefused && status === context.refused?.status);
-      updateCell(cell, { lane: key, status, todos }, context, actions);
+    columns,
+    (groupsColumn) => groupsColumn.status,
+    ({ status }) => createGroupsColumn(lane, status, actions),
+    (groupsColumn, { status, todos }) => {
+      groupsColumn.toggleAttribute(
+        "data-refused",
+        hasRefused && status === context.refused?.status,
+      );
+      updateGroupsColumn(groupsColumn, { lane: key, status, todos }, context, actions);
     },
   );
 }
@@ -512,8 +522,10 @@ function updateBoard(
     heads,
     STATUSES.map((status) => ({
       status,
-      count: lanes.flatMap(({ cells }) => cells.find((cell) => cell.status === status)?.todos ?? [])
-        .length,
+      count: lanes.flatMap(
+        ({ columns }) =>
+          columns.find((groupsColumn) => groupsColumn.status === status)?.todos ?? [],
+      ).length,
       isCollapsed: collapsed.has(status),
     })),
     ({ status }) => status,
@@ -538,7 +550,7 @@ function updateBoard(
   for (const body of table.tBodies) {
     // A lane that goes away gives its cards to the others.
     for (const list of shown.has(markOf(body, "key")) ? [] : body.querySelectorAll("ul")) {
-      leaveColumn(list);
+      leaveList(list);
     }
   }
   keyedParts<Lane | HTMLElement>(
@@ -574,7 +586,7 @@ export function createBoard(root: HTMLElement, actions: BoardActions) {
     /** Hands the place over to another view or a message, and stops following the window. */
     leave() {
       for (const list of board?.querySelectorAll<HTMLElement>("td ul") ?? []) {
-        leaveColumn(list);
+        leaveList(list);
       }
       board?.remove();
     },

@@ -17,7 +17,7 @@ export type Lane = {
   /** What a to-do gets that is dropped here from another lane. Without it, the lane takes only its own. */
   gives?: LaneFact;
   /** One for each column, the same ones in every lane. */
-  cells: { status: Status; todos: WorkedTodo[] }[];
+  columns: { status: Status; todos: WorkedTodo[] }[];
 };
 export type LaneFact = { fact: "category"; value: string } | { fact: "priority"; value: Priority };
 
@@ -29,7 +29,7 @@ export const groupingSays: Record<Grouping, string> = {
   none: "Not grouped",
 };
 
-type LaneOf = Omit<Lane, "key" | "cells"> & { has: (todo: WorkedTodo) => boolean };
+type LaneOf = Omit<Lane, "key" | "columns"> & { has: (todo: WorkedTodo) => boolean };
 
 /** Every lane that a grouping can have, from top to bottom. */
 const LANES: Record<Grouping, (categories: string[], today: string) => LaneOf[]> = {
@@ -70,13 +70,15 @@ export const byLane = (
       return {
         ...lane,
         key: `${grouping} ${lane.name}`,
-        cells: STATUSES.map((status) => ({
+        columns: STATUSES.map((status) => ({
           status,
           todos: own.filter((todo) => todo.status === status),
         })),
       };
     })
-    .filter(({ cells }) => grouping === "priority" || cells.some((cell) => cell.todos.length));
+    .filter(
+      ({ columns }) => grouping === "priority" || columns.some((column) => column.todos.length),
+    );
 
 const changedAt = ({ history: [newest] }: WorkedTodo) => Date.parse(newest?.at ?? "") || 0;
 
