@@ -1109,15 +1109,15 @@ What task 56 left for this one:
 **Description:** The repository drops its own marketplace file, `marketplace.json` in `.claude-plugin/`, and the install name `todos@todos` with it (DEC-068). `plugin/` stays the plugin, and the ACMElabs entry keeps fetching it alone. A changeset tells people on `todos@todos` to move to `todos@acmelabs`.
 
 **Acceptance criteria:**
-- [ ] `marketplace.json` in `.claude-plugin/` is gone, and `version:sync` writes and checks the plugin's manifest alone.
-- [ ] `bun run validate` checks `plugin/` alone.
-- [ ] The README, `AGENTS.md`, `.changeset/README.md` and the release workflow name `todos@acmelabs` only, and the README says how to leave `todos@todos` and how to try a branch with `claude --plugin-dir plugin/`.
-- [ ] A changeset tells people on `todos@todos` how to move.
+- [x] `marketplace.json` in `.claude-plugin/` is gone, and `version:sync` writes and checks the plugin's manifest alone.
+- [x] `bun run validate` checks `plugin/` alone.
+- [x] The README, `AGENTS.md`, `.changeset/README.md` and the release workflow name `todos@acmelabs` only, and the README says how to leave `todos@todos` and how to try a branch with `claude --plugin-dir plugin/`.
+- [x] A changeset tells people on `todos@todos` how to move.
 
 **Verification:**
-- [ ] Tests pass: `bun test scripts`
-- [ ] `bun run check` passes, apart from the 4 failures that main has too
-- [ ] `bun run validate` passes
+- [x] Tests pass: `bun test scripts`
+- [x] `bun run check` passes, apart from the 4 failures that main has too
+- [x] `bun run validate` passes
 
 **Files likely touched:**
 - `marketplace.json` in `.claude-plugin/`, `scripts/version/`, `scripts/validate.ts`
