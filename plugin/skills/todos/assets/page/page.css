@@ -608,7 +608,7 @@ acme-steps::part(root) {
   display: inline-flex;
   transition: transform 0.15s;
 }
-.lane-toggle[aria-expanded="false"] acme-keyboard-arrow-down-icon {
+.lane-toggle[data-closed] acme-keyboard-arrow-down-icon {
   transform: rotate(-90deg);
 }
 @media (prefers-reduced-motion: reduce) {
