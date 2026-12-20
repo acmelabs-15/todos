@@ -948,6 +948,29 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Verification:**
 - [x] `bun run check` passes
 
+## Task 53: Give a card in the Status view the facts and the steps of a list card
+
+**Description:** A card in the Status view gets the parts of a card in the List view, in the same order: the title, the due date and the priority as a data list, and the steps (DEC-062). The steps are the part that a list card and the detail view already share, so the Status view's own steps go away. A card far from what is in sight keeps a plain priority badge and a plain line for its step until it comes near (RES-005).
+
+**Acceptance criteria:**
+- [ ] A card shows Due and Priority as a data list, the due date without the date in brackets, and the priority as a menu. A fact the to-do lacks is left out, and so is the data list when both are.
+- [ ] Under them stands the same steps part as on a list card, with "Step 2 of 3", the step's words and the two arrows. A to-do without steps shows no steps.
+- [ ] A card far from what is in sight shows the same facts and the same step line as text and badges, and gets the menu and the steps when it comes near, as before.
+
+**Verification:**
+- [ ] Tests pass: `bun test plugin/skills/todos/assets/page`
+- [ ] `bun run check` passes
+- [ ] Manual check: in the Status view of `bun run preview`, cards with and without steps and due dates, the priority menu, the arrows and opening the steps, at 1440 and 390 px; and 300 to-dos open and search as fast as before
+
+**Files likely touched:**
+- `plugin/skills/todos/assets/page/board.ts`
+- `plugin/skills/todos/assets/page/steps.ts`
+- `plugin/skills/todos/assets/page/dates.ts`
+- `plugin/skills/todos/assets/page/page.css`
+- `plugin/skills/todos/assets/page/__tests__/board.test.ts`, `__tests__/dates.test.ts`
+
+**Scope:** M
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

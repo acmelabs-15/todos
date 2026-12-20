@@ -53,7 +53,7 @@ One way the page shows the same to-dos: List, Status or Deps.
 _Avoid_: Tab, mode, board
 
 **Card**:
-The short form of a to-do on the page: what matters at a glance, and its active step or how many steps are done.
+The short form of a to-do on the page: what matters at a glance, and its active step.
 _Avoid_: Row, tile
 
 **Lane**:

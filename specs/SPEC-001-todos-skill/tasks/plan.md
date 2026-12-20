@@ -65,6 +65,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-059: The script prepares a change of Claude with its entry and its backup
 - DEC-060: Lists from other trackers have a reference of their own and no script
 - DEC-061: The organization's rules protect main
+- DEC-062: A card in the Status view has the facts and the steps of a list card
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
@@ -77,6 +78,8 @@ After v0.2.0 he asked for an export, and for lists that start from another track
 On 2026-12-19 he looked at the export and was happy with it. He then asked that the skill follows the standards of agent-skills in full, with what it does unchanged, and that the rest of the repository follows the skill (tasks 42 to 46). He also asked whether the guidance for other trackers needs references or scripts of its own: a reference, and no script (DEC-060, task 41). Then he asked that Claude can make the same export as the page (DEC-054, task 47).
 
 The audit found that a person had to look at what Claude should have looked at, and that nothing but a file could bring a list back. Peter decided that Claude works from the History (DEC-055), that the JSON export is whole (DEC-056), that every change is backed up by whoever makes it (DEC-057), and that a damaged list comes back in its own page (DEC-058). Those are tasks 48 to 52, and all of it comes before the last audit (task 45), so that one audit sees the finished skill.
+
+On 2026-12-19 he found that a card in the Status view put the priority beside the due date when the to-do had no steps. He asked that the card is built like a list card, with the same steps (DEC-062, task 53). He approved it as one task, blocked by 24 and 37.
 
 ## Tasks
 This table holds the only status of each task; its block in `todo.md` holds the detail. A resolved row's result is the commit SHA, then the verification command and its outcome.
@@ -135,11 +138,12 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 50 | Back up every change | task | resolved | 24, 49 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-057, with backups by the page and by Claude on a real page |
 | 51 | Restore a damaged list in its own page | task | resolved | 24, 50 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-058, with a ruined and a deleted to-do brought back on a real page |
 | 52 | Make the JSON export whole, and read it back | task | resolved | 24, 48 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-056, with the round trip of a list that has every fact |
+| 53 | Give a card in the Status view the facts and the steps of a list card | task | open | 24, 37 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40 |
+| 1 | 40, 53 |
 
 Critical path, 1 row: 40.
 
