@@ -40,6 +40,22 @@ _Avoid_: Copy, snapshot
 How a to-do, or the list itself, was right after one action. A backup holds the last three.
 _Avoid_: Revision, state
 
+**Release**:
+One published version of the skill, such as 0.4.0. A list keeps the page of the release that last built it until it is upgraded.
+_Avoid_: Build
+
+**Format**:
+The shape of the documents of a list, as a whole number. Many releases share one format; a new one comes only when the documents change.
+_Avoid_: Schema, version
+
+**Stamp**:
+What a list says about how up to date it is: its format, and which page it has.
+_Avoid_: Marker, label
+
+**Upgrade**:
+To bring a list that an older release made up to date before anything else changes it: a new page, and its documents in the new format when that changed. It is not an action, so it has no entry.
+_Avoid_: Migrate, convert
+
 **Restore**:
 To put a damaged or missing to-do back as its backup has it, in the same page. It is not an action, so it has no entry.
 _Avoid_: Recover, roll back

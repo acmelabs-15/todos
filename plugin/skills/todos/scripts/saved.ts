@@ -72,9 +72,11 @@ async function readInput(paths: string[]): Promise<Input> {
   if (list && !Array.isArray(list)) {
     return list;
   }
-  const all = files.filter((file) => Array.isArray(file)).flat();
-  // The stamp stands in meta beside the list, and is neither the list nor a to-do.
-  const stamp = all.find(({ id }) => id === "stamp");
+  const saved = files.filter((file) => Array.isArray(file));
+  const all = saved.flat();
+  // The stamp stands in meta beside the list, and is neither the list nor a to-do. One anywhere else is a wrong to-do.
+  const meta = saved.find((file) => file.some(({ id }) => id === "list"));
+  const stamp = meta?.find(({ id }) => id === "stamp");
   return {
     database: {
       documents: all.filter((document) => !isBackup(document) && document !== stamp),

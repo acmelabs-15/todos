@@ -17,7 +17,7 @@ import { restoreList } from "./restore-list";
 import { CallError, readDatabase, readList, textOf } from "./saved";
 import type { Database } from "./saved";
 import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
-import { fingerprint, FORMAT, isUpToDate, upgradeOf } from "./upgrade";
+import { FORMAT, pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
 
 const USAGE = `usage: bun todo-list.ts <command> ...
   check   <list>                                names everything that breaks the format
@@ -31,8 +31,8 @@ const USAGE = `usage: bun todo-list.ts <command> ...
                                                 writes the file that the page exports, with every to-do or with those
   read    <list>                                prints it as one list in JSON
   page    <list in JSON> <folder> [<name>]      writes the page and the data of a new list; <name> is who made it (Claude if left out)
-  upgrade <folder> <saved>...                   says what a list needs before anything else: none, page, documents or skill,
-                                                and writes the page and the writes that bring it up to date
+  upgrade <folder> <saved>...                   says what a list needs before anything else: none, page, documents or skill;
+                                                for page and documents it writes the new page and the files for the database
 <list> is a list in JSON, a JSON export, or the files of the collections meta and todos.
 <saved> are the files of the collections meta, todos and backups.
 <changes> is a file in JSON, or - to read it from stdin.`;
@@ -171,9 +171,17 @@ async function pageFor({ documents }: Database) {
   return await buildPage({ title: typeof title === "string" ? title : "" });
 }
 
+/** The message for a list that is newer than this skill. */
+const newerList = (format: number, known: number) =>
+  `the list has format ${format}, and this skill knows only up to ${known}; install the newest release of the skill`;
+
 /** A list that an older release made is brought up to date before anything changes it (DEC-066). */
 async function needUpToDate(database: Database) {
-  if (!isUpToDate(database, fingerprint(await pageFor(database)))) {
+  const result = upgradeOf(database, await pageFingerprint());
+  if (result.upgrade === "skill") {
+    throw new CallError(newerList(result.format, result.known));
+  }
+  if (result.upgrade !== "none") {
     throw new CallError(
       "the list isn't up to date with this skill; run upgrade first, and do what it says",
     );
@@ -183,23 +191,24 @@ async function needUpToDate(database: Database) {
 async function upgrade(folder?: string, ...files: string[]) {
   need(folder && files.length);
   const database = await readDatabase(files);
-  const html = await pageFor(database);
-  const result = upgradeOf(database, fingerprint(html));
+  if (!database.documents.some(({ id }) => id === "list")) {
+    throw new CallError("no file has the document meta/list; save the collections meta and todos");
+  }
+  const result = upgradeOf(database, await pageFingerprint());
   if (result.upgrade === "skill") {
-    throw new CallError(
-      `the list has format ${result.format}, and this skill knows only up to ${result.known}; install the newest release of the skill`,
-    );
+    throw new CallError(newerList(result.format, result.known));
   }
   if (result.upgrade === "none") {
     print(result);
     return 0;
   }
   const htmlFile = `${inside(folder)}/index.html`;
-  await writeFile(htmlFile, html);
+  await writeFile(htmlFile, await pageFor(database));
   print({
     upgrade: result.upgrade,
     html: htmlFile,
     files: await writeFiles(folder, result.writes),
+    next: "publish html over the same artifact, then hand the files to the database, the stamp last",
   });
   return 0;
 }
@@ -279,20 +288,18 @@ async function page(path?: string, folder?: string, name?: string) {
   need(path && folder);
   const list = await readRightList([path]);
   const html = `${inside(folder)}/index.html`;
-  const built = await buildPage(list);
-  await writeFile(html, built);
+  await writeFile(html, await buildPage(list));
   const documents = Object.entries(listDocuments(list, { by: name }));
-  const writes = [
-    ...documents,
-    ...documents.map(
-      ([to, data]) => [`backups/${to.split("/")[1]}`, versionOf(data)] as [string, typeof data],
-    ),
+  const writes: Write[] = [
+    ...[
+      ...documents,
+      ...documents.map(
+        ([to, data]) => [`backups/${to.split("/")[1]}`, versionOf(data)] as [string, typeof data],
+      ),
+    ].map(([to, data]): Write => ({ op: "set", path: to, data })),
     // A new list starts up to date (DEC-066).
-    ["meta/stamp", { format: FORMAT, page: fingerprint(built) }] as [
-      string,
-      Record<string, unknown>,
-    ],
-  ].map(([to, data]): Write => ({ op: "set", path: to, data }));
+    stampWrite({ format: FORMAT, page: await pageFingerprint() }),
+  ];
   print({ html, files: await writeFiles(folder, writes) });
   return 0;
 }
