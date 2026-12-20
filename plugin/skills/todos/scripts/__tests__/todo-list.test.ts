@@ -459,6 +459,39 @@ test("restore brings back a deleted meta/list, because the stamp beside it says 
   expect(await Bun.file(written!.file_path).json()).toEqual(list);
 });
 
+test("restore brings back only meta/list of an older list that lost it, and says that upgrade comes next (DEC-067)", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("older.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = await Promise.all(
+    files
+      .filter(({ path }) => path.startsWith("backups/"))
+      .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+  );
+  const backup = await saved("older-backups.txt", savedBy(Object.fromEntries(backups), "backups"));
+  // An older list, with no stamp, has lost its list, and a to-do is damaged too.
+  const gone = await database("older", { ...documents, "todos/T-002": { title: "Oops" } }, null);
+  expect((await run(["upgrade", "upgraded", ...gone])).err).toContain("meta/list");
+  const { exitCode, out, err } = await run(["restore", "restored", ...gone, backup]);
+  expect(err).toBe("");
+  expect(exitCode).toBe(0);
+  const said = JSON.parse(out) as {
+    restored: { id: string }[];
+    files: { path: string; file_path: string }[];
+    next: string;
+  };
+  expect(said.files.map(({ path }) => path)).toEqual(["meta/list"]);
+  expect(await Bun.file(said.files[0]!.file_path).json()).toEqual(list);
+  expect(said.restored.map(({ id }) => id)).toEqual(["list"]);
+  expect(said.next).toContain("upgrade");
+  // A list that is newer than the skill stays refused, also without its list.
+  const newer = await database("newer", documents, { format: FORMAT + 1, page: "x" });
+  expect((await run(["restore", "restored", ...newer, backup])).err).toContain(
+    "install the newest release",
+  );
+});
+
 const ADDRESS = "https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000";
 
 test.each(["csv", "json"] as const)(

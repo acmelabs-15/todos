@@ -167,6 +167,7 @@ Take all four steps, also for a small change. In a voice call the person waits w
    - **`none`:** go on.
    - **`page` or `documents`:** publish the `html` that it names over the same artifact, with the [capabilities of a new one](#step-2-publish-the-page), because an older page can lack one. An open page loads it by itself. Then hand its `files` to `db_write_files` in their order, at most 50 in one call, so that the stamp comes last. Save the collections again, and say in one sentence that their page is up to date now.
    - **Exit code 2, with "install the newest release":** a newer release of the skill made the list. Change nothing, and ask the person to install that release.
+   - **"no file has the document meta/list":** the list itself is gone. Run [`restore`](#restore-a-list) first: it brings back the list alone and names `upgrade` as next. Hand its `files` to `db_write_files`, save the collections again, and run `upgrade` once more.
 4. Run `status` on the files, unless you know the ID already. It prints every to-do with its facts, without its History. When the list has more than about 50, search the file instead.
 5. [Restore](#restore-a-list) what is damaged first when `status` refuses the list. A change to a damaged to-do gets no backup, so `change` refuses it too.
 6. Match what they say to a title or a step. When two fit, ask.

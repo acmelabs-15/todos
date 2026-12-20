@@ -1049,6 +1049,26 @@ What task 56 left for this one:
 
 **Scope:** M
 
+## Task 58: Let restore bring back a lost list before the upgrade
+
+**Description:** An older list, with no `meta/stamp`, whose `meta/list` is gone, had no way back: `upgrade` needs `meta/list`, and `restore` refused until `upgrade` had run. Peter decided that `restore` brings back `meta/list` alone in that case, and names `upgrade` as next (DEC-067). A list that is up to date keeps the whole restore, and one that is newer than the skill stays refused.
+
+**Acceptance criteria:**
+- [ ] `restore` on an older list without `meta/list` writes `meta/list` alone, from its backup, and its output names `upgrade` as next.
+- [ ] A to-do that is damaged in the same list is not restored in that run.
+- [ ] A list with a newer format is refused, also without `meta/list`.
+- [ ] `SKILL.md` says what to do when `upgrade` finds no `meta/list`.
+
+**Verification:**
+- [ ] Tests pass: `bun test plugin/skills/todos`
+- [ ] `bun run check` passes, apart from the 4 failures that main has too
+
+**Files likely touched:**
+- `plugin/skills/todos/scripts/todo-list.ts`, `plugin/skills/todos/scripts/__tests__/todo-list.test.ts`
+- `plugin/skills/todos/SKILL.md`
+
+**Scope:** XS
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

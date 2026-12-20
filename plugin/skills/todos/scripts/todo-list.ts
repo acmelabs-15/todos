@@ -19,6 +19,7 @@ import { CallError, readDatabase, readList, textOf } from "./saved";
 import type { Database } from "./saved";
 import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
 import { pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
+import type { Upgrade } from "./upgrade";
 
 const USAGE = `usage: bun todo-list.ts <command> ...
   check   <list>                                names everything that breaks the format
@@ -230,10 +231,37 @@ async function change(changes?: string, folder?: string, ...files: string[]) {
   return 0;
 }
 
+const isListGone = ({ documents }: Database) => !documents.some(({ id }) => id === "list");
+
+/**
+ * `upgrade` needs meta/list, so a list that isn't up to date and lost it gets it back
+ * first, and nothing else, before the upgrade (DEC-067). One that is newer stays refused.
+ */
+async function restoreListAlone(folder: string, database: Database, result: Upgrade) {
+  if (result.upgrade === "skill") {
+    throw new CallError(newerList(result.format, result.known));
+  }
+  const listOnly = {
+    documents: [],
+    backups: database.backups.filter(({ id }) => id === "list"),
+  };
+  const { writes, ...said } = restoreList(listOnly);
+  print({
+    ...said,
+    files: await writeFiles(folder, writes),
+    next: "hand the files to the database, then run upgrade, and restore again for what else is damaged",
+  });
+  return said.cant.length ? 1 : 0;
+}
+
 async function restore(folder?: string, ...args: string[]) {
   const { files, ids } = apart(args);
   need(folder && files.length);
   const database = await readDatabase(files);
+  const result = upgradeOf(database, await pageFingerprint());
+  if (isListGone(database) && result.upgrade !== "none") {
+    return await restoreListAlone(folder, database, result);
+  }
   await needUpToDate(database);
   const { writes, ...said } = restoreList(database, ids);
   print({ ...said, files: await writeFiles(folder, writes) });

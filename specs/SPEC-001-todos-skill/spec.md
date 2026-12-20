@@ -1,6 +1,6 @@
 ---
 spec: SPEC-001
-sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015, DEC-061, DEC-062, DEC-064, RES-016, DEC-065, RES-017, DEC-066, RES-019]
+sources: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-017, DEC-018, DEC-019, DEC-020, DEC-023, DEC-024, DEC-025, DEC-026, DEC-027, DEC-028, RES-001, RES-002, RES-003, RES-004, RES-005, RES-006, DEC-029, DEC-030, RES-007, DEC-031, DEC-032, DEC-033, DEC-034, RES-008, RES-009, RES-010, RES-011, RES-012, DEC-035, DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045, DEC-051, DEC-052, RES-013, RES-014, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057, DEC-058, DEC-059, DEC-060, RES-015, DEC-061, DEC-062, DEC-064, RES-016, DEC-065, RES-017, DEC-066, RES-019, DEC-067]
 ---
 # SPEC-001: The todos skill
 
@@ -45,7 +45,7 @@ The database goes when the page is deleted, and the backups with it. A JSON expo
 
 ### Upgrades
 
-A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it. A page from now on writes nothing before it has read the format, nor to a list whose format is newer than it knows, and then it says so. A page that is open loads the new one by itself, within about a second, and keeps the database (RES-019).
+A list remembers in `meta/stamp` the format of its documents and a fingerprint of its page. Before Claude does anything with a list, its script `upgrade` compares that stamp with the skill (DEC-066). A page that is out of date is built again from the list and published over the same artifact, only when it differs. Documents in an older format change first, step by step, with their backups and with no History entry. A list that is newer than the skill is not changed, and Claude asks for the newest release. Until a list is up to date, the script makes no change to it, except to bring back a lost `meta/list` alone, which `upgrade` needs (DEC-067). A page from now on writes nothing before it has read the format, nor to a list whose format is newer than it knows, and then it says so. A page that is open loads the new one by itself, within about a second, and keeps the database (RES-019).
 
 ### After a to-do is opened again
 
