@@ -38,7 +38,8 @@ function shownIn(root: HTMLElement) {
 
 const createArrow = (name: string) =>
   h("acme-icon-button", { class: name, variant: "secondary", size: "small" });
-const createWordButton = (name: string) => h("acme-button", { class: name });
+const createWordButton = (name: string) =>
+  h("acme-button", { class: name, variant: "secondary", size: "small" });
 
 type Which = typeof goOn;
 
@@ -67,11 +68,15 @@ function createArrows(move: (which: Which) => void) {
   return movers;
 }
 
-/** Two buttons with words, which fingers find more easily. They stand apart, each as wide as its words. */
+/**
+ * Two buttons with words, which fingers find more easily. They stand apart, each as
+ * wide as its words. A stack and not the design system's group, which measures its
+ * buttons after every change below it, also when they aren't attached (RES-016).
+ */
 const createWordButtons = (move: (which: Which) => void) =>
   h(
-    "acme-group",
-    { class: "movers", variant: "secondary", size: "small", gap: "8px" },
+    "acme-h-stack",
+    { class: "movers", gap: "8px" },
     listen(createWordButton("previous"), goBack, move),
     listen(createWordButton("next"), goOn, move),
   );
@@ -126,8 +131,9 @@ function placeMovers(root: HTMLElement, actions: TodoActions, places: Places): P
   const place = placeFor(places);
   root.dataset.buttons = place;
   const old = root.querySelector(".movers");
-  const wanted = place === "heading" ? "acme-tooltip" : "acme-group";
-  if (old?.localName === wanted || (place === "content" && !old && !isOpen(root))) {
+  // The arrows stand in the heading, and the buttons with words after the steps.
+  const isPlaced = old && Boolean(old.closest(".steps-head")) === (place === "heading");
+  if (isPlaced || (place === "content" && !old && !isOpen(root))) {
     return place;
   }
   old?.remove();

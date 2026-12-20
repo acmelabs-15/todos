@@ -51,7 +51,6 @@ const COMPONENTS = [
   "flow-diagram",
   "flow-node",
   "folder-icon",
-  "group",
   "h-stack",
   "heading",
   "help-icon",

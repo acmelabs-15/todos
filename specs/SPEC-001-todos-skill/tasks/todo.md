@@ -955,7 +955,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Acceptance criteria:**
 - [ ] A card shows Due and Priority as a data list, the due date without the date in brackets, and the priority as a menu. A fact the to-do lacks is left out, and so is the data list when both are.
 - [ ] Under them stands the same steps part as on a list card, with "Step 2 of 3" and the step's words across the whole width. A to-do without steps shows no steps.
-- [ ] The steps part takes an option for where its buttons go, with responsive values (DEC-064). In the heading they are the joined arrows; in the content they are "Prev" and "Next" (on the last step "Complete"), outline buttons in a group that is not attached, as wide as their words, left after the steps and hidden while the steps are closed. A status card has them in the content; a list card and the detail view in the heading, and in the content on a phone.
+- [ ] The steps part takes an option for where its buttons go, with responsive values (DEC-064). In the heading they are the joined arrows; in the content they are "Prev" and "Next" (on the last step "Complete"), outline buttons side by side and not joined, as wide as their words, left after the steps and hidden while the steps are closed. A status card has them in the content; a list card and the detail view in the heading, and in the content on a phone.
 - [ ] A card far from what is in sight shows the same facts and the same step line as text and badges, and gets the menu and the steps when it comes near, as before.
 
 **Verification:**
