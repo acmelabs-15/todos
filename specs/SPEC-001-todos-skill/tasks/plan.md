@@ -136,7 +136,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 50 | Back up every change | task | resolved | 24, 49 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-057, with backups by the page and by Claude on a real page |
 | 51 | Restore a damaged list in its own page | task | resolved | 24, 50 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-058, with a ruined and a deleted to-do brought back on a real page |
 | 52 | Make the JSON export whole, and read it back | task | resolved | 24, 48 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-056, with the round trip of a list that has every fact |
-| 60 | Tell people on todos@todos to move, one release before task 59 | task | resolved | — | the commit that adds this row, on `todos-at-todos-moves`; `bun run validate` passed on the marketplace and the plugin; five-axis review, its findings fixed |
+| 60 | Tell people on todos@todos to move, one release before task 59 | task | resolved | — | 0bb4a64 on `todos-at-todos-moves`, cut from main; `bun run validate` passed on the marketplace and the plugin; five-axis review, its findings fixed |
 
 ## Parallel waves
 | Wave | Rows |
