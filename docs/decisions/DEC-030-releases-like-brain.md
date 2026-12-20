@@ -29,3 +29,4 @@ One thing differs from brain: there the repository's root is the plugin. Here th
 - The skill's path is `plugin/skills/todos/`.
 - What helps contributors can stand at the root, such as `.mcp.json` and `CLAUDE.md`. None of it reaches the people who install.
 - The repository, the skill and the plugin are called `todos` (DEC-034).
+- DEC-068 replaces the two ways in: todos installs from the ACMElabs marketplace only.
