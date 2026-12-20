@@ -10,7 +10,9 @@ import { byLane } from "../lanes";
 async function boardOf() {
   const { createBoard } = await import("../board");
   const { todos } = picnicList();
+  // The board draws its lists only once they are in the page, as they are on the real page.
   const root = document.createElement("div");
+  document.body.replaceChildren(root);
   const nothing = () => {};
   const context = {
     names: new Map(),

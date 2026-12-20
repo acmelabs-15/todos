@@ -110,7 +110,7 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
 type BoardActions = Dropping & TodoActions;
 
 /** A card is about this high before it is measured, in pixels. Its real height replaces it. */
-const GUESS = 160;
+const GUESSED_HEIGHT = 160;
 /** The space between two cards, in pixels. */
 const GAP = 8;
 
@@ -124,38 +124,79 @@ type VirtualList = {
 };
 const virtualLists = new WeakMap<HTMLElement, VirtualList>();
 
-const top = (list: HTMLElement) => list.getBoundingClientRect().top + scrollY;
+/** The to-do at a place of a list. A place without one is a mistake of the virtualizer's count. */
+function todoAt(todos: WorkedTodo[], index: number) {
+  const todo = todos[index];
+  if (!todo) {
+    throw new Error(`The list has no to-do at ${index}`);
+  }
+  return todo;
+}
+
+/** Where a list starts on the page, in pixels from its top. */
+const listTop = (list: HTMLElement) => list.getBoundingClientRect().top + scrollY;
+
+/** The to-do whose card has the focus while the board is drawn again. Its card may move to a place that isn't drawn yet. */
+let heldTodo: string | undefined;
 
 /** The cards that stay drawn while a person holds them: the one with the focus, and the one that is dragged. */
-const heldIndexes = (list: HTMLElement, todos: WorkedTodo[]) =>
-  [...list.querySelectorAll<HTMLElement>("li[data-dragged], li:focus-within")].map((card) =>
-    todos.findIndex(({ id }) => id === card.dataset.todo),
+function heldIndexes(list: HTMLElement, todos: WorkedTodo[]) {
+  const ids = [...list.querySelectorAll<HTMLElement>("li[data-dragged], li:focus-within")].map(
+    (card) => card.dataset.todo,
   );
+  return [...ids, heldTodo]
+    .map((id) => todos.findIndex((todo) => todo.id === id))
+    .filter((index) => index !== -1);
+}
 
-/** Draws the cards near the screen where they belong, and makes the list as tall as all of them. */
-function place(list: HTMLElement) {
+/** Whether a list reaches into the screen or the overscan around it. A list far away draws nothing. */
+function isNearScreen(
+  { scrollOffset, scrollRect, options }: Virtualizer<Window, HTMLElement>,
+  size: number,
+) {
+  const offset = scrollOffset ?? 0;
+  const height = scrollRect?.height ?? 0;
+  const margin = GUESSED_HEIGHT * (options.overscan + 1);
+  return (
+    offset + height + margin > options.scrollMargin && offset - margin < options.scrollMargin + size
+  );
+}
+
+/**
+ * Draws the cards near the screen where they belong, and makes the list as tall as all
+ * of them. While a person scrolls, only new cards are filled in (RES-005).
+ */
+function place(list: HTMLElement, onlyNew: boolean, top = listTop(list)) {
   const virtual = virtualLists.get(list);
-  if (!virtual || virtual.placing) {
+  // A list that isn't in the page yet has no place. The board places it once it is.
+  if (!virtual || virtual.placing || !list.isConnected) {
     return;
   }
   virtual.placing = true;
   const { virtualizer, todos, context, actions } = virtual;
   // What stands above it grows and shrinks as its cards are measured.
-  if (Math.abs(top(list) - virtualizer.options.scrollMargin) > 1) {
-    virtualizer.setOptions({ ...virtualizer.options, scrollMargin: top(list) });
+  if (Math.abs(top - virtualizer.options.scrollMargin) > 1) {
+    virtualizer.setOptions({ ...virtualizer.options, scrollMargin: top });
   }
-  const near = virtualizer.getVirtualItems();
-  const starts = new Map(near.map(({ index, start }) => [todos[index]?.id, { index, start }]));
+  const near = virtualizer.getVirtualItems().map(({ index, start }) => ({
+    todo: todoAt(todos, index),
+    index,
+    start,
+  }));
   keyed(
     list,
-    near.map(({ index }) => todos[index]).filter((todo): todo is WorkedTodo => Boolean(todo)),
-    (todo) => todo.id,
+    near,
+    ({ todo }) => todo.id,
     () => spares.take(() => createBoardCard(actions)),
-    (card, todo) => {
-      updateBoardCard(card, todo, context);
-      const { index, start } = starts.get(todo.id) ?? { index: 0, start: 0 };
-      card.dataset.index = String(index);
-      card.style.top = `${start - virtualizer.options.scrollMargin}px`;
+    (card, { todo, index, start }) => {
+      if (!onlyNew || card.dataset.todo !== todo.id) {
+        updateBoardCard(card, todo, context);
+      }
+      setAttribute(card, "data-index", String(index));
+      const at = `${start - virtualizer.options.scrollMargin}px`;
+      if (card.style.top !== at) {
+        card.style.top = at;
+      }
     },
     spares.putAside,
   );
@@ -171,6 +212,17 @@ function place(list: HTMLElement) {
   });
 }
 
+/** Places every list of the board, and reads where each one starts before any of them changes. */
+function placeAll(board: HTMLElement) {
+  const lists = [...board.querySelectorAll<HTMLElement>("td ul")].filter((list) =>
+    virtualLists.has(list),
+  );
+  const tops = lists.map(listTop);
+  for (const [index, list] of lists.entries()) {
+    place(list, true, tops[index]);
+  }
+}
+
 /** Stops following the window, and gives the cards back. */
 function leaveList(list: HTMLElement) {
   const virtual = virtualLists.get(list);
@@ -178,14 +230,10 @@ function leaveList(list: HTMLElement) {
     virtual.virtualizer._didMount()();
     virtualLists.delete(list);
   }
-  keyed(
-    list,
-    [] as WorkedTodo[],
-    (todo) => todo.id,
-    () => h("li"),
-    undefined,
-    spares.putAside,
-  );
+  for (const card of list.querySelectorAll<HTMLElement>(":scope > li")) {
+    card.remove();
+    spares.putAside(card);
+  }
   list.style.height = "";
 }
 
@@ -203,26 +251,31 @@ function drawList(
   const options: VirtualizerOptions<Window, HTMLElement> = {
     count: todos.length,
     ...followsWindow,
-    getItemKey: (index) => todos[index]?.id ?? index,
-    estimateSize: () => GUESS,
-    scrollMargin: top(list),
+    getItemKey: (index) => todoAt(todos, index).id,
+    estimateSize: () => GUESSED_HEIGHT,
+    scrollMargin: listTop(list),
     gap: GAP,
     overscan: 1,
     rangeExtractor(range) {
-      let indexes = defaultRangeExtractor(range);
+      const owner = virtualLists.get(list)?.virtualizer;
+      let indexes =
+        owner && !isNearScreen(owner, owner.getTotalSize()) ? [] : defaultRangeExtractor(range);
       for (const held of heldIndexes(list, todos)) {
         indexes = withFocused(indexes, held);
       }
       return indexes;
     },
-    onChange: () => place(list),
+    onChange: () => place(list, true),
   };
   if (virtual) {
     Object.assign(virtual, { todos, context, actions });
     virtual.virtualizer.setOptions(options);
   } else {
+    const virtualizer = new Virtualizer(options);
+    // A board has a list for each group's column. If each of them kept the place when a card above the screen is measured, the page would move by all of them together, so the browser keeps it. A property and not an option in @tanstack/virtual-core 3.22.2.
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = () => false;
     virtualLists.set(list, {
-      virtualizer: new Virtualizer(options),
+      virtualizer,
       todos,
       context,
       actions,
@@ -231,7 +284,7 @@ function drawList(
   }
   // What a framework would call after each draw: it finds the window and follows its scrolling.
   noted(virtualLists, list).virtualizer._willUpdate();
-  place(list);
+  place(list, false);
 }
 
 /** Which lanes a person closed. */
@@ -405,7 +458,30 @@ function followLane(board: HTMLElement) {
   setText(part(to, "span"), part(from, "span").textContent ?? "");
   setText(part(to, ".count"), part(from, ".count").textContent ?? "");
   setAttribute(to, "aria-expanded", from.getAttribute("aria-expanded") ?? "true");
-  laneBar.dataset.lane = markOf(row, "lane");
+  setAttribute(laneBar, "data-lane", markOf(row, "lane"));
+}
+
+/**
+ * Follows the page: a lane that grows moves the lists under it, which then draw other
+ * cards, and the bar shows the lane in sight while the page scrolls. The board is made
+ * once and kept (RES-006), so this is too.
+ */
+function followWindow(board: HTMLElement) {
+  new ResizeObserver(() => placeAll(board)).observe(part(board, "table"));
+  let waiting = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if (!waiting && board.isConnected) {
+        waiting = true;
+        requestAnimationFrame(() => {
+          waiting = false;
+          followLane(board);
+        });
+      }
+    },
+    { passive: true },
+  );
 }
 
 /**
@@ -432,28 +508,8 @@ function createFrame() {
   bar.addEventListener("scroll", () => {
     scroller.scrollLeft = bar.scrollLeft;
   });
-  // A lane that grows moves the columns under it, which then draw other cards.
-  const table = part(scroller, "table");
-  new ResizeObserver(() => {
-    for (const list of table.querySelectorAll<HTMLElement>("td ul")) {
-      place(list);
-    }
-  }).observe(table);
   const board = h("section", { class: "board" }, bar, createLaneBar(), scroller);
-  let waiting = false;
-  addEventListener(
-    "scroll",
-    () => {
-      if (!waiting && board.isConnected) {
-        waiting = true;
-        requestAnimationFrame(() => {
-          waiting = false;
-          followLane(board);
-        });
-      }
-    },
-    { passive: true },
-  );
+  followWindow(board);
   return board;
 }
 
@@ -565,12 +621,16 @@ export function createBoard(root: HTMLElement, actions: BoardActions) {
         root.replaceChildren(board);
       }
       const held = document.activeElement?.closest<HTMLElement>(".board li")?.dataset.todo;
+      // In another column, a to-do gets another card, also at a place that isn't drawn yet, and the focus goes with it.
+      heldTodo = held;
       updateBoard(board, lanes, context, actions);
+      // The lists of a new lane were filled before their row was in the page.
+      placeAll(board);
       followLane(board);
-      // In another column, a to-do gets another card, and the focus goes with it.
       if (held) {
         focusTodo(held);
       }
+      heldTodo = undefined;
     },
     /** Hands the place over to another view or a message, and stops following the window. */
     leave() {
