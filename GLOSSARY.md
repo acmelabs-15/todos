@@ -57,7 +57,7 @@ To bring a list that an older release made up to date before anything else chang
 _Avoid_: Migrate, convert
 
 **Restore**:
-To put a damaged or missing to-do back as its backup has it, in the same page. It is not an action, so it has no entry.
+To put a damaged or missing to-do, or the document `meta/list`, back as its backup has it, in the same page. It is not an action, so it has no entry.
 _Avoid_: Recover, roll back
 
 **Repair**:

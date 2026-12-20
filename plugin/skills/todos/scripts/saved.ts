@@ -75,7 +75,10 @@ async function readInput(paths: string[]): Promise<Input> {
   const saved = files.filter((file) => Array.isArray(file));
   const all = saved.flat();
   // The stamp stands in meta beside the list, and is neither the list nor a to-do. One anywhere else is a wrong to-do.
-  const meta = saved.find((file) => file.some(({ id }) => id === "list"));
+  // When the list itself is gone, meta holds the stamp alone, so that restore can still bring the list back.
+  const meta =
+    saved.find((file) => file.some((document) => document.id === "list" && !isBackup(document))) ??
+    saved.find((file) => file.length === 1 && file[0]?.id === "stamp");
   const stamp = meta?.find(({ id }) => id === "stamp");
   return {
     database: {

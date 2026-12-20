@@ -10,6 +10,7 @@ import { buildPage, vendored } from "./build-page";
 import { changeList } from "./change-list";
 import type { Write } from "./change-list";
 import { byTime, listDocuments, readDocuments, withoutBlanks } from "./documents";
+import { FORMAT } from "./format";
 import { asTodo, isTodoId } from "./list";
 import type { List } from "./list";
 import { checkList, isTime } from "./list-problems";
@@ -17,7 +18,8 @@ import { restoreList } from "./restore-list";
 import { CallError, readDatabase, readList, textOf } from "./saved";
 import type { Database } from "./saved";
 import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
-import { FORMAT, pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
+import { pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
+import type { Upgrade } from "./upgrade";
 
 const USAGE = `usage: bun todo-list.ts <command> ...
   check   <list>                                names everything that breaks the format
@@ -175,12 +177,19 @@ async function pageFor({ documents }: Database) {
 const newerList = (format: number, known: number) =>
   `the list has format ${format}, and this skill knows only up to ${known}; install the newest release of the skill`;
 
-/** A list that an older release made is brought up to date before anything changes it (DEC-066). */
-async function needUpToDate(database: Database) {
-  const result = upgradeOf(database, await pageFingerprint());
+/** What the list needs to be up to date with this release. */
+const upgradeFor = async (database: Database) => upgradeOf(database, await pageFingerprint());
+
+/** Nothing changes a list that a newer release made. */
+function refuseNewer(result: Upgrade): asserts result is Exclude<Upgrade, { upgrade: "skill" }> {
   if (result.upgrade === "skill") {
     throw new CallError(newerList(result.format, result.known));
   }
+}
+
+/** A list that an older release made is brought up to date before anything changes it (DEC-066). */
+function needUpToDate(result: Upgrade) {
+  refuseNewer(result);
   if (result.upgrade !== "none") {
     throw new CallError(
       "the list isn't up to date with this skill; run upgrade first, and do what it says",
@@ -188,16 +197,16 @@ async function needUpToDate(database: Database) {
   }
 }
 
+const isListGone = ({ documents }: Database) => !documents.some(({ id }) => id === "list");
+
 async function upgrade(folder?: string, ...files: string[]) {
   need(folder && files.length);
   const database = await readDatabase(files);
-  if (!database.documents.some(({ id }) => id === "list")) {
+  if (isListGone(database)) {
     throw new CallError("no file has the document meta/list; save the collections meta and todos");
   }
-  const result = upgradeOf(database, await pageFingerprint());
-  if (result.upgrade === "skill") {
-    throw new CallError(newerList(result.format, result.known));
-  }
+  const result = await upgradeFor(database);
+  refuseNewer(result);
   if (result.upgrade === "none") {
     print(result);
     return 0;
@@ -223,17 +232,47 @@ async function change(changes?: string, folder?: string, ...files: string[]) {
     throw new CallError(`the changes are not JSON: ${(error as Error).message}`);
   }
   const database = await readDatabase(files);
-  await needUpToDate(database);
+  needUpToDate(await upgradeFor(database));
   const { writes, ...said } = changeList(database, given);
   print({ ...said, files: await writeFiles(folder, writes) });
   return 0;
+}
+
+/**
+ * `upgrade` needs meta/list, so a list that isn't up to date and lost it gets it back
+ * first, and nothing else, before the upgrade (DEC-067).
+ */
+async function restoreListAlone(folder: string, { backups }: Database, ids: string[]) {
+  if (ids.length) {
+    throw new CallError(
+      "the document meta/list is gone and the list isn't up to date: restore without IDs, then run upgrade",
+    );
+  }
+  const listBackups = backups.filter(({ id }) => id === "list");
+  if (!listBackups.length) {
+    throw new CallError(
+      "the document meta/list is gone, and the saved backups have no version of it; repair it by hand with the person",
+    );
+  }
+  const { writes, ...said } = restoreList({ documents: [], backups: listBackups });
+  print({
+    ...said,
+    files: await writeFiles(folder, writes),
+    next: "hand the files to the database, then run upgrade, and restore again for what else is damaged",
+  });
+  return said.cant.length ? 1 : 0;
 }
 
 async function restore(folder?: string, ...args: string[]) {
   const { files, ids } = apart(args);
   need(folder && files.length);
   const database = await readDatabase(files);
-  await needUpToDate(database);
+  const due = await upgradeFor(database);
+  refuseNewer(due);
+  if (isListGone(database) && due.upgrade !== "none") {
+    return await restoreListAlone(folder, database, ids);
+  }
+  needUpToDate(due);
   const { writes, ...said } = restoreList(database, ids);
   print({ ...said, files: await writeFiles(folder, writes) });
   return said.cant.length ? 1 : 0;

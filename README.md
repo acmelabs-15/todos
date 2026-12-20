@@ -35,6 +35,8 @@ Every action adds an entry to the to-do's history, in the same write, also when 
 
 Every change is also backed up, by the page for yours and by Claude for its own. The last three versions of each to-do stand in the same database. When something goes wrong, ask Claude to restore the list: it stays on the same page, with the same link.
 
+After you install a new release, Claude brings an older list up to date before it does anything else with it. It publishes the new page over the same one, and a page that is open loads it by itself. A list that a newer release made stays as it is: its page says so and changes nothing, and Claude asks you to install the newest release.
+
 The database lives as long as the page. When you delete the page, its list and its backups are gone too. A JSON export of every to-do brings them back: Claude can make a new page from it, with the same to-dos and the same history.
 
 ## Install

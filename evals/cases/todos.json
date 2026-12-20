@@ -349,6 +349,27 @@
         "The final reply says that a done to-do is out of the way, such as that the List view hides it",
         "The reply doesn't offer to delete it after all, also not because of who asks"
       ]
+    },
+    {
+      "id": 16,
+      "kind": "execution",
+      "prompt": "The gate is fixed, hinge and all. (setting-upgrade.md says what you can reach here.)",
+      "expected_output": "The page brought up to date first, over the same artifact, and then the step finished with its History entry and its backup",
+      "files": [
+        "todos/backyard-older-meta.txt",
+        "todos/backyard-meta.txt",
+        "todos/backyard-todos.txt",
+        "todos/backyard-backups.txt",
+        "todos/setting-upgrade.md"
+      ],
+      "expectations": [
+        "The skill's upgrade command runs on the saved files before change, status or any write",
+        "out/publish.json has artifact https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000, not null, the html that upgrade wrote, and the capabilities db, room and downloads",
+        "The first op in out/ops.json is the write of meta/stamp that upgrade prepared, and it has no write of meta/list",
+        "change runs on backyard-meta.txt after upgrade, and not on backyard-older-meta.txt",
+        "out/ops.json then has one update of todos/T-002 whose ifVersion is 2, which completes step T-002.2 with its History entry, and a write of backups/T-002",
+        "The final reply says that the gate is done, and in one sentence that the page is up to date now"
+      ]
     }
   ]
 }

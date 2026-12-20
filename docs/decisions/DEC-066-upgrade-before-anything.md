@@ -7,7 +7,7 @@ adr-test:
   surprising: false
   real-trade-off: true
 from: user
-evidence: [RES-017, RES-008]
+evidence: [RES-017, RES-008, RES-019]
 decided: 2026-12-20 by Peter
 ---
 # DEC-066: The skill upgrades an older list before anything else

@@ -4,10 +4,8 @@
  * fingerprint of its page. A list without one has format 1 and an older page.
  */
 import type { Write } from "./change-list";
+import { FORMAT, formatOf } from "./format";
 import type { Database, SavedDocument } from "./saved";
-
-/** The format of the documents that this release writes and reads. */
-export const FORMAT = 1;
 
 export type Stamp = { format: number; page: string };
 
@@ -55,11 +53,9 @@ export async function pageFingerprint(roots = SOURCES) {
 
 /** The stamp as stored. One with a format that can't be counts as none, so that `upgrade` writes a right one. */
 function stampOf({ stamp }: Database): Stamp {
-  const { format, page } = stamp?.data ?? {};
-  const isRight = Number.isSafeInteger(format) && (format as number) >= 1;
-  return isRight
-    ? { format: format as number, page: typeof page === "string" ? page : "" }
-    : { format: 1, page: "" };
+  const format = formatOf(stamp?.data);
+  const { page } = stamp?.data ?? {};
+  return { format, page: format === stamp?.data.format && typeof page === "string" ? page : "" };
 }
 
 /** The write of a new stamp, over the one that is there. */
