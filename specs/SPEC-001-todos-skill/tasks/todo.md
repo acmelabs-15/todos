@@ -1031,15 +1031,15 @@ What task 56 left for this one:
 - Trying a republish over an open page needs a page open on claude.ai, so it may need Peter.
 
 **Acceptance criteria:**
-- [ ] `SKILL.md` has the upgrade as the first step of every run with a list, with the exact command, and no other place renews a page.
-- [ ] A page whose list has a newer format shows a message that names the newest release, and its actions write nothing.
-- [ ] An eval case has an older list and a request for a change, and the agent upgrades first.
-- [ ] What publishing over the same artifact does to a page that is open is tried on a throwaway page and written down.
+- [x] `SKILL.md` has the upgrade as the first step of every run with a list, with the exact command, and no other place renews a page.
+- [x] A page whose list has a newer format shows a message that names the newest release, and its actions write nothing.
+- [x] An eval case has an older list and a request for a change, and the agent upgrades first.
+- [x] What publishing over the same artifact does to a page that is open is tried on a throwaway page and written down.
 
 **Verification:**
-- [ ] Tests pass: `bun test plugin/skills/todos`
-- [ ] `bun run check` passes, also `check:skill`
-- [ ] Manual check: in `bun run preview`, a list with a newer format shows the message and refuses a change
+- [x] Tests pass: `bun test plugin/skills/todos`
+- [x] `bun run check` passes, also `check:skill`
+- [x] Manual check: in `bun run preview`, a list with a newer format shows the message and refuses a change
 
 **Files likely touched:**
 - `plugin/skills/todos/SKILL.md`
