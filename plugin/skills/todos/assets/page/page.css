@@ -416,6 +416,10 @@ acme-badge[variant="blue"]::part(root)::before {
   margin: 0;
   color: var(--ds-gray-1000);
 }
+/* As high as the priority menu that comes in its place. */
+.board .far .priority-fact > * {
+  line-height: 24px;
+}
 .board .far .due[data-level="urgent"] {
   color: var(--ds-red-900);
 }
