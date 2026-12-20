@@ -140,16 +140,15 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 50 | Back up every change | task | resolved | 24, 49 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-057, with backups by the page and by Claude on a real page |
 | 51 | Restore a damaged list in its own page | task | resolved | 24, 50 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-058, with a ruined and a deleted to-do brought back on a real page |
 | 52 | Make the JSON export whole, and read it back | task | resolved | 24, 48 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-056, with the round trip of a list that has every fact |
-| 53 | Give a card in the Status view the facts and the steps of a list card | task | open | 24, 37 | — |
+| 53 | Give a card in the Status view the facts and the steps of a list card | task | resolved | 24, 37 | bf473d4 after 566a492, 7130067, a0dff4a, 5c7d0ca, d606c29, d4c0cc0, 3a8d40b, 90cf23b; `bun run check`: 565 pass, and the 4 failures that main has too; seen in Chrome at desktop and 375 px; five-axis review, its findings fixed |
 | 54 | Draw only the cards of the Status view near the screen | task | open | 53 | — |
 
 ## Parallel waves
 | Wave | Rows |
 |---|---|
-| 1 | 40, 53 |
-| 2 | 54 |
+| 1 | 40, 54 |
 
-Critical path, 2 rows: 53, 54.
+Critical path, 1 row: 40.
 
 Files that more than one task in a wave touches: none.
 
