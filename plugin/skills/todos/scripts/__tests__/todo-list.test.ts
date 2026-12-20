@@ -5,8 +5,9 @@ import { $ } from "bun";
 import { exportFile } from "../../assets/page/export-file";
 import { versionsIn } from "../backups";
 import { listDocuments } from "../documents";
+import { FORMAT } from "../format";
 import { workOut } from "../todo-rules";
-import { FORMAT, pageFingerprint } from "../upgrade";
+import { pageFingerprint } from "../upgrade";
 import type { Stamp } from "../upgrade";
 import { picnicList } from "./fixtures/lists";
 

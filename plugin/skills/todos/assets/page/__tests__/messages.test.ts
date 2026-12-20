@@ -13,6 +13,7 @@ describe("the message over the list", () => {
     isSaveSlow: false,
     damaged: [],
     isSlow: false,
+    isNewer: false,
     todos,
   };
   const notice = (more: Partial<Parameters<typeof noticeFor>[0]> = {}) =>
@@ -23,6 +24,9 @@ describe("the message over the list", () => {
     expect(heading({ isSlow: true, damaged: ["T-001"], hasFailed: true, cantRead: true })).toBe(
       "This page can't reach its list",
     );
+    expect(heading({ isNewer: true, hasFailed: true, damaged: ["T-001"] })).toBe(
+      "A newer release of the skill made this list",
+    );
     expect(heading({ damaged: ["T-001"], isSaveSlow: true, hasFailed: true })).toBe(
       "Your last change was not saved",
     );
@@ -31,6 +35,13 @@ describe("the message over the list", () => {
     );
     expect(heading({ isSlow: true, damaged: ["T-001"] })).toBe("Part of this list is damaged");
     expect(heading({ isSlow: true })).toBe("This is taking longer than usual");
+  });
+  test("tells the person who has a newer list how to change it again", () => {
+    expect(notice({ isNewer: true })).toEqual({
+      variant: "warning",
+      heading: "A newer release of the skill made this list",
+      text: "This page can't change it. Ask Claude to install the newest release of the todos skill, and to publish this page again.",
+    });
   });
   test("names the to-dos that have a suggestion, and opens the first", () => {
     const suggested = todos.map((todo, index) => ({

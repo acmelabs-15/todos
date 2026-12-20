@@ -10,6 +10,7 @@ import { buildPage, vendored } from "./build-page";
 import { changeList } from "./change-list";
 import type { Write } from "./change-list";
 import { byTime, listDocuments, readDocuments, withoutBlanks } from "./documents";
+import { FORMAT } from "./format";
 import { asTodo, isTodoId } from "./list";
 import type { List } from "./list";
 import { checkList, isTime } from "./list-problems";
@@ -17,7 +18,7 @@ import { restoreList } from "./restore-list";
 import { CallError, readDatabase, readList, textOf } from "./saved";
 import type { Database } from "./saved";
 import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
-import { FORMAT, pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
+import { pageFingerprint, stampWrite, upgradeOf } from "./upgrade";
 
 const USAGE = `usage: bun todo-list.ts <command> ...
   check   <list>                                names everything that breaks the format
