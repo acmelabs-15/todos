@@ -61,9 +61,49 @@ export function h(
   return element;
 }
 
-/** The width of a phone, the same as in the styles. */
-export const PHONE = "(max-width: 37.4375rem)";
-export const isPhone = () => matchMedia(PHONE).matches;
+/** The width from which each band of the design system starts, in rem (`defaultBreakpoints` of 0.3.3). */
+export const BANDS = {
+  compact: 0,
+  medium: 37.5,
+  expanded: 52.5,
+  large: 75,
+  extraLarge: 100,
+} as const;
+export type Band = keyof typeof BANDS;
+
+/** Each query is made once, and asked again as often as needed. */
+const bandQueries = new Map<Band, MediaQueryList>();
+function bandQuery(band: Band) {
+  const made = bandQueries.get(band);
+  if (made) {
+    return made;
+  }
+  const query = matchMedia(`(min-width: ${BANDS[band]}rem)`);
+  bandQueries.set(band, query);
+  return query;
+}
+
+/** Whether the screen is at least as wide as a band. */
+export const isAtLeast = (band: Band) => bandQuery(band).matches;
+
+/** Says each time that the screen moves into another band. */
+export function followBands(change: () => void) {
+  for (const band of Object.keys(BANDS) as Band[]) {
+    if (band !== "compact") {
+      bandQuery(band).addEventListener("change", change);
+    }
+  }
+}
+
+/** A phone is narrower than the band medium, the same as in the styles. */
+export const isPhone = () => !isAtLeast("medium");
+
+/** Hides or shows an element when that is new. Writing the same again makes menus read their theme again (RES-005). */
+export function setHidden(element: HTMLElement, hidden: boolean) {
+  if (element.hidden !== hidden) {
+    element.hidden = hidden;
+  }
+}
 
 /** Sets an element's words when they are new. Writing the same ones again costs a layout. */
 export function setText(element: Element, text: string) {

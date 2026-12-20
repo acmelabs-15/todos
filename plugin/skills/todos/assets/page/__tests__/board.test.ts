@@ -6,6 +6,32 @@ import type { List } from "../../../scripts/list";
 import { workOut } from "../../../scripts/todo-rules";
 import { byLane } from "../lanes";
 
+/** happy-dom never says that a card is near the screen. This one does when a test asks. */
+const watched: { report: IntersectionObserverCallback; targets: Set<Element> }[] = [];
+globalThis.IntersectionObserver = class {
+  readonly targets = new Set<Element>();
+  constructor(report: IntersectionObserverCallback) {
+    watched.push({ report, targets: this.targets });
+  }
+  observe(target: Element) {
+    this.targets.add(target);
+  }
+  unobserve(target: Element) {
+    this.targets.delete(target);
+  }
+  disconnect() {
+    this.targets.clear();
+  }
+} as unknown as typeof IntersectionObserver;
+
+/** Brings every card near the screen. */
+function bringNear() {
+  for (const { report, targets } of watched) {
+    const entries = [...targets].map((target) => ({ target, isIntersecting: true }));
+    report(entries as unknown as IntersectionObserverEntry[], {} as IntersectionObserver);
+  }
+}
+
 /** A board, and what stands in each of its lanes. The page's parts look for a browser when they load. */
 async function boardOf() {
   const { createBoard } = await import("../board");
@@ -50,9 +76,10 @@ async function boardOf() {
         .filter(shown)
         .map((row) => [text(row.querySelector("dt")!), text(row.querySelector("dd")!)]),
       step: [...element.querySelectorAll(".step-line")].filter(shown).map(text),
+      buttons: [...element.querySelectorAll(".previous, .next")].map(text),
     };
   };
-  return { draw, lanes, toggle, card };
+  return { draw, lanes, toggle, card, root };
 }
 
 test("a lane that was closed and opened again keeps its cards when another one gets a new to-do", async () => {
@@ -76,6 +103,7 @@ test("a card names its due date and its priority, and shows its active step", as
       ["Priority", "Now"],
     ],
     step: ["Step 2 of 3 Invite two friends"],
+    buttons: [],
   });
 });
 
@@ -84,5 +112,40 @@ test("a card without a due date or steps shows only its priority", async () => {
   draw((todos) => {
     todos[1]!.steps = [];
   });
-  expect(card("T-002")).toEqual({ facts: [["Priority", "Soon"]], step: [] });
+  expect(card("T-002")).toEqual({ facts: [["Priority", "Soon"]], step: [], buttons: [] });
+});
+
+test("a card near the screen shows the same facts and step, and its buttons once its steps are open", async () => {
+  const { draw, card, root } = await boardOf();
+  draw();
+  bringNear();
+  const near = card("T-001");
+  expect(near).toEqual({
+    facts: [
+      ["Due", "In 2 days"],
+      ["Priority", "Now"],
+    ],
+    step: ["Step 2 of 3 Invite two friends"],
+    buttons: [],
+  });
+  const card001 = root.querySelector('[data-todo="T-001"]')!;
+  expect(card001.querySelector("acme-data-list .priority-menu")).not.toBeNull();
+  const steps = card001.querySelector(".steps") as HTMLElement & { expanded: boolean };
+  steps.expanded = true;
+  draw();
+  expect(card("T-001").buttons).toEqual(["Prev", "Next"]);
+});
+
+test("a done card shows no facts, and its last step as done", async () => {
+  const { draw, card } = await boardOf();
+  draw((todos) => {
+    for (const step of todos[1]!.steps) {
+      step.done = true;
+    }
+  });
+  expect(card("T-002")).toEqual({
+    facts: [],
+    step: ["Step 2 of 2, done Measure the old one"],
+    buttons: [],
+  });
 });

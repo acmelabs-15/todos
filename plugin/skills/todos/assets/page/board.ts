@@ -14,6 +14,7 @@ import {
   noted,
   part,
   setAttribute,
+  setHidden,
   setText,
 } from "./dom";
 import { letDrag, letDrop } from "./drag";
@@ -86,9 +87,10 @@ function updateFacts(card: HTMLElement) {
   const near = nears.get(card);
   const far = noted(fars, card);
   const body = near?.body ?? far.body;
-  part(body, ".due-fact").hidden = !due;
-  part(body, ".priority-fact").hidden = isDone;
-  part(body, ".facts").hidden = !due && isDone;
+  setHidden(part(body, ".due-fact"), !due);
+  setHidden(part(body, ".priority-fact"), isDone);
+  // A done to-do has no due date either.
+  setHidden(part(body, ".facts"), isDone);
   // The card has no room for the date in brackets, and the name Due says the rest.
   if (near) {
     if (due) {
@@ -99,7 +101,7 @@ function updateFacts(card: HTMLElement) {
   } else {
     setText(far.due, due?.short ?? "");
     setAttribute(far.due, "data-level", due?.level ?? "");
-    setText(far.priority, PRIORITY_MARKS[todo.priority]?.label ?? todo.priority);
+    setText(far.priority, (PRIORITY_MARKS[todo.priority] ?? PRIORITY_MARKS.P2).label);
     updateStepLine(far.line, todo);
   }
 }
@@ -145,7 +147,10 @@ function updateBoardCard(element: HTMLElement, todo: WorkedTodo, context: DrawCo
   const link = part<HTMLAnchorElement>(element, "a");
   link.href = `#${todo.id}`;
   setText(link, todo.title);
-  element.dataset.todo = todo.id;
+  // A write of the same value makes the menus in the card read their theme again (RES-005).
+  if (element.dataset.todo !== todo.id) {
+    element.dataset.todo = todo.id;
+  }
   element.toggleAttribute("data-refused", todo.id === context.refused?.id);
   shows.set(element, { todo, context });
   updateFacts(element);

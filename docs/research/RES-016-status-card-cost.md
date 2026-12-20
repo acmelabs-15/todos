@@ -28,6 +28,7 @@ Every part of the design system costs about as much as a menu did in RES-005, so
 ## Follow-ups
 
 - The design system could connect its parts more cheaply, as RES-005 and RES-006 ask too. Then a far card could use the real parts again.
+- The group's pass is reported as https://github.com/acmelabs-15/design-system/issues/29. Once it is gone, "Prev" and "Next" can stand in `acme-group` again.
 
 ## Next action
 

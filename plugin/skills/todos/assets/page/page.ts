@@ -22,7 +22,7 @@ import { drawDetail } from "./detail-view";
 import { redrawDialogs } from "./dialog";
 import { follow } from "./documents";
 import type { About } from "./documents";
-import { $, focusTodo, part, PHONE, setText } from "./dom";
+import { $, focusTodo, followBands, part, setText } from "./dom";
 import type { Openable } from "./dom";
 import { effectsOf } from "./effects";
 import { followExport } from "./export-dialog";
@@ -394,7 +394,7 @@ function followPerson() {
     open,
   });
   addEventListener("hashchange", followAddress);
-  matchMedia(PHONE).addEventListener("change", draw);
+  followBands(draw);
   $("view").addEventListener("acme-change", (event) =>
     chooseView((event as CustomEvent<{ value: View }>).detail.value),
   );

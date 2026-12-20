@@ -7,7 +7,8 @@
 import { keyOf } from "../../scripts/todo-rules";
 import type { WorkedTodo } from "../../scripts/todo-rules";
 import type { DrawContext, TodoActions } from "./context";
-import { h, keyedParts, noted, part, setAttribute, setText } from "./dom";
+import { BANDS, h, isAtLeast, keyedParts, noted, part, setAttribute, setText } from "./dom";
+import type { Band } from "./dom";
 import { activeStep, jump, next as goOn, previous as goBack } from "./moves";
 import { tellPointed } from "./tooltips";
 
@@ -19,8 +20,8 @@ type Section = {
   toggle: Toggle;
   /** A card shows another to-do once its own scrolls away, and brings back what was open. */
   isOnCard: boolean;
-  /** Puts the buttons where they belong, and says where that is. */
-  place: () => Place;
+  /** Puts the buttons where they belong. */
+  place: () => void;
   /** The to-do that it shows now. */
   todo?: WorkedTodo;
 };
@@ -100,26 +101,19 @@ const isOpen = (root: HTMLElement) => noted(sections, root).toggle.expanded;
 /** Where the buttons stand: in the heading as two arrows, or after the steps as two buttons with words. */
 export type Place = "heading" | "content";
 
-/** The width from which each band of the design system starts, in rem (`defaultBreakpoints` of 0.3.3). */
-const BANDS = { compact: 0, medium: 37.5, expanded: 52.5, large: 75, extraLarge: 100 } as const;
-
 /**
  * Where the buttons stand, as the design system's layout components take a responsive
  * value: one place, or a place for each band, which holds from that band's width up.
  */
-export type Places = Place | Partial<Record<keyof typeof BANDS, Place>>;
+export type Places = Place | Partial<Record<Band, Place>>;
 
 /** The place for the width of the screen now. */
 export function placeFor(places: Places): Place {
   if (typeof places === "string") {
     return places;
   }
-  const fitting = Object.entries(BANDS).filter(
-    ([band, from]) =>
-      places[band as keyof typeof BANDS] && matchMedia(`(min-width: ${from}rem)`).matches,
-  );
-  const [band] = fitting.at(-1) ?? ["compact"];
-  return places[band as keyof typeof BANDS] ?? "heading";
+  const fitting = (Object.keys(BANDS) as Band[]).filter((band) => places[band] && isAtLeast(band));
+  return places[fitting.at(-1) ?? "compact"] ?? "heading";
 }
 
 /**
@@ -127,14 +121,14 @@ export function placeFor(places: Places): Place {
  * first open, because they are hidden while the steps are closed and a board has
  * many cards (RES-016).
  */
-function placeMovers(root: HTMLElement, actions: TodoActions, places: Places): Place {
+function placeMovers(root: HTMLElement, actions: TodoActions, places: Places) {
   const place = placeFor(places);
   root.dataset.buttons = place;
   const old = root.querySelector(".movers");
   // The arrows stand in the heading, and the buttons with words after the steps.
   const isPlaced = old && Boolean(old.closest(".steps-head")) === (place === "heading");
   if (isPlaced || (place === "content" && !old && !isOpen(root))) {
-    return place;
+    return;
   }
   old?.remove();
   if (place === "heading") {
@@ -142,7 +136,6 @@ function placeMovers(root: HTMLElement, actions: TodoActions, places: Places): P
   } else {
     part(root, "acme-collapsible-content").append(createWordButtons(mover(root, actions)));
   }
-  return place;
 }
 
 /** The list decides which step is active, so the stepper only asks. */
@@ -185,7 +178,7 @@ const createStepLine = () =>
   );
 
 /** The buttons stand in the heading, and on a phone after the steps. */
-const IN_HEADING: Places = { compact: "content", medium: "heading" };
+const DEFAULT_PLACES: Places = { compact: "content", medium: "heading" };
 
 /**
  * In the detail view the steps start open, and stay as the person left them from one
@@ -193,7 +186,7 @@ const IN_HEADING: Places = { compact: "content", medium: "heading" };
  */
 export function createSteps(
   actions: TodoActions,
-  { inDetail = false, buttons = IN_HEADING }: { inDetail?: boolean; buttons?: Places } = {},
+  { inDetail = false, buttons = DEFAULT_PLACES }: { inDetail?: boolean; buttons?: Places } = {},
 ) {
   const content = h("acme-collapsible-content");
   const root = h(
@@ -286,16 +279,18 @@ function updateMovers(
 }
 
 /** The heading of the steps: the bold name, and the words of the active step. Nothing without steps. */
+const describeStep = (todo: WorkedTodo, step: WorkedTodo["steps"][number]) => {
+  const active = todo.steps.indexOf(step);
+  return {
+    active,
+    name: `Step ${active + 1} of ${todo.steps.length}${step.done ? ", done" : ""}`,
+    text: step.text,
+  };
+};
+
 function stepLineOf(todo: WorkedTodo) {
   const step = activeStep(todo);
-  const active = step ? todo.steps.indexOf(step) : -1;
-  return (
-    step && {
-      active,
-      name: `Step ${active + 1} of ${todo.steps.length}${step.done ? ", done" : ""}`,
-      text: step.text,
-    }
-  );
+  return step && describeStep(todo, step);
 }
 
 export function updateStepLine(line: HTMLElement, todo: WorkedTodo) {

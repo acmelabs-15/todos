@@ -950,13 +950,13 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 ## Task 53: Give a card in the Status view the facts and the steps of a list card
 
-**Description:** A card in the Status view gets the parts of a card in the List view, in the same order: the title, the due date and the priority as a data list, and the steps (DEC-062). The steps part places its buttons by a responsive option, so that the narrow card has them after its steps (DEC-064). The steps are the part that a list card and the detail view already share, so the Status view's own steps go away. A card far from what is in sight keeps a plain priority badge and a plain line for its step until it comes near (RES-005).
+**Description:** A card in the Status view gets the parts of a card in the List view, in the same order: the title, the due date and the priority as a data list, and the steps (DEC-062). The steps part places its buttons by a responsive option, so that the narrow card has them after its steps (DEC-064). The steps are the part that a list card and the detail view already share, so the Status view's own steps go away. A card far from what is in sight is plain HTML of the same height until it comes near (RES-005, RES-016).
 
 **Acceptance criteria:**
 - [ ] A card shows Due and Priority as a data list, the due date without the date in brackets, and the priority as a menu. A fact the to-do lacks is left out, and so is the data list when both are.
 - [ ] Under them stands the same steps part as on a list card, with "Step 2 of 3" and the step's words across the whole width. A to-do without steps shows no steps.
 - [ ] The steps part takes an option for where its buttons go, with responsive values (DEC-064). In the heading they are the joined arrows; in the content they are "Prev" and "Next" (on the last step "Complete"), outline buttons side by side and not joined, as wide as their words, left after the steps and hidden while the steps are closed. A status card has them in the content; a list card and the detail view in the heading, and in the content on a phone.
-- [ ] A card far from what is in sight shows the same facts and the same step line as text and badges, and gets the menu and the steps when it comes near, as before.
+- [ ] A card far from what is in sight shows the same facts and the same step line as plain text of the same height, and gets the data list, the menu and the steps when it comes near.
 
 **Verification:**
 - [ ] Tests pass: `bun test plugin/skills/todos/assets/page`
