@@ -1,5 +1,11 @@
 # @acmelabs/todos
 
+## 0.5.1
+
+### Patch Changes
+
+- [#25](https://github.com/acmelabs-15/todos/pull/25) [`8b7a135`](https://github.com/acmelabs-15/todos/commit/8b7a13580d41ee6b83f2c1fc3ed1d275e8ade959) - The page now loads version 0.3.5 of the ACMElabs design system, which was 0.3.3. The page looks and works as before.
+
 ## 0.5.0
 
 ### Minor Changes
