@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "todos",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "source": "./plugin",
       "description": "Keeps a to-do list as one interactive claude.ai page that you and Claude both change, in any chat or by voice.",
       "license": "MIT"
