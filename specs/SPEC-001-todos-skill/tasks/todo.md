@@ -996,6 +996,53 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** L
 
+## Task 56: Stamp a list, and upgrade it before any change
+
+**Description:** The script stamps each list it builds a page for, and brings an older list up to date before anything else (DEC-066). `meta/stamp` holds the format of the documents, a whole number, and a fingerprint of the built page. A new command `upgrade` reads the saved collections and says what to do: `none`, `page` (the page differs: it writes the new page and stamp), `documents` (it runs the format steps from the stored format to the current one, with their backups, and then does `page`), or `skill` (the format is newer than the script knows: it writes nothing and exits with an error). `change`, `restore` and `page` refuse a list that isn't up to date, and name `upgrade`.
+
+**Acceptance criteria:**
+- [ ] A list without `meta/stamp` counts as format 1. `upgrade` on it writes the new page and the first stamp, and no other document.
+- [ ] `upgrade` says `none` for a list whose stamp matches, and `page` only when the built page's fingerprint differs from the stamp's.
+- [ ] A list with a newer format than the script knows gets `skill`, and no command writes to it. `change`, `restore` and `page` refuse a list that isn't up to date and name `upgrade`; `read`, `export` and `history` still work.
+- [ ] Format steps run in order from the stored format, each safe to run twice, with backups and no History entry. The step list is empty in this release, and a test step proves the order.
+- [ ] `references/list-format.md` describes `meta/stamp`, and its examples pass the tests that read them.
+
+**Verification:**
+- [ ] Tests pass: `bun test plugin/skills/todos/scripts`
+- [ ] `bun run check` passes
+- [ ] Manual check: `upgrade` on the saved collections of the sample list, before and after a stamp
+
+**Files likely touched:**
+- `plugin/skills/todos/scripts/upgrade.ts`, `plugin/skills/todos/scripts/__tests__/upgrade.test.ts`
+- `plugin/skills/todos/scripts/todo-list.ts`, `plugin/skills/todos/scripts/__tests__/todo-list.test.ts`
+- `plugin/skills/todos/scripts/documents.ts`, `plugin/skills/todos/scripts/build-page.ts`
+- `plugin/skills/todos/references/list-format.md`
+
+**Scope:** M
+
+## Task 57: Tell the agent to upgrade first, and guard a newer format in the page
+
+**Description:** The skill tells the agent to run `upgrade` after it saves the list and before anything else, and to do what it says: publish the page over the same artifact with the capabilities of a new one, write the stamp, or ask for the newest release (DEC-066). This replaces "They want the newest page". A page built from now on reads `meta/stamp`, and when the format is newer than it knows, it shows a message and writes nothing.
+
+**Acceptance criteria:**
+- [ ] `SKILL.md` has the upgrade as the first step of every run with a list, with the exact command, and no other place renews a page.
+- [ ] A page whose list has a newer format shows a message that names the newest release, and its actions write nothing.
+- [ ] An eval case has an older list and a request for a change, and the agent upgrades first.
+- [ ] What publishing over the same artifact does to a page that is open is tried on a throwaway page and written down.
+
+**Verification:**
+- [ ] Tests pass: `bun test plugin/skills/todos`
+- [ ] `bun run check` passes, also `check:skill`
+- [ ] Manual check: in `bun run preview`, a list with a newer format shows the message and refuses a change
+
+**Files likely touched:**
+- `plugin/skills/todos/SKILL.md`
+- `plugin/skills/todos/assets/page/documents.ts`, `plugin/skills/todos/assets/page/messages.ts`, `plugin/skills/todos/assets/page/page.ts`
+- `evals/cases/`
+- `.changeset/`
+
+**Scope:** M
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.
