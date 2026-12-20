@@ -996,6 +996,26 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Scope:** L
 
+## Task 55: Turn the arrow of a closed lane
+
+**Description:** A lane's button in the Status view shows an arrow that points down while the lane is open and right while it is closed. The arrow never turned, because the design system's button takes `aria-expanded` off its own element, where the page's styles look for it (RES-018). The button now carries `data-closed`, in the table's heading and in the lane bar.
+
+**Acceptance criteria:**
+- [x] The arrow points right while a lane is closed and down while it is open, in the table's heading and in the lane bar.
+- [x] With reduced motion, the arrow turns without a transition.
+
+**Verification:**
+- [x] Tests pass: `bun test plugin/skills/todos/assets/page`
+- [x] `bun run check` passes, apart from the 4 failures that main has too
+- [x] Manual check: in `bun run preview`, close and open a lane from its heading and from the lane bar, also with reduced motion
+
+**Files likely touched:**
+- `plugin/skills/todos/assets/page/board.ts`
+- `plugin/skills/todos/assets/page/page.css`
+- `plugin/skills/todos/assets/page/__tests__/board.test.ts`
+
+**Scope:** XS
+
 ## Task 56: Stamp a list, and upgrade it before any change
 
 **Description:** The script stamps each list it builds a page for, and brings an older list up to date before anything else (DEC-066). `meta/stamp` holds the format of the documents, a whole number, and a fingerprint of the built page. A new command `upgrade` reads the saved collections and says what to do: `none`, `page` (the page differs: it writes the new page and stamp), `documents` (it runs the format steps from the stored format to the current one, with their backups, and then does `page`), or `skill` (the format is newer than the script knows: it writes nothing and exits with an error). `change` and `restore` refuse a list that isn't up to date, and name `upgrade`. `page` writes a new list's first stamp.
