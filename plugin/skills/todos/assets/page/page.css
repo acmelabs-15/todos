@@ -316,7 +316,7 @@ acme-flow-node::part(node) {
 }
 [data-todo]
   acme-card
-  :is(.badge-menus, .priority-menu, acme-collapsible-trigger, acme-show-more, acme-steps, .movers),
+  :is(.badge-menus, .priority-menu, acme-collapsible-trigger, acme-steps, .movers),
 .node :is(.status-menu, .priority-menu) {
   position: relative;
   z-index: 1;
@@ -375,14 +375,19 @@ acme-badge[variant="blue"]::part(root)::before {
   font-variant-numeric: tabular-nums;
 }
 /* The stack's gap makes the space between the parts of a card. The steps take back the padding that their heading brings. */
-.todo .steps {
+:is(.todo, .board li) .steps {
   margin-block: -6px;
 }
-.todo acme-data-list > dl {
+/* Names stay beside their facts, where the component would stack them in a card this narrow. */
+:is(.todo, .board li) acme-data-list > dl {
   grid-template-columns: 6rem minmax(0, 1fr);
 }
-.todo acme-data-list > dl > div > dd {
+:is(.todo, .board li) acme-data-list > dl > div > dd {
   grid-column: 2;
+}
+/* A card in the Status view is narrow. Its names take only the room they need, which leaves enough for a due date with its year. */
+.board li acme-data-list > dl {
+  grid-template-columns: max-content minmax(0, 1fr);
 }
 /* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
 .steps-head,
@@ -415,18 +420,20 @@ acme-badge[variant="blue"]::part(root)::before {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
-.steps > .movers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 6px 8px;
+/* After the steps, the two buttons stand at the left, each as wide as its words (DEC-064). */
+/* The stepper above them takes back 12 px under itself, so this leaves 12 px between the last step and the buttons. */
+acme-collapsible-content > .movers {
+  margin: 24px 0 0 -8px;
 }
-/* As a block it has no space for a line under it, so it stands in the middle like the arrows. */
+/* As a block it has no space for a line under it, so it stands in the middle like the arrows. Without the arrows it has the whole width. */
 .steps .step-line {
   display: block;
   max-width: calc(100% - 76px);
 }
-.steps .text {
+.steps[data-buttons="content"] .step-line {
+  max-width: 100%;
+}
+.step-line .text {
   color: var(--text-2);
 }
 /* Every section is named the same way: its name in bold, and the rest lighter. */
@@ -472,7 +479,7 @@ acme-collapsible-trigger::part(trigger) {
   padding-inline: 8px;
 }
 /* On a card the steps take less room than in the detail view. */
-.todo acme-collapsible-trigger::part(trigger) {
+:is(.todo, .board li) acme-collapsible-trigger::part(trigger) {
   min-height: 36px;
   padding-block: 6px;
 }
@@ -488,7 +495,7 @@ acme-steps::part(root) {
 /* When the board needs more width than it gets, it scrolls by itself. */
 /* The space around the table's columns goes into the margins, so that its edges line up with the toolbar. */
 .board {
-  /* The last line of a card needs this for "10 of 12 steps" and the widest priority. Four of them fit beside the sidebar. */
+  /* A card needs this for its facts: the name Priority and the widest due date. Four of them fit beside the sidebar. */
   --column: 15.125rem;
   /* Three of these fill the row. With fewer, a card keeps the size of a card. */
   --widest-column: 20.5rem;
@@ -517,7 +524,7 @@ acme-steps::part(root) {
 .board-head {
   position: sticky;
   top: calc(var(--bar-h) + 56px);
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   background: var(--ds-background-100);
 }
@@ -572,6 +579,17 @@ acme-steps::part(root) {
 }
 .count {
   font-variant-numeric: tabular-nums;
+}
+/* The heading of the lane in sight stays under the names of the columns until the next one pushes it out (DEC-065). It takes no room of its own, and slides under the names when it is pushed. */
+.lane-bar {
+  position: sticky;
+  top: calc(var(--bar-h) + 56px + var(--board-head, 44px));
+  z-index: 1;
+  height: 0;
+}
+.lane-bar > div {
+  padding: 4px 8px;
+  background: var(--ds-background-100);
 }
 .lane th {
   padding: 16px 0 4px;
@@ -647,20 +665,20 @@ acme-steps::part(root) {
 .board li[data-dragged] {
   opacity: 0.4;
 }
-.board td .more {
-  margin-top: 8px;
-}
 /* A to-do that was just refused a status, as long as the message about it is open. A card draws its border as a shadow. */
 [data-todo][data-refused] acme-card::part(root) {
   box-shadow: 0 0 0 1px var(--ds-red-700);
 }
+/* Only the cards near the screen are in a group's column, each at its place in all of them (DEC-065). */
 .board ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.board ul > li {
+  position: absolute;
+  inset-inline: 0;
 }
 .board acme-card {
   --acme-card-padding: 16px;
@@ -669,63 +687,6 @@ acme-steps::part(root) {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-/* The due date has a line of its own over the steps, and the priority stands at the end of the last line. */
-.board-card-facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  row-gap: 2px;
-  margin-top: 8px;
-  font-size: 0.8125rem;
-  color: var(--text-2);
-}
-.board-card-facts > div {
-  display: contents;
-  white-space: nowrap;
-}
-.due {
-  grid-column: 1 / -1;
-}
-/* Without steps it stands beside the priority, with the same middle. */
-.due:has(+ [hidden]) {
-  grid-column: auto;
-  line-height: 24px;
-}
-/* As high as the menu and the button that come to it when the card is near. */
-.board-card-facts .progress {
-  line-height: 24px;
-}
-.due[data-level="urgent"] {
-  color: var(--ds-red-900);
-  font-weight: 500;
-}
-.due[data-level="close"] {
-  color: var(--ds-amber-900);
-  font-weight: 500;
-}
-.board-card-facts acme-badge {
-  flex: none;
-}
-/* How many steps are done is a line like the due date, so its words line up with the others. */
-.board-steps acme-show-more {
-  justify-self: start;
-  max-width: none;
-  margin-inline: -7px;
-}
-.board-steps acme-show-more::part(root) {
-  color: var(--text-2);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-.board-steps acme-steps {
-  margin-top: 8px;
-}
-.board-steps .movers {
-  display: grid;
-  justify-content: end;
-  margin-top: 8px;
-}
-
 .map acme-flow-diagram {
   --acme-flow-node-gap: 24;
   --acme-flow-layer-gap: 40;
@@ -1157,10 +1118,6 @@ footer a {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 16px;
-  }
-  /* The step's name takes the whole line. Its buttons have words here, and stand at the end of the steps. */
-  .steps .step-line {
-    max-width: 100%;
   }
   /* As wide as the cards. A message needs that to keep its buttons in one row. */
   #toasts::part(viewport) {

@@ -5,7 +5,10 @@ import { $ } from "bun";
 import { exportFile } from "../../assets/page/export-file";
 import { versionsIn } from "../backups";
 import { listDocuments } from "../documents";
+import { FORMAT } from "../format";
 import { workOut } from "../todo-rules";
+import { pageFingerprint } from "../upgrade";
+import type { Stamp } from "../upgrade";
 import { picnicList } from "./fixtures/lists";
 
 const skill = `${import.meta.dir}/../..`;
@@ -61,6 +64,12 @@ const savedBy = (documents: Record<string, object>, collection: string) =>
     )
     .join("\n");
 
+/** The stamp of a list that this release brought up to date. */
+const currentStamp = async (): Promise<Stamp> => ({
+  format: FORMAT,
+  page: await pageFingerprint(),
+});
+
 test("read puts saved documents together as the list that page made them from", async () => {
   const documents = listDocuments(picnicList());
   const meta = await saved("meta.txt", savedBy(documents, "meta"));
@@ -72,7 +81,8 @@ test("read puts saved documents together as the list that page made them from", 
   const { files } = JSON.parse((await run(["page", path, "again"])).out) as {
     files: { path: string; file_path: string }[];
   };
-  for (const { path: name, file_path } of files) {
+  // The stamp is no document of the list. Its own test checks it.
+  for (const { path: name, file_path } of files.filter(({ path: each }) => each !== "meta/stamp")) {
     const data = await Bun.file(file_path).json();
     const [collection, id] = name.split("/");
     // Each to-do comes with its first backup.
@@ -185,6 +195,7 @@ test("page writes the page and its data, and prints the database calls", async (
     title: "Water the tomatoes",
     steps: { "T-003.1": { text: "Fill the can", done: false, order: 1 } },
   });
+  expect(await Bun.file(fileOf(out, "meta/stamp")).json()).toEqual(await currentStamp());
   expect(exitCode).toBe(0);
 });
 
@@ -258,12 +269,111 @@ test("read keeps a to-do with a wrong ID, and check names it", async () => {
 });
 
 /** The files of a database as db_list saves them. */
-async function database(name: string, documents = listDocuments(picnicList())) {
+/** A page's saved database: by default up to date, with the stamp that `upgrade` writes, or with none from before the stamp. */
+async function database(
+  name: string,
+  documents = listDocuments(picnicList()),
+  stamp: Stamp | null | "current" = "current",
+) {
+  const stamped =
+    stamp === null
+      ? documents
+      : { ...documents, "meta/stamp": stamp === "current" ? await currentStamp() : stamp };
   return [
-    await saved(`${name}-meta.txt`, savedBy(documents, "meta")),
-    await saved(`${name}-todos.txt`, savedBy(documents, "todos")),
+    await saved(`${name}-meta.txt`, savedBy(stamped, "meta")),
+    await saved(`${name}-todos.txt`, savedBy(stamped, "todos")),
   ];
 }
+
+const unstamped = (name: string) => database(name, undefined, null);
+
+test("upgrade gives a list from before the stamp the new page and its first stamp, and nothing else", async () => {
+  const { exitCode, out } = await run(["upgrade", "upgraded", ...(await unstamped("old"))]);
+  expect(exitCode).toBe(0);
+  const { upgrade, html, files } = JSON.parse(out);
+  expect(upgrade).toBe("page");
+  expect(await Bun.file(html).text()).toContain("<title>Summer plans</title>");
+  expect(files.map(({ op, path }: { op: string; path: string }) => `${op} ${path}`)).toEqual([
+    "set meta/stamp",
+  ]);
+  expect(await Bun.file(fileOf(out, "meta/stamp")).json()).toEqual(await currentStamp());
+});
+
+test("upgrade leaves a list alone that is up to date", async () => {
+  const { exitCode, out } = await run(["upgrade", "upgraded", ...(await database("current"))]);
+  expect(exitCode).toBe(0);
+  expect(JSON.parse(out)).toEqual({ upgrade: "none" });
+});
+
+test("upgrade changes nothing in a list that is newer than the skill, and neither do change and restore", async () => {
+  const newer = await database("newer", undefined, { format: FORMAT + 1, page: "x" });
+  const { exitCode, out, err } = await run(["upgrade", "upgraded", ...newer]);
+  expect(exitCode).toBe(2);
+  expect(out).toBe("");
+  expect(err).toContain("install the newest release of the skill");
+  for (const args of [
+    ["change", "-", "changed"],
+    ["restore", "restored"],
+  ]) {
+    const refused = await run([...args, ...newer], undefined, '{"T-002": {"done": true}}');
+    expect(refused.exitCode).toBe(2);
+    expect(refused.err).toContain("install the newest release");
+  }
+});
+
+test("upgrade refuses saved files without meta/list, so that it never stamps a list it can't see", async () => {
+  const [, todos] = await database("listless");
+  const { exitCode, err } = await run(["upgrade", "upgraded", todos!]);
+  expect(exitCode).toBe(2);
+  expect(err).toContain("meta/list");
+});
+
+test("upgrade takes the stamp only from meta, and check names one among the to-dos", async () => {
+  const documents = { ...listDocuments(picnicList()), "todos/stamp": { format: 1, page: "x" } };
+  const files = await database("misplaced", documents, null);
+  const { out } = await run(["upgrade", "upgraded", ...files]);
+  const writes = JSON.parse(out).files.map(
+    ({ op, path }: { op: string; path: string }) => `${op} ${path}`,
+  );
+  expect(writes).toEqual(["set meta/stamp"]);
+  expect((await run(["check", ...files])).out).toContain("stamp");
+});
+
+test("a list that changed its title is still up to date", async () => {
+  const documents = listDocuments(picnicList());
+  const renamed = {
+    ...documents,
+    "meta/list": { ...documents["meta/list"], title: "Autumn plans" },
+  };
+  const files = await database("renamed", renamed);
+  const changed = await run(
+    ["change", "-", "changed", ...files],
+    undefined,
+    '{"T-002": {"done": true}}',
+  );
+  expect(changed.exitCode).toBe(0);
+});
+
+test("read, status, history and check work on a list that isn't up to date", async () => {
+  const old = await unstamped("readable");
+  for (const args of [["read"], ["status"], ["history", "2025-05-01T20:00:00Z"], ["check"]]) {
+    expect((await run([...args, ...old])).exitCode).toBe(0);
+  }
+});
+
+test("change and restore refuse a list that upgrade hasn't brought up to date", async () => {
+  const old = await unstamped("stale");
+  const changed = await run(
+    ["change", "-", "changed", ...old],
+    undefined,
+    '{"T-002": {"done": true}}',
+  );
+  expect(changed.exitCode).toBe(2);
+  expect(changed.err).toContain("run upgrade first");
+  const restored = await run(["restore", "restored", ...old]);
+  expect(restored.exitCode).toBe(2);
+  expect(restored.err).toContain("run upgrade first");
+});
 
 test("history prints what happened after a time, the oldest first", async () => {
   const { out } = await run(["history", "2025-05-01T20:00:00Z", ...(await database("since"))]);
@@ -324,6 +434,87 @@ test("restore prints what comes back, and fails when something can't", async () 
   );
   expect((await run(["restore", "restored", ...ruined, part])).exitCode).toBe(1);
   expect((await run(["restore", "restored", ...ruined])).err).toContain("no file has a backup");
+});
+
+test("restore brings back a deleted meta/list, because the stamp beside it says the list is up to date", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("listless.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = await Promise.all(
+    files
+      .filter(({ path }) => path.startsWith("backups/"))
+      .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+  );
+  const gone = await database("gone", documents);
+  const backup = await saved(
+    "listless-backups.txt",
+    savedBy(Object.fromEntries(backups), "backups"),
+  );
+  const { exitCode, out, err } = await run(["restore", "restored", ...gone, backup]);
+  expect(err).toBe("");
+  expect(exitCode).toBe(0);
+  const { files: writes } = JSON.parse(out) as { files: { path: string; file_path: string }[] };
+  const written = writes.find(({ path }) => path === "meta/list");
+  expect(await Bun.file(written!.file_path).json()).toEqual(list);
+});
+
+test("restore brings back only meta/list of an older list that lost it, and says that upgrade comes next (DEC-067)", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("older.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = await Promise.all(
+    files
+      .filter(({ path }) => path.startsWith("backups/"))
+      .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+  );
+  const backup = await saved("older-backups.txt", savedBy(Object.fromEntries(backups), "backups"));
+  // An older list, with no stamp, has lost its list, and a to-do is damaged too.
+  const gone = await database("older", { ...documents, "todos/T-002": { title: "Oops" } }, null);
+  expect((await run(["upgrade", "upgraded", ...gone])).err).toContain("meta/list");
+  const { exitCode, out, err } = await run(["restore", "restored", ...gone, backup]);
+  expect(err).toBe("");
+  expect(exitCode).toBe(0);
+  const said = JSON.parse(out) as {
+    restored: { id: string }[];
+    files: { path: string; file_path: string }[];
+    next: string;
+  };
+  expect(said.files.map(({ path }) => path)).toEqual(["meta/list"]);
+  expect(await Bun.file(said.files[0]!.file_path).json()).toEqual(list);
+  expect(said.restored.map(({ id }) => id)).toEqual(["list"]);
+  expect(said.next).toContain("upgrade");
+  // A list that is newer than the skill stays refused, also without its list.
+  const newer = await database("newer", documents, { format: FORMAT + 1, page: "x" });
+  expect((await run(["restore", "restored", ...newer, backup])).err).toContain(
+    "install the newest release",
+  );
+});
+
+test("restore of a lost meta/list before the upgrade refuses IDs and names a missing backup (DEC-067)", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("old-page.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = Object.fromEntries(
+    await Promise.all(
+      files
+        .filter(({ path }) => path.startsWith("backups/"))
+        .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+    ),
+  );
+  // A stamp with the current format and an older page: not up to date either.
+  const gone = await database("old-page", documents, { format: FORMAT, page: "older" });
+  const backup = await saved("old-page-backups.txt", savedBy(backups, "backups"));
+  const { out } = await run(["restore", "restored", ...gone, backup]);
+  expect(await Bun.file(JSON.parse(out).files[0].file_path).json()).toEqual(list);
+  const ids = await run(["restore", "restored", ...gone, backup, "T-001"]);
+  expect(ids.err).toContain("restore without IDs, then run upgrade");
+  const { "backups/list": _, ...others } = backups;
+  const without = await saved("no-list-backup.txt", savedBy(others, "backups"));
+  const missing = await run(["restore", "restored", ...gone, without]);
+  expect(missing.err).toContain("the saved backups have no version of it");
 });
 
 const ADDRESS = "https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000";

@@ -31,7 +31,7 @@ export const CLOSE_DAYS = 3;
 export type Due = {
   /** Such as "Mon, Dec 21", after a nearer word for a day that is close or late: "Today (Fri, Dec 18)". */
   text: string;
-  /** The same in a few words, for a small card: "Due today". */
+  /** The same without the date, for the narrow card of the Status view: "Today". A date that is not close is only the date. */
   short: string;
   /** Urgent is today or late. Close is up to `CLOSE_DAYS` before it. */
   level: "urgent" | "close" | "later";
@@ -49,16 +49,16 @@ export function dueOf(
   const days = daysUntil(due, today);
   // A done to-do is no longer late.
   if (status === "Done" || days > CLOSE_DAYS) {
-    return { text: date, short: `Due ${date}`, level: "later" };
+    return { text: date, short: date, level: "later" };
   }
   if (days > 1) {
-    return { text: `In ${days} days (${date})`, short: `Due in ${days} days`, level: "close" };
+    return { text: `In ${days} days (${date})`, short: `In ${days} days`, level: "close" };
   }
   if (days === 1) {
-    return { text: `Tomorrow (${date})`, short: "Due tomorrow", level: "close" };
+    return { text: `Tomorrow (${date})`, short: "Tomorrow", level: "close" };
   }
   if (days === 0) {
-    return { text: `Today (${date})`, short: "Due today", level: "urgent" };
+    return { text: `Today (${date})`, short: "Today", level: "urgent" };
   }
   const late = days === -1 ? "1 day late" : `${-days} days late`;
   return { text: `${late} (${date})`, short: late, level: "urgent" };

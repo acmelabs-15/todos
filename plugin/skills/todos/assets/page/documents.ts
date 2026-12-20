@@ -5,6 +5,7 @@
 import { readListDocument, readTodoDocument } from "../../scripts/documents";
 import type { Stored } from "../../scripts/documents";
 import { fillList } from "../../scripts/fill-list";
+import { formatOf } from "../../scripts/format";
 import { isDate, isStepId, isTodoId, PRIORITIES } from "../../scripts/list";
 import type { Entry, List, Todo } from "../../scripts/list";
 import { blockerProblems, isAhead, isTime, isTimeZone } from "../../scripts/list-problems";
@@ -76,6 +77,8 @@ type Handlers = {
   /** Each comes with what stands in the database, for the backups. */
   about: (about: About, data: Stored["data"]) => void;
   todos: (read: Todos, stored: Stored[]) => void;
+  /** The format of the list, from `meta/stamp` (DEC-066). */
+  format: (format: number) => void;
   failed: (error: Error) => void;
 };
 
@@ -96,7 +99,11 @@ function readSnapshot(snapshot: Snapshot): Read {
 }
 
 /** Reads the whole database, and again each time a part of it changes. */
-export function follow(db: Database, { about, todos, failed }: Handlers) {
+export function follow(db: Database, { about, todos, format, failed }: Handlers) {
+  db.doc("meta/stamp").onSnapshot(
+    (snapshot) => format(formatOf(snapshot.exists ? snapshot.data() : undefined)),
+    failed,
+  );
   db.doc("meta/list").onSnapshot(
     (snapshot) => snapshot.exists && about(readAbout(snapshot.data()), snapshot.data()),
     failed,

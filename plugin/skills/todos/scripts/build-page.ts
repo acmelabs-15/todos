@@ -89,7 +89,6 @@ const COMPONENTS = [
   "segmented-control-item",
   "select",
   "sell-icon",
-  "show",
   "show-more",
   "sidebar",
   "sidebar-content",
