@@ -1024,6 +1024,12 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 
 **Description:** The skill tells the agent to run `upgrade` after it saves the list and before anything else, and to do what it says: publish the page over the same artifact with the capabilities of a new one, write the stamp, or ask for the newest release (DEC-066). This replaces "They want the newest page". A page built from now on reads `meta/stamp`, and when the format is newer than it knows, it shows a message and writes nothing.
 
+What task 56 left for this one:
+- `scripts/upgrade.ts` uses `Bun.Glob` and `Bun.CryptoHasher`, so the page can't import it. Put `FORMAT` in a module without Bun APIs that both import.
+- `upgrade` prints `next`: publish `html` over the same artifact, then hand the files to the database, the stamp last. Its results are `none`, `page`, `documents` and `skill` (exit 2). `change` and `restore` refuse a list that isn't up to date.
+- The page reads only `meta/list` and `todos` today (`assets/page/documents.ts:100`), so it needs its own subscription to `meta/stamp`.
+- Trying a republish over an open page needs a page open on claude.ai, so it may need Peter.
+
 **Acceptance criteria:**
 - [ ] `SKILL.md` has the upgrade as the first step of every run with a list, with the exact command, and no other place renews a page.
 - [ ] A page whose list has a newer format shows a message that names the newest release, and its actions write nothing.
