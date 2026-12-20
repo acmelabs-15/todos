@@ -1125,6 +1125,8 @@ What task 56 left for this one:
 
 **Scope:** S
 
+Its pull request merges only after the release of task 60, which stands on the branch `todos-at-todos-moves` with its own records. When this branch moves onto `main` then, it keeps what `main` has of DEC-068, DEC-030 and task 60.
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.
