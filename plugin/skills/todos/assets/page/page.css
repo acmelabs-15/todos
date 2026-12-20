@@ -385,9 +385,9 @@ acme-badge[variant="blue"]::part(root)::before {
 :is(.todo, .board li) acme-data-list > dl > div > dd {
   grid-column: 2;
 }
-/* A card in the Status view has only two short names, and needs the room for its badges. */
+/* A card in the Status view is narrow. Its names take only the room they need, which leaves enough for a due date with its year. */
 .board li acme-data-list > dl {
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
 }
 /* The steps stand the same on a card and in a detail. Their two buttons stand over the heading, before its arrow. */
 .steps-head,
