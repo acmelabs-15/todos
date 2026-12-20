@@ -728,7 +728,7 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 - [x] The dialog has the method, the format and the to-dos with checkboxes under their categories, all on at first
 - [x] The header shows a spinner, and then a message that stays, with a button to try again after a failure
 - [x] Both files have the list as an epic with the artifact's ID, its to-dos as tasks and their steps as sub-tasks
-- [ ] A file that Peter saved from a page of claude.ai opens as it should
+- [x] A file that Peter saved from a page of claude.ai opens as it should
 - [ ] Jira takes the CSV file, with the parents and the blockers
 
 **Verification:**
