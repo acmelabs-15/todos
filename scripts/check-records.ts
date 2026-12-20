@@ -80,7 +80,7 @@ export function recordProblems({
 
 const SPEC = "specs/SPEC-001-todos-skill";
 /** Decisions about how people work on the repository, which no spec builds. */
-const APART = new Set(["DEC-063"]);
+const APART = new Set(["DEC-063", "DEC-069"]);
 const GUIDES = [
   "README.md",
   "AGENTS.md",

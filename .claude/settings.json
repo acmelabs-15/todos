@@ -1,6 +1,7 @@
 {
   "enabledPlugins": {
-    "brain@acmelabs": true
+    "brain@acmelabs": true,
+    "marketplace@acmelabs": true
   },
   "extraKnownMarketplaces": {
     "acmelabs": {
