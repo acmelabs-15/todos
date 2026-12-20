@@ -492,6 +492,31 @@ test("restore brings back only meta/list of an older list that lost it, and says
   );
 });
 
+test("restore of a lost meta/list before the upgrade refuses IDs and names a missing backup (DEC-067)", async () => {
+  const { "meta/list": list, ...documents } = listDocuments(picnicList());
+  const { files } = JSON.parse(
+    (await run(["page", await saved("old-page.json", picnicList()), "first"])).out,
+  ) as { files: { path: string; file_path: string }[] };
+  const backups = Object.fromEntries(
+    await Promise.all(
+      files
+        .filter(({ path }) => path.startsWith("backups/"))
+        .map(async ({ path, file_path }) => [path, await Bun.file(file_path).json()] as const),
+    ),
+  );
+  // A stamp with the current format and an older page: not up to date either.
+  const gone = await database("old-page", documents, { format: FORMAT, page: "older" });
+  const backup = await saved("old-page-backups.txt", savedBy(backups, "backups"));
+  const { out } = await run(["restore", "restored", ...gone, backup]);
+  expect(await Bun.file(JSON.parse(out).files[0].file_path).json()).toEqual(list);
+  const ids = await run(["restore", "restored", ...gone, backup, "T-001"]);
+  expect(ids.err).toContain("restore without IDs, then run upgrade");
+  const { "backups/list": _, ...others } = backups;
+  const without = await saved("no-list-backup.txt", savedBy(others, "backups"));
+  const missing = await run(["restore", "restored", ...gone, without]);
+  expect(missing.err).toContain("the saved backups have no version of it");
+});
+
 const ADDRESS = "https://claude.ai/artifact/0a1b2c3d-0000-4000-8000-000000000000";
 
 test.each(["csv", "json"] as const)(

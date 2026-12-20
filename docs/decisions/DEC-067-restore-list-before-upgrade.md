@@ -10,7 +10,7 @@ from: user
 evidence: [RES-017]
 decided: 2026-12-20 by Peter
 ---
-# DEC-067: Restore brings back a lost list before the upgrade
+# DEC-067: Restore brings back a lost meta/list before the upgrade
 
 DEC-066 lets nothing change a list before `upgrade` has brought it up to date. That left one list with no way back: an older one, with no `meta/stamp`, whose `meta/list` is gone. `upgrade` needs `meta/list`, and `restore` refused until `upgrade` had run. Peter decided that `restore` may bring back `meta/list` from its backup before `upgrade`, when `meta/list` is gone, and nothing else.
 
@@ -23,5 +23,5 @@ This changes one rule of DEC-066: `restore` refuses a list that isn't up to date
 
 ## Consequences
 
-- `restore` on such a list writes `meta/list` alone, with its backup when it is an older version, and says that `upgrade` comes next.
+- `restore` on such a list writes `meta/list` alone, with its backup when it is an older version, and says that `upgrade` comes next. It refuses IDs there, and names a `meta/list` that has no backup.
 - A list that is newer than the skill is still refused, also without `meta/list`.
