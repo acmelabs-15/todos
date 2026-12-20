@@ -218,7 +218,7 @@ function drawColumn(
     estimateSize: () => GUESS,
     scrollMargin: top(list),
     gap: GAP,
-    overscan: 2,
+    overscan: 1,
     rangeExtractor(range) {
       let indexes = defaultRangeExtractor(range);
       for (const held of heldIndexes(list, todos)) {
