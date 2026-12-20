@@ -948,6 +948,23 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Verification:**
 - [x] `bun run check` passes
 
+## Task 60: Tell people on todos@todos to move, one release before task 59
+
+**Description:** People on `todos@todos` follow the tag `latest` of this repository. Once task 59 removes the marketplace file, their update fails, and they never see a release that tells them to move. So one release goes out first with the file still there: its marketplace entry says that todos has moved to `todos@acmelabs`, and a changeset gives the commands (DEC-068). It stands on its own branch, cut from `main`, so that it can be released before task 59.
+
+**Acceptance criteria:**
+- [x] The description of the repository's marketplace and of its one plugin name `todos@acmelabs` and `acmelabs-15/marketplace`.
+- [x] A changeset gives the commands to move, one per step.
+
+**Verification:**
+- [x] `bun run validate` passes
+- [x] `bun run check` passes, apart from the failures that main has too
+
+**Files likely touched:**
+- `marketplace.json` in `.claude-plugin/`, `.changeset/`
+
+**Scope:** XS
+
 ## Task 25: Review, release and clean up
 
 **Description:** The review, a release with the new name, and nothing left of the old form.

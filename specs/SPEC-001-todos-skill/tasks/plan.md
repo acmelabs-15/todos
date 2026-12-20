@@ -65,6 +65,7 @@ What the first plan did: Prove the risky part first: a tick that reaches the doc
 - DEC-059: The script prepares a change of Claude with its entry and its backup
 - DEC-060: Lists from other trackers have a reference of their own and no script
 - DEC-061: The organization's rules protect main
+- DEC-068: todos installs from the ACMElabs marketplace only
 
 Peter approved this plan's task sizes, order and split on 2026-12-18. He then asked for tasks 13 and 14 the same day (DEC-008), for task 15 (DEC-012), and for tasks 16 and 17 (DEC-013, DEC-014). He reworked the steps, the details, the blockers, the links and the filter menu while looking at the page (DEC-015, DEC-016), and made what he waits for a kind of blocker (DEC-017). The recent History moved to a drawer, and the sync state to a panel (DEC-018, DEC-019). He renamed the views, and replaced Dates with a way to sort (DEC-020). The status and the priority became menus, a to-do can do without steps, and opening one again asks about the rest (DEC-023, DEC-024, DEC-025). Those changes are in the blocks of tasks 02, 03, 04, 13, 14 and 16.
 
@@ -135,6 +136,7 @@ This table holds the only status of each task; its block in `todo.md` holds the 
 | 50 | Back up every change | task | resolved | 24, 49 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-057, with backups by the page and by Claude on a real page |
 | 51 | Restore a damaged list in its own page | task | resolved | 24, 50 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-058, with a ruined and a deleted to-do brought back on a real page |
 | 52 | Make the JSON export whole, and read it back | task | resolved | 24, 48 | 150bf6b092b2d03b92ea8b24698adf569f540afd; DEC-056, with the round trip of a list that has every fact |
+| 60 | Tell people on todos@todos to move, one release before task 59 | task | resolved | — | the commit that adds this row, on `todos-at-todos-moves`; `bun run validate` passed on the marketplace and the plugin; five-axis review, its findings fixed |
 
 ## Parallel waves
 | Wave | Rows |

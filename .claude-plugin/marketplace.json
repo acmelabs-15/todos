@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "todos",
-  "description": "todos, installed straight from its own repository. The ACMElabs marketplace has it too.",
+  "description": "Moved: install todos as todos@acmelabs from acmelabs-15/marketplace. This marketplace gets no more versions after this one.",
   "owner": {
     "name": "Peter Kloss",
     "url": "https://github.com/loriensleafs"
@@ -11,7 +11,7 @@
       "name": "todos",
       "version": "0.3.0",
       "source": "./plugin",
-      "description": "Keeps a to-do list as one interactive claude.ai page that you and Claude both change, in any chat or by voice.",
+      "description": "Moved: install todos@acmelabs from acmelabs-15/marketplace. This is the last version of todos@todos. Keeps a to-do list as one interactive claude.ai page that you and Claude both change, in any chat or by voice.",
       "license": "MIT"
     }
   ]
