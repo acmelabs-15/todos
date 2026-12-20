@@ -1001,16 +1001,16 @@ One block per row of `plan.md`, under the row's number. The row in `plan.md` hol
 **Description:** The script stamps each list it builds a page for, and brings an older list up to date before anything else (DEC-066). `meta/stamp` holds the format of the documents, a whole number, and a fingerprint of the built page. A new command `upgrade` reads the saved collections and says what to do: `none`, `page` (the page differs: it writes the new page and stamp), `documents` (it runs the format steps from the stored format to the current one, with their backups, and then does `page`), or `skill` (the format is newer than the script knows: it writes nothing and exits with an error). `change` and `restore` refuse a list that isn't up to date, and name `upgrade`. `page` writes a new list's first stamp.
 
 **Acceptance criteria:**
-- [ ] A list without `meta/stamp` counts as format 1. `upgrade` on it writes the new page and the first stamp, and no other document.
-- [ ] `upgrade` says `none` for a list whose stamp matches, and `page` only when the built page's fingerprint differs from the stamp's.
-- [ ] A list with a newer format than the script knows gets `skill`, and no command writes to it. `change` and `restore` refuse a list that isn't up to date and name `upgrade`; `read`, `export` and `history` still work. `page` gives a new list its first stamp.
-- [ ] Format steps run in order from the stored format, each safe to run twice, with backups and no History entry. The step list is empty in this release, and a test step proves the order.
-- [ ] `references/list-format.md` describes `meta/stamp`, and its examples pass the tests that read them.
+- [x] A list without `meta/stamp` counts as format 1. `upgrade` on it writes the new page and the first stamp, and no other document.
+- [x] `upgrade` says `none` for a list whose stamp matches, and `page` only when the built page's fingerprint differs from the stamp's.
+- [x] A list with a newer format than the script knows gets `skill`, and no command writes to it. `change` and `restore` refuse a list that isn't up to date and name `upgrade`; `read`, `export` and `history` still work. `page` gives a new list its first stamp.
+- [x] Format steps run in order from the stored format, each safe to run twice, with backups and no History entry. The step list is empty in this release, and a test step proves the order.
+- [x] `references/list-format.md` describes `meta/stamp`, and its examples pass the tests that read them.
 
 **Verification:**
-- [ ] Tests pass: `bun test plugin/skills/todos/scripts`
-- [ ] `bun run check` passes
-- [ ] Manual check: `upgrade` on the saved collections of the sample list, before and after a stamp
+- [x] Tests pass: `bun test plugin/skills/todos/scripts`
+- [x] `bun run check` passes
+- [x] Manual check: `upgrade` on the saved collections of the sample list, before and after a stamp
 
 **Files likely touched:**
 - `plugin/skills/todos/scripts/upgrade.ts`, `plugin/skills/todos/scripts/__tests__/upgrade.test.ts`
