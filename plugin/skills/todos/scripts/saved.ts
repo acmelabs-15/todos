@@ -14,8 +14,12 @@ export class CallError extends Error {
 
 export type SavedDocument = Stored & { version?: number };
 
-/** A page's database as it was saved. */
-export type Database = { documents: SavedDocument[]; backups: SavedDocument[] };
+/** A page's database as it was saved. `stamp` is `meta/stamp`, which says how up to date the list is (DEC-066). */
+export type Database = {
+  documents: SavedDocument[];
+  backups: SavedDocument[];
+  stamp?: SavedDocument;
+};
 
 type Input = { value: unknown } | { database: Database };
 
@@ -69,10 +73,13 @@ async function readInput(paths: string[]): Promise<Input> {
     return list;
   }
   const all = files.filter((file) => Array.isArray(file)).flat();
+  // The stamp stands in meta beside the list, and is neither the list nor a to-do.
+  const stamp = all.find(({ id }) => id === "stamp");
   return {
     database: {
-      documents: all.filter((document) => !isBackup(document)),
+      documents: all.filter((document) => !isBackup(document) && document !== stamp),
       backups: all.filter(isBackup),
+      ...(stamp && { stamp }),
     },
   };
 }

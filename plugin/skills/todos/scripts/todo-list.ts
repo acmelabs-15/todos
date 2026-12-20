@@ -9,13 +9,15 @@ import { versionOf } from "./backups";
 import { buildPage, vendored } from "./build-page";
 import { changeList } from "./change-list";
 import type { Write } from "./change-list";
-import { byTime, listDocuments, withoutBlanks } from "./documents";
+import { byTime, listDocuments, readDocuments, withoutBlanks } from "./documents";
 import { asTodo, isTodoId } from "./list";
 import type { List } from "./list";
 import { checkList, isTime } from "./list-problems";
 import { restoreList } from "./restore-list";
 import { CallError, readDatabase, readList, textOf } from "./saved";
+import type { Database } from "./saved";
 import { openBlockersOf, orderOf, toCheck, workOut } from "./todo-rules";
+import { fingerprint, FORMAT, isUpToDate, upgradeOf } from "./upgrade";
 
 const USAGE = `usage: bun todo-list.ts <command> ...
   check   <list>                                names everything that breaks the format
@@ -28,7 +30,9 @@ const USAGE = `usage: bun todo-list.ts <command> ...
   export  <csv or json> <folder> <slug of the page> <list> [<ID>...]
                                                 writes the file that the page exports, with every to-do or with those
   read    <list>                                prints it as one list in JSON
-  page    <list in JSON> <folder> [<name>]      writes the page and its data; <name> is who made the list (Claude if left out)
+  page    <list in JSON> <folder> [<name>]      writes the page and the data of a new list; <name> is who made it (Claude if left out)
+  upgrade <folder> <saved>...                   says what a list needs before anything else: none, page, documents or skill,
+                                                and writes the page and the writes that bring it up to date
 <list> is a list in JSON, a JSON export, or the files of the collections meta and todos.
 <saved> are the files of the collections meta, todos and backups.
 <changes> is a file in JSON, or - to read it from stdin.`;
@@ -161,6 +165,45 @@ async function history(since = "", ...files: string[]) {
   return 0;
 }
 
+/** The page that this release builds for a saved list. */
+async function pageFor({ documents }: Database) {
+  const { title } = readDocuments(documents);
+  return await buildPage({ title: typeof title === "string" ? title : "" });
+}
+
+/** A list that an older release made is brought up to date before anything changes it (DEC-066). */
+async function needUpToDate(database: Database) {
+  if (!isUpToDate(database, fingerprint(await pageFor(database)))) {
+    throw new CallError(
+      "the list isn't up to date with this skill; run upgrade first, and do what it says",
+    );
+  }
+}
+
+async function upgrade(folder?: string, ...files: string[]) {
+  need(folder && files.length);
+  const database = await readDatabase(files);
+  const html = await pageFor(database);
+  const result = upgradeOf(database, fingerprint(html));
+  if (result.upgrade === "skill") {
+    throw new CallError(
+      `the list has format ${result.format}, and this skill knows only up to ${result.known}; install the newest release of the skill`,
+    );
+  }
+  if (result.upgrade === "none") {
+    print(result);
+    return 0;
+  }
+  const htmlFile = `${inside(folder)}/index.html`;
+  await writeFile(htmlFile, html);
+  print({
+    upgrade: result.upgrade,
+    html: htmlFile,
+    files: await writeFiles(folder, result.writes),
+  });
+  return 0;
+}
+
 async function change(changes?: string, folder?: string, ...files: string[]) {
   need(changes && folder && files.length);
   const text = changes === "-" ? await Bun.stdin.text() : await textOf(changes);
@@ -170,7 +213,9 @@ async function change(changes?: string, folder?: string, ...files: string[]) {
   } catch (error) {
     throw new CallError(`the changes are not JSON: ${(error as Error).message}`);
   }
-  const { writes, ...said } = changeList(await readDatabase(files), given);
+  const database = await readDatabase(files);
+  await needUpToDate(database);
+  const { writes, ...said } = changeList(database, given);
   print({ ...said, files: await writeFiles(folder, writes) });
   return 0;
 }
@@ -178,7 +223,9 @@ async function change(changes?: string, folder?: string, ...files: string[]) {
 async function restore(folder?: string, ...args: string[]) {
   const { files, ids } = apart(args);
   need(folder && files.length);
-  const { writes, ...said } = restoreList(await readDatabase(files), ids);
+  const database = await readDatabase(files);
+  await needUpToDate(database);
+  const { writes, ...said } = restoreList(database, ids);
   print({ ...said, files: await writeFiles(folder, writes) });
   return said.cant.length ? 1 : 0;
 }
@@ -232,13 +279,19 @@ async function page(path?: string, folder?: string, name?: string) {
   need(path && folder);
   const list = await readRightList([path]);
   const html = `${inside(folder)}/index.html`;
-  await writeFile(html, await buildPage(list));
+  const built = await buildPage(list);
+  await writeFile(html, built);
   const documents = Object.entries(listDocuments(list, { by: name }));
   const writes = [
     ...documents,
     ...documents.map(
       ([to, data]) => [`backups/${to.split("/")[1]}`, versionOf(data)] as [string, typeof data],
     ),
+    // A new list starts up to date (DEC-066).
+    ["meta/stamp", { format: FORMAT, page: fingerprint(built) }] as [
+      string,
+      Record<string, unknown>,
+    ],
   ].map(([to, data]): Write => ({ op: "set", path: to, data }));
   print({ html, files: await writeFiles(folder, writes) });
   return 0;
@@ -253,6 +306,7 @@ const COMMANDS: Record<string, (...args: string[]) => Promise<number>> = {
   export: exportList,
   read,
   page,
+  upgrade,
 };
 
 try {

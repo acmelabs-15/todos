@@ -4,8 +4,10 @@ import { $ } from "bun";
 
 import { exportFile } from "../../assets/page/export-file";
 import { versionsIn } from "../backups";
+import { buildPage } from "../build-page";
 import { listDocuments } from "../documents";
 import { workOut } from "../todo-rules";
+import { fingerprint, FORMAT } from "../upgrade";
 import { picnicList } from "./fixtures/lists";
 
 const skill = `${import.meta.dir}/../..`;
@@ -72,7 +74,8 @@ test("read puts saved documents together as the list that page made them from", 
   const { files } = JSON.parse((await run(["page", path, "again"])).out) as {
     files: { path: string; file_path: string }[];
   };
-  for (const { path: name, file_path } of files) {
+  // The stamp is no document of the list. Its own test checks it.
+  for (const { path: name, file_path } of files.filter(({ path: each }) => each !== "meta/stamp")) {
     const data = await Bun.file(file_path).json();
     const [collection, id] = name.split("/");
     // Each to-do comes with its first backup.
@@ -185,6 +188,10 @@ test("page writes the page and its data, and prints the database calls", async (
     title: "Water the tomatoes",
     steps: { "T-003.1": { text: "Fill the can", done: false, order: 1 } },
   });
+  expect(await Bun.file(fileOf(out, "meta/stamp")).json()).toEqual({
+    format: FORMAT,
+    page: fingerprint(await Bun.file(html).text()),
+  });
   expect(exitCode).toBe(0);
 });
 
@@ -258,12 +265,66 @@ test("read keeps a to-do with a wrong ID, and check names it", async () => {
 });
 
 /** The files of a database as db_list saves them. */
-async function database(name: string, documents = listDocuments(picnicList())) {
+/** The stamp of a list that this release brought up to date. */
+const currentStamp = async () => ({
+  format: FORMAT,
+  page: fingerprint(await buildPage({ title: picnicList().title })),
+});
+
+/** A page's saved database, by default up to date, with the stamp that `upgrade` writes. */
+async function database(name: string, documents = listDocuments(picnicList()), stamp?: object) {
+  const stamped = { ...documents, "meta/stamp": stamp ?? (await currentStamp()) };
   return [
-    await saved(`${name}-meta.txt`, savedBy(documents, "meta")),
-    await saved(`${name}-todos.txt`, savedBy(documents, "todos")),
+    await saved(`${name}-meta.txt`, savedBy(stamped, "meta")),
+    await saved(`${name}-todos.txt`, savedBy(stamped, "todos")),
   ];
 }
+
+/** A page's saved database from before the stamp. */
+const unstamped = async (name: string) => [
+  await saved(`${name}-meta.txt`, savedBy(listDocuments(picnicList()), "meta")),
+  await saved(`${name}-todos.txt`, savedBy(listDocuments(picnicList()), "todos")),
+];
+
+test("upgrade gives a list from before the stamp the new page and its first stamp, and nothing else", async () => {
+  const { exitCode, out } = await run(["upgrade", "upgraded", ...(await unstamped("old"))]);
+  expect(exitCode).toBe(0);
+  const { upgrade, html, files } = JSON.parse(out);
+  expect(upgrade).toBe("page");
+  expect(await Bun.file(html).text()).toContain("<title>Summer plans</title>");
+  expect(files.map(({ op, path }: { op: string; path: string }) => `${op} ${path}`)).toEqual([
+    "set meta/stamp",
+  ]);
+  expect(await Bun.file(fileOf(out, "meta/stamp")).json()).toEqual(await currentStamp());
+});
+
+test("upgrade leaves a list alone that is up to date", async () => {
+  const { exitCode, out } = await run(["upgrade", "upgraded", ...(await database("current"))]);
+  expect(exitCode).toBe(0);
+  expect(JSON.parse(out)).toEqual({ upgrade: "none" });
+});
+
+test("upgrade changes nothing in a list that is newer than the skill", async () => {
+  const newer = await database("newer", undefined, { format: FORMAT + 1, page: "x" });
+  const { exitCode, out, err } = await run(["upgrade", "upgraded", ...newer]);
+  expect(exitCode).toBe(2);
+  expect(out).toBe("");
+  expect(err).toContain("install the newest release of the skill");
+});
+
+test("change and restore refuse a list that upgrade hasn't brought up to date", async () => {
+  const old = await unstamped("stale");
+  const changed = await run(
+    ["change", "-", "changed", ...old],
+    undefined,
+    '{"T-002": {"done": true}}',
+  );
+  expect(changed.exitCode).toBe(2);
+  expect(changed.err).toContain("run upgrade first");
+  const restored = await run(["restore", "restored", ...old]);
+  expect(restored.exitCode).toBe(2);
+  expect(restored.err).toContain("run upgrade first");
+});
 
 test("history prints what happened after a time, the oldest first", async () => {
   const { out } = await run(["history", "2025-05-01T20:00:00Z", ...(await database("since"))]);
