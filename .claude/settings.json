@@ -9,5 +9,12 @@
         "repo": "acmelabs-15/marketplace"
       }
     }
+  },
+  "pluginConfigs": {
+    "brain@acmelabs": {
+      "options": {
+        "statusline": "on"
+      }
+    }
   }
 }
