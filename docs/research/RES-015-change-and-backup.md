@@ -30,6 +30,7 @@ Claude can, in one call. The page can't, so its backup follows the change a mome
 - 9 to-dos with their backups have 18 KB in the database, where they had 8 KB before. Source: `db_usage` and the answer of `db_write_files`, checked 2026-12-19.
 - `db_list` gives 100 documents unless `limit` asks for more, up to 1,000, and names the next page in `nextCursor`. With only a part of the to-dos saved, the list looks damaged. Source: the tool's description, and a list of 120 to-dos, checked 2026-12-19.
 - The page of 4e651dd replaced the one of that test page, and its database stayed as it was. A step completed there was in the backup too, and Claude's revert of it, prepared by `change`, showed on the open page without a reload. Source: the same page in Chrome, checked 2026-12-19.
+- Peter saved that page's list as a JSON file. It has all 9 to-dos, 17 steps and 20 entries, and `check` finds nothing wrong with it. `page` made the same ten documents from it that the database has, and `export` makes the same file but for its time. Source: that file and the same page, checked 2026-12-19.
 
 ## Follow-ups
 
